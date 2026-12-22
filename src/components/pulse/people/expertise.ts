@@ -54,7 +54,7 @@ export const expertiseGroups: ExpertiseGroup[] = [
     id: "web",
     label: "Full-stack & frontend",
     terms: {
-      // focus: fizza, moiz (full-stack, frontend), zaira, abdullah
+      // focus: fizza, aleena, moiz, zaira (full-stack, frontend)
       focus: [
         "full-stack",
         "full-stack architecture",
@@ -63,9 +63,8 @@ export const expertiseGroups: ExpertiseGroup[] = [
         "accessibility",
         "performance",
       ],
-      // stack: suhaib
-      stack: ["Frontend"],
-      // domains: moiz, abdullah, suhaib
+      stack: [],
+      // domains: moiz, aleena
       domains: ["full-stack", "frontend", "frontend delivery", "interface design"],
     },
   },
@@ -92,25 +91,13 @@ export const expertiseGroups: ExpertiseGroup[] = [
     },
   },
   {
-    id: "quality",
-    label: "QA & release",
-    terms: {
-      // focus: mazar
-      focus: ["QA", "regression", "release safety"],
-      // stack: mazar
-      stack: ["QA", "Test Automation", "Regression Testing"],
-      // domains: mazar
-      domains: ["quality", "release safety"],
-    },
-  },
-  {
     id: "regulated",
     label: "Healthcare & compliance",
     terms: {
       // focus: aneeb (HIPAA production), mehak (compliance workflows)
       focus: ["HIPAA production", "compliance workflows"],
       stack: [],
-      // domains: aneeb, zaira, fizza, mehak, najiullah, hassan, suhaib, hamza (legal, risk)
+      // domains: aneeb, zaira, fizza, mehak, najiullah, hassan, hamza (legal, risk)
       domains: ["healthcare", "verification", "compliance", "legal", "risk"],
     },
   },
@@ -118,7 +105,7 @@ export const expertiseGroups: ExpertiseGroup[] = [
     id: "delivery",
     label: "Delivery & operations",
     terms: {
-      // focus: aneeb (scoping, rescue), suhaib, madiha
+      // focus: aneeb (scoping, rescue), madiha
       focus: [
         "scoping",
         "rescue",

@@ -1,13 +1,24 @@
 import Link from "next/link";
-import { getLot } from "@/content/lots";
+import { getLot, lots } from "@/content/lots";
 import { Faces } from "./Faces";
 import { Poster } from "./Poster";
 
 /** Five projects on the shelf, the strongest in the middle. */
 const shelf = ["myusta", "deepidv", "sully", "mythos-archive", "wearmeout"].map(getLot);
 
-/** Clients whose own public listing or named founder backs the engagement. */
-const clients = ["sully", "deepidv", "myusta", "mythos-archive", "wearmeout", "sba504"].map(getLot);
+/** Every published project, so the landing page links the whole catalogue. */
+const clients = lots;
+
+/** The headline, word by word, so each can rise on its own beat. */
+const headline = [
+  { text: "Great" },
+  { text: "products" },
+  { text: "begin" },
+  { text: "with" },
+  { text: "the", accent: true },
+  { text: "right", accent: true },
+  { text: "people.", accent: true },
+];
 
 /**
  * The hero. The claim, then the evidence in the same view: a shelf of real
@@ -17,10 +28,22 @@ const clients = ["sully", "deepidv", "myusta", "mythos-archive", "wearmeout", "s
 export function Hero() {
   return (
     <section className="bp-hero" aria-labelledby="bp-hero-title">
+      <div className="bp-hero-orbit" aria-hidden="true">
+        <span />
+        <span />
+      </div>
       <div className="bp-shell bp-hero-copy">
         <p className="bp-hero-tag">Independent engineering studio · Lahore</p>
-        <h1 id="bp-hero-title" className="bp-hero-title">
-          Great products begin with <span>the right people.</span>
+        <h1
+          id="bp-hero-title"
+          className="bp-hero-title"
+          aria-label="Great products begin with the right people."
+        >
+          {headline.map((word, i) => (
+            <span key={i} className={word.accent ? "bp-w bp-w-accent" : "bp-w"} aria-hidden="true">
+              <span style={{ ["--i" as string]: i }}>{word.text}</span>
+            </span>
+          ))}
         </h1>
         <p className="bp-hero-lede">
           An independent engineering studio building AI, web and mobile

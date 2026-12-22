@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { brand } from "@/config/brand";
+import { Logo } from "@/components/Logo";
 import { addressLine, edition } from "@/config/site";
 
 const copyrightYear = edition.date.split(" ").pop() ?? "";
@@ -36,16 +37,7 @@ export function Footer() {
         <div className="bp-footer-top">
           <div className="bp-footer-brand">
             <p className="bp-footer-word">
-              <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-                <path
-                  fill="currentColor"
-                  d="M27.9996 12.8743A12.4 12.4 0 1 1 21.1619 4.7255L18.8099 9.8627A6.75 6.75 0 1 0 22.532 14.2985Z"
-                />
-                <path
-                  fill="var(--bp-coral)"
-                  d="M21.8214 5.0514A12.4 12.4 0 0 1 27.7931 12.1682L22.4196 13.9141A6.75 6.75 0 0 0 19.1689 10.0401Z"
-                />
-              </svg>
+              <Logo />
               {brand.name}
             </p>
             <p>An independent engineering studio building AI, web and mobile products.</p>

@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { lots } from "@/content/lots";
 import { specialists } from "@/content/specialists";
 import { brand } from "@/config/brand";
+import { Logo } from "@/components/Logo";
 import { scrollToHero } from "@/lib/scroll-section";
 
 const ease = [0.2, 0.7, 0.1, 1] as const;
@@ -57,22 +58,6 @@ const menuGroups = [
 ] as const;
 
 const FOCUS_TRAP_SELECTOR = "a[href], button:not([disabled])";
-
-/** The keystone. Inline, so it stays crisp at every size and takes currentColor. */
-function Mark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden="true" focusable="false">
-      <path
-        fill="currentColor"
-        d="M27.9996 12.8743A12.4 12.4 0 1 1 21.1619 4.7255L18.8099 9.8627A6.75 6.75 0 1 0 22.532 14.2985Z"
-      />
-      <path
-        fill="var(--bp-coral)"
-        d="M21.8214 5.0514A12.4 12.4 0 0 1 27.7931 12.1682L22.4196 13.9141A6.75 6.75 0 0 0 19.1689 10.0401Z"
-      />
-    </svg>
-  );
-}
 
 /**
  * The studio's clock. Clients abroad ask one question before any other:
@@ -192,7 +177,7 @@ export function Masthead() {
       <header className={barClass}>
         <div className="bp-nav-bar">
           <Link href="/" onClick={goHome} className="bp-nav-mark" aria-label={`${brand.legalName}, home`}>
-            <Mark className="bp-nav-glyph" />
+            <Logo className="bp-nav-glyph" />
             <span className="bp-nav-word">{brand.name}</span>
           </Link>
 
@@ -251,7 +236,7 @@ export function Masthead() {
           >
             <div className="bp-menu-bar">
               <Link href="/" onClick={goHome} className="bp-nav-mark" aria-label={`${brand.legalName}, home`}>
-                <Mark className="bp-nav-glyph" />
+                <Logo className="bp-nav-glyph" />
                 <span className="bp-nav-word">{brand.name}</span>
               </Link>
               <button type="button" onClick={close} className="bp-menu-close">

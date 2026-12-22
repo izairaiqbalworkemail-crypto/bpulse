@@ -82,6 +82,7 @@
   color: var(--bp-ink);
   font: inherit;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   transition:
     opacity 0.35s var(--bp-ease),
@@ -161,6 +162,26 @@
   margin: 0;
 }
 
+.bpx-cover-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.bpx-cover-mark {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--bp-mist);
+  color: var(--bp-blue-deep);
+  font-size: 0.75rem;
+  font-weight: 620;
+  letter-spacing: 0.02em;
+}
+
 .bpx-node-text {
   display: grid;
   min-width: 0;
@@ -215,6 +236,47 @@
   font-size: 1.0625rem;
   line-height: 1.5;
   color: var(--bp-soft);
+}
+
+.bpx-detail-sub {
+  margin-top: -8px !important;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--bp-mute);
+}
+
+.bpx-detail-figure {
+  grid-column: 1 / -1;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--bp-r-l);
+  aspect-ratio: 21 / 9;
+  background: var(--bp-tint);
+}
+
+.bpx-detail-figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.bpx-links {
+  display: grid;
+  gap: 8px;
+  font-size: 0.9375rem;
+}
+
+.bpx-links a {
+  color: var(--bp-blue);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.bpx-links a:hover {
+  color: var(--bp-blue-deep);
+  text-decoration: underline;
 }
 
 .bpx-detail-label {

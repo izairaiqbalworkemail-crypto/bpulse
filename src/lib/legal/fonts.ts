@@ -51,8 +51,8 @@ export function legalLogoDataUri(): string {
     process.cwd(),
     "public",
     "bpulse-brand",
-    "mark",
-    "bpulse-mark-light-1024.png"
+    "identity",
+    "bpulse-mark-1024.png"
   );
   const data = readFileSync(file);
   logoDataUriCache = `data:image/png;base64,${data.toString("base64")}`;

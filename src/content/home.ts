@@ -199,7 +199,7 @@ export const ledgerRows = [
 export const ledgerConcede = {
   they: `Thousands of engineers`,
   we: `${specialists.length} named people`,
-  note: "They have a network. We have twelve. That is the honest row.",
+  note: "They have a network. We have ten. That is the honest row.",
 } as const;
 
 export const homeQuestions = [
@@ -220,7 +220,7 @@ export const homeQuestions = [
     a: "You do. The sample portal shows an IP assignment in the documents drawer. We revoke what we held on handover day. No hostage codebases.",
   },
   {
-    q: "You are twelve people. What if my project is bigger?",
+    q: "You are ten people. What if my project is bigger?",
     a: "Then the Check says so. We take work the named crew can finish. If the honest read is that you need a bench we do not have, we will write that down rather than staff a fiction.",
   },
 ] as const;

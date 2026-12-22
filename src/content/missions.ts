@@ -142,7 +142,7 @@ export const missions: Mission[] = [
     ],
     engineers: [
       { id: "hassan", why: "Owns the compliance-grade infrastructure on the DeepIDV record." },
-      { id: "mazar", why: "Reads the system the way a QA engineer reads it, before it breaks." },
+      { id: "moiz", why: "Owns the infrastructure and the release path the system runs on." },
     ],
     proof: ["deepidv", "evidero"],
     ladderId: "check",
@@ -230,7 +230,7 @@ export const missions: Mission[] = [
     ],
     engineers: [
       { id: "najiullah", why: "Builds the eval and the guardrail on the same record." },
-      { id: "mazar", why: "Treats the model as a system under test, not a black box." },
+      { id: "hassan", why: "Holds the infrastructure the model is measured on." },
     ],
     proof: ["clearance", "deepidv"],
     ladderId: "check",

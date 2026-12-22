@@ -4,7 +4,7 @@ import { Portrait } from "@/components/pulse/Portrait";
 import { getSpecialist } from "@/content/specialists";
 
 /**
- * The studio wall. All twelve people, hung at different sizes on one modular
+ * The studio wall. All ten people, hung at different sizes on one modular
  * grid, with a few plain colour fields between them. Each frame opens that
  * person's profile. Sizes are kept honest to the photograph each person has
  * published; someone without one is shown as their initials.
@@ -31,12 +31,10 @@ const frames: Frame[] = [
   { id: "zaira", cut: "square", tone: "mist", at: [1, 2, 2, 2], small: [5, 5, 2, 2], px: 160 },
   { id: "hassan", cut: "square", at: [1, 4, 2, 3], small: [1, 7, 2, 3], px: 160 },
   { id: "najiullah", cut: "round", at: [3, 4, 2, 2], small: [3, 5, 2, 2], px: 160 },
-  { id: "suhaib", cut: "square", at: [5, 5, 3, 3], small: [3, 7, 3, 3], px: 240 },
+  { id: "aleena", cut: "square", at: [5, 5, 3, 3], small: [3, 7, 3, 3], px: 240 },
   { id: "mehak", cut: "round", tone: "mint", at: [3, 6, 2, 2], small: [1, 10, 2, 2], px: 160 },
   { id: "hamza", cut: "square", at: [8, 5, 2, 2], small: [3, 10, 2, 2], px: 160 },
-  { id: "mazar", cut: "pill", tone: "coral", at: [10, 5, 1, 2], small: [6, 7, 1, 2], px: 80 },
   { id: "madiha", cut: "square", at: [8, 7, 3, 2], small: [5, 10, 2, 3], px: 240 },
-  { id: "abdullah", cut: "square", at: [1, 7, 2, 2], small: [2, 12, 2, 2], px: 160 },
 ];
 
 type Field = {

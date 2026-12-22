@@ -58,7 +58,7 @@ export const capabilities: Capability[] = [
     involves:
       "We read the repository first, tell you in writing what we found, then take the build the rest of the way to production.",
     practice: ["Codebase review", "Release hardening", "Frontend and API work", "Handover notes"],
-    people: ["fizza", "suhaib", "abdullah"],
+    people: ["fizza", "aleena", "moiz"],
     evidence: [
       { slug: "wearmeout", note: "React and Firebase product taken to production" },
       { slug: "mythos-archive", note: "Architecture sprint through to a launched experience" },
@@ -86,7 +86,7 @@ export const capabilities: Capability[] = [
     involves:
       "Pipelines, infrastructure, monitoring and regression testing, owned by named people for as long as you need them.",
     practice: ["CI/CD", "AWS and Kubernetes", "Monitoring", "QA and regression"],
-    people: ["hassan", "mazar", "madiha"],
+    people: ["hassan", "moiz", "madiha"],
     evidence: [{ slug: "deepidv", note: "Infrastructure and monitoring behind the verification checks" }],
     ladderId: "standing",
     href: "/second-chair",

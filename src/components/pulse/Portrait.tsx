@@ -8,7 +8,6 @@ import type { Specialist } from "@/content/types";
 const fullSize: Record<string, string> = {
   najiullah: "/team/najiullah.png",
   moiz: "/team/moiz.jpeg",
-  suhaib: "/team/suhaib.png",
   madiha: "/team/madiha.png",
 };
 
@@ -18,10 +17,8 @@ const focus: Record<string, string> = {
   fizza: "42% 22%",
   najiullah: "50% 18%",
   hassan: "46% 18%",
-  suhaib: "62% 20%",
   moiz: "50% 30%",
   hamza: "50% 20%",
-  abdullah: "50% 46%",
   madiha: "52% 30%",
 };
 

@@ -346,20 +346,20 @@ export default function DesignPage() {
           <figure>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/bpulse-brand/social/bpulse-og.svg"
+              src="/bpulse-brand/identity/bpulse-social-card-1200x630.png"
               alt="bpulse. We finish what starts."
               width={1200}
               height={630}
               className="h-auto w-full rounded-[16px]"
             />
             <figcaption className="mt-3 font-plex-mono text-caption text-quill/70">
-              social/bpulse-og · 1200 × 630
+              identity/bpulse-social-card · 1200 × 630
             </figcaption>
           </figure>
           <figure>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/bpulse-brand/lockup/bpulse-lockup-dark.svg"
+              src="/bpulse-brand/identity/bpulse-lockup-dark.svg"
               alt="bpulse lockup"
               width={1600}
               height={460}
@@ -373,7 +373,7 @@ export default function DesignPage() {
             <figure>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/bpulse-brand/icon/bpulse-icon.svg"
+                src="/icon.svg"
                 alt="bpulse icon"
                 width={128}
                 height={128}
@@ -386,7 +386,7 @@ export default function DesignPage() {
             <figure>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/bpulse-brand/favicon/bpulse-favicon.svg"
+                src="/icon.svg"
                 alt="bpulse favicon"
                 width={64}
                 height={64}

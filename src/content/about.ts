@@ -7,7 +7,7 @@ import { specialists } from "./specialists";
 
 export const aboutWhat = {
   heading: "A studio in Lahore.",
-  dek: "Twelve engineers, through a published standard, put on products that are built and will not ship.",
+  dek: "Ten engineers, through a published standard, put on products that are built and will not ship.",
 } as const;
 
 export const aboutBeliefs = [
@@ -50,7 +50,7 @@ export const aboutOrigin = {
 } as const;
 
 export const aboutCrewLine =
-  "Twelve of our engineers. The standard is published and applies to all of them, every quarter.";
+  "Ten of our engineers. The standard is published and applies to all of them, every quarter.";
 
 export const aboutWhere = [
   {

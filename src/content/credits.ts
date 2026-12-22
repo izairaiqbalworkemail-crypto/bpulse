@@ -71,7 +71,7 @@ export const heroSignatures: Signature[] = [
   signature("aneeb", "sully"),
   signature("fizza", "mythos-archive"),
   signature("najiullah", "deepidv"),
-  signature("suhaib", "myusta"),
+  signature("mehak", "fullscript"),
 ];
 
 /** The cases the homepage shows in full. */

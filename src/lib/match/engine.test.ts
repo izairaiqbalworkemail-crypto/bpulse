@@ -131,9 +131,9 @@ describe("extractSignals", () => {
    ────────────────────────────────────────────── */
 
 describe("compareEngagements / sameWayCount / dominantComparison", () => {
-  it("scores every engagement in the record (9 lots + 15 index rows)", () => {
+  it("scores every engagement in the record (9 lots + 29 index rows)", () => {
     const comparisons = compareEngagements(extractSignals(PAYROLL), PAYROLL);
-    expect(comparisons).toHaveLength(24);
+    expect(comparisons).toHaveLength(38);
     expect(comparisons.some((row) => row.kind === "lot")).toBe(true);
     expect(comparisons.some((row) => row.kind === "index")).toBe(true);
   });

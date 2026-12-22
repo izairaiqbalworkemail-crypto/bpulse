@@ -4,7 +4,7 @@ import { crewJourney } from "@/content/crew-lines";
 import { specialists } from "@/content/specialists";
 
 /**
- * The studio in its engineers' own words. Twelve faces; choose one and read
+ * The studio in its engineers' own words. Ten faces; choose one and read
  * the line that person works by, what they did here, and two things about
  * them. The choice is a native radio group and the panels are switched in the
  * stylesheet, so it works from the keyboard and before any script has loaded.

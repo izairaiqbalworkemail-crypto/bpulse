@@ -4,8 +4,8 @@ import type { Specialist } from "@/content/types";
 import { InView } from "./InView";
 import { Portrait } from "./Portrait";
 
-/** Eight of the twelve on the homepage; the directory holds everyone. */
-const shown = ["aneeb", "fizza", "najiullah", "zaira", "hassan", "mehak", "suhaib", "moiz"].map(
+/** Eight of the ten on the homepage; the directory holds everyone. */
+const shown = ["aneeb", "fizza", "aleena", "najiullah", "zaira", "mehak", "hassan", "moiz"].map(
   getSpecialist,
 );
 

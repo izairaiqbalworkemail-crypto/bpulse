@@ -8,7 +8,7 @@ export const pageFrame = {
   work: "Products we have built, extended and run. Every case shows what it is, our part in it, and who was on it.",
   workSlug:
     "One case. Who did the work, what was stuck, what shipped, and what we still cannot claim.",
-  team: "These twelve people have cleared the standard. Pick a name, or start with the Read. A missing photograph is initials, not a hole.",
+  team: "These ten people have cleared the standard. Pick a name, or start with the Read. A missing photograph is initials, not a hole.",
   teamSlug:
     "One of our engineers: how they got here, work they have finished, what they fixed, and a direct line.",
   match:
@@ -38,7 +38,7 @@ export const pageFrame = {
   legalData:
     "Where data lives, what leaves Pakistan, and why EU and UK clients need Standard Contractual Clauses. Pakistan has no enacted data protection law. We say that here.",
   about:
-    "A studio in Lahore. Twelve engineers, through a published standard, put on products that are built and will not ship.",
+    "A studio in Lahore. Ten engineers, through a published standard, put on products that are built and will not ship.",
   pricing:
     "How we work together. Free to $95,000. The same prices for everyone. No form to see them.",
   missions:

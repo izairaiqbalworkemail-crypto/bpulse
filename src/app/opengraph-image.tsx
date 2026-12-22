@@ -9,7 +9,7 @@ export const contentType = "image/png";
 
 export default async function OpengraphImage() {
   const cover = await readFile(
-    join(process.cwd(), "public/bpulse-brand/social/bpulse-og.png")
+    join(process.cwd(), "public/bpulse-brand/identity/bpulse-social-card-1200x630.png")
   );
   const coverSrc = `data:image/png;base64,${cover.toString("base64")}`;
 

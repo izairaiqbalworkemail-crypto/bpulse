@@ -7,7 +7,7 @@ export const metadata: Metadata = buildMetadata({
   description:
     "Breakthrough Pulse is an independent engineering studio in Lahore building AI, web and mobile products with people who take ownership. Meet the engineers, explore the work, start a project.",
   path: "/",
-  image: "/bpulse-brand/social/bpulse-og.png",
+  image: "/bpulse-brand/identity/bpulse-social-card-1200x630.png",
 });
 
 export default function Home() {
