@@ -38,12 +38,6 @@ function remapCssVar(src, from, to) {
   return src.replaceAll(`--color-${from}`, `--color-${to}`);
 }
 
-function remapIdent(src, from, to) {
-  return src
-    .replaceAll(`.${from}`, `.${to}`)
-    .replaceAll(` ${from}`, ` ${to}`);
-}
-
 let changed = 0;
 
 if (phase === "quill") {

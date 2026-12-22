@@ -7,9 +7,7 @@ import {
   useSpring,
 } from "motion/react";
 import {
-  useEffect,
   useRef,
-  useState,
   type PointerEvent,
   type ReactNode,
 } from "react";

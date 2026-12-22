@@ -16,7 +16,6 @@ registerLegalFonts();
 const LOGO = legalLogoDataUri();
 
 const INK = "#0F1117";
-const QUILL = "#5C6070";
 const PARTIAL = "#4a8f6f";
 const BLOCKED = "#b03a28";
 

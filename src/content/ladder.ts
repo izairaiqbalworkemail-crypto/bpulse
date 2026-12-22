@@ -12,6 +12,10 @@ export const ladderPrices = {
   closeMax: 95000,
   standingMin: 900,
   standingMax: 6000,
+  /** Second Chair tier, after launch. */
+  secondChair: 2400,
+  /** Capability Audit, buyable on its own. */
+  audit: 4000,
 } as const;
 
 export function money(n: number) {
@@ -76,7 +80,11 @@ export const ladder = [
     price: standingRange,
     meter: "After launch",
     body: "After launch, until you do not need us.",
-    credit: "Optional. You can run it without us.",
+    credit: `On Call ${money(ladderPrices.standingMin)} · Second Chair ${money(
+      ladderPrices.secondChair,
+    )} · Second Chair Team ${money(
+      ladderPrices.standingMax,
+    )}, all per month · Capability Audit ${money(ladderPrices.audit)}.`,
     href: "/second-chair",
   },
 ] as const;

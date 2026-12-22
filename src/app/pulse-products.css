@@ -1,0 +1,590 @@
+/* ══════════════════════════════════════════════════════════════════
+   Products — two identities, two colour worlds
+
+   Relay is graphite, blue and mint: a system already at work.
+   Clipdesk is coral on a warm ground: a system still being cut.
+   Each has a chapter of its own; neither is a card.
+   ══════════════════════════════════════════════════════════════════ */
+
+.bpr {
+  overflow-x: clip;
+}
+
+/* ── Opening ───────────────────────────────────────────────────── */
+
+.bpr-open {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  column-gap: clamp(32px, 6vw, 96px);
+  align-items: end;
+  padding-block: clamp(36px, 5vw, 72px) clamp(40px, 5vw, 72px);
+}
+
+.bpr-open-main {
+  display: grid;
+  gap: 18px;
+}
+
+.bpr-title {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+}
+
+.bpr-open-lede {
+  max-width: 34ch;
+  font-size: clamp(1.25rem, 1.9vw, 1.625rem);
+  font-weight: 560;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--bp-ink);
+}
+
+.bpr-open-note {
+  max-width: 52ch;
+  color: var(--bp-soft);
+  font-size: 1.0625rem;
+}
+
+/* The two systems, as an index you can jump from */
+.bpr-index {
+  display: grid;
+  border-bottom: 1px solid var(--bp-line);
+}
+
+.bpr-index-item {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  min-height: 92px;
+  padding-block: 16px;
+  border-top: 1px solid var(--bp-line);
+  color: var(--bp-ink);
+  text-decoration: none;
+}
+
+.bpr-index-mark {
+  width: 56px;
+  height: 56px;
+  overflow: visible;
+  transition: transform 0.45s var(--bp-ease);
+}
+
+.bpr-index-name {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 630;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.bpr-index-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 0.9375rem;
+  color: var(--bp-soft);
+}
+
+.bpr-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bp-mint-deep);
+}
+
+.bpr-dot-coral {
+  background: var(--bp-coral);
+}
+
+.bpr-index-go {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--bp-line);
+  color: var(--bp-ink);
+  transition:
+    background-color 0.3s var(--bp-ease),
+    color 0.3s var(--bp-ease),
+    box-shadow 0.3s var(--bp-ease),
+    transform 0.45s var(--bp-ease);
+}
+
+.bpr-index-go svg {
+  width: 18px;
+  height: 18px;
+}
+
+.bpr-mark-a,
+.bpr-mark-b,
+.bpr-mark-cut {
+  transition: transform 0.45s var(--bp-ease);
+}
+
+.bpr-index-item:hover .bpr-index-go,
+.bpr-index-item:focus-visible .bpr-index-go {
+  background: var(--bp-ink);
+  box-shadow: inset 0 0 0 1px var(--bp-ink);
+  color: #fff;
+  transform: translateY(4px);
+}
+
+.bpr-index-item:hover .bpr-mark-a,
+.bpr-index-item:focus-visible .bpr-mark-a {
+  transform: translateX(-2px);
+}
+
+.bpr-index-item:hover .bpr-mark-b,
+.bpr-index-item:focus-visible .bpr-mark-b {
+  transform: translateX(3px);
+}
+
+.bpr-index-item:hover .bpr-mark-cut,
+.bpr-index-item:focus-visible .bpr-mark-cut {
+  transform: translate(2px, -4px);
+}
+
+/* ── Shared chapter pieces ─────────────────────────────────────── */
+
+.bpr-chapter {
+  position: relative;
+  border-radius: clamp(24px, 3vw, 40px) clamp(24px, 3vw, 40px) 0 0;
+  overflow: hidden;
+  scroll-margin-top: calc(var(--bp-nav-h) + 8px);
+}
+
+.bpr-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 16px 0 14px;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.bpr-status .bpr-dot {
+  width: 10px;
+  height: 10px;
+}
+
+.bpr-wordmark {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.6vw, 24px);
+  font-size: clamp(3.5rem, 8.4vw, 7.5rem);
+  font-weight: 640;
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+}
+
+.bpr-wordmark svg {
+  flex: none;
+  width: 0.74em;
+  height: 0.74em;
+}
+
+.bpr-line {
+  font-size: clamp(1.375rem, 2.3vw, 2rem);
+  font-weight: 580;
+  line-height: 1.16;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+
+.bpr-purpose {
+  max-width: 52ch;
+  font-size: clamp(1.0625rem, 1.25vw, 1.1875rem);
+  line-height: 1.55;
+}
+
+.bpr-role {
+  display: grid;
+  gap: 4px;
+  padding-top: 18px;
+  border-top: 1px solid var(--bpr-rule);
+}
+
+.bpr-role dt {
+  font-size: 0.875rem;
+  font-weight: 550;
+  color: var(--bpr-quiet);
+}
+
+.bpr-role dd {
+  margin: 0;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* What is true / what is not said */
+.bpr-claims {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  column-gap: clamp(32px, 6vw, 96px);
+  row-gap: 48px;
+}
+
+.bpr-claims-head {
+  padding-bottom: 16px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--bpr-quiet);
+}
+
+.bpr-claims-list li {
+  position: relative;
+  padding: 22px 0 24px 30px;
+  border-top: 1px solid var(--bpr-rule);
+  font-size: clamp(1.1875rem, 1.75vw, 1.5rem);
+  font-weight: 540;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+
+.bpr-claims-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(22px + 0.64em - 5px);
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--bpr-yes);
+}
+
+.bpr-claims-not .bpr-claims-list li {
+  color: var(--bpr-quiet);
+  font-weight: 500;
+}
+
+.bpr-claims-not .bpr-claims-list li::before {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--bpr-quiet);
+}
+
+/* ── Relay — graphite, blue, mint ──────────────────────────────── */
+
+.bpr-relay {
+  --bpr-rule: var(--bp-line-ink);
+  --bpr-quiet: var(--bp-on-ink-soft);
+  --bpr-yes: var(--bp-mint);
+  background: var(--bp-graphite);
+  color: var(--bp-on-ink);
+}
+
+.bpr-relay-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: min(680px, 82vh);
+}
+
+.bpr-relay-text {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 26px;
+  position: relative;
+  z-index: 1;
+  padding-block: clamp(56px, 6vw, 88px);
+  padding-left: max(var(--bp-gutter), calc((100vw - 1360px) / 2 + var(--bp-gutter)));
+  padding-right: clamp(24px, 4vw, 64px);
+}
+
+.bpr-relay .bpr-status {
+  background: var(--bp-mint);
+  color: var(--bp-mint-deep);
+}
+
+.bpr-relay .bpr-line {
+  color: #9aa4ff;
+}
+
+.bpr-relay .bpr-purpose {
+  color: var(--bp-on-ink-soft);
+}
+
+.bpr-relay .bpr-role {
+  width: 100%;
+  max-width: 52ch;
+}
+
+.bpr-relay-art {
+  position: relative;
+  margin: 0;
+  min-height: 420px;
+}
+
+.bpr-relay-art svg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 112%;
+  height: 100%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%), linear-gradient(180deg, #000 80%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 20%), linear-gradient(180deg, #000 80%, transparent);
+  mask-composite: intersect;
+}
+
+.bpr-relay-claims {
+  padding-block: clamp(40px, 5vw, 72px) clamp(72px, 9vw, 128px);
+}
+
+/* The batons come in along their own line; the shared stretch lands last */
+.bp-in.is-in .bpr-baton {
+  animation: bpr-pass 1s var(--bp-ease) calc(var(--i) * 110ms + 120ms) backwards;
+}
+
+.bp-in.is-in .bpr-held {
+  animation: bpr-hold 0.6s var(--bp-ease) calc(var(--i) * 110ms + 620ms) backwards;
+}
+
+@keyframes bpr-pass {
+  from {
+    opacity: 0;
+    transform: translateX(-90px);
+  }
+}
+
+@keyframes bpr-hold {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ── Clipdesk — coral on a warm ground ─────────────────────────── */
+
+.bpr-under-ink {
+  background: var(--bp-graphite);
+}
+
+.bpr-clip {
+  --bpr-rule: rgba(23, 25, 35, 0.16);
+  --bpr-quiet: #5d4a48;
+  --bpr-yes: var(--bp-coral);
+  background: var(--bp-coral-soft);
+  color: var(--bp-ink);
+  padding-block: var(--bp-gutter) clamp(72px, 9vw, 128px);
+}
+
+.bpr-clip-art {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 1360 / 520;
+  border-radius: clamp(16px, 2vw, 28px);
+  background: var(--bp-coral);
+  overflow: hidden;
+}
+
+.bpr-clip-art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.bpr-cut-tall {
+  display: none;
+}
+
+.bpr-clip-art .bpr-status {
+  position: absolute;
+  right: clamp(14px, 2vw, 28px);
+  bottom: clamp(14px, 2vw, 28px);
+  background: var(--bp-graphite);
+  color: #fff;
+}
+
+.bpr-clip-body {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  column-gap: clamp(32px, 6vw, 96px);
+  row-gap: 28px;
+  align-items: end;
+  padding-block: clamp(40px, 5vw, 72px) clamp(48px, 6vw, 88px);
+}
+
+.bpr-clip-name {
+  display: grid;
+  gap: 22px;
+}
+
+.bpr-clip-text {
+  display: grid;
+  gap: 24px;
+}
+
+.bpr-clip .bpr-purpose {
+  color: #4a3f42;
+}
+
+.bpr-piece {
+  transform: translate(var(--x), var(--y));
+}
+
+.bp-in.is-in .bpr-piece {
+  animation: bpr-cut 1.2s var(--bp-ease) calc(var(--i) * 45ms + 250ms) backwards;
+}
+
+@keyframes bpr-cut {
+  from {
+    transform: translate(0, 0);
+  }
+}
+
+/* ── Why the page exists ───────────────────────────────────────── */
+
+.bpr-under-coral {
+  background: var(--bp-coral-soft);
+}
+
+.bpr-after {
+  background: var(--bp-cloud);
+}
+
+.bpr-why {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: clamp(32px, 6vw, 96px);
+  row-gap: 28px;
+  padding-block: clamp(64px, 8vw, 120px);
+}
+
+.bpr-why-head {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.bpr-why-text {
+  display: grid;
+  gap: 18px;
+  max-width: 62ch;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--bp-soft);
+}
+
+.bpr-why-text > p:first-child {
+  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+  font-weight: 560;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--bp-ink);
+}
+
+.bpr-why-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  padding-top: 8px;
+}
+
+.bpr-why-links .bp-link {
+  min-height: 44px;
+}
+
+/* ── Close ─────────────────────────────────────────────────────── */
+
+.bpr-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 28px 48px;
+  padding-block: clamp(40px, 5vw, 64px) clamp(72px, 9vw, 128px);
+  border-top: 1px solid var(--bp-line);
+}
+
+.bpr-end-line {
+  max-width: 16ch;
+}
+
+.bpr-end-act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ── Smaller screens ───────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .bpr-open,
+  .bpr-claims,
+  .bpr-clip-body,
+  .bpr-why {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bpr-open {
+    row-gap: 36px;
+  }
+
+  .bpr-relay-top {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .bpr-relay-text {
+    padding-right: var(--bp-gutter);
+    padding-bottom: 40px;
+    gap: 22px;
+  }
+
+  .bpr-relay-art {
+    min-height: 0;
+    aspect-ratio: 5 / 4;
+  }
+
+  .bpr-clip-art {
+    aspect-ratio: 600 / 560;
+  }
+
+  .bpr-cut-wide {
+    display: none;
+  }
+
+  .bpr-cut-tall {
+    display: block;
+  }
+
+  .bpr-clip-art .bpr-status {
+    left: 14px;
+    right: auto;
+  }
+
+  .bpr-end-act,
+  .bpr-end-act .bp-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .bpr-status {
+    font-size: 0.9375rem;
+    padding: 0 14px 0 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bpr-baton,
+  .bpr-held,
+  .bpr-piece,
+  .bpr-mark-a,
+  .bpr-mark-b,
+  .bpr-mark-cut,
+  .bpr-index-go {
+    animation: none !important;
+    transition: none !important;
+  }
+}

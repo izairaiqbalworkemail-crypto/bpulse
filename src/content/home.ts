@@ -16,8 +16,8 @@ export const pulseCopy = {
   kicker: "Lahore studio",
   claim: ["Your build is ", { mark: "stuck", tone: "stuck" }, " at 80%"] as const,
   dek: "The last twenty percent eats calendars and confidence. That is where we work.",
-  primary: "Get my free read",
-  primaryHref: "/read",
+  primary: "Start a mission",
+  primaryHref: "/start",
   secondary: "See the work",
   secondaryHref: "/work",
   trust: [
@@ -338,12 +338,14 @@ export const doubtCopy = {
 
 export const footerNav = {
   work: [
+    { label: "Missions", href: "/missions" },
     { label: "Work", href: "/work" },
     { label: "Team", href: "/team" },
     { label: "Process", href: "/how-it-works" },
     { label: "Match", href: "/match" },
   ],
   start: [
+    { label: "Start a mission", href: "/start" },
     { label: "The Read", href: "/read" },
     { label: "The Session", href: "/session" },
     { label: "The Check", href: "/check" },
@@ -352,6 +354,8 @@ export const footerNav = {
   ],
   company: [
     { label: "About", href: "/about" },
+    { label: "Products", href: "/products" },
+    { label: "Proof lab", href: "/lab" },
     { label: "The standard", href: "/standard" },
     { label: "Careers", href: "/careers" },
     { label: "Contact", href: "/contact" },

@@ -12,14 +12,18 @@ import * as processCopy from "./process";
 const root = resolve(import.meta.dirname, "../..");
 
 describe("wave 1 funnel locks", () => {
-  it("puts Work, Team, Pricing, Process, Match in the bar, and the Read as the action", () => {
+  it("puts the missions route first, then the work, and keeps the Read as the universal action", () => {
     expect(siteNav.map((item) => item.label)).toEqual([
+      "Missions",
       "Work",
       "Team",
+      "Products",
       "Pricing",
       "Process",
       "Match",
     ]);
+    // The Read stays the universal free entry. The mission intake is the new
+    // first step on the home page, not a replacement for it.
     expect(cta).toEqual({ label: "Get my free read", href: "/read" });
   });
 
@@ -27,8 +31,8 @@ describe("wave 1 funnel locks", () => {
     expect(heroCopy.claim.join(" ")).toMatch(/It looks finished/);
     expect(heroCopy.claim.join(" ")).toMatch(/It will not ship/);
     expect(heroCopy.dek).toMatch(/last twenty percent/i);
-    expect(pulseCopy.primary).toBe("Get my free read");
-    expect(pulseCopy.primaryHref).toBe("/read");
+    expect(pulseCopy.primary).toBe("Start a mission");
+    expect(pulseCopy.primaryHref).toBe("/start");
     expect(pulseCopy.secondaryHref).toBe("/work");
   });
 
@@ -80,16 +84,20 @@ describe("wave 1 funnel locks", () => {
       ...footerNav.legal,
     ];
     expect(links.map((item) => item.label)).toEqual([
+      "Missions",
       "Work",
       "Team",
       "Process",
       "Match",
+      "Start a mission",
       "The Read",
       "The Session",
       "The Check",
       "The First Slice",
       "Pricing",
       "About",
+      "Products",
+      "Proof lab",
       "The standard",
       "Careers",
       "Contact",

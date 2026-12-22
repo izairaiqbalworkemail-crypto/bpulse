@@ -34,3 +34,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .vercel
+
+# design review captures, kept locally
+/docs/screenshots/
+/polish-checkpoints/audit-*/

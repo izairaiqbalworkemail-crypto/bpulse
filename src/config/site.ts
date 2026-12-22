@@ -1,8 +1,10 @@
 import { brand } from "@/config/brand";
 
 export const siteNav = [
+  { label: "Missions", href: "/missions" },
   { label: "Work", href: "/work" },
   { label: "Team", href: "/team" },
+  { label: "Products", href: "/products" },
   { label: "Pricing", href: "/pricing" },
   { label: "Process", href: "/how-it-works" },
   { label: "Match", href: "/match" },
@@ -22,6 +24,11 @@ export const edition = {
    * Month + year of that content edit — not the deploy date, not "today".
    */
   date: "September 2026",
+  /**
+   * Machine-readable form of `date`, used as the sitemap `lastModified`.
+   * The catalogue's publication date, not the moment the file was served.
+   */
+  iso: "2026-09-30",
   /** The catalogue's one-sentence remit. */
   description:
     "bpulse finishes the last twenty percent. What follows is the condition report on our own work: what was stuck, what was wrong, what it took.",

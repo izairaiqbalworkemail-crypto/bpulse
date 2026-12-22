@@ -7,6 +7,8 @@ export default function DemoLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <DemoAnalytics />
+      {/* The masthead is fixed. Without this spacer it covers the banner. */}
+      <div className="h-[5.25rem] bg-paper md:h-[5.75rem]" aria-hidden />
       <p className="bg-ink px-4 py-2 text-center font-plex-mono text-[13px] text-paper">
         {demoBanner}
       </p>

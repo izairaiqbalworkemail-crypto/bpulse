@@ -1,64 +1,82 @@
 import Link from "next/link";
-import { Mark } from "@/components/primitives/Mark";
-import { footerNav } from "@/content/home";
 import { brand } from "@/config/brand";
 import { addressLine, edition } from "@/config/site";
-import pkg from "../../package.json";
 
 const copyrightYear = edition.date.split(" ").pop() ?? "";
 
-const linkClass =
-  "site-link font-plex-sans text-[15px]";
+const primary = [
+  { label: "Work", href: "/work" },
+  { label: "People", href: "/team" },
+  { label: "Capabilities", href: "/missions" },
+  { label: "Products", href: "/products" },
+  { label: "Start a project", href: "/start" },
+] as const;
 
-const columns = [
-  { id: "work", label: "Work", links: footerNav.work },
-  { id: "start", label: "Start", links: footerNav.start },
-  { id: "company", label: "Company", links: footerNav.company },
-  { id: "legal", label: "Legal", links: footerNav.legal },
+const secondary = [
+  { label: "Pricing", href: "/pricing" },
+  { label: "How it works", href: "/how-it-works" },
+  { label: "About", href: "/about" },
+  { label: "The standard", href: "/standard" },
+  { label: "Careers", href: "/careers" },
+  { label: "Contact", href: "/contact" },
+  { label: "Security", href: "/security" },
+  { label: "Legal", href: "/legal" },
+  { label: "Privacy", href: "/legal/privacy-policy" },
+  { label: "Terms", href: "/legal/terms" },
 ] as const;
 
 /**
- * Four columns. The listed destinations. Address and colophon.
- * The last-twenty sentence lives on the first screen, not here.
+ * The footer. It ends the page instead of indexing the site: the name, five
+ * places to go, one address to write to. Everything else is in the menu.
  */
 export function Footer() {
   return (
-    <footer className="letter-colophon w-full bg-ink text-paper">
-      <div className="stage-container pt-14 pb-10 md:pt-16 md:pb-12">
-        <div className="flex items-center gap-4">
-          <Mark size={40} />
-          <span className="font-plex-sans text-[20px] font-medium text-paper">
-            bpulse
-          </span>
+    <footer className="bp-footer">
+      <div className="bp-shell">
+        <div className="bp-footer-top">
+          <div className="bp-footer-brand">
+            <p className="bp-footer-word">
+              <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                <path
+                  fill="currentColor"
+                  d="M27.9996 12.8743A12.4 12.4 0 1 1 21.1619 4.7255L18.8099 9.8627A6.75 6.75 0 1 0 22.532 14.2985Z"
+                />
+                <path
+                  fill="var(--bp-coral)"
+                  d="M21.8214 5.0514A12.4 12.4 0 0 1 27.7931 12.1682L22.4196 13.9141A6.75 6.75 0 0 0 19.1689 10.0401Z"
+                />
+              </svg>
+              {brand.name}
+            </p>
+            <p>An independent engineering studio building AI, web and mobile products.</p>
+          </div>
+          <nav aria-label="Footer" className="bp-footer-primary">
+            {primary.map((item) => (
+              <Link key={item.href} href={item.href}>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="bp-footer-contact">
+            <a href={`mailto:${brand.contact.email}`} className="bp-footer-mail">
+              {brand.contact.email}
+            </a>
+            <p>{addressLine}</p>
+          </div>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-          {columns.map((column) => (
-            <nav key={column.id} aria-label={column.label}>
-              <p className="font-plex-mono text-[12px] uppercase tracking-[0.06em] text-label">
-                {column.label}
-              </p>
-              <ul className="mt-4 flex flex-col gap-3">
-                {column.links.map((item) => (
-                  <li key={item.href}>
-                    <Link href={item.href} className={linkClass}>
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ))}
+        <div className="bp-footer-base">
+          <p>
+            © {copyrightYear} {brand.legalName}
+          </p>
+          <nav aria-label="More" className="bp-footer-secondary">
+            {secondary.map((item) => (
+              <Link key={item.href} href={item.href}>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
         </div>
-
-        <p className="mt-12 font-plex-sans text-[15px] text-read">
-          {addressLine}
-        </p>
-
-        <p className="mt-6 font-plex-mono text-[12px] text-label">
-          Source Serif 4 and IBM Plex · Lahore · this edition {edition.date} ·
-          build {pkg.version} · © {copyrightYear} {brand.legalName}
-        </p>
       </div>
     </footer>
   );

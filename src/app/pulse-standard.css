@@ -1,0 +1,1056 @@
+/* ══════════════════════════════════════════════════════════════════
+   /standard — the admission path as one figure
+   Five arches standing on a line, then a ring the line keeps running
+   round. Prefix: bpg-
+   ══════════════════════════════════════════════════════════════════ */
+
+.bpg {
+  --bpg-rule: #cfd5e6;
+  overflow-x: clip;
+}
+
+/* ── Opening ───────────────────────────────────────────────────── */
+
+.bpg-top {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: clamp(32px, 5vw, 80px);
+  row-gap: clamp(20px, 2.2vw, 30px);
+  align-items: start;
+  padding-block: clamp(24px, 3vw, 40px) clamp(32px, 3.4vw, 48px);
+}
+
+.bpg-top-main {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 12px;
+}
+
+.bpg-title {
+  font-size: clamp(2.5rem, 4.45vw, 4rem);
+}
+
+.bpg-top-lede {
+  max-width: 40ch;
+  font-size: clamp(1.0625rem, 1.25vw, 1.1875rem);
+  line-height: 1.5;
+  color: var(--bp-soft);
+}
+
+/* What it adds up to: three lines of type, no boxes */
+.bpg-sum {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(24px, 3vw, 48px);
+  margin: 0;
+}
+
+.bpg-sum > div {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding-left: clamp(18px, 2vw, 28px);
+  border-left: 1px solid var(--bp-line);
+}
+
+.bpg-sum dt {
+  font-size: clamp(1.25rem, 1.7vw, 1.5rem);
+  font-weight: 620;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--bp-ink);
+}
+
+.bpg-sum dd {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--bp-soft);
+}
+
+/* ── The figure ────────────────────────────────────────────────── */
+
+.bpg-path {
+  padding-bottom: clamp(36px, 4vw, 56px);
+}
+
+.bpg-fig {
+  --bpg-g: clamp(10px, 1.4vw, 22px);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.25fr);
+  grid-template-rows: auto auto auto;
+  column-gap: var(--bpg-g);
+}
+
+.bpg-steps,
+.bpg-step {
+  display: contents;
+}
+
+/* The ground line, and the candidate on it */
+.bpg-track {
+  --bpg-w: calc((100% - 5 * var(--bpg-g)) / 6.25);
+  --bpg-end: calc(5 * (var(--bpg-w) + var(--bpg-g)) + var(--bpg-w) * 0.625);
+  --bpg-x: calc(var(--bpg-i) * (var(--bpg-w) + var(--bpg-g)) + var(--bpg-w) / 2);
+  position: relative;
+  z-index: 2;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: 0;
+  pointer-events: none;
+}
+
+.bpg-track::before,
+.bpg-track-done {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -1px;
+  height: 2px;
+  border-radius: 2px;
+}
+
+.bpg-track::before {
+  width: var(--bpg-end);
+  background: var(--bpg-rule);
+}
+
+.bpg-track-done {
+  width: var(--bpg-x);
+  background: var(--bp-graphite);
+  transition: width 0.7s var(--bp-ease);
+}
+
+.bpg-marker {
+  position: absolute;
+  top: 0;
+  left: var(--bpg-x);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bp-coral);
+  box-shadow: 0 0 0 5px var(--bp-cloud);
+  transform: translate(-50%, -50%);
+  transition:
+    left 0.7s var(--bp-ease),
+    transform 0.3s var(--bp-ease);
+}
+
+/* On the review the candidate leaves the line and joins the ring */
+.bpg-fig[data-active="review"] .bpg-track {
+  --bpg-x: var(--bpg-end);
+}
+
+.bpg-fig[data-active="review"] .bpg-marker {
+  transform: translate(-50%, -50%) scale(0);
+  transition:
+    left 0.7s var(--bp-ease),
+    transform 0.25s var(--bp-ease) 0.5s;
+}
+
+/* A step: the drawing over the line, its name under it */
+.bpg-tab {
+  --g: var(--bp-mist);
+  --p: var(--bp-blue);
+  --s: #fff;
+  --k: var(--bp-graphite);
+  --hot: var(--bp-coral);
+  grid-column: var(--bpg-c);
+  grid-row: 1 / span 2;
+  display: grid;
+  grid-template-rows: subgrid;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bpg-tab:hover {
+  --g: #d3dbff;
+}
+
+.bpg-tab[aria-pressed="true"] {
+  --g: var(--bp-blue);
+  --p: #fff;
+  --s: #8c97fb;
+}
+
+.bpg-page .bpg-tab:focus-visible,
+.bpg .bpg-tab:focus-visible {
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+
+.bpg-tab-art {
+  display: block;
+  align-self: end;
+  transition: transform 0.5s var(--bp-ease);
+  transform-origin: 50% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bpg-tab-art {
+    animation: bpg-up 0.9s var(--bp-ease) calc(var(--bpg-c) * 70ms) both;
+  }
+}
+
+@keyframes bpg-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+.bpg-tab:active .bpg-tab-art {
+  transform: scale(0.985);
+}
+
+.bpg-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.bpg-tab-text {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  padding: 24px 6px 0 2px;
+}
+
+.bpg-tab-kicker {
+  font-size: 0.875rem;
+  font-weight: 550;
+  line-height: 1.3;
+  color: var(--bp-mute);
+  transition: color 0.3s var(--bp-ease);
+}
+
+.bpg-tab-title {
+  font-size: clamp(1rem, 1.25vw, 1.125rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--bp-ink);
+  text-wrap: balance;
+  transition: color 0.3s var(--bp-ease);
+}
+
+.bpg-tab:hover .bpg-tab-title,
+.bpg-tab[aria-pressed="true"] .bpg-tab-title {
+  color: var(--bp-blue);
+}
+
+.bpg-tab[aria-pressed="true"] .bpg-tab-kicker {
+  color: var(--bp-ink);
+}
+
+.bpg-tab-mark {
+  display: none;
+}
+
+/* The drawings */
+.bpg-art * {
+  transition:
+    fill 0.4s var(--bp-ease),
+    stroke 0.4s var(--bp-ease),
+    transform 0.6s var(--bp-ease);
+}
+
+.bpg-a-ground {
+  fill: var(--g);
+}
+
+.bpg-a-p {
+  fill: var(--p);
+}
+
+.bpg-a-s {
+  fill: var(--s);
+}
+
+.bpg-a-k {
+  fill: var(--k);
+}
+
+.bpg-a-hot {
+  fill: var(--hot);
+}
+
+.bpg-a-line {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bpg-a-line-k {
+  stroke: var(--k);
+}
+
+.bpg-a-line-s {
+  stroke: var(--s);
+}
+
+.bpg-a-line-hot {
+  stroke: var(--hot);
+}
+
+.bpg-a-span {
+  fill: none;
+  stroke: var(--p);
+  stroke-width: 14;
+  stroke-dasharray: 30 5;
+}
+
+/* Each drawing has one moving part, and it moves when its gate is reached */
+.bpg-tab:hover [data-move="split"] { transform: translate(3px, 2px); }
+.bpg-tab[aria-pressed="true"] [data-move="split"] { transform: translate(7px, 5px); }
+.bpg-tab[aria-pressed="true"] [data-move="sheet"] { transform: translate(-3px, -5px); }
+.bpg-tab:hover [data-move="right"] { transform: translateX(3px); }
+.bpg-tab:hover [data-move="left"] { transform: translateX(-3px); }
+.bpg-tab[aria-pressed="true"] [data-move="right"] { transform: translateX(6px); }
+.bpg-tab[aria-pressed="true"] [data-move="left"] { transform: translateX(-6px); }
+.bpg-tab:hover [data-move="slice"] { transform: translate(4px, -4px); }
+.bpg-tab[aria-pressed="true"] [data-move="slice"] { transform: translate(9px, -9px); }
+.bpg-tab:hover [data-move="near"] { transform: translate(-4px, -2px); }
+.bpg-tab[aria-pressed="true"] [data-move="near"] { transform: translate(-9px, -5px); }
+
+/* The ring */
+.bpg-l-ring {
+  fill: none;
+  stroke: var(--bpg-rule);
+  stroke-width: 2;
+}
+
+.bpg-l-quarters circle {
+  fill: var(--bp-cloud);
+  stroke: var(--bpg-rule);
+  stroke-width: 2;
+}
+
+.bpg-l-orbit {
+  transform-origin: 96px 96px;
+  animation: bpg-orbit 36s linear infinite;
+}
+
+.bpg-art .bpg-l-orbit {
+  transition: none;
+}
+
+.bpg-l-orbit circle {
+  fill: var(--bp-graphite);
+  stroke: var(--bp-cloud);
+  stroke-width: 4;
+}
+
+.bpg-tab[aria-pressed="true"] .bpg-l-ring,
+.bpg-tab[aria-pressed="true"] .bpg-l-quarters circle {
+  stroke: var(--bp-graphite);
+}
+
+.bpg-tab[aria-pressed="true"] .bpg-l-orbit {
+  animation-duration: 14s;
+}
+
+.bpg-tab[aria-pressed="true"] .bpg-l-orbit circle {
+  fill: var(--bp-coral);
+}
+
+@keyframes bpg-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The detail: all six share one place, and one shows */
+.bpg-panel {
+  position: relative;
+  grid-column: 1 / -1;
+  grid-row: 3;
+  margin-top: clamp(28px, 2.6vw, 36px);
+  padding-top: clamp(28px, 2.8vw, 40px);
+  border-top: 1px solid var(--bp-line);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition:
+    opacity 0.3s var(--bp-ease),
+    transform 0.45s var(--bp-ease),
+    visibility 0s linear 0.3s;
+}
+
+.bpg-step.is-on .bpg-panel {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.45s var(--bp-ease) 0.12s,
+    transform 0.55s var(--bp-ease) 0.12s,
+    visibility 0s;
+}
+
+.bpg-step-review .bpg-panel::before {
+  left: calc(5 * (var(--bpg-w) + var(--bpg-g)) + var(--bpg-w) * 0.625 - 7px);
+}
+
+/* A notch in the rule, under the step it belongs to */
+.bpg-panel::before {
+  --bpg-w: calc((100% - 5 * var(--bpg-g)) / 6.25);
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: calc((var(--bpg-c) - 1) * (var(--bpg-w) + var(--bpg-g)) + var(--bpg-w) / 2 - 7px);
+  width: 13px;
+  height: 13px;
+  border-top: 1px solid var(--bp-line);
+  border-left: 1px solid var(--bp-line);
+  background: var(--bp-cloud);
+  transform: rotate(45deg);
+}
+
+.bpg-panel-in {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-areas:
+    "lead facts"
+    "foot facts";
+  grid-template-rows: auto 1fr;
+  column-gap: clamp(32px, 5vw, 80px);
+  row-gap: 24px;
+}
+
+.bpg-panel-lead {
+  grid-area: lead;
+  display: grid;
+  gap: 10px;
+}
+
+.bpg-panel-title {
+  font-size: clamp(1.625rem, 2.6vw, 2.375rem);
+  font-weight: 620;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.bpg-panel-say {
+  max-width: 44ch;
+  margin-top: 4px;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--bp-soft);
+}
+
+.bpg-facts {
+  grid-area: facts;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(24px, 3vw, 48px);
+  align-content: start;
+  margin: 0;
+}
+
+.bpg-facts-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.bpg-facts > div {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding-left: clamp(18px, 2vw, 28px);
+  border-left: 1px solid var(--bp-line);
+}
+
+.bpg-facts dt {
+  font-size: 0.875rem;
+  font-weight: 550;
+  line-height: 1.3;
+  color: var(--bp-mute);
+}
+
+.bpg-facts dd {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--bp-soft);
+}
+
+.bpg-facts .is-strong dt {
+  color: var(--bp-blue);
+}
+
+.bpg-facts .is-strong dd {
+  font-size: clamp(1.25rem, 1.75vw, 1.5rem);
+  font-weight: 580;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  color: var(--bp-ink);
+  text-wrap: pretty;
+}
+
+.bpg-facts-1 dd {
+  max-width: 52ch;
+}
+
+.bpg-panel-foot {
+  grid-area: foot;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: end;
+  gap: 4px 32px;
+}
+
+.bpg-next {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--bp-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.bpg-next-way {
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--bp-mute);
+}
+
+.bpg-next-arrow {
+  color: var(--bp-blue);
+  transition: transform 0.3s var(--bp-ease);
+}
+
+.bpg-next:hover {
+  color: var(--bp-blue);
+}
+
+.bpg-next:hover .bpg-next-arrow {
+  transform: translateX(4px);
+}
+
+.bpg-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -6px;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--bp-blue);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--bp-blue) 35%, transparent);
+  text-underline-offset: 4px;
+}
+
+.bpg-more:hover {
+  color: var(--bp-blue-deep);
+  text-decoration-color: currentColor;
+}
+
+/* ── The twelve ────────────────────────────────────────────────── */
+
+.bpg-twelve {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: clamp(32px, 5vw, 80px);
+  row-gap: 28px;
+  align-items: center;
+  padding-bottom: clamp(64px, 8vw, 112px);
+}
+
+.bpg-twelve::before {
+  content: "";
+  grid-column: 1 / -1;
+  height: 1px;
+  margin-bottom: clamp(12px, 2.4vw, 40px);
+  background: var(--bp-line);
+}
+
+.bpg-twelve-say {
+  display: grid;
+  gap: 12px;
+}
+
+.bpg-h2 {
+  font-size: clamp(1.625rem, 2.6vw, 2.375rem);
+  font-weight: 620;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.bpg-twelve-say p {
+  font-size: 1.0625rem;
+  color: var(--bp-soft);
+}
+
+.bpg-twelve-row {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+
+.bpg-people {
+  display: flex;
+  flex-wrap: wrap;
+  padding-left: 12px;
+}
+
+.bpg-people li {
+  margin-left: -12px;
+  transition: transform 0.35s var(--bp-ease);
+}
+
+.bpg-people a {
+  display: block;
+  border-radius: 50%;
+}
+
+.bpg-people .bp-portrait {
+  width: clamp(48px, 4.3vw, 62px);
+  height: clamp(48px, 4.3vw, 62px);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--bp-cloud);
+}
+
+.bpg-people li:hover,
+.bpg-people li:focus-within {
+  position: relative;
+  z-index: 1;
+  transform: translateY(-6px);
+}
+
+.bpg .bpg-people a:focus-visible {
+  border-radius: 50%;
+}
+
+/* ── The Gate 0 rubric ─────────────────────────────────────────── */
+
+.bpg-rubric {
+  padding-block: clamp(56px, 7vw, 104px);
+}
+
+.bpg-rubric-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: clamp(32px, 5vw, 80px);
+  row-gap: 32px;
+  align-items: start;
+}
+
+.bpg-rubric-head {
+  display: grid;
+  gap: 12px;
+}
+
+.bpg-rubric-note {
+  margin-top: 12px;
+  max-width: 44ch;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--bp-mute);
+}
+
+.bpg-scores {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.bpg-scores thead th {
+  padding-bottom: 12px;
+  font-size: 0.875rem;
+  font-weight: 550;
+  color: var(--bp-mute);
+}
+
+.bpg-scores tbody tr {
+  border-top: 1px solid var(--bp-line);
+}
+
+.bpg-scores tbody th,
+.bpg-scores tbody td {
+  padding-block: 18px;
+  vertical-align: baseline;
+}
+
+.bpg-scores tbody th {
+  width: 34%;
+  padding-right: 20px;
+  font-size: clamp(1.125rem, 1.5vw, 1.3125rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--bp-ink);
+}
+
+.bpg-scores tbody td {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--bp-soft);
+}
+
+/* ── Three commitments ─────────────────────────────────────────── */
+
+.bpg-promises {
+  padding-block: clamp(56px, 7vw, 104px);
+}
+
+.bpg-promise-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(24px, 3.4vw, 56px);
+}
+
+.bpg-promise {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  align-content: start;
+  gap: 12px;
+  padding-top: 22px;
+  border-top: 2px solid var(--bp-graphite);
+}
+
+.bpg-promise h3 {
+  margin-bottom: 6px;
+  font-size: clamp(1.3125rem, 1.9vw, 1.625rem);
+  font-weight: 620;
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+}
+
+.bpg-promise p {
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--bp-soft);
+}
+
+.bpg-promise .bp-link,
+.bpg-promise .bpg-jump {
+  justify-self: start;
+  min-height: 44px;
+}
+
+/* ── Close ─────────────────────────────────────────────────────── */
+
+.bpg-close-wrap {
+  background: var(--bp-cloud);
+}
+
+.bpg-close {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 28px 48px;
+  padding-block: clamp(56px, 7vw, 104px);
+}
+
+.bpg-close-say {
+  max-width: 18ch;
+}
+
+.bpg-close-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+}
+
+/* ── The path, standing up ─────────────────────────────────────── */
+
+@media (max-width: 1080px) {
+  .bpg-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .bpg-fig {
+    display: block;
+  }
+
+  .bpg-track {
+    display: none;
+  }
+
+  .bpg-steps {
+    position: relative;
+    display: block;
+  }
+
+  /* the line the arches stand along */
+  .bpg-steps::before {
+    content: "";
+    position: absolute;
+    top: 48px;
+    bottom: 44px;
+    left: 35px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--bpg-rule);
+  }
+
+  .bpg-step {
+    position: relative;
+    display: block;
+  }
+
+  .bpg-tab {
+    position: relative;
+    grid-template-columns: 72px minmax(0, 1fr) 24px;
+    grid-template-rows: auto;
+    align-items: center;
+    column-gap: 18px;
+    width: 100%;
+    padding-block: 10px;
+  }
+
+  .bpg-tab-art {
+    position: relative;
+    align-self: center;
+  }
+
+  .bpg-step-review .bpg-tab-art {
+    padding-block: 6px;
+  }
+
+  /* the candidate, at the foot of the gate they are in */
+  .bpg-step-gate .bpg-tab-art::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -7px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--bp-coral);
+    box-shadow: 0 0 0 4px var(--bp-cloud);
+    transform: translateX(-50%) scale(0);
+    transition: transform 0.35s var(--bp-ease);
+  }
+
+  .bpg-step-gate.is-on .bpg-tab-art::after {
+    transform: translateX(-50%) scale(1);
+  }
+
+  .bpg-tab-text {
+    padding: 0;
+  }
+
+  .bpg-tab-title {
+    font-size: 1.125rem;
+  }
+
+  .bpg-tab-mark {
+    display: block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    justify-self: end;
+    border-right: 2px solid var(--bp-mute);
+    border-bottom: 2px solid var(--bp-mute);
+    transform: translateY(-3px) rotate(45deg);
+    transition:
+      transform 0.35s var(--bp-ease),
+      border-color 0.3s var(--bp-ease);
+  }
+
+  .bpg-tab[aria-pressed="true"] .bpg-tab-mark {
+    border-color: var(--bp-blue);
+    transform: translateY(2px) rotate(-135deg);
+  }
+
+  .bpg-panel,
+  .bpg-step.is-on .bpg-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    transform: none;
+    transition:
+      grid-template-rows 0.45s var(--bp-ease),
+      opacity 0.3s var(--bp-ease),
+      visibility 0s linear 0.45s;
+  }
+
+  .bpg-step.is-on .bpg-panel {
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows 0.45s var(--bp-ease),
+      opacity 0.4s var(--bp-ease) 0.1s,
+      visibility 0s;
+  }
+
+  .bpg-panel::before {
+    display: none;
+  }
+
+  .bpg-panel-clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .bpg-panel-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: none;
+    grid-template-rows: none;
+    row-gap: 18px;
+    padding: 8px 0 28px 90px;
+  }
+
+  .bpg-panel-lead,
+  .bpg-facts,
+  .bpg-panel-foot {
+    grid-area: auto;
+  }
+
+  .bpg-panel-lead .bp-label,
+  .bpg-panel-title {
+    display: none;
+  }
+
+  .bpg-panel-say {
+    margin-top: 0;
+    font-size: 1rem;
+  }
+
+  .bpg-facts {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 18px;
+  }
+
+  .bpg-facts > div {
+    gap: 4px;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .bpg-facts dd {
+    font-size: 1rem;
+  }
+
+  .bpg-facts .is-strong dd {
+    font-size: 1.1875rem;
+  }
+
+  .bpg-next-title {
+    display: none;
+  }
+
+  .bpg-people {
+    max-width: 348px;
+    row-gap: 6px;
+  }
+
+  .bpg-people .bp-portrait {
+    width: 66px;
+    height: 66px;
+  }
+
+  .bpg-twelve,
+  .bpg-rubric-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bpg-promise-list {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 40px;
+  }
+
+  .bpg-scores thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .bpg-scores tbody tr {
+    display: grid;
+    gap: 4px;
+    padding-block: 16px;
+  }
+
+  .bpg-scores tbody th,
+  .bpg-scores tbody td {
+    width: auto;
+    padding: 0;
+  }
+
+  .bpg-close-say {
+    max-width: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .bpg-sum {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bpg-sum > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding: 13px 0;
+    border-left: 0;
+    border-top: 1px solid var(--bp-line);
+  }
+
+  .bpg-sum > div:last-child {
+    padding-bottom: 0;
+  }
+}
+
+/* ── Paper, and readers who asked for stillness ────────────────── */
+
+@media print {
+  .bpg-fig .bpg-panel {
+    grid-row: calc(3 + var(--bpg-c));
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .bpg-track,
+  .bpg-next,
+  .bpg-tab-mark {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bpg-fig *,
+  .bpg-fig *::before,
+  .bpg-fig *::after,
+  .bpg-people li {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+
+  .bpg-l-orbit {
+    animation: none;
+  }
+}
+
+.bpg-a-line-heavy {
+  stroke-width: 7;
+}

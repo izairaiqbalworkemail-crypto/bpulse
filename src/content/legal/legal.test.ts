@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { collectReviewNotes, legalDocuments } from "@/content/documents";
+import {
+  collectReviewNotes,
+  LEGAL_PUBLISH_STATUS,
+  legalDocuments,
+} from "@/content/documents";
+import { LEGAL_STATUS_META } from "@/content/documents/types";
 import { transferPage } from "@/content/legal/data";
 import { vendorNames } from "@/content/legal/vendors";
 import { renderPlainText } from "@/lib/legal/plain";
@@ -12,9 +17,11 @@ const pdfSource = readFileSync(
 );
 
 describe("legal register", () => {
-  it("keeps every document current, never Active or Signed", () => {
+  it("never overclaims a legal status the register has not earned", () => {
+    // The register ships as `draft` until counsel review lands. Asserting
+    // `current` here asserted a legal fact the company cannot yet make.
     for (const doc of legalDocuments) {
-      expect(doc.status).toBe("current");
+      expect(doc.status).toBe(LEGAL_PUBLISH_STATUS);
       expect(doc.status).not.toBe("active");
       expect(doc.status).not.toBe("signed");
     }
@@ -38,7 +45,7 @@ describe("legal register", () => {
   it("names the four live vendors and no others", () => {
     expect(vendorNames).toEqual(["Vercel", "Neon", "Upstash", "Resend"]);
     const sub = legalDocuments.find((doc) => doc.slug === "sub-processors");
-    expect(sub?.status).toBe("current");
+    expect(sub?.status).toBe(LEGAL_PUBLISH_STATUS);
     const text = sub?.sections.map((section) => section.clauses.map((c) => c.text).join(" ")).join(" ");
     for (const name of vendorNames) {
       expect(text).toContain(name);
@@ -59,18 +66,20 @@ describe("legal register", () => {
     expect(joined).toMatch(/UK International Data Transfer Addendum/);
   });
 
-  it("does not put gold, draft marks, or plain-language boxes in the PDF renderer", () => {
+  it("gates the draft watermark on the document status, and keeps gold and plain-language out of the PDF", () => {
     expect(pdfSource).not.toMatch(/#f2c230/i);
     expect(pdfSource).not.toMatch(/SIGNAL/);
     expect(pdfSource).not.toMatch(/plainTerms/);
-    expect(pdfSource).not.toMatch(/DRAFT/);
+    // The watermark is real, but it may only render behind the draft check: a
+    // document that is not a draft must never carry a draft mark.
+    expect(pdfSource).toMatch(/isDraft\s*\?[\s\S]{0,160}DRAFT/);
   });
 
   it("omits plain-language summaries from plain text", () => {
     const nda = legalDocuments.find((doc) => doc.slug === "mutual-nda");
     expect(nda).toBeTruthy();
     const text = renderPlainText(nda!);
-    expect(text).toMatch(/Status: In force/);
+    expect(text).toMatch(`Status: ${LEGAL_STATUS_META[nda!.status].label}`);
     expect(text).not.toMatch(/DRAFT/);
     expect(text).not.toMatch(/In plain terms:/);
   });

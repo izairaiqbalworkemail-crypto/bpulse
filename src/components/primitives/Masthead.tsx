@@ -2,238 +2,320 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { lots } from "@/content/lots";
 import { specialists } from "@/content/specialists";
-import { cta, siteNav } from "@/config/site";
-import { scrollToHero, scrollToSection } from "@/lib/scroll-section";
+import { brand } from "@/config/brand";
+import { scrollToHero } from "@/lib/scroll-section";
 
-const details: Record<(typeof siteNav)[number]["href"], string> = {
-  "/work": `${lots.length} finished engagements`,
-  "/team": `${specialists.length} named engineers`,
-  "/pricing": "Every published price",
-  "/how-it-works": "How a piece of work runs",
-  "/match": "A name for what is stuck",
-};
+const ease = [0.2, 0.7, 0.1, 1] as const;
 
-const nav = siteNav.map((item) => ({
-  ...item,
-  detail: details[item.href],
-}));
+/** The four destinations the bar carries. Everything else lives in the menu. */
+const primary = [
+  { label: "Work", href: "/work", count: String(lots.length) },
+  { label: "People", href: "/team", count: String(specialists.length) },
+  { label: "Capabilities", href: "/missions", count: "" },
+  { label: "Products", href: "/products", count: "" },
+] as const;
+
+/** Every other public route, grouped the way a buyer looks for it. */
+const menuGroups = [
+  {
+    label: "Engage",
+    links: [
+      { label: "Start a project", href: "/start" },
+      { label: "Pricing", href: "/pricing" },
+      { label: "How it works", href: "/how-it-works" },
+      { label: "The Read", href: "/read" },
+      { label: "The Check", href: "/check" },
+      { label: "Second Chair", href: "/second-chair" },
+    ],
+  },
+  {
+    label: "Studio",
+    links: [
+      { label: "About", href: "/about" },
+      { label: "The standard", href: "/standard" },
+      { label: "Proof lab", href: "/lab" },
+      { label: "Match", href: "/match" },
+      { label: "Careers", href: "/careers" },
+      { label: "Contact", href: "/contact" },
+    ],
+  },
+  {
+    label: "Legal",
+    links: [
+      { label: "Legal", href: "/legal" },
+      { label: "Where data goes", href: "/legal/data" },
+      { label: "Terms", href: "/legal/terms" },
+      { label: "Privacy", href: "/legal/privacy-policy" },
+      { label: "Security", href: "/security" },
+      { label: "Notices", href: "/notices" },
+    ],
+  },
+] as const;
 
 const FOCUS_TRAP_SELECTOR = "a[href], button:not([disabled])";
 
+/** The keystone. Inline, so it stays crisp at every size and takes currentColor. */
+function Mark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} aria-hidden="true" focusable="false">
+      <path
+        fill="currentColor"
+        d="M27.9996 12.8743A12.4 12.4 0 1 1 21.1619 4.7255L18.8099 9.8627A6.75 6.75 0 1 0 22.532 14.2985Z"
+      />
+      <path
+        fill="var(--bp-coral)"
+        d="M21.8214 5.0514A12.4 12.4 0 0 1 27.7931 12.1682L22.4196 13.9141A6.75 6.75 0 0 0 19.1689 10.0401Z"
+      />
+    </svg>
+  );
+}
+
+/**
+ * The studio's clock. Clients abroad ask one question before any other:
+ * when are you awake. This answers it, in the bar, from the visitor's own
+ * device. It renders nothing until the browser has told us the time.
+ */
+function LahoreTime() {
+  const [time, setTime] = useState<string | null>(null);
+  useEffect(() => {
+    const format = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Karachi",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+    const tick = () => setTime(format.format(new Date()));
+    tick();
+    const timer = window.setInterval(tick, 20_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return (
+    <p className="bp-nav-time" aria-label={time ? `Lahore time ${time}` : undefined}>
+      <span>Lahore</span>
+      <span className="bp-nav-time-value">{time ?? "--:--"}</span>
+    </p>
+  );
+}
+
 export function Masthead() {
   const pathname = usePathname();
-  const router = useRouter();
-  const [menuOpenAt, setMenuOpenAt] = useState<string | null>(null);
-  const [sessionEmail, setSessionEmail] = useState<string | null>(null);
+  const reduce = useReducedMotion();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const overlayRef = useRef<HTMLDivElement>(null);
+  const lastY = useRef(0);
 
-  const navItems = sessionEmail
-    ? [
-        ...nav,
-        {
-          label: "Admin",
-          href: "/admin",
-          detail: "Operations and follow-up",
-        },
-      ]
-    : nav;
+  const close = () => setMenuOpen(false);
+  const open = () => setMenuOpen(true);
 
-  const open = menuOpenAt === pathname;
-  const closeMenu = () => setMenuOpenAt(null);
-  const openMenu = () => setMenuOpenAt(pathname);
-  const askHref = pathname === "/read" ? "#intake" : cta.href;
-
+  // The bar steps aside while you read down, and returns the moment you turn back.
   useEffect(() => {
-    let active = true;
-    void fetch("/api/studio/auth/session", { cache: "no-store" })
-      .then((response) => response.json() as Promise<{ authenticated?: boolean; email?: string }>)
-      .then((data) => {
-        if (!active) return;
-        if (data.authenticated && data.email) {
-          setSessionEmail(data.email);
-          return;
-        }
-        setSessionEmail(null);
-      })
-      .catch(() => {
-        if (!active) return;
-        setSessionEmail(null);
-      });
-
-    return () => {
-      active = false;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 12);
+      if (y < 120) setHidden(false);
+      else if (y > lastY.current + 6) setHidden(true);
+      else if (y < lastY.current - 6) setHidden(false);
+      lastY.current = y;
     };
-  }, [pathname]);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // A new page always starts with the menu shut.
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
+    setMenuOpen(false);
+  }
 
   useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpenAt(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
+    if (!menuOpen) return;
     const overlay = overlayRef.current;
     if (!overlay) return;
-    const previousOverflow = document.body.style.overflow;
+    const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const focusables = overlay.querySelectorAll<HTMLElement>(FOCUS_TRAP_SELECTOR);
-    const first = focusables[0] ?? overlay;
-    first.focus();
+    (focusables[0] ?? overlay).focus();
 
     const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        return;
+      }
       if (event.key !== "Tab" || focusables.length === 0) return;
-      const firstFocusable = focusables[0];
-      const lastFocusable = focusables[focusables.length - 1];
-      if (event.shiftKey && document.activeElement === firstFocusable) {
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
-        lastFocusable.focus();
-      } else if (!event.shiftKey && document.activeElement === lastFocusable) {
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
         event.preventDefault();
-        firstFocusable.focus();
+        first.focus();
       }
     };
 
     document.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      document.body.style.overflow = previous;
       document.removeEventListener("keydown", onKey);
     };
-  }, [open]);
-
-  async function logout() {
-    await fetch("/api/studio/auth/logout", { method: "POST" });
-    router.push("/");
-  }
+  }, [menuOpen]);
 
   function goHome(event: React.MouseEvent<HTMLAnchorElement>) {
     if (pathname !== "/") return;
     event.preventDefault();
-    closeMenu();
+    close();
     scrollToHero();
   }
 
-  function goAsk(event: React.MouseEvent<HTMLAnchorElement>) {
-    if (pathname !== "/read") return;
-    event.preventDefault();
-    closeMenu();
-    scrollToSection("intake");
-  }
+  const barClass = [
+    "bp-nav",
+    scrolled ? "is-scrolled" : "",
+    hidden && !menuOpen ? "is-hidden" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <>
-      <header className="letter-pill-wrap is-night">
-        <div className="letter-pill">
-          <Link
-            href="/"
-            onClick={goHome}
-            className="letter-pill-mark"
-          >
-            bpulse
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+
+      <header className={barClass}>
+        <div className="bp-nav-bar">
+          <Link href="/" onClick={goHome} className="bp-nav-mark" aria-label={`${brand.legalName}, home`}>
+            <Mark className="bp-nav-glyph" />
+            <span className="bp-nav-word">{brand.name}</span>
           </Link>
 
-          <nav aria-label="Primary" className="letter-pill-nav">
-            {navItems.map((item) => {
-              const on =
-                pathname === item.href || pathname.startsWith(`${item.href}/`);
+          <nav aria-label="Primary" className="bp-nav-links">
+            {primary.map((item) => {
+              const on = pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={on ? "is-on" : undefined}
+                  aria-current={on ? "page" : undefined}
+                  className={on ? "bp-nav-link is-on" : "bp-nav-link"}
                 >
                   {item.label}
+                  {item.count ? <sup>{item.count}</sup> : null}
                 </Link>
               );
             })}
           </nav>
 
-          {sessionEmail ? (
-            <div className="letter-pill-admin">
-              <Link href="/admin">Open admin</Link>
-              <button type="button" onClick={() => void logout()}>
-                Logout
-              </button>
-            </div>
-          ) : (
-            <Link href={askHref} onClick={goAsk} className="letter-pill-ask">
-              {cta.label}
+          <div className="bp-nav-end">
+            <LahoreTime />
+            <Link href="/start" className="bp-nav-cta">
+              Start a project
             </Link>
-          )}
-          <button
-            type="button"
-            onClick={openMenu}
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            className="letter-pill-menu"
-          >
-            Menu
-          </button>
+            <button
+              type="button"
+              onClick={open}
+              aria-expanded={menuOpen}
+              aria-controls="site-menu"
+              className="bp-nav-menu"
+            >
+              <span className="bp-nav-menu-word">Menu</span>
+              <span className="bp-nav-menu-icon" aria-hidden="true">
+                <span />
+                <span />
+              </span>
+            </button>
+          </div>
         </div>
       </header>
 
-      {open ? (
-        <div
-          id="mobile-menu"
-          ref={overlayRef}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Mobile menu"
-          className="letter-pill-overlay"
-        >
-          <div className="letter-pill-overlay-bar">
-            <Link href="/" onClick={goHome} className="letter-pill-mark">
-              bpulse
-            </Link>
-            <button type="button" onClick={closeMenu} className="letter-pill-menu">
-              Close
-            </button>
-          </div>
-
-          <nav aria-label="Mobile" className="letter-pill-overlay-nav">
-            {navItems.map((item) => (
-              <Link key={item.href} href={item.href} onClick={closeMenu}>
-                <span>{item.label}</span>
-                <span>{item.detail}</span>
+      <AnimatePresence>
+        {menuOpen ? (
+          <motion.div
+            id="site-menu"
+            ref={overlayRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site menu"
+            className="bp-menu"
+            initial={reduce ? false : { clipPath: "inset(0 0 100% 0)" }}
+            animate={{ clipPath: "inset(0 0 0% 0)" }}
+            exit={reduce ? undefined : { clipPath: "inset(0 0 100% 0)" }}
+            transition={{ duration: 0.6, ease }}
+          >
+            <div className="bp-menu-bar">
+              <Link href="/" onClick={goHome} className="bp-nav-mark" aria-label={`${brand.legalName}, home`}>
+                <Mark className="bp-nav-glyph" />
+                <span className="bp-nav-word">{brand.name}</span>
               </Link>
-            ))}
-          </nav>
+              <button type="button" onClick={close} className="bp-menu-close">
+                Close
+              </button>
+            </div>
 
-          <div className="letter-pill-overlay-ask">
-            {sessionEmail ? (
-              <div className="letter-pill-admin">
-                <Link
-                  href="/admin"
-                  onClick={closeMenu}
-                  className="btn btn-paper min-h-12 px-6"
-                >
-                  Open admin
-                </Link>
-                <button type="button" onClick={() => void logout()}>
-                  Logout
-                </button>
-              </div>
-            ) : (
-              <Link
-                href={askHref}
-                onClick={(event) => {
-                  goAsk(event);
-                  closeMenu();
-                }}
-                className="btn btn-gold letter-ask min-h-12 px-6 text-[15px]"
+            <div className="bp-menu-body">
+              <nav aria-label="Main" className="bp-menu-primary">
+                {primary.map((item, i) => (
+                  <motion.div
+                    key={item.href}
+                    className="bp-menu-big-wrap"
+                    initial={reduce ? false : { y: "105%" }}
+                    animate={{ y: 0 }}
+                    transition={{ duration: 0.7, ease, delay: reduce ? 0 : 0.12 + i * 0.05 }}
+                  >
+                    <Link href={item.href} onClick={close} className="bp-menu-big">
+                      {item.label}
+                      {item.count ? <sup>{item.count}</sup> : null}
+                    </Link>
+                  </motion.div>
+                ))}
+              </nav>
+
+              <motion.div
+                className="bp-menu-side"
+                initial={reduce ? false : { opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, ease, delay: reduce ? 0 : 0.3 }}
               >
-                {cta.label}
-              </Link>
-            )}
-          </div>
-        </div>
-      ) : null}
+                <div className="bp-menu-groups">
+                  {menuGroups.map((group) => (
+                    <nav key={group.label} aria-label={group.label} className="bp-menu-group">
+                      <p className="bp-menu-label">{group.label}</p>
+                      <ul>
+                        {group.links.map((link) => (
+                          <li key={link.href}>
+                            <Link href={link.href} onClick={close}>
+                              {link.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </nav>
+                  ))}
+                </div>
+
+                <div className="bp-menu-foot">
+                  <Link href="/start" onClick={close} className="bp-btn bp-btn-pulse">
+                    Start a project
+                    <span className="bp-btn-arrow" aria-hidden="true">
+                      →
+                    </span>
+                  </Link>
+                  <a href={`mailto:${brand.contact.email}`} className="bp-menu-mail">
+                    {brand.contact.email}
+                  </a>
+                </div>
+              </motion.div>
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </>
   );
 }

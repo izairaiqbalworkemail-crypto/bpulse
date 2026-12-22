@@ -16,7 +16,9 @@ export function buildMetadata(page: PageSEO): Metadata {
   const image = page.image ?? brand.ogImage;
 
   return {
-    title: `${page.title} · ${brand.name}`,
+    // The root layout's `title.template` appends ` · bpulse`. Appending it here
+    // too renders "About · bpulse · bpulse".
+    title: page.title,
     description: page.description,
     alternates: {
       canonical: url,

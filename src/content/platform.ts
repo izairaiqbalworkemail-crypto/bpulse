@@ -5,7 +5,7 @@
 export const pageFrame = {
   howItWorks:
     "This page is how we work together: the Read, the Session, the Check, scope lock, build, handover, and after launch. You engage a process. People execute it.",
-  work: "Work we finished. Every case shows who was on it, and what was stuck when we started.",
+  work: "Products we have built, extended and run. Every case shows what it is, our part in it, and who was on it.",
   workSlug:
     "One case. Who did the work, what was stuck, what shipped, and what we still cannot claim.",
   team: "These twelve people have cleared the standard. Pick a name, or start with the Read. A missing photograph is initials, not a hole.",
@@ -41,6 +41,15 @@ export const pageFrame = {
     "A studio in Lahore. Twelve engineers, through a published standard, put on products that are built and will not ship.",
   pricing:
     "How we work together. Free to $95,000. The same prices for everyone. No form to see them.",
+  missions:
+    "Six problems we have already seen. Each names its deliverables, its boundaries, the engineers who would take it, and the case it rests on.",
+  missionSlug:
+    "One mission: the problem, what lands in your repository, what we will not do, who takes it, and how you will know it worked.",
+  start:
+    "Three questions, no account. We name the mission closest to what is stuck and the reason, then hand you to a person. No diagnosis, no quote, nothing sent.",
+  products:
+    "Two internal systems: Relay, the acquisition system of record, and Clipdesk, the content side of the studio. What is released, what is in development, and what we will not claim.",
+  lab: "One working demonstration of how we read a build, using synthetic data. Clearly labelled sample. No simulated client activity.",
 } as const;
 
 export const guarantees = [
