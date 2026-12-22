@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { brand } from "@/config/brand";
+import { edition } from "@/config/site";
 import { lots } from "@/content/lots";
+import { missions } from "@/content/missions";
 import { specialists } from "@/content/specialists";
 import { legalDocuments } from "@/content/documents";
 
@@ -9,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const indexedRoutes = [
     "/",
+    "/missions",
     "/check",
     "/read",
     "/pricing",
@@ -16,8 +19,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/first-slice",
     "/how-it-works",
     "/standard",
-    "/edpulse",
     "/second-chair",
+    "/products",
+    "/lab",
     "/demo",
     "/work",
     "/team",
@@ -37,6 +41,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/legal/complaints",
     "/legal/sub-processors",
     ...lots.map((lot) => `/work/${lot.slug}`),
+    ...missions.map((mission) => `/missions/${mission.slug}`),
     ...specialists.map((person) => `/team/${person.id}`),
     ...specialists.map((person) => `/direct/${person.id}`),
     ...legalDocuments.flatMap((doc) => [
@@ -47,7 +52,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return indexedRoutes.map((path) => ({
     url: `${base}${path}`,
-    lastModified: new Date(),
+    // The edition's publication date. `new Date()` here would claim every page
+    // changed on every request.
+    lastModified: new Date(edition.iso),
     changeFrequency: "weekly" as const,
     priority: path.startsWith("/legal")
       ? 0.5

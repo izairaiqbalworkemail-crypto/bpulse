@@ -330,63 +330,6 @@ export const directScripts: Record<string, Script> = {
       required: true,
     },
   ]),
-  suhaib: script("direct-suhaib", "Suhaib", [
-    {
-      name: "product",
-      ask: "What are people using, if anything?",
-      kind: "textarea",
-      required: true,
-    },
-    {
-      name: "fieldUse",
-      ask: "Which feature do they actually reach for?",
-      kind: "textarea",
-      required: true,
-    },
-    {
-      name: "state",
-      ask: "Are you in the room with them, or reading tickets?",
-      kind: "chips",
-      required: true,
-      chips: [
-        { id: "room", label: "In the room" },
-        { id: "tickets", label: "Tickets" },
-      ],
-    },
-    {
-      name: "deadline",
-      ask: "What date actually matters?",
-      kind: "textarea",
-      required: true,
-    },
-  ]),
-  mazar: script("direct-mazar", "Mazar", [
-    {
-      name: "product",
-      ask: "What are you about to ship?",
-      kind: "textarea",
-      required: true,
-    },
-    {
-      name: "tested",
-      ask: "What was tested, and what was not?",
-      kind: "textarea",
-      required: true,
-    },
-    {
-      name: "state",
-      ask: "Has a release ever broken quietly?",
-      kind: "chips",
-      required: true,
-      chips: YES_NO,
-    },
-    {
-      name: "deadline",
-      ask: "What date actually matters?",
-      kind: "textarea",
-      required: true,
-    },
-  ]),
   moiz: script("direct-moiz", "Moiz", [
     {
       name: "product",
@@ -412,12 +355,13 @@ export const directScripts: Record<string, Script> = {
       required: true,
     },
   ]),
-  abdullah: script("direct-abdullah", "Abdullah", [
+  aleena: script("direct-aleena", "Aleena", [
     {
       name: "product",
       ask: "What should people see?",
       kind: "textarea",
       required: true,
+      placeholder: "The page, the flow, the screen.",
     },
     {
       name: "interface",

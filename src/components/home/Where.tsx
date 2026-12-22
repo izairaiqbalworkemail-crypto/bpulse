@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { Item, Stagger } from "@/components/landing/Reveal";
 import { pulseCopy, whereCopy } from "@/content/home";
 import { ladder } from "@/content/ladder";
 
@@ -7,8 +10,7 @@ function offerFor(href: string) {
 }
 
 /**
- * Destination desk. Recommended start is the object.
- * The other five situations stay a signpost. No cards on the map.
+ * Destination desk. The Read is the object. The other five stay a map.
  */
 export function Where() {
   const [recommended, ...rest] = whereCopy.rows;
@@ -27,20 +29,18 @@ export function Where() {
           <p className="letter-where-dek">{whereCopy.dek}</p>
 
           <article className="letter-where-start" aria-label={recommended.start}>
+            <p className="letter-where-start-mark">{whereCopy.recommended}</p>
             <p className="letter-where-start-if">{recommended.if}</p>
-            <p className="letter-where-start-name">
-              {recommended.start}
-              <span className="letter-doors-rec">
-                {" "}
-                · {whereCopy.recommended}
-              </span>
-            </p>
+            <p className="letter-where-start-name">{recommended.start}</p>
             {start ? (
-              <p className="letter-where-start-meta">
-                {start.price}
-                <span aria-hidden="true"> · </span>
-                {start.meter}
-              </p>
+              <>
+                <p className="letter-where-start-meta">
+                  {start.price}
+                  <span aria-hidden="true"> · </span>
+                  {start.meter}
+                </p>
+                <p className="letter-where-start-credit">{start.credit}</p>
+              </>
             ) : null}
             <Link
               href={recommended.href}
@@ -51,28 +51,35 @@ export function Where() {
           </article>
         </div>
 
-        <ul className="letter-doors" aria-label={whereCopy.kicker}>
-          {rest.map((row) => {
+        <nav aria-label={whereCopy.kicker}>
+        <Stagger className="letter-doors" gap={0.05}>
+          {rest.map((row, index) => {
             const offer = offerFor(row.href);
             return (
-              <li key={row.href}>
+              <Item key={row.href}>
                 <Link href={row.href}>
-                  <span className="letter-doors-if">{row.if}</span>
-                  <span className="letter-doors-end">
-                    <span className="letter-doors-start">{row.start}</span>
-                    {offer ? (
-                      <span className="letter-doors-meta">
-                        {offer.price}
-                        <span aria-hidden="true"> · </span>
-                        {offer.meter}
-                      </span>
-                    ) : null}
+                  <span className="letter-doors-index">
+                    {String(index + 2).padStart(2, "0")}
+                  </span>
+                  <span className="letter-doors-body">
+                    <span className="letter-doors-if">{row.if}</span>
+                    <span className="letter-doors-end">
+                      <span className="letter-doors-start">{row.start}</span>
+                      {offer ? (
+                        <span className="letter-doors-meta">
+                          {offer.price}
+                          <span aria-hidden="true"> · </span>
+                          {offer.meter}
+                        </span>
+                      ) : null}
+                    </span>
                   </span>
                 </Link>
-              </li>
+              </Item>
             );
           })}
-        </ul>
+        </Stagger>
+        </nav>
       </div>
     </section>
   );

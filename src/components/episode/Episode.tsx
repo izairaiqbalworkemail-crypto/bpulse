@@ -4,24 +4,24 @@ import { Reveal, Rise } from "@/components/landing/Reveal";
 export type EpisodeTone = "paper" | "milk" | "cocoa" | "signal";
 
 const surface: Record<EpisodeTone, string> = {
-  paper: "bg-paper text-ink",
-  milk: "bg-paper text-ink",
-  cocoa: "on-ink bg-ink text-read",
-  signal: "on-ink bg-ink text-read",
+  paper: "em-section bg-paper text-quill",
+  milk: "em-section bg-porcelain-2 text-quill",
+  cocoa: "em-section em-dark",
+  signal: "em-section em-dark",
 };
 
 const kickerTone: Record<EpisodeTone, string> = {
-  paper: "text-label",
-  milk: "text-label",
-  cocoa: "text-label",
-  signal: "text-label",
+  paper: "text-mute",
+  milk: "text-mute",
+  cocoa: "text-porcelain/60",
+  signal: "text-porcelain/60",
 };
 
 const headingTone: Record<EpisodeTone, string> = {
   paper: "text-headline",
   milk: "text-headline",
-  cocoa: "text-paper",
-  signal: "text-paper",
+  cocoa: "text-porcelain",
+  signal: "text-porcelain",
 };
 
 const dekTone: Record<EpisodeTone, string> = {
@@ -41,13 +41,13 @@ type EpisodeProps = {
 };
 
 const roomPad: Record<EpisodeSize, string> = {
-  short: "py-20 md:py-24",
-  default: "py-24 md:py-32",
-  tall: "py-28 md:py-36",
+  short: "py-16 md:py-24",
+  default: "py-20 md:py-32",
+  tall: "py-24 md:py-40",
 };
 
 /**
- * One room on the ribbon. Cream or ink. Yellow never fills the room.
+ * One room on the ribbon. Porcelain or navy. Lime never fills the room.
  */
 export function Episode({
   labelledBy,
@@ -59,9 +59,9 @@ export function Episode({
     <section
       id={labelledBy}
       aria-labelledby={labelledBy ? `${labelledBy}-heading` : undefined}
-      className={`ribbon relative scroll-mt-[5.75rem] md:scroll-mt-28 ${surface[tone]}`}
+      className={`ribbon relative scroll-mt-[5.75rem] md:scroll-mt-28 ${surface[tone]} ${roomPad[size]}`}
     >
-      <div className={`relative stage-container ${roomPad[size]}`}>{children}</div>
+      <div className="em-shell">{children}</div>
     </section>
   );
 }
@@ -86,11 +86,11 @@ export function EpisodeHead({
   children,
 }: Readonly<EpisodeHeadProps>) {
   return (
-    <div className="flex items-end justify-between gap-8">
-      <div className="min-w-0">
+    <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+      <div className="min-w-0 max-w-[46rem]">
         <Reveal>
           <p
-            className={`font-plex-mono text-[11px] uppercase tracking-[0.06em] ${kickerTone[tone]}`}
+            className={`font-plex-mono text-[11px] uppercase tracking-[0.16em] ${kickerTone[tone]}`}
           >
             {n} · {kicker}
           </p>
@@ -98,7 +98,7 @@ export function EpisodeHead({
         <Rise delay={0.06}>
           <h2
             id={`${id}-heading`}
-            className={`type-display mt-6 max-w-[16ch] font-newsreader text-[clamp(2rem,4vw,3.5rem)] ${headingTone[tone]}`}
+            className={`em-h2 mt-5 ${headingTone[tone]}`}
           >
             {heading}
           </h2>
@@ -106,20 +106,15 @@ export function EpisodeHead({
         {children ? (
           <Reveal delay={0.1}>
             <p
-              className={`mt-5 max-w-[42ch] font-plex-sans text-[17px] leading-[1.5] ${dekTone[tone]}`}
+              className={`mt-5 max-w-[52ch] text-[1.0625rem] leading-[1.6] ${dekTone[tone]}`}
             >
               {children}
             </p>
           </Reveal>
         ) : null}
-        {aside ? (
-          <Reveal delay={0.16} className="mt-6 sm:hidden">
-            {aside}
-          </Reveal>
-        ) : null}
       </div>
       {aside ? (
-        <Reveal delay={0.16} className="hidden shrink-0 pb-2 sm:block">
+        <Reveal delay={0.16} className="shrink-0 pb-1">
           {aside}
         </Reveal>
       ) : null}

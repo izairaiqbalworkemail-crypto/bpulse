@@ -16,7 +16,9 @@ export function buildMetadata(page: PageSEO): Metadata {
   const image = page.image ?? brand.ogImage;
 
   return {
-    title: `${page.title} · ${brand.name}`,
+    // The root layout's `title.template` appends ` · bpulse`. Appending it here
+    // too renders "About · bpulse · bpulse".
+    title: page.title,
     description: page.description,
     alternates: {
       canonical: url,
@@ -60,7 +62,6 @@ export const rootMetadata: Metadata = {
   metadataBase: new URL(brand.url),
   icons: {
     icon: [
-      { url: "/bpulse-brand/favicon/bpulse-favicon.svg", type: "image/svg+xml" },
       { url: "/icon.svg", type: "image/svg+xml" },
       { url: "/favicon.png", type: "image/png", sizes: "32x32" },
     ],

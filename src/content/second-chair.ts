@@ -3,9 +3,9 @@ import { ladderPrices, money } from "@/content/ladder";
 
 export const chairPrices = {
   onCall: ladderPrices.standingMin,
-  secondChair: 2400,
+  secondChair: ladderPrices.secondChair,
   team: ladderPrices.standingMax,
-  audit: 4000,
+  audit: ladderPrices.audit,
 } as const;
 
 export const auditPrice = chairPrices.audit;

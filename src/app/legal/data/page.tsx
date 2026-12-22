@@ -1,12 +1,14 @@
+import "@/app/pulse-studio.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
-import { PageHero } from "@/components/PageHero";
-import { Reveal } from "@/components/landing/Reveal";
-import { LegalIndex } from "@/components/legal/LegalIndex";
+import {
+  ReadingBody,
+  ReadingHead,
+  ReadingSection,
+} from "@/components/pulse/studio/Reading";
 import {
   LegalClause,
-  LegalJump,
   LegalOwnerLine,
   LegalPlain,
 } from "@/components/legal/legal-ui";
@@ -43,181 +45,105 @@ function Block({
   clauses: readonly string[];
 }>) {
   return (
-    <section
-      id={id}
-      className="scroll-mt-28 border-t border-ink/10 py-12 first:border-t-0 first:pt-0"
-    >
-      <h2 className="font-newsreader text-[26px] leading-[1.2] tracking-[-0.015em] text-ink md:text-[28px]">
-        {heading}
-      </h2>
+    <ReadingSection id={id} title={heading}>
       <LegalPlain>{plain}</LegalPlain>
-      <ol className="mt-8">
+      <ol className="bps-clauses">
         {clauses.map((line, i) => (
           <LegalClause key={line} number={String(i + 1).padStart(2, "0")}>
             {line}
           </LegalClause>
         ))}
       </ol>
-    </section>
+    </ReadingSection>
   );
 }
 
+const blocks = ["pakistan", "architecture", "scc", "uk", "tia"] as const;
+
 export default function LegalDataPage() {
   return (
-    <>
-      <PageHero
-        kicker="Legal · transfers"
+    <div className="bp-page bps">
+      <ReadingHead
+        label="Legal · transfers"
         title={transferPage.title}
-        dek={
+        lede={
           <>
-            {transferPage.dek} Owned by{" "}
-            <Link
-              href="/team/hamza"
-              className="underline decoration-paper/30 underline-offset-4 hover:decoration-paper"
-            >
-              {legalOwner.name}
-            </Link>
-            .
+            {transferPage.dek} Owned by <Link href="/team/hamza">{legalOwner.name}</Link>.
           </>
         }
       />
 
-      <section className="w-full bg-paper text-ink">
-      <div className="stage-container grid items-start gap-16 py-16 md:grid-cols-[13.5rem_minmax(0,1fr)] md:py-24">
-        <LegalIndex items={index} />
-
-        <article className="min-w-0 max-w-[66ch]">
-          <LegalJump items={[...index]} />
-
+      <ReadingBody index={index}>
+        {blocks.map((key) => (
           <Block
-            id="pakistan"
-            heading={transferPage.pakistan.heading}
-            plain={transferPage.pakistan.plain}
-            clauses={transferPage.pakistan.clauses}
+            key={key}
+            id={key}
+            heading={transferPage[key].heading}
+            plain={transferPage[key].plain}
+            clauses={transferPage[key].clauses}
           />
-          <Block
-            id="architecture"
-            heading={transferPage.architecture.heading}
-            plain={transferPage.architecture.plain}
-            clauses={transferPage.architecture.clauses}
-          />
-          <Block
-            id="scc"
-            heading={transferPage.scc.heading}
-            plain={transferPage.scc.plain}
-            clauses={transferPage.scc.clauses}
-          />
-          <Block
-            id="uk"
-            heading={transferPage.uk.heading}
-            plain={transferPage.uk.plain}
-            clauses={transferPage.uk.clauses}
-          />
-          <Block
-            id="tia"
-            heading={transferPage.tia.heading}
-            plain={transferPage.tia.plain}
-            clauses={transferPage.tia.clauses}
-          />
+        ))}
 
-          <section
-            id="measures"
-            className="scroll-mt-28 border-t border-ink/10 py-12"
-          >
-            <h2 className="font-newsreader text-[26px] leading-[1.2] tracking-[-0.015em] text-ink md:text-[28px]">
-              {transferPage.measures.heading}
-            </h2>
-            <LegalPlain>{transferPage.measures.plain}</LegalPlain>
-            {(
-              [
-                ["In place", transferPage.measures.inPlace],
-                ["Not claimed", transferPage.measures.notClaimed],
-                ["Intended", transferPage.measures.intended],
-              ] as const
-            ).map(([label, lines]) => (
-              <div key={label} className="mt-10">
-                <p className="font-plex-mono text-[11px] uppercase tracking-[0.1em] text-quill/70">
-                  {label}
-                </p>
-                <ul className="mt-3">
-                  {lines.map((line) => (
-                    <li
-                      key={line}
-                      className="border-t border-ink/8 py-3.5 font-plex-sans text-[17px] leading-[1.65] text-ink first:border-t-0 first:pt-0"
-                    >
-                      {line}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </section>
+        <ReadingSection id="measures" title={transferPage.measures.heading}>
+          <LegalPlain>{transferPage.measures.plain}</LegalPlain>
+          {(
+            [
+              ["In place", transferPage.measures.inPlace],
+              ["Not claimed", transferPage.measures.notClaimed],
+              ["Intended", transferPage.measures.intended],
+            ] as const
+          ).map(([label, lines]) => (
+            <div key={label}>
+              <p className="bp-label bps-sublabel">{label}</p>
+              <ul className="bps-lines">
+                {lines.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </ReadingSection>
 
-          <Block
-            id="access"
-            heading={transferPage.access.heading}
-            plain={transferPage.access.plain}
-            clauses={transferPage.access.clauses}
-          />
+        <Block
+          id="access"
+         
+          heading={transferPage.access.heading}
+          plain={transferPage.access.plain}
+          clauses={transferPage.access.clauses}
+        />
 
-          <section
-            id="vendors"
-            className="scroll-mt-28 border-t border-ink/10 py-12"
-          >
-            <h2 className="font-newsreader text-[26px] leading-[1.2] tracking-[-0.015em] text-ink md:text-[28px]">
-              Where data lives
-            </h2>
-            <Reveal>
-              <div className="mt-8 overflow-x-auto">
-                <table className="legal-table min-w-[32rem]">
-                  <thead>
-                    <tr>
-                      <th>Vendor</th>
-                      <th>Role</th>
-                      <th>Region</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {transferPage.vendors.map((row) => (
-                      <tr key={row.name}>
-                        <th className="font-plex-sans text-[16px] font-normal text-ink">
-                          {row.name}
-                        </th>
-                        <td className="font-plex-sans text-[15px] leading-[1.45] text-quill">
-                          {row.role}
-                        </td>
-                        <td className="font-plex-sans text-[15px] leading-[1.45] text-quill">
-                          {row.region}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Reveal>
-            <p className="mt-6 font-plex-sans text-[15px] leading-[1.55] text-quill">
-              Full list:{" "}
-              <Link
-                href="/legal/sub-processors"
-                className="underline decoration-ink/25 underline-offset-4 hover:decoration-ink"
-              >
-                /legal/sub-processors
-              </Link>
-              . SCC cover:{" "}
-              <Link
-                href="/legal/standard-contractual-clauses"
-                className="underline decoration-ink/25 underline-offset-4 hover:decoration-ink"
-              >
-                /legal/standard-contractual-clauses
-              </Link>
-              .
-            </p>
-          </section>
+        <ReadingSection id="vendors" title="Where data lives">
+          <div className="bps-table-wrap">
+            <table className="bps-table">
+              <thead>
+                <tr>
+                  <th>Vendor</th>
+                  <th>Role</th>
+                  <th>Region</th>
+                </tr>
+              </thead>
+              <tbody>
+                {transferPage.vendors.map((row) => (
+                  <tr key={row.name}>
+                    <th scope="row">{row.name}</th>
+                    <td>{row.role}</td>
+                    <td>{row.region}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="bps-body bps-body-soft" >
+            Full list: <Link href="/legal/sub-processors">/legal/sub-processors</Link>. SCC cover:{" "}
+            <Link href="/legal/standard-contractual-clauses">
+              /legal/standard-contractual-clauses
+            </Link>
+            .
+          </p>
+        </ReadingSection>
 
-          <LegalOwnerLine />
-        </article>
-      </div>
-      </section>
-    </>
+        <LegalOwnerLine />
+      </ReadingBody>
+    </div>
   );
 }

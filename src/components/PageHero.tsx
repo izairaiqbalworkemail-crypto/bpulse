@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { HeroFrame } from "@/components/HeroFrame";
 import { cta } from "@/config/site";
 
 type PageHeroProps = {
@@ -15,7 +14,8 @@ type PageHeroProps = {
 };
 
 /**
- * Interior chapter. Index on a spine. Claim on the page. Then paper.
+ * The opening of every interior page: a label, a very large title, one
+ * paragraph and one action. Same frame as the homepage, on the same ground.
  */
 export function PageHero({
   kicker,
@@ -28,26 +28,26 @@ export function PageHero({
   const label = actionLabel ?? cta.label;
 
   return (
-    <HeroFrame labelledBy="page-hero-heading">
-      <div className="letter-folio-open">
-        <p className="letter-folio-index">{kicker}</p>
-        <div className="letter-folio-body">
-          <h1 id="page-hero-heading" className="letter-window-claim">
-            {title}
-          </h1>
-          {dek ? <div className="letter-window-dek">{dek}</div> : null}
-          {hideAction ? null : (
-            <div className="letter-cta">
-              <Link
-                href={actionHref}
-                className="btn btn-gold letter-ask min-h-12 px-8 text-[15px]"
-              >
+    <section className="bp-page bp-pagehead" aria-labelledby="page-hero-heading">
+      <div className="bp-shell bp-page-hero">
+        <p className="bp-label">{kicker}</p>
+        <h1 id="page-hero-heading" className="bp-page-title">
+          <span className="bp-page-title-in">{title}</span>
+        </h1>
+        {dek || !hideAction ? (
+          <div className="bp-page-lede">
+            {dek ? <p>{dek}</p> : null}
+            {hideAction ? null : (
+              <Link href={actionHref} className="bp-btn bp-btn-pulse bp-page-action">
                 {label}
+                <span className="bp-btn-arrow" aria-hidden="true">
+                  →
+                </span>
               </Link>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        ) : null}
       </div>
-    </HeroFrame>
+    </section>
   );
 }

@@ -1,10 +1,13 @@
+import "@/app/pulse-studio.css";
 import Link from "next/link";
-import { PageHero } from "@/components/PageHero";
-import { Item, Reveal, Stagger } from "@/components/landing/Reveal";
-import { LegalIndex } from "@/components/legal/LegalIndex";
+import {
+  ReadingBody,
+  ReadingHead,
+  ReadingNotice,
+  ReadingSection,
+} from "@/components/pulse/studio/Reading";
 import {
   LegalClause,
-  LegalJump,
   LegalOwnerLine,
   LegalPlain,
   legalTitle,
@@ -28,162 +31,113 @@ export function LegalDocumentView({ doc }: Readonly<{ doc: LegalDoc }>) {
       : []),
     { id: "changelog", href: "#changelog", label: "What changed" },
   ];
+  const title = legalTitle(doc.name);
 
   return (
-    <section className="ribbon w-full bg-paper text-ink">
+    <div className="bp-page bps">
       <div className="legal-chrome">
-        <PageHero
-          kicker={`${LEGAL_FAMILY_LABEL[doc.family]} · ${doc.reference}`}
-          title={legalTitle(doc.name)}
-          dek={doc.lead}
-          hideAction
-        />
-      </div>
-
-      <div className="legal-chrome stage-container pt-10 md:pt-12">
-        {isDraft ? (
-          <div className="rounded-[10px] border border-quill/30 bg-paper px-5 py-4">
-            <p className="font-plex-mono text-[12px] uppercase tracking-[0.08em] text-quill">{DRAFT_NOTICE}</p>
-          </div>
-        ) : null}
-        <Reveal>
-          <dl className="grid gap-6 border-t border-ink/12 pt-7 font-plex-mono text-[12px] uppercase tracking-[0.08em] sm:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <dt className="text-quill/70">Version</dt>
-              <dd className="mt-1.5 text-ink">{doc.version}</dd>
+        <ReadingHead
+          label={`${LEGAL_FAMILY_LABEL[doc.family]} · ${doc.reference}`}
+          title={title}
+          lede={doc.lead}
+          long={title.length > 18}
+        >
+          {isDraft ? <ReadingNotice>{DRAFT_NOTICE}</ReadingNotice> : null}
+          <dl className="bps-meta">
+            <div className="bps-meta-item">
+              <dt>Version</dt>
+              <dd className="is-data">{doc.version}</dd>
             </div>
-            <div>
-              <dt className="text-quill/70">Updated</dt>
-              <dd className="mt-1.5 text-ink">{doc.updatedAt}</dd>
+            <div className="bps-meta-item">
+              <dt>Updated</dt>
+              <dd className="is-data">{doc.updatedAt}</dd>
             </div>
-            <div>
-              <dt className="text-quill/70">Status</dt>
-              <dd className={`mt-1.5 ${status.class}`}>{status.label}</dd>
+            <div className="bps-meta-item">
+              <dt>Status</dt>
+              <dd>
+                <span className={`bps-status${isDraft ? "" : " is-solid"}`}>{status.label}</span>
+              </dd>
             </div>
-            <div>
-              <dt className="text-quill/70">Owner</dt>
-              <dd className="mt-1.5 text-ink">
-                <Link
-                  href="/team/hamza"
-                  className="underline decoration-ink/20 underline-offset-4 hover:decoration-ink"
-                >
+            <div className="bps-meta-item">
+              <dt>Owner</dt>
+              <dd>
+                <Link href="/team/hamza" className="bp-name">
                   {legalOwner.name}
                 </Link>
               </dd>
             </div>
+            <div className="bps-meta-links print:hidden">
+              <a href={`/legal/${doc.slug}/pdf`} className="bps-text-link">
+                PDF
+              </a>
+              <a href={`/legal/${doc.slug}/text`} className="bps-text-link">
+                Plain text
+              </a>
+              <Link href="/legal" className="bps-text-link">
+                The register
+              </Link>
+            </div>
           </dl>
-        </Reveal>
-        <p className="mt-7 flex flex-wrap gap-x-8 gap-y-3 print:hidden">
-          <a
-            href={`/legal/${doc.slug}/pdf`}
-            className="font-plex-sans text-[15px] underline decoration-ink/25 underline-offset-4 hover:decoration-ink"
-          >
-            PDF
-          </a>
-          <a
-            href={`/legal/${doc.slug}/text`}
-            className="font-plex-sans text-[15px] underline decoration-ink/25 underline-offset-4 hover:decoration-ink"
-          >
-            Plain text
-          </a>
-          <Link
-            href="/legal"
-            className="font-plex-sans text-[15px] text-quill underline decoration-ink/20 underline-offset-4 hover:decoration-ink"
-          >
-            The register
-          </Link>
-        </p>
-
+        </ReadingHead>
       </div>
 
-      <div className="stage-container grid items-start gap-16 py-16 md:grid-cols-[13.5rem_minmax(0,1fr)] md:py-24">
-        <LegalIndex items={index} />
-
-        <article className="legal-print min-w-0 max-w-[66ch]">
-          <LegalJump items={index} />
-
-          {doc.sections.map((section) => (
-            <section
-              key={section.number}
-              id={`section-${section.number}`}
-              className="scroll-mt-28 border-t border-ink/10 py-12 first:border-t-0 first:pt-0"
-            >
-              <h2 className="font-newsreader text-[26px] leading-[1.2] tracking-[-0.015em] text-ink md:text-[28px]">
-                {section.number}. {section.heading}
-              </h2>
-              <LegalPlain>{section.plainTerms}</LegalPlain>
-              <ol className="mt-8">
-                {section.clauses.map((clause, i) => {
-                  const number = clauseNumber(section.number, i, clause.number);
-                  return (
-                    <LegalClause key={number} number={number}>
-                      {clause.text}
-                    </LegalClause>
-                  );
-                })}
-              </ol>
-            </section>
-          ))}
-
-          {doc.signatureBlocks.length > 0 ? (
-            <section
-              id="signatures"
-              className="scroll-mt-28 border-t border-ink/10 py-12"
-            >
-              <h2 className="font-plex-mono text-[12px] uppercase tracking-[0.1em] text-quill/70">
-                Signatures
-              </h2>
-              <div className="mt-8 grid gap-12 sm:grid-cols-2">
-                {doc.signatureBlocks.map((block) => (
-                  <div key={block.party}>
-                    <p className="font-plex-sans text-[16px] text-ink">
-                      For {block.party} — {block.name}
-                    </p>
-                    <p className="mt-1 font-plex-sans text-[15px] text-quill">
-                      {block.title}
-                    </p>
-                    <p className="mt-20 border-b border-ink/30 pb-1 font-plex-mono text-[12px] text-quill/60">
-                      Signature
-                    </p>
-                    <p className="mt-10 border-b border-ink/30 pb-1 font-plex-mono text-[12px] text-quill/60">
-                      Date
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          ) : null}
-
-          <section
-            id="changelog"
-            className="scroll-mt-28 border-t border-ink/10 py-12"
+      <ReadingBody index={index} print>
+        {doc.sections.map((section) => (
+          <ReadingSection
+            key={section.number}
+            id={`section-${section.number}`}
+            n={`Section ${section.number}`}
+            title={section.heading}
           >
-            <h2 className="font-plex-mono text-[12px] uppercase tracking-[0.1em] text-quill/70">
-              What changed
-            </h2>
-            <Stagger className="mt-6" gap={0.05}>
-              {doc.changelog.map((entry) => (
-                <Item
-                  key={`${entry.version}-${entry.date}`}
-                  className="border-t border-ink/8 py-4 first:border-t-0 first:pt-0"
-                >
-                  <p className="font-plex-mono text-[12px] text-quill/70">
-                    {entry.version} · {entry.date}
+            <LegalPlain>{section.plainTerms}</LegalPlain>
+            <ol className="bps-clauses">
+              {section.clauses.map((clause, i) => {
+                const number = clauseNumber(section.number, i, clause.number);
+                return (
+                  <LegalClause key={number} number={number}>
+                    {clause.text}
+                  </LegalClause>
+                );
+              })}
+            </ol>
+          </ReadingSection>
+        ))}
+
+        {doc.signatureBlocks.length > 0 ? (
+          <ReadingSection id="signatures" title="Signatures" small>
+            <div className="bps-sign">
+              {doc.signatureBlocks.map((block) => (
+                <div key={block.party}>
+                  <p className="bps-sign-who">
+                    For {block.party} — {block.name}
                   </p>
-                  <p className="mt-1 font-plex-sans text-[16px] leading-[1.5] text-ink">
-                    {entry.change}
-                  </p>
-                  <p className="mt-1 font-plex-sans text-[15px] text-quill">
-                    {entry.reason}
-                  </p>
-                </Item>
+                  <p className="bps-sign-title">{block.title}</p>
+                  <p className="bps-sign-line">Signature</p>
+                  <p className="bps-sign-line">Date</p>
+                </div>
               ))}
-            </Stagger>
-          </section>
+            </div>
+          </ReadingSection>
+        ) : null}
 
-          <LegalOwnerLine />
-        </article>
-      </div>
-    </section>
+        <ReadingSection id="changelog" title="What changed" small>
+          <ul className="bps-changes">
+            {doc.changelog.map((entry) => (
+              <li key={`${entry.version}-${entry.date}`} className="bps-change">
+                <p className="bps-change-v">
+                  {entry.version} · {entry.date}
+                </p>
+                <div>
+                  <p className="bps-body">{entry.change}</p>
+                  <p className="bps-change-why">{entry.reason}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </ReadingSection>
+
+        <LegalOwnerLine />
+      </ReadingBody>
+    </div>
   );
 }

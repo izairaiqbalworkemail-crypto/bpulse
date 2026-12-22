@@ -17,26 +17,36 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     pathname.startsWith("/match/") ||
     pathname.startsWith("/careers/diagnostic/") ||
     pathname.startsWith("/careers/status/");
+  // Application surfaces carry their own shell. The marketing masthead and
+  // footer must not sit on top of a workspace.
+  const app =
+    pathname === "/portal" ||
+    pathname.startsWith("/portal/") ||
+    pathname === "/studio" ||
+    pathname.startsWith("/studio/") ||
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
+    pathname === "/access";
   const home = pathname === "/";
-  const bleed = !report && !home;
+  const bleed = !report && !home && !app;
   const strip =
     pathname === "/about" ||
     pathname.startsWith("/work") ||
     pathname.startsWith("/team");
   const mainClass = report
     ? "min-h-screen"
-    : home
-      ? "letter-desk letter-night min-h-screen bg-transparent"
-      : "letter-bleed min-h-screen bg-paper";
+    : app
+      ? "min-h-screen bg-paper"
+      : home
+        ? "min-h-screen"
+        : "letter-bleed min-h-screen bg-paper";
 
   useLayoutEffect(() => {
-    document.documentElement.classList.toggle("letter-desk", home);
-    document.documentElement.classList.toggle("letter-night", home);
+    document.documentElement.classList.toggle("bp-home-page", home);
     document.documentElement.classList.toggle("letter-bleed", bleed);
     return () => {
       document.documentElement.classList.remove(
-        "letter-desk",
-        "letter-night",
+        "bp-home-page",
         "letter-bleed",
       );
     };
@@ -83,9 +93,11 @@ export function SiteChrome({ children }: { children: ReactNode }) {
 
   return (
     <>
-      {report ? null : <Masthead />}
-      <main className={mainClass}>{children}</main>
-      {report ? null : (
+      {report || app ? null : <Masthead />}
+      <main id="main" className={mainClass}>
+        {children}
+      </main>
+      {report || app ? null : (
         <>
           {home || !strip ? null : <DirectStrip />}
           <Footer />

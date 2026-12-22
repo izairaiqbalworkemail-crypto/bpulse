@@ -1,10 +1,10 @@
+import "@/app/pulse-engage.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
-import { PageHero } from "@/components/PageHero";
-import { Episode } from "@/components/episode/Episode";
-import { LetterLedger } from "@/components/letter/LetterLedger";
 import { MatchDesk } from "@/components/match/MatchDesk";
+import { InView } from "@/components/pulse/InView";
+import { Arrow, Head, Price, Run } from "@/components/pulse/engage/parts";
 import { getCatalogue } from "@/content/catalogue";
 import { pageFrame } from "@/content/platform";
 import { signalTaxonomy, signalCategoryLabel } from "@/content/signals";
@@ -56,97 +56,92 @@ export default function MatchPage() {
   }
 
   return (
-    <>
-      <PageHero
-        kicker="Assignment"
-        title="Describe what is stuck."
-        dek={pageFrame.match}
-      />
-
-      <Episode tone="paper">
-          <p className="max-w-[52ch] font-newsreader text-[20px] leading-[1.4] text-ink">
-            Other firms match on skills people typed about themselves. We assign
-            from work already shipped.
-          </p>
-          <p className="mt-4 max-w-[52ch] font-plex-sans text-[17px] leading-[1.5] text-quill">
-            What came in broken, what the fix shipped. Your words run against
-            the same language, and the page shows the rows that line up.
-          </p>
-
-          <div id="desk" className="mt-14 scroll-mt-28">
+    <div className="bp-page bpe">
+      <section className="bpe-mt-top" aria-labelledby="match-heading">
+        <div className="bp-shell bpe-mt-grid">
+          <div className="bpe-mt-say">
+            <h1 id="match-heading" className="bp-page-title bpe-top-title">
+              Describe what <em>is stuck.</em>
+            </h1>
+            <p className="bp-lede">{pageFrame.match}</p>
+            <div className="bpe-mt-side">
+              <p>
+                <b>
+                  Other firms match on skills people typed about themselves. We assign from work
+                  already shipped.
+                </b>
+              </p>
+              <p>
+                What came in broken, what the fix shipped. Your words run against the same language,
+                and the page shows the rows that line up.
+              </p>
+            </div>
+          </div>
+          <div id="desk" className="bpe-mt-form bpe-desk">
             <MatchDesk />
           </div>
+        </div>
+      </section>
 
-          <div className="mt-20">
-            <LetterLedger
-              lines={PASSES.map((step) => ({
-                id: step.number,
-                kicker: `${step.number} · ${step.label}`,
-                title: step.title,
-                body: step.body,
-              }))}
-            />
+      <div className="bp-under-cloud">
+        <section className="bpe-sec bp-sheet bp-sheet-white" aria-labelledby="passes-heading">
+          <div className="bp-shell">
+            <Head id="passes-heading" title="What happens to your words: four passes, each one shown" />
+            <Run steps={PASSES.map((step) => ({ title: step.label, body: `${step.title}. ${step.body}` }))} />
           </div>
+        </section>
+      </div>
 
-          <div className="mt-16 border-t border-ink/12 pt-10">
-            <p className="font-plex-mono text-[11px] uppercase tracking-[0.08em] text-quill/70">
-              What we hear
-            </p>
-            <p className="mt-4 max-w-[40ch] font-newsreader text-[22px] leading-[1.25] text-ink">
-              {signalTaxonomy.length} conditions, four lanes.
-            </p>
-            <div className="mt-10 grid gap-10 md:grid-cols-2">
-              {[...groups.entries()].map(([category, list]) => (
-                <div key={category}>
-                  <p className="font-plex-mono text-[11px] uppercase tracking-[0.08em] text-quill/70">
-                    {signalCategoryLabel[category as keyof typeof signalCategoryLabel]}
-                    <span className="ml-3 text-quill/50">
-                      {String(list.length).padStart(2, "0")}
-                    </span>
-                  </p>
-                  <ul className="mt-3">
+      <div className="bp-under-white">
+        <section className="bpe-sec bp-sheet bp-sheet-mist" aria-labelledby="hear-heading">
+          <div className="bp-shell">
+            <Head id="hear-heading" title={`What we hear: ${signalTaxonomy.length} conditions, four lanes`} />
+            <div className="bpe-mt-lanes">
+              {[...groups.entries()].map(([category, list], index) => (
+                <InView key={category} className="bpe-mt-lane" delay={index * 70}>
+                  <h3 className="bpe-mt-lane-head">
+                    <span>{signalCategoryLabel[category as keyof typeof signalCategoryLabel]}</span>
+                    <span className="bp-chip bp-chip-mist">{list.length}</span>
+                  </h3>
+                  <ul>
                     {list.map((item) => (
-                      <li
-                        key={item.id}
-                        className="border-t border-ink/10 py-2 font-newsreader text-[16px] leading-[1.4] text-quill first:border-t-0 first:pt-0"
-                      >
-                        {item.says}
-                      </li>
+                      <li key={item.id}>{item.says}</li>
                     ))}
                   </ul>
-                </div>
+                </InView>
               ))}
             </div>
           </div>
+        </section>
+      </div>
 
-          <div className="mt-16 border-t border-ink/12 pt-10">
-            <p className="font-plex-mono text-[11px] uppercase tracking-[0.08em] text-quill/70">
-              If the Read is not enough
-            </p>
-            <p className="mt-4 font-newsreader text-[clamp(2.5rem,7vw,4rem)] leading-none tracking-[-0.03em] text-ink">
-              {checkPrice}
-            </p>
-            <p className="mt-4 max-w-[42ch] font-plex-sans text-[17px] leading-[1.5] text-quill">
-              The Check. A verdict of keep, repair, or rebuild. Written within{" "}
-              {offer.check.duration}. Credited in full against a build in 30
-              days.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-6">
-              <Link
-                href="/check#intake"
-                className="btn btn-gold letter-ask min-h-12 px-8 text-[15px]"
-              >
+      <div className="bp-under-mist">
+        <section className="bpe-cta bp-sheet bp-sheet-ink" aria-labelledby="enough-heading">
+          <div className="bp-shell bpe-cta-grid">
+            <div>
+              <p id="enough-heading" className="bp-label">
+                If the Read is not enough
+              </p>
+              <p className="bpe-room-title">
+                The Check. <Price value={checkPrice} />
+              </p>
+              <p className="bpe-room-dek">
+                A verdict of keep, repair, or rebuild. Written within {offer.check.duration}.
+                Credited in full against a build in 30 days.
+              </p>
+            </div>
+            <div className="bpe-actions">
+              <Link href="/check#intake" className="bp-btn bp-btn-pulse">
                 Reserve my Check
+                <Arrow />
               </Link>
-              <Link
-                href="/read"
-                className="font-plex-mono text-[13px] tracking-[0.04em] text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
-              >
+              <Link href="/read" className="bp-btn bp-btn-quiet">
                 Get my free read
               </Link>
             </div>
           </div>
-      </Episode>
-    </>
+        </section>
+      </div>
+    </div>
   );
 }

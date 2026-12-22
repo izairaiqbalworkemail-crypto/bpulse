@@ -138,7 +138,7 @@ export function MatchDesk({
   }
 
   return (
-    <div className={compact ? "" : "max-w-[36rem]"}>
+    <div className={compact ? "" : "bpe-mt-desk"}>
       {showResults && current.outcome ? (
         <div ref={resultRef}>
           <MatchResult
@@ -153,7 +153,7 @@ export function MatchDesk({
           <button
             type="button"
             onClick={again}
-            className="mt-10 font-plex-sans text-[14px] text-quill/55 underline decoration-ink/20 underline-offset-4 hover:text-ink"
+            className="bpe-mt-again"
           >
             Describe it again
           </button>

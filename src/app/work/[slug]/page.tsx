@@ -1,26 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import "@/app/pulse-work.css";
 import { buildMetadata } from "@/lib/seo";
-import { Grade } from "@/components/primitives/Grade";
-import { Credit } from "@/components/primitives/Credit";
-import { StageRail } from "@/components/StageRail";
-import { ProofRow } from "@/components/ProofRow";
-import { BrowserShot } from "@/components/catalog/BrowserShot";
 import { BreadcrumbJsonLd } from "@/lib/JsonLd";
-import { lots, findLot, figureDisclaimer, caseNumber } from "@/content/lots";
-import { stagesForLot } from "@/content/catalogue";
+import { lots, findLot } from "@/content/lots";
 import { pageFrame } from "@/content/platform";
 import { brand } from "@/config/brand";
-import { assignedCrew, lotStatus } from "@/lib/assignment";
-import { PageClose } from "@/components/PageClose";
-import { Atmosphere } from "@/components/landing/Atmosphere";
-import { Reveal } from "@/components/landing/Reveal";
-import { PageHero } from "@/components/PageHero";
-import { Episode } from "@/components/episode/Episode";
-import { LetterLedger } from "@/components/letter/LetterLedger";
-import { verifiedFigures } from "@/lib/lot-trace";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
+import { CasePage } from "@/components/pulse/work/CasePage";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -49,11 +36,6 @@ export default async function LotPage({ params }: Readonly<PageProps>) {
   const { slug } = await params;
   const lot = findLot(slug);
   if (!lot) notFound();
-  const crew = assignedCrew(lot);
-  const status = lotStatus(lot);
-  const disclaimer = figureDisclaimer(lot);
-  const figures = verifiedFigures(lot);
-  const findings = lot.highlights?.length ? lot.highlights : [lot.condition];
 
   return (
     <>
@@ -66,173 +48,8 @@ export default async function LotPage({ params }: Readonly<PageProps>) {
           },
         ]}
       />
-
-      <PageHero
-        kicker={`${caseNumber(lot)}`}
-        title={lot.client}
-        dek={pageFrame.workSlug}
-      />
-
-      <Episode tone="paper">
-        <TrackOnMount event="lot.opened" props={{ slug: lot.slug }} />
-        <Atmosphere kind="desk" opacity={0.12} />
-        <div className="relative">
-          <p className="font-plex-mono text-[13px] uppercase tracking-[0.08em] text-quill/70">
-            {caseNumber(lot)}
-            {disclaimer ? ` · ${disclaimer}` : null}
-          </p>
-          <p className="mt-3 max-w-[22ch] font-newsreader text-[28px] leading-[1.15] text-ink md:text-[32px]">
-            {lot.title}
-          </p>
-
-          <dl className="mt-10 max-w-[52ch] border-t border-ink/12 pt-8">
-            <div className="grid gap-2 py-4 sm:grid-cols-[8rem_minmax(0,1fr)]">
-              <dt className="font-plex-mono text-[11px] uppercase tracking-[0.1em] text-quill/70">
-                Assigned
-              </dt>
-              <dd className="font-newsreader text-[18px] leading-[1.4] text-ink">
-                {crew.map((row, index) => (
-                  <span key={row.person.id}>
-                    {index > 0 ? " · " : null}
-                    <Link
-                      href={`/team/${row.person.id}`}
-                      className="underline decoration-ink/25 underline-offset-4 hover:decoration-ink"
-                    >
-                      {row.person.name}
-                    </Link>
-                    , {row.capability}
-                    {row.lead ? " · lead" : null}
-                  </span>
-                ))}
-              </dd>
-            </div>
-            <div className="grid gap-2 border-t border-ink/8 py-4 sm:grid-cols-[8rem_minmax(0,1fr)]">
-              <dt className="font-plex-mono text-[11px] uppercase tracking-[0.1em] text-quill/70">
-                When we started
-              </dt>
-              <dd className="font-newsreader text-[18px] text-ink">
-                {lot.grade.label}
-                {lot.grade.date ? ` · ${lot.grade.date}` : null}
-              </dd>
-            </div>
-            <div className="grid gap-2 border-t border-ink/8 py-4 sm:grid-cols-[8rem_minmax(0,1fr)]">
-              <dt className="font-plex-mono text-[11px] uppercase tracking-[0.1em] text-quill/70">
-                What shipped
-              </dt>
-              <dd className="font-newsreader text-[18px] text-ink">
-                {status ?? "Duration is not published."}
-              </dd>
-            </div>
-          </dl>
-
-          <p className="mt-14 font-plex-mono text-[13px] uppercase tracking-[0.08em] text-quill/70">
-            What was stuck
-          </p>
-          <div className="mt-3">
-            <Grade
-              grade={lot.grade.grade}
-              label={lot.grade.label}
-              date={lot.grade.date}
-            />
-          </div>
-          <p className="mt-6 max-w-[66ch] font-newsreader text-[18px] leading-[1.55] text-quill">
-            {lot.condition}
-          </p>
-
-          <div className="mt-14">
-            <p className="font-plex-mono text-[13px] uppercase tracking-[0.08em] text-quill/70">
-              Findings
-            </p>
-            <div className="mt-4">
-              <LetterLedger
-                lines={findings.map((finding, index) => ({
-                  id: `${lot.slug}-finding-${index}`,
-                  kicker: String(index + 1).padStart(2, "0"),
-                  title: finding,
-                }))}
-              />
-            </div>
-          </div>
-
-          <div className="mt-14">
-            <p className="font-plex-mono text-[13px] uppercase tracking-[0.08em] text-quill/70">
-              How far this engagement went
-            </p>
-            <StageRail stages={stagesForLot(lot.slug)} />
-          </div>
-
-          <div className="mt-14 max-w-[66ch]">
-            <p className="font-plex-mono text-[13px] uppercase tracking-[0.08em] text-quill/70">
-              What it took
-            </p>
-            <p className="mt-4 font-newsreader text-[18px] leading-[1.55] text-quill">
-              {lot.outcome}
-            </p>
-          </div>
-
-          {figures.length > 0 ? (
-            <div className="mt-14 max-w-[720px]">
-              {figures.map((line) => (
-                <ProofRow
-                  key={line.label}
-                  value={line.value}
-                  label={line.label}
-                  source={lot.attribution.sourceUrl ?? lot.attribution.type}
-                  unverified={Boolean(disclaimer)}
-                />
-              ))}
-            </div>
-          ) : null}
-
-          {lot.imageUrl ? (
-            <div className="mt-14 max-w-[28rem]">
-              <BrowserShot
-                src={lot.imageUrl}
-                url={lot.clientUrl}
-                client={lot.client}
-              />
-            </div>
-          ) : null}
-
-          {lot.limits && lot.limits.length > 0 ? (
-            <div className="mt-14 max-w-[66ch]">
-              <p className="font-plex-mono text-[13px] uppercase tracking-[0.08em] text-quill/70">
-                Limits
-              </p>
-              <div className="mt-4">
-                <LetterLedger
-                  lines={lot.limits.map((limit, index) => ({
-                    id: `${lot.slug}-limit-${index}`,
-                    title: limit,
-                  }))}
-                />
-              </div>
-            </div>
-          ) : null}
-
-          <Reveal className="mt-14">
-            <p className="font-plex-mono text-[13px] uppercase tracking-[0.08em] text-quill/70">
-              Assigned crew
-            </p>
-            <ul className="mt-4 flex flex-col gap-4">
-              {crew.map((row) => (
-                <li key={row.person.id}>
-                  <Link href={`/team/${row.person.id}`} className="inline-block">
-                    <Credit
-                      name={row.person.name}
-                      capability={`${row.capability}${row.lead ? " · lead" : ""}`}
-                      portraitSrc={row.person.photo}
-                      portraitAlt={row.person.name}
-                    />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-
-          <PageClose line="This engagement entered unfinished. Yours can too." />
-        </div>
-      </Episode>
+      <TrackOnMount event="lot.opened" props={{ slug: lot.slug }} />
+      <CasePage lot={lot} />
     </>
   );
 }

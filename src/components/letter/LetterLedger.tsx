@@ -16,6 +16,7 @@ export type LetterLine = {
 
 /**
  * A ruled object. Hairlines, not a card stack. Children rise in.
+ * The workhorse list: deliverables, evidence, engineers, stages.
  */
 export function LetterLedger({
   lines,
@@ -47,7 +48,10 @@ export function LetterLedger({
               <span className="letter-ledger-body">{line.body}</span>
             ) : null}
             {line.ask ? (
-              <span className="letter-ledger-ask">{line.ask}</span>
+              <span className="letter-ledger-ask">
+                {line.ask}
+                <span aria-hidden="true">→</span>
+              </span>
             ) : null}
           </>
         );

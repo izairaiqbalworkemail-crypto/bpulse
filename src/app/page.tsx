@@ -1,21 +1,15 @@
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo";
-import { Hero } from "@/components/Hero";
-import { Landing } from "@/components/Landing";
+import { HomePage } from "@/components/pulse/HomePage";
 
 export const metadata: Metadata = buildMetadata({
-  title: "It looks finished. It will not ship.",
+  title: "Great products begin with the right people",
   description:
-    "Senior studio in Lahore. Fixed scope, named people, a portal you can watch. A free Read, a $400 Session, a $1,500 Check. Credited if we take the Close.",
+    "Breakthrough Pulse is an independent engineering studio in Lahore building AI, web and mobile products with people who take ownership. Meet the engineers, explore the work, start a project.",
   path: "/",
-  image: "/bpulse-brand/social/bpulse-og.png",
+  image: "/bpulse-brand/identity/bpulse-social-card-1200x630.png",
 });
 
 export default function Home() {
-  return (
-    <>
-      <Hero />
-      <Landing />
-    </>
-  );
+  return <HomePage />;
 }

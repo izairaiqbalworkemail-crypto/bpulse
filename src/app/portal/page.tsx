@@ -1,52 +1,96 @@
+import Link from "next/link";
 import { StageRail } from "@/components/StageRail";
 import type { RailStage } from "@/content/types";
+import { demoBanner, demoViews } from "@/content/demo";
 import { getPortalOverview } from "@/lib/portal/seed";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * The client workspace. A real application shell, not a marketing page.
+ * Every value is seeded sample data and is labelled as such.
+ */
 export default function PortalOverviewPage() {
   const overview = getPortalOverview();
 
-  return (
-    <section className="grid-container py-16 md:py-20">
-      <p className="font-plex-mono text-[13px] uppercase tracking-[0.14em] text-quill/60">
-        {overview.client}
-      </p>
-      <h2 className="mt-3 font-newsreader text-[clamp(1.75rem,3vw,2.5rem)] leading-title text-ink">
-        {overview.engagement}
-      </h2>
-      <p className="mt-2 font-plex-mono text-data text-quill/70">
-        Scope {overview.scopeVersion} locked · {overview.band} · day {overview.daysElapsed} of {overview.lockedDays}
-      </p>
+  const stats = [
+    { label: "Days elapsed", value: String(overview.daysElapsed) },
+    { label: "Days remaining", value: String(overview.daysRemaining) },
+    { label: "Open findings", value: String(overview.findings.open) },
+    { label: "Closed findings", value: String(overview.findings.closed) },
+  ];
 
-      <div className="mt-10">
-        <StageRail
-          stages={overview.stages.map((stage): RailStage => {
-            const current = "current" in stage && Boolean(stage.current);
-            const status = current ? "current" : stage.done ? "complete" : "upcoming";
-            return { id: stage.id, label: stage.label, status };
-          })}
-        />
+  return (
+    <div className="em-app">
+      <div className="em-app-bar">
+        <div className="em-shell em-app-bar-inner">
+          <span className="em-app-title">Portal</span>
+          <nav aria-label="Portal views" className="em-app-nav">
+            {demoViews.slice(0, 5).map((view, index) => (
+              <span
+                key={view.slug}
+                className={index === 0 ? "em-app-link is-on" : "em-app-link"}
+              >
+                {view.label}
+              </span>
+            ))}
+          </nav>
+        </div>
       </div>
 
-      <dl className="mt-12 grid gap-6 md:grid-cols-4">
-        <div>
-          <dt className="font-plex-mono text-[13px] text-quill/60">Days elapsed</dt>
-          <dd className="mt-1 font-plex-mono text-lot-title text-ink">{overview.daysElapsed}</dd>
+      <div className="em-shell em-app-body">
+        <p className="em-sample">Sample · {demoBanner}</p>
+
+        <div className="em-app-head em-mt-sm">
+          <div>
+            <p className="em-label">{overview.client}</p>
+            <h1 className="em-app-h1 em-mt-sm">{overview.engagement}</h1>
+            <p className="em-app-sub">
+              Scope {overview.scopeVersion} locked · {overview.band} · day{" "}
+              {overview.daysElapsed} of {overview.lockedDays}
+            </p>
+          </div>
+          <Link href="/demo" className="em-btn em-btn-ghost em-btn-sm">
+            Open the full demo
+          </Link>
         </div>
-        <div>
-          <dt className="font-plex-mono text-[13px] text-quill/60">Days remaining</dt>
-          <dd className="mt-1 font-plex-mono text-lot-title text-ink">{overview.daysRemaining}</dd>
+
+        <div className="em-app-grid">
+          {stats.map((stat) => (
+            <div key={stat.label} className="em-app-card">
+              <p className="em-app-card-label">{stat.label}</p>
+              <p className="em-app-card-value">{stat.value}</p>
+            </div>
+          ))}
         </div>
-        <div>
-          <dt className="font-plex-mono text-[13px] text-quill/60">Open findings</dt>
-          <dd className="mt-1 font-plex-mono text-lot-title text-ink">{overview.findings.open}</dd>
+
+        <div className="em-app-card em-mt-sm">
+          <p className="em-app-card-label">Stages</p>
+          <div className="em-mt-sm">
+            <StageRail
+              stages={overview.stages.map((stage): RailStage => {
+                const current = "current" in stage && Boolean(stage.current);
+                const status = current
+                  ? "current"
+                  : stage.done
+                    ? "complete"
+                    : "upcoming";
+                return { id: stage.id, label: stage.label, status };
+              })}
+            />
+          </div>
         </div>
-        <div>
-          <dt className="font-plex-mono text-[13px] text-quill/60">Next milestone</dt>
-          <dd className="mt-1 font-newsreader text-reading text-ink">{overview.nextMilestone}</dd>
+
+        <div className="em-app-card em-mt-sm">
+          <p className="em-app-card-label">Next milestone</p>
+          <p className="em-app-card-body">{overview.nextMilestone}</p>
         </div>
-      </dl>
-    </section>
+
+        <p className="em-note">
+          This workspace is seeded sample data. No live engagement is shown.
+          A real portal is provisioned when a Close is signed.
+        </p>
+      </div>
+    </div>
   );
 }

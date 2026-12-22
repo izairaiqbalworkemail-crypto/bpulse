@@ -172,8 +172,22 @@ export default function DesignPage() {
 
       {/* Colours */}
       <section className="mt-24">
-        <SectionLabel>Colour</SectionLabel>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <SectionLabel>Colour — the 2027 identity, proposed</SectionLabel>
+        <p className="mt-3 max-w-[58ch] font-plex-sans text-[15px] leading-[1.55] text-quill">
+          These are the <strong className="font-medium text-ink">proposed</strong>{" "}
+          2027 tokens, held in{" "}
+          <code className="font-plex-mono text-[13px]">
+            tooling/brand-identity-2027
+          </code>
+          . They are <strong className="font-medium text-ink">not</strong> what
+          the site ships today. The shipped palette is{" "}
+          <code className="font-plex-mono text-[13px]">#161310</code> ink on{" "}
+          <code className="font-plex-mono text-[13px]">#F4EFE6</code> paper with{" "}
+          <code className="font-plex-mono text-[13px]">#C9A24A</code> brass, and
+          lives in <code className="font-plex-mono text-[13px]">src/app/globals.css</code>
+          . Nothing here is a live token until it lands in that file.
+        </p>
+        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {[
             {
               name: "void",
@@ -332,20 +346,20 @@ export default function DesignPage() {
           <figure>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/bpulse-brand/social/bpulse-og.svg"
+              src="/bpulse-brand/identity/bpulse-social-card-1200x630.png"
               alt="bpulse. We finish what starts."
               width={1200}
               height={630}
               className="h-auto w-full rounded-[16px]"
             />
             <figcaption className="mt-3 font-plex-mono text-caption text-quill/70">
-              social/bpulse-og · 1200 × 630
+              identity/bpulse-social-card · 1200 × 630
             </figcaption>
           </figure>
           <figure>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/bpulse-brand/lockup/bpulse-lockup-dark.svg"
+              src="/bpulse-brand/identity/bpulse-lockup-dark.svg"
               alt="bpulse lockup"
               width={1600}
               height={460}
@@ -359,7 +373,7 @@ export default function DesignPage() {
             <figure>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/bpulse-brand/icon/bpulse-icon.svg"
+                src="/icon.svg"
                 alt="bpulse icon"
                 width={128}
                 height={128}
@@ -372,7 +386,7 @@ export default function DesignPage() {
             <figure>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/bpulse-brand/favicon/bpulse-favicon.svg"
+                src="/icon.svg"
                 alt="bpulse favicon"
                 width={64}
                 height={64}

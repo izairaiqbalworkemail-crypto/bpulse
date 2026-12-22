@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans, Source_Serif_4 } from "next/font/google";
+import { Geist, IBM_Plex_Mono } from "next/font/google";
 import { rootMetadata } from "@/lib/seo";
 import { OrganizationJsonLd, WebSiteJsonLd } from "@/lib/JsonLd";
 import { SiteChrome } from "@/components/SiteChrome";
 import { PublicAnalytics } from "@/components/analytics/PublicAnalytics";
 import "./globals.css";
+import "./pulse.css";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -12,18 +13,14 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
 };
 
-const display = Source_Serif_4({
+/*
+  One modern sans carries the whole platform, headings to interface text.
+  Mono is reserved for technical data. (The CSS variable keeps its old name
+  so every existing stylesheet picks the new family up.)
+*/
+const sans = Geist({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-newsreader",
-  display: "swap",
-});
-
-const sans = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-plex-sans",
+  variable: "--font-jakarta",
   display: "swap",
 });
 
@@ -42,10 +39,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      className={`${display.variable} ${sans.variable} ${mono.variable}`}
-    >
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body className="bg-paper text-quill">
         <OrganizationJsonLd />
         <WebSiteJsonLd />

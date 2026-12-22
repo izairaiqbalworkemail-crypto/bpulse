@@ -5,11 +5,9 @@ export const crewJourney: Record<string, string> = {
     "Ships full-stack products end to end. Four published cases, integrations, and the SEO that gets them found.",
   mehak: "Specced the DeepIDV agentic compliance workflows.",
   hassan: "Built the pipelines that keep every deploy green.",
-  suhaib: "Shipped client features on the ground for Sully.",
+  aleena: "Built the AI mythology app and the AI custom t-shirt platform, retrieval and LLM features included.",
   najiullah: "Built the RAG and model layers behind Sully's agents.",
-  abdullah: "Ships real tasks across the stack.",
   madiha: "Keeps the crew tight, onboarding, and the people side safe.",
-  mazar: "Built defensive QA and regression flows across shipped delivery.",
   hamza: "Keeps contracts, IP, and handoffs legally watertight across engagements.",
   moiz: "Owns the production infrastructure behind every build: deploys, uptime, and the pipelines that keep them green.",
 };
@@ -35,25 +33,17 @@ export const crewAttach: Record<string, string[]> = {
     "Gives you a private sandbox and a project timeline you can verify yourself.",
     "Shows you production health directly, with no middleman explaining it away.",
   ],
-  suhaib: [
-    "Works embedded with your team day to day, so questions answer themselves.",
-    "Is the one who knows which feature is actually being used out in the field.",
+  aleena: [
+    "Owns an AI feature end to end: the retrieval, the model, and the interface and API around it.",
+    "Takes a product from first scope to live, with auth, payments and the backend included.",
   ],
   najiullah: [
     "Explains the AI work as decisions you can make, not magic you have to trust.",
     "Shows you the eval results that prove a model holds up before it ships.",
   ],
-  abdullah: [
-    "Handles the small tasks that unblock the senior team, keeping your timeline moving.",
-    "Clear updates on what they shipped that day, every day.",
-  ],
   madiha: [
     "Handles contracts, onboarding, and who's on your build, so you never wonder who's doing what.",
     "Keeps stakeholders aligned on the people side while engineers handle the code.",
-  ],
-  mazar: [
-    "Your release safety net. Removes the risk of shipping something that quietly breaks.",
-    "Shows you exactly what was tested and what wasn't, before it goes to users.",
   ],
   hamza: [
     "Reviews contracts and handoffs so you never sign into a problem you didn't see.",
@@ -72,10 +62,8 @@ export const crewCapability: Record<string, string> = {
   mehak: "Integration",
   najiullah: "Intelligence",
   hassan: "Delivery",
-  suhaib: "Delivery",
-  mazar: "Delivery",
+  aleena: "Delivery",
   moiz: "Delivery",
-  abdullah: "Delivery",
   hamza: "Operations",
   madiha: "Operations",
 };

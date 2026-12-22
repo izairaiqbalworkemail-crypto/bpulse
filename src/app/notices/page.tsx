@@ -1,11 +1,14 @@
+import "@/app/pulse-studio.css";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
 import { FAQPageJsonLd } from "@/lib/JsonLd";
-import { PageHero } from "@/components/PageHero";
-import { PageClose } from "@/components/PageClose";
-import { Episode } from "@/components/episode/Episode";
-import { LetterLedger } from "@/components/letter/LetterLedger";
-import { Stagger, Item } from "@/components/landing/Reveal";
+import {
+  ReadingBody,
+  ReadingHead,
+  ReadingNext,
+  ReadingSection,
+} from "@/components/pulse/studio/Reading";
 import { notices } from "@/content/notices";
 import { pageFrame } from "@/content/platform";
 
@@ -16,8 +19,14 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default function NoticesPage() {
+  const index = notices.map((notice) => ({
+    id: notice.id,
+    href: `#${notice.id}`,
+    label: notice.question,
+  }));
+
   return (
-    <>
+    <div className="bp-page bps">
       <FAQPageJsonLd
         items={notices.map((n) => ({
           question: n.question,
@@ -25,40 +34,35 @@ export default function NoticesPage() {
         }))}
       />
 
-      <PageHero
-        kicker="Notices"
+      <ReadingHead
+        label="Notices"
         title="Questions we get asked, answered plainly."
-        dek={pageFrame.notices}
+        lede={pageFrame.notices}
       />
 
-      <Episode tone="paper">
-        <nav aria-label="Jump to a notice">
-          <Stagger className="flex flex-col gap-3" gap={0.04}>
-            {notices.map((notice, index) => (
-              <Item key={notice.id}>
-                <a
-                  href={`#${notice.id}`}
-                  className="font-plex-sans text-[16px] text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
-                >
-                  {index + 1}. {notice.question}
-                </a>
-              </Item>
-            ))}
-          </Stagger>
-        </nav>
+      <ReadingBody index={index}>
+        {notices.map((notice) => (
+          <ReadingSection
+            key={notice.id}
+            id={notice.id}
+            title={notice.question}
+          >
+            <p className="bps-answer">{notice.answer}</p>
+          </ReadingSection>
+        ))}
+      </ReadingBody>
 
-        <div className="mt-14">
-          <LetterLedger
-            lines={notices.map((notice) => ({
-              id: notice.id,
-              title: notice.question,
-              body: notice.answer,
-            }))}
-          />
-        </div>
-
-        <PageClose line="Still a question? Five days, or write the studio." />
-      </Episode>
-    </>
+      <ReadingNext line="Still a question? Five days, or write the studio.">
+        <Link href="/contact" className="bp-btn bp-btn-pulse">
+          Write to the studio
+          <span className="bp-btn-arrow" aria-hidden="true">
+            →
+          </span>
+        </Link>
+        <Link href="/check" className="bp-link">
+          The Check
+        </Link>
+      </ReadingNext>
+    </div>
   );
 }

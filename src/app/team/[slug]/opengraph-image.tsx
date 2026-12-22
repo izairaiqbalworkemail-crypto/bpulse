@@ -42,7 +42,7 @@ export default async function TeamOg({
     );
   }
   const icon = await readFile(
-    join(process.cwd(), "public/bpulse-brand/icon/bpulse-icon-512.png")
+    join(process.cwd(), "public/logo.png")
   );
   const iconSrc = `data:image/png;base64,${icon.toString("base64")}`;
 

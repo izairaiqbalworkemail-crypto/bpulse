@@ -1,12 +1,10 @@
+import "@/app/pulse-standard.css";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
-import { PageHero } from "@/components/PageHero";
-import { GateCard } from "@/components/GateCard";
-import { BeliefBlock } from "@/components/BeliefBlock";
-import { PageClose } from "@/components/PageClose";
-import { PeopleRail } from "@/components/PeopleRail";
-import { Episode } from "@/components/episode/Episode";
-import { LetterLedger } from "@/components/letter/LetterLedger";
+import { InView } from "@/components/pulse/InView";
+import { Portrait } from "@/components/pulse/Portrait";
+import { PathFigure, type PathStep } from "@/components/pulse/standard/PathFigure";
 import {
   crewCommitments,
   crewGates,
@@ -26,70 +24,183 @@ export const metadata: Metadata = buildMetadata({
   path: "/standard",
 });
 
+/** The path in order: the five gates, then the review that never ends. */
+const steps: PathStep[] = [
+  ...crewGates.map((gate, index) => ({
+    id: `gate-${Number(gate.n)}`,
+    kind: "gate" as const,
+    kicker: `Gate ${Number(gate.n)}`,
+    title: gate.title,
+    lead: gate.mechanism,
+    facts: [
+      { label: "What it costs us", text: gate.costs },
+      { label: "What it proves", text: gate.proves, strong: true },
+    ],
+    more: index === 0 ? { href: "#rubric", label: "How Gate 0 is scored" } : undefined,
+  })),
+  {
+    id: "review",
+    kind: "review",
+    kicker: "Every quarter, after the gates",
+    short: "Every quarter",
+    title: "Quarterly review",
+    lead: standingReview,
+    facts: [{ label: "Below the bar", text: standingConsequence, strong: true }],
+  },
+];
+
+/** Where a commitment points back at this page, point at the step itself. */
+const jumps: Record<string, string> = {
+  "The standard": "#path",
+  "Gate 4": "#gate-4",
+};
+
 export default function StandardPage() {
   return (
-    <>
+    <div className="bp-page bpg">
       <TrackOnMount event="standard.opened" props={{ surface: "standard" }} />
-      <PageHero
-        kicker="Admission"
-        title="Five gates. Then a quarterly review."
-        dek={pageFrame.standard}
-      />
 
-      <Episode tone="paper">
-        <PeopleRail
-          people={specialists}
-          line="Our engineers. Client-facing only after Gate 4."
-        />
-
-        <div className="mt-14">
-          {crewGates.map((gate) => (
-            <GateCard key={gate.n} {...gate} />
-          ))}
+      <header className="bp-shell bpg-top">
+        <div className="bpg-top-main">
+          <p className="bp-label">Admission</p>
+          <h1 className="bp-page-title bpg-title">
+            Five gates. <em>Then a quarterly review.</em>
+          </h1>
         </div>
+        <p className="bpg-top-lede">{pageFrame.standard}</p>
+        <dl className="bpg-sum">
+          <div>
+            <dt>{crewGates.length} gates</dt>
+            <dd>in order, before anyone is client-facing</dd>
+          </div>
+          <div>
+            <dt>Paid for by us</dt>
+            <dd>never a candidate fee, at any stage</dd>
+          </div>
+          <div>
+            <dt>Every quarter</dt>
+            <dd>a review against real delivered work</dd>
+          </div>
+        </dl>
+      </header>
 
-        <p className="mt-4 font-plex-mono text-[13px] uppercase tracking-[0.08em] text-quill/70">
-          Gate 0 rubric
-        </p>
-        <p className="mt-3 max-w-[40ch] font-newsreader text-[20px] leading-[1.3] text-ink">
-          Scored 0 to 3 on each line.
-        </p>
-        <div className="mt-8">
-          <LetterLedger
-            lines={diagnosticRubric.map((item, index) => ({
-              id: item.key,
-              kicker: String(index + 1).padStart(2, "0"),
-              title: item.label,
-              body: `A 3 looks like: ${item.looksLike}`,
-            }))}
-          />
+      <section id="path" className="bp-shell bpg-path" aria-labelledby="path-title">
+        <h2 id="path-title" className="bp-sr">
+          The five gates, then the quarterly review
+        </h2>
+        <PathFigure steps={steps} />
+      </section>
+
+      <section className="bp-shell bpg-twelve" aria-labelledby="through">
+        <div className="bpg-twelve-say">
+          <h2 id="through" className="bpg-h2">
+            Our engineers. Client-facing only after Gate 4.
+          </h2>
+          <p>These twelve people have cleared the standard.</p>
         </div>
-
-        <p className="mt-12 max-w-[60ch] font-newsreader text-[18px] leading-[1.5] text-quill">
-          {standingReview} {standingConsequence}
-        </p>
-
-        <div className="mt-10">
-          <LetterLedger
-            lines={crewCommitments.map((line, index) => ({
-              id: `commitment-${index}`,
-              kicker: String(index + 1).padStart(2, "0"),
-              title: line,
-            }))}
-          />
+        <div className="bpg-twelve-row">
+          <ul className="bpg-people">
+            {specialists.map((person) => (
+              <li key={person.id}>
+                <Link
+                  href={`/team/${person.id}`}
+                  title={`${person.name}, ${person.role}`}
+                  aria-label={`${person.name}, ${person.role}`}
+                >
+                  <Portrait person={person} sizes="64px" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link href="/team" className="bp-link">
+            Meet the people
+          </Link>
         </div>
+      </section>
 
-        <div className="mt-16">
-          {crewBeliefs.map((belief) => (
-            <BeliefBlock key={belief.statement} {...belief} />
-          ))}
+      {/* ── The Gate 0 rubric ── */}
+      <div className="bp-under-cloud">
+        <section id="rubric" className="bp-sheet bp-sheet-white bpg-rubric" aria-labelledby="rubric-title">
+          <div className="bp-shell bpg-rubric-grid">
+            <div className="bpg-rubric-head">
+              <p className="bp-label">Gate 0 rubric</p>
+              <h2 id="rubric-title" className="bp-display">
+                Scored 0 to 3 on each line.
+              </h2>
+              <p className="bp-lede">{crewGates[0].proves}</p>
+              <p className="bpg-rubric-note">{passRateNote}</p>
+            </div>
+            <table className="bpg-scores">
+              <thead>
+                <tr>
+                  <th scope="col">Line</th>
+                  <th scope="col">A 3 looks like</th>
+                </tr>
+              </thead>
+              <tbody>
+                {diagnosticRubric.map((item) => (
+                  <tr key={item.key}>
+                    <th scope="row">{item.label}</th>
+                    <td>{item.looksLike}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      {/* ── Three commitments ── */}
+      <div className="bp-under-white">
+        <section className="bp-sheet bp-sheet-mist bpg-promises" aria-labelledby="commitments">
+          <div className="bp-shell">
+            <div className="bp-head">
+              <h2 id="commitments" className="bp-display">
+                Three commitments
+              </h2>
+            </div>
+            <ul className="bpg-promise-list">
+              {crewBeliefs.map((belief, index) => (
+                <InView as="li" key={belief.statement} className="bpg-promise" delay={index * 80}>
+                  <h3>{crewCommitments[index]}</h3>
+                  <p>{belief.body}</p>
+                  <p>{belief.example}</p>
+                  {jumps[belief.lot] ? (
+                    <a href={jumps[belief.lot]} className="bp-link bpg-jump">
+                      {belief.lot}
+                    </a>
+                  ) : (
+                    <Link href={belief.href} className="bp-link">
+                      {belief.lot}
+                    </Link>
+                  )}
+                </InView>
+              ))}
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <div className="bp-under-mist">
+        <div className="bp-sheet bpg-close-wrap">
+          <aside className="bp-shell bpg-close">
+            <p className="bp-display bpg-close-say">
+              The people who pass these gates are the ones on your Close.
+            </p>
+            <div className="bpg-close-go">
+              <Link href="/start" className="bp-btn bp-btn-pulse">
+                Start a project
+                <span className="bp-btn-arrow" aria-hidden="true">
+                  →
+                </span>
+              </Link>
+              <Link href="/team" className="bp-link">
+                Meet the people
+              </Link>
+            </div>
+          </aside>
         </div>
-
-        <p className="mt-16 font-newsreader text-[16px] text-quill/80">
-          {passRateNote}
-        </p>
-        <PageClose line="The people who pass these gates are the ones on your Close." />
-      </Episode>
-    </>
+      </div>
+    </div>
   );
 }

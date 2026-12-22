@@ -16,7 +16,13 @@ export function getRedis(): Redis | null {
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
 
   if (url && token) {
-    client = new Redis({ url, token });
+    // One retry, short backoff: a slow or unreachable Redis must not hold an
+    // enquiry open for twenty seconds. The callers fall back to local state.
+    client = new Redis({
+      url,
+      token,
+      retry: { retries: 1, backoff: () => 120 },
+    });
     return client;
   }
 

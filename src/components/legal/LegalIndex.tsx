@@ -8,6 +8,7 @@ export type LegalIndexItem = {
   label: string;
 };
 
+/** The section index of a reading page. It follows the reader down the text. */
 export function LegalIndex({
   items,
 }: Readonly<{ items: readonly LegalIndexItem[] }>) {
@@ -27,7 +28,7 @@ export function LegalIndex({
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
         if (visible?.target.id) setActive(visible.target.id);
       },
-      { rootMargin: "-20% 0px -60% 0px", threshold: [0.15, 0.4, 0.7] },
+      { rootMargin: "-20% 0px -60% 0px", threshold: [0, 0.15, 0.4, 0.7] },
     );
 
     for (const node of nodes) observer.observe(node);
@@ -35,34 +36,20 @@ export function LegalIndex({
   }, [items]);
 
   return (
-    <nav
-      aria-label="Sections"
-      className="legal-chrome sticky top-28 hidden md:block"
-    >
-      <p className="font-plex-mono text-[11px] uppercase tracking-[0.1em] text-quill/70">
-        On this page
-      </p>
-      <ol className="mt-5">
-        {items.map((item) => {
-          const on = item.id === active;
-          return (
-            <li
-              key={item.id}
-              className="border-t border-ink/8 py-2.5 first:border-t-0 first:pt-0"
+    <nav aria-label="Sections" className="bps-index legal-chrome">
+      <p className="bp-label">On this page</p>
+      <ol>
+        {items.map((item) => (
+          <li key={item.id}>
+            <a
+              href={item.href}
+              className={item.id === active ? "is-on" : undefined}
+              aria-current={item.id === active ? "location" : undefined}
             >
-              <a
-                href={item.href}
-                className={`block font-plex-sans text-[14px] leading-[1.35] underline-offset-4 transition-colors duration-200 ${
-                  on
-                    ? "text-ink underline decoration-ink/40"
-                    : "text-quill/70 decoration-transparent hover:text-ink hover:underline hover:decoration-ink/30"
-                }`}
-              >
-                {item.label}
-              </a>
-            </li>
-          );
-        })}
+              {item.label}
+            </a>
+          </li>
+        ))}
       </ol>
     </nav>
   );
