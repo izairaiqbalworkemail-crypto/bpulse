@@ -25,7 +25,7 @@ describe("parseCheckCase", () => {
     expect(view.lines[1]?.said).toBeNull();
   });
 
-  it("names WearMeOut when both delivery signals are passed", () => {
+  it("names print studio when both delivery signals are passed", () => {
     const view = parseCheckCase({
       signals: "staging-only,no-deploy-path",
       "staging-only": "It only runs on staging",

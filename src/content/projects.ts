@@ -1,804 +1,916 @@
 /**
- * The project register.
- *
- * Every project the studio has worked on, in one place: the published lots,
- * the studio's own products, the wider client register and the private
- * engagements. The landing page and /work both read this, so a project is
- * listed once and linked everywhere.
- *
- * Source: the Breakthrough Pulse project directory (23 Dec 2026). A project
- * with no published address says so rather than carrying a link to somewhere
- * else. A project with no recovered image falls back to its cover art.
- * Nothing here is invented, and where the directory could not confirm a
- * status the entry says "Not recovered" instead of guessing.
- *
- * Attribution is reported individual experience. It is not a claim of
- * exclusive ownership, and it is not a claim of an employer relationship.
+ * The public side of the register. A study describes an engineering pattern.
+ * A studio or personal credit requires a separate, explicit contribution.
+ * No client, profile export or internal register is imported here.
  */
-
 export type ProjectStatus =
   | "live"
   | "shipped"
   | "ongoing"
   | "planned"
   | "historical"
-  | "unknown";
-
+  | "unknown"
+  | "study"
+  | "prototype";
 export const projectStatusLabel: Record<ProjectStatus, string> = {
   live: "Live",
-  shipped: "Shipped",
-  ongoing: "Ongoing",
+  shipped: "Delivered",
+  ongoing: "In development",
   planned: "Planned",
-  historical: "Historical",
-  unknown: "Not recovered",
+  historical: "Past work",
+  unknown: "Undated",
+  study: "Engineering study",
+  prototype: "Prototype",
 };
-
 export type ProjectLink = { label: string; href: string };
-
+export type Contribution = { personId: string; line: string };
 export type ProjectEntry = {
   id: string;
   name: string;
+  art: string;
+  kind: "practice" | "studio" | "experience";
+  featured: boolean;
+  walkthrough?: {
+    title: string;
+    steps: [string, string, string, string];
+    note: string;
+  };
   scope: string;
-  status: ProjectStatus;
-  /** Every real address. Empty when none is published. */
-  urls: ProjectLink[];
-  /** Specialist ids from the published bench. */
-  people: string[];
-  /** Who else was in the room. */
-  collaborators: string[];
-  /** More of the work we did. */
+  challenge: string;
   work: string[];
-  /** A real image under /projects, where one was recovered. */
+  outcome: string;
+  flow: string[];
+  status: ProjectStatus;
+  industry: string;
+  platforms: string[];
+  technologies: string[];
+  capabilities: string[];
+  contributions: Contribution[];
+  people: string[];
+  urls: ProjectLink[];
+  collaborators: string[];
   image?: string;
-  /** How the image sits in its frame. Logos are contained, shots are covered. */
   imageFit?: "cover" | "contain";
-  /** The published lot, where this project is one of the nine. */
-  lotSlug?: string;
+  lotSlug: string;
 };
+type Study = Pick<
+  ProjectEntry,
+  | "image"
+  | "imageFit"
+  | "walkthrough"
+  | "id"
+  | "name"
+  | "art"
+  | "industry"
+  | "platforms"
+  | "technologies"
+  | "capabilities"
+  | "scope"
+  | "challenge"
+  | "work"
+  | "outcome"
+  | "flow"
+> & { featured?: boolean; urls?: ProjectLink[] };
+function study(input: Study): ProjectEntry {
+  return {
+    ...input,
+    featured: input.featured ?? false,
+    status: "study",
+    kind: "practice",
+    lotSlug: input.id,
+    people: [],
+    contributions: [],
+    collaborators: [],
+    urls: input.urls ?? [],
+  };
+}
+function studio(
+  input: Study,
+  status: ProjectStatus,
+  contributions: Contribution[] = []
+): ProjectEntry {
+  return {
+    ...study(input),
+    kind: "studio",
+    status,
+    contributions,
+    people: contributions.map((c) => c.personId),
+  };
+}
 
 export const projects: ProjectEntry[] = [
-  /* ── The nine published lots ── */
-  {
+  study({
     id: "deepidv",
-    name: "DeepIDV",
-    scope: "Identity verification, APIs, SDK and compliance workflows.",
-    status: "historical",
-    urls: [{ label: "deepidv.com", href: "https://deepidv.com" }],
-    people: ["aneeb", "fizza", "zaira", "mehak", "najiullah", "hassan"],
-    collaborators: ["DeepIDV engineering team"],
-    work: [
-      "Agentic compliance workflows",
-      "AWS ownership for the verification estate",
-      "n8n automation between the verification steps",
-      "Shopify integrations",
-    ],
+    urls: [{ label: "deepidv.com", href: "https://www.deepidv.com/" }],
     image: "/projects/deepidv.png",
-    imageFit: "cover",
-    lotSlug: "deepidv",
-  },
-  {
+    imageFit: "contain",
+    name: "DeepIDV",
+    art: "identity",
+    featured: true,
+    industry: "Fintech",
+    platforms: ["Web", "SDK", "API"],
+    technologies: ["React", "Next.js", "Node.js", "REST"],
+    capabilities: ["web", "security", "integrations", "architecture"],
+    scope:
+      "A visual workflow builder and an embeddable React SDK for identity checks.",
+    challenge:
+      "A new market can change which checks are required and in what order. Making each change in application code ties the compliance team to the release calendar.",
+    walkthrough: {
+      title: "From configuration to onboarding",
+      steps: [
+        "Choose the checks a market requires.",
+        "Arrange the checks in the workflow builder.",
+        "Reference the configured flow from the host application.",
+        "Use verification APIs to perform the selected checks.",
+      ],
+      note: "A policy change belongs in the builder. The embedding application only needs the integration contract.",
+    },
+    flow: ["Choose checks", "Configure flow", "Embed SDK", "Run checks"],
+    work: [
+      "Represent document, biometric and screening checks as separate steps in a visual builder.",
+      "Translate the configured flow into requests to verification APIs. Keep the decision logic out of the host page.",
+      "Expose the same flow through a React integration so a partner can embed it inside its own onboarding.",
+    ],
+    outcome:
+      "A configurable verification journey with two distinct surfaces, one for the team setting policy and another for the person proving their identity.",
+  }),
+  study({
     id: "sully",
-    name: "Sully AI",
-    scope: "AI healthcare, patient dashboards and healthcare integrations.",
-    status: "historical",
-    urls: [{ label: "sully.ai", href: "https://sully.ai" }],
-    people: ["aneeb", "fizza", "zaira", "najiullah", "hassan"],
-    collaborators: ["Sully AI clinical and product team"],
-    work: [
-      "Patient dashboards",
-      "Node.js services and healthcare integrations",
-      "Infrastructure for the clinical estate",
-      "Model fine-tuning for the clinical agents",
-    ],
     image: "/projects/sully.png",
-    imageFit: "cover",
-    lotSlug: "sully",
-  },
-  {
-    id: "myusta",
-    name: "MyUsta",
-    scope: "Services marketplace with booking, AI search and integrations.",
-    status: "historical",
-    urls: [{ label: "app.myusta.al", href: "https://app.myusta.al" }],
-    people: ["aneeb", "zaira"],
-    collaborators: ["MyUsta founders"],
-    work: ["Two-sided marketplace matching", "Booking flow", "Albania-wide launch"],
-    image: "/projects/myusta.png",
-    imageFit: "cover",
-    lotSlug: "myusta",
-  },
-  {
-    id: "wearmeout",
-    name: "WearMeOut AI",
-    scope: "AI custom t-shirt commerce and product engineering.",
-    status: "historical",
-    urls: [
-      { label: "wearmeout-frontend.onrender.com", href: "https://wearmeout-frontend.onrender.com/" },
-    ],
-    people: ["fizza", "aleena", "madiha"],
-    collaborators: ["WearMeOut AI"],
-    work: ["React and Firebase frontend", "Production readiness pass", "Growth research"],
-    image: "/projects/wearmeout.jpg",
     imageFit: "contain",
-    lotSlug: "wearmeout",
-  },
-  {
-    id: "mythos-archive",
-    name: "Mythos Archive",
-    scope: "Mythology discovery app with subscriptions.",
-    status: "shipped",
-    urls: [{ label: "mythosarchive.org", href: "https://www.mythosarchive.org/" }],
-    people: ["fizza", "aleena", "madiha", "najiullah"],
-    collaborators: ["Robby Struthers"],
+    name: "Sully.ai",
+    art: "clinical",
+    featured: true,
+    industry: "Healthcare",
+    platforms: ["Web", "API"],
+    technologies: [
+      "React",
+      "Vite",
+      "Node.js",
+      "Firebase",
+      "MongoDB",
+      "Mongoose",
+    ],
+    capabilities: ["web", "integrations", "architecture", "saas"],
+    scope:
+      "Moving the data layer behind patient dashboards and electronic health record integrations.",
+    challenge:
+      "A clinician can see one visit in a dashboard while an integration updates its record elsewhere. During a database move both surfaces still need to interpret the same patient and visit.",
+    walkthrough: {
+      title: "How a visit reaches the dashboard",
+      steps: [
+        "An electronic health record integration provides visit data.",
+        "The API gives the data a consistent structure.",
+        "Mongoose maps the visit to a patient document in MongoDB.",
+        "The dashboard reads the visit using the same model.",
+      ],
+      note: "The migration needs to preserve the relationship between a patient and their visits across both storage systems.",
+    },
+    flow: ["Visit data", "Node.js API", "Patient record", "Clinical view"],
     work: [
-      "React Native, Expo, Supabase and RevenueCat",
-      "AI storytelling grounded in verified sources",
-      "Source attribution and audit pass",
-      "App store optimisation research",
+      "Map the existing Firebase data to MongoDB documents with Mongoose models.",
+      "Connect visit automation and electronic health record integrations through Node.js APIs.",
+      "Build patient dashboards and visit tools in React and Vite against the new data layer.",
     ],
-    image: "/projects/mythos-archive.png",
-    imageFit: "cover",
-    lotSlug: "mythos-archive",
-  },
-  {
-    id: "sba504",
-    name: "SBA 504 Loan Hub",
-    scope: "Financial lead-generation website.",
-    status: "historical",
-    urls: [{ label: "sba504loanhub.com", href: "https://sba504loanhub.com" }],
-    people: ["fizza"],
-    collaborators: ["SBA 504 Loan Hub"],
-    work: ["Technical SEO", "Lead capture", "Ownership handover"],
-    image: "/projects/sba504.png",
-    imageFit: "contain",
-    lotSlug: "sba504",
-  },
-  {
-    id: "clearance",
-    name: "Clearance AI",
-    scope: "AI clearance automation platform.",
-    status: "shipped",
-    urls: [{ label: "clearance.ai", href: "https://clearance.ai" }],
-    people: ["najiullah"],
-    collaborators: ["Clearance AI"],
-    work: ["AI pipeline", "Compliance paths", "Release hardening"],
-    lotSlug: "clearance",
-  },
-  {
-    id: "evidero",
-    name: "Evidero",
-    scope: "Compliance SaaS and organic discovery.",
-    status: "historical",
-    urls: [{ label: "evidero.io", href: "https://evidero.io" }],
-    people: ["fizza", "aleena", "zaira", "madiha"],
-    collaborators: ["Evidero"],
-    work: ["Evidence management", "User workflows", "Search and discovery research"],
-    lotSlug: "evidero",
-  },
-  {
-    id: "fullscript",
-    name: "Fullscript",
-    scope: "Healthcare SaaS, catalog, checkout and GraphQL.",
-    status: "historical",
-    urls: [{ label: "fullscript.com", href: "https://fullscript.com" }],
-    people: ["fizza", "zaira", "mehak", "hassan"],
-    collaborators: ["Fullscript"],
-    work: ["Supplement catalog and checkout", "Cypress coverage", "React and Rails workflows"],
-    lotSlug: "fullscript",
-  },
-
-  /* ── Products and major engagements ── */
-  {
-    id: "relay",
-    name: "Relay",
-    scope: "AI growth OS: CRM, acquisition and agentic research.",
-    status: "live",
-    urls: [{ label: "relay.bpulse.dev", href: "https://relay.bpulse.dev" }],
-    people: ["aneeb", "madiha"],
-    collaborators: ["Breakthrough Pulse"],
-    work: ["Acquisition system of record", "Lead ownership and follow-up", "Intelligence core"],
-    image: "/projects/relay.png",
-    imageFit: "cover",
-  },
-  {
-    id: "clipdesk",
-    name: "Clipdesk",
-    scope: "Creator OS: local AI, research, scripts, recording and editing.",
-    status: "ongoing",
-    urls: [],
-    people: ["aneeb"],
-    collaborators: ["Breakthrough Pulse"],
-    work: ["Research pipeline", "Director home", "Desktop build"],
-  },
-  {
-    id: "dream-catcher",
-    name: "Dream Catcher",
-    scope: "Immersive sanctuary with a CMS and administration.",
-    status: "unknown",
-    urls: [{ label: "struthersstudio.com", href: "https://struthersstudio.com/" }],
-    people: [],
-    collaborators: ["Struthers Studio"],
-    work: ["Immersive experience", "CMS and admin"],
-  },
-  {
-    id: "treewallet",
-    name: "TreeWallet",
-    scope: "AI-verified tree planting with merchant rewards on Android.",
-    status: "planned",
-    urls: [],
-    people: ["aneeb", "zaira"],
-    collaborators: ["Breakthrough Pulse"],
-    work: ["Android first", "Photo verification", "Waitlist before earning opens"],
-  },
-  {
-    id: "studio",
-    name: "Studio",
-    scope: "Content research, audience intelligence and demand creation.",
-    status: "unknown",
-    urls: [],
-    people: ["aneeb"],
-    collaborators: ["Breakthrough Pulse"],
-    work: ["Content research", "Audience intelligence"],
-  },
-  {
-    id: "breakthrough-pulse",
-    name: "Breakthrough Pulse website",
-    scope: "Brand, portfolio and research publishing.",
-    status: "ongoing",
-    urls: [{ label: "bpulse-five.vercel.app", href: "https://bpulse-five.vercel.app/" }],
-    people: ["aneeb", "madiha"],
-    collaborators: ["Breakthrough Pulse"],
-    work: ["Brand system", "Portfolio and research publishing"],
-  },
-
-  /* ── The wider client register ── */
-  {
-    id: "dubizzle",
-    name: "Dubizzle",
-    scope: "Delivery support across a large classifieds marketplace.",
-    status: "historical",
-    urls: [{ label: "dubizzle.com", href: "https://www.dubizzle.com" }],
-    people: ["zaira", "hassan", "fizza"],
-    collaborators: ["Dubizzle engineering"],
-    work: ["Marketplace delivery support", "Production health under load"],
-  },
-  {
-    id: "third-app",
-    name: "ThirdApp",
-    scope: "Privacy-focused safety app, mobile and backend.",
-    status: "historical",
-    urls: [{ label: "thirdapp.co", href: "https://www.thirdapp.co/" }],
-    people: ["mehak"],
-    collaborators: ["ThirdApp"],
-    work: ["Mobile product", "Secure records and export"],
-    image: "/projects/third-app.png",
-    imageFit: "cover",
-  },
-  {
-    id: "jovy",
-    name: "Jovy",
-    scope: "Wedding planning platform.",
-    status: "shipped",
-    urls: [{ label: "hellojovy.ai", href: "https://hellojovy.ai" }],
-    people: [],
-    collaborators: ["Jovy"],
-    work: ["Web app on Railway"],
-  },
-  {
-    id: "boolerize",
-    name: "Boolerize",
-    scope: "AI Boolean search, Chrome extension and backend search.",
-    status: "historical",
-    urls: [{ label: "boolerize.com", href: "https://boolerize.com" }],
-    people: ["aneeb", "fizza"],
-    collaborators: ["Hassan Saulat (related extension engagement)"],
-    work: ["Svelte and WXT extension", "Rails and Meilisearch backend"],
-    image: "/projects/boolerize.png",
-    imageFit: "cover",
-  },
-  {
-    id: "noti",
-    name: "Noti",
-    scope: "Blockchain monitoring and trading.",
-    status: "historical",
-    urls: [{ label: "noti.io", href: "https://noti.io/" }],
-    people: ["zaira"],
-    collaborators: ["Noti"],
-    work: ["Telegram bot", "Chain monitoring and trading"],
-    image: "/projects/noti.png",
-    imageFit: "cover",
-  },
-  {
-    id: "foodkarma",
-    name: "FoodKarma",
-    scope: "Food commerce platform.",
-    status: "historical",
-    urls: [{ label: "foodkarma.ae", href: "https://foodkarma.ae" }],
-    people: ["fizza"],
-    collaborators: ["FoodKarma"],
-    work: ["Application engineering"],
-  },
-  {
-    id: "minio",
-    name: "MinIO integration",
-    scope: "Object storage on the S3-compatible API.",
-    status: "historical",
-    urls: [{ label: "github.com/minio/minio", href: "https://github.com/minio/minio" }],
-    people: ["zaira"],
-    collaborators: ["MinIO"],
-    work: ["Object storage integration"],
-    image: "/projects/minio.png",
-    imageFit: "contain",
-  },
-  {
+    outcome:
+      "A shared model for visit data across the dashboard and integration layer. The engineering scope is data migration and clinical tooling.",
+  }),
+  study({
     id: "olx-mall",
-    name: "OLX Mall / Unimog",
-    scope: "Logistics, order fulfillment, backend APIs and cloud infrastructure.",
-    status: "historical",
-    urls: [{ label: "olx.com.pk", href: "https://www.olx.com.pk/" }],
-    people: ["aneeb", "fizza", "zaira", "mehak", "hassan"],
-    collaborators: ["OLX"],
-    work: ["Order fulfillment", "Backend APIs", "Cloud infrastructure"],
-  },
-  {
+    name: "OLX Mall · Unimog",
+    art: "logistics",
+    featured: true,
+    industry: "Logistics",
+    platforms: ["API", "Web"],
+    technologies: ["Ruby on Rails", "MySQL", "AWS Lambda", "React", "Next.js"],
+    capabilities: ["architecture", "saas", "integrations", "security", "cloud"],
+    scope:
+      "One package lifecycle across multiple delivery providers, sellers and operations teams.",
+    challenge:
+      "Two carriers can describe the same delivery stage differently. A delayed pickup event can arrive after an in-transit update. A single status field loses the sequence.",
+    walkthrough: {
+      title: "What if a pickup arrives late?",
+      steps: [
+        "A carrier reports a pickup after an in-transit update.",
+        "The adapter converts the carrier label to a pickup event.",
+        "The current parcel state is already in transit. Moving back to pickup would be a regression.",
+        "Keep the parcel in transit and flag the late event for review.",
+      ],
+      note: "Compare an incoming event with the current state before updating the shipment.",
+    },
+    flow: ["Carrier event", "Map status", "Check transition", "Update parcel"],
+    work: [
+      "Adapt each logistics provider’s API to one shipping vocabulary.",
+      "Model pickup, transit, exceptions and delivery as explicit transitions. Check the current state before accepting the next event.",
+      "Limit each seller and partner to their own portion of the shipment record. Give operations staff a separate view.",
+    ],
+    outcome:
+      "A common shipping interface and an auditable lifecycle that make exceptions visible across providers.",
+  }),
+  study({
     id: "dubizzle-motors",
     name: "Dubizzle Motors",
-    scope: "Marketplace modernisation, React Native migration and integrations.",
-    status: "historical",
-    urls: [{ label: "dubizzle.com", href: "https://dubizzle.com/" }],
-    people: ["aneeb", "fizza", "zaira", "mehak"],
-    collaborators: ["Dubizzle"],
-    work: ["React Native migration", "Marketplace integrations"],
-  },
-  {
-    id: "nexacare",
-    name: "NexaCare Tech",
-    scope: "Healthcare backend, AI assistants and data platform.",
-    status: "ongoing",
-    urls: [{ label: "nexacaretech.com", href: "https://nexacaretech.com/" }],
-    people: ["mehak"],
-    collaborators: ["NexaCare Tech"],
-    work: ["AWS and Node.js backend", "PostgreSQL data platform", "AI assistants"],
-  },
-  {
+    art: "motors",
+    featured: true,
+    industry: "Automotive",
+    platforms: ["iOS", "Android"],
+    technologies: ["React Native", "NativeBase", "Node.js"],
+    capabilities: ["mobile", "web"],
+    scope:
+      "Migrating vehicle listings, search and dealer tools to a shared mobile component system.",
+    challenge:
+      "A price filter on the search screen and a price field in a dealer’s listing editor express the same data. Each platform needs consistent controls as the app evolves.",
+    walkthrough: {
+      title: "One control, three screens",
+      steps: [
+        "A shared price control defines how an amount is entered and displayed.",
+        "A seller enters a price when creating a listing.",
+        "A buyer sets a price range to narrow the results.",
+        "A dealer sees the same amount in the inventory view.",
+      ],
+      note: "The screens share a component library. They can use different layouts on iOS and Android.",
+    },
+    flow: [
+      "Shared controls",
+      "Listing editor",
+      "Search filters",
+      "Dealer view",
+    ],
+    work: [
+      "Move common controls to a NativeBase library used by React Native screens.",
+      "Rebuild vehicle listing management and the filters buyers use to narrow their search.",
+      "Apply the same component rules to dealer dashboards and real-time analytics.",
+    ],
+    outcome:
+      "Reusable controls across iOS and Android, with one place to maintain the visual rules behind both products.",
+  }),
+  study({
+    id: "fullscript",
+    urls: [{ label: "fullscript.com", href: "https://fullscript.com/" }],
+    image: "/projects/fullscript.webp",
+    imageFit: "contain",
+    name: "Fullscript",
+    art: "inventory",
+    featured: true,
+    industry: "Healthcare",
+    platforms: ["Web", "API"],
+    technologies: [
+      "Ruby on Rails",
+      "React",
+      "GraphQL",
+      "PostgreSQL",
+      "Node.js",
+      "Cypress",
+    ],
+    capabilities: ["web", "integrations", "devops"],
+    scope:
+      "Live inventory and regression coverage for a practitioner ordering from a healthcare catalog.",
+    challenge:
+      "The stock a practitioner saw when opening a product can change before checkout. Inventory updates and the ordering journey need to be tested together.",
+    walkthrough: {
+      title: "When stock changes during an order",
+      steps: [
+        "A practitioner narrows the product list.",
+        "The detail page displays inventory from GraphQL.",
+        "Check the available quantity again before completing the order.",
+        "Show the updated quantity if the cart can no longer be fulfilled.",
+      ],
+      note: "A regression test can change the inventory between viewing a product and checking out.",
+    },
+    flow: ["Filter catalog", "Product detail", "Check stock", "Checkout"],
+    work: [
+      "Use GraphQL to bring current inventory into responsive product pages.",
+      "Connect advanced catalog filters, account settings and checkout in a consistent journey.",
+      "Exercise the ordering path in Cypress so changes to search and detail pages can be checked alongside checkout.",
+    ],
+    outcome:
+      "A catalog with current inventory in the product experience and a repeatable way to catch regressions before release.",
+  }),
+  study({
     id: "magaloop",
     name: "Magaloop",
-    scope: "B2B marketplace, order processing and inventory synchronisation.",
-    status: "historical",
-    urls: [],
-    people: ["fizza", "zaira"],
-    collaborators: ["Magaloop"],
-    work: ["REST and GraphQL order processing", "Inventory synchronisation", "Barcode scanning"],
-  },
-  {
-    id: "leaguesgg",
-    name: "LeaguesGG",
-    scope: "Tournament algorithms, real-time data and gaming APIs.",
-    status: "historical",
-    urls: [{ label: "linkedin.com/company/leaguesgg", href: "https://www.linkedin.com/company/leaguesgg/" }],
-    people: ["mehak"],
-    collaborators: ["LeaguesGG"],
-    work: ["Tournament algorithms", "WebSocket real-time data"],
-  },
-  {
-    id: "undercover-agent",
-    name: "My Undercover Agent",
-    scope: "Mobile app with SSO, payments, chat and admin.",
-    status: "historical",
-    urls: [
-      {
-        label: "linkedin.com/company/my-undercover-agent",
-        href: "https://www.linkedin.com/company/my-undercover-agent/",
-      },
+    art: "wholesale",
+    featured: true,
+    industry: "Commerce",
+    platforms: ["API", "Web"],
+    technologies: [
+      "Ruby on Rails",
+      "GraphQL",
+      "REST",
+      "Node.js",
+      "NestJS",
+      "Next.js",
     ],
-    people: ["mehak"],
-    collaborators: ["My Undercover Agent"],
-    work: ["Mobile app", "SSO and payments", "Chat and admin"],
-  },
-  {
-    id: "wewash",
-    name: "WeWash",
-    scope: "Laundry platform with Stripe, mobile APIs and AWS.",
-    status: "historical",
-    urls: [],
-    people: ["mehak"],
-    collaborators: ["WeWash"],
-    work: ["Stripe payments", "Mobile APIs", "AWS infrastructure"],
-  },
-  {
-    id: "plena",
-    name: "Plena",
-    scope: "Finance RPA and document automation.",
-    status: "historical",
-    urls: [],
-    people: ["mehak"],
-    collaborators: ["Plena"],
-    work: ["RPA workflows", "Document automation"],
-  },
-  {
-    id: "blocksentry",
-    name: "BlockSentry",
-    scope: "Blockchain transaction monitoring.",
-    status: "historical",
-    urls: [],
-    people: ["mehak"],
-    collaborators: ["BlockSentry"],
-    work: ["Transaction monitoring"],
-  },
-  {
-    id: "travelsmeet",
-    name: "Travelsmeet",
-    scope: "Travel platform application engineering.",
-    status: "historical",
-    urls: [],
-    people: ["fizza"],
-    collaborators: ["Travelsmeet"],
-    work: ["Application engineering"],
-  },
-  {
-    id: "cloudflight",
-    name: "CloudFlight",
-    scope: "Cloud engineering.",
-    status: "historical",
-    urls: [],
-    people: ["mehak"],
-    collaborators: ["CloudFlight"],
-    work: ["Cloud engineering"],
-  },
-  {
-    id: "cosell",
-    name: "Cosell",
-    scope: "Ecommerce operations on a mature Rails ecosystem.",
-    status: "historical",
-    urls: [],
-    people: ["mehak"],
-    collaborators: ["Cosell"],
-    work: ["Ecommerce operations", "App stack support"],
-  },
-
-  /* ── Private and custom engagements ── */
-  {
-    id: "prop-kay",
-    name: "PROP KAY",
-    scope: "Property management SaaS with MFA and role-based access.",
-    status: "unknown",
-    urls: [],
-    people: ["fizza"],
-    collaborators: ["Evens Michel"],
-    work: ["Tenant, landlord and vendor roles", "MFA and RBAC", "React and TypeScript"],
-  },
-  {
-    id: "seniors-at-home",
-    name: "Seniors at Home",
-    scope: "Senior care software.",
-    status: "unknown",
-    urls: [],
-    people: ["fizza"],
-    collaborators: ["Seniors at Home"],
-    work: ["Senior care software"],
-  },
-  {
-    id: "community-transport",
-    name: "Community Transport",
-    scope: "Transportation platform on Next.js and Firebase.",
-    status: "unknown",
-    urls: [],
-    people: ["fizza"],
-    collaborators: ["Community Transport"],
-    work: ["Next.js frontend", "Firebase backend"],
-  },
-  {
-    id: "saas-ia-sport",
-    name: "SaaS IA Sport",
-    scope: "Sports SaaS.",
-    status: "unknown",
-    urls: [],
-    people: ["fizza"],
-    collaborators: ["IA Sport"],
-    work: ["Sports SaaS delivery"],
-  },
-  {
-    id: "multivendor-gis",
-    name: "Multivendor GIS",
-    scope: "GIS asset management.",
-    status: "unknown",
-    urls: [],
-    people: ["fizza"],
-    collaborators: ["Multivendor GIS client"],
-    work: ["GIS asset management"],
-  },
-  {
-    id: "saudi-ai-commerce",
-    name: "Saudi AI-commerce",
-    scope: "AI commerce on Firebase with authentication.",
-    status: "historical",
-    urls: [],
-    people: ["fizza"],
-    collaborators: ["Saudi AI-commerce client"],
-    work: ["Firebase and authentication", "AI commerce"],
-  },
-  {
-    id: "european-compliance-saas",
-    name: "European compliance SaaS",
-    scope: "Compliance SaaS recovery with tenant isolation.",
-    status: "unknown",
-    urls: [],
-    people: ["aleena", "zaira", "hassan"],
-    collaborators: ["European compliance client"],
-    work: ["Supabase and row-level security", "Tenant isolation"],
-  },
-  {
-    id: "ai-chat-blockchain",
-    name: "AI chat and blockchain",
-    scope: "Real-time chat, AI integration and settlement.",
-    status: "historical",
-    urls: [],
-    people: ["zaira", "hassan"],
-    collaborators: ["Private client"],
-    work: ["Real-time chat", "AI integration", "Settlement"],
-  },
-  {
-    id: "digital-asset-management",
-    name: "Digital asset management",
-    scope: "Secure media, CMS and distribution.",
-    status: "historical",
-    urls: [],
-    people: ["fizza", "hassan"],
-    collaborators: ["Private client"],
-    work: ["Secure media storage", "CMS and distribution"],
-  },
-  {
-    id: "visual-search-engine",
-    name: "Visual search engine",
-    scope: "Search and interface modernisation.",
-    status: "historical",
-    urls: [],
-    people: ["fizza", "hassan"],
-    collaborators: ["Private client"],
-    work: ["Search", "Interface modernisation"],
-  },
-  {
-    id: "trading-bot",
-    name: "Python trading bot",
-    scope: "Trading bot hosted on Railway with background workers.",
-    status: "historical",
-    urls: [],
-    people: ["fizza", "hassan"],
-    collaborators: ["Private client"],
-    work: ["Railway hosting", "Background workers"],
-  },
-  {
-    id: "avenue-cms",
-    name: "Avenue CMS / Yotpo",
-    scope: "Rails reviews integration.",
-    status: "historical",
-    urls: [],
-    people: ["fizza", "hassan"],
-    collaborators: ["Private client"],
-    work: ["Rails reviews integration"],
-  },
-  {
-    id: "no-code-migration",
-    name: "No-code production migration",
-    scope: "React and Node stabilisation.",
-    status: "historical",
-    urls: [],
-    people: ["fizza", "hassan"],
-    collaborators: ["Private client"],
-    work: ["React and Node stabilisation"],
-  },
-  {
-    id: "gcp-firebase",
-    name: "GCP to Firebase",
-    scope: "Cloud and mobile migration.",
-    status: "shipped",
-    urls: [],
-    people: ["zaira"],
-    collaborators: ["Private client"],
-    work: ["Cloud migration", "Mobile migration"],
-  },
-  {
-    id: "ai-knowledge-platform",
-    name: "AI knowledge platform",
-    scope: "Architecture, data model and AI routing.",
-    status: "historical",
-    urls: [],
-    people: ["aneeb"],
-    collaborators: ["Breakthrough Pulse"],
-    work: ["Architecture sprint", "Data models", "Moderation and security"],
-  },
-  {
-    id: "agentic-content-workflow",
-    name: "Agentic content and marketing",
-    scope: "Multi-persona content workflow on Langflow and Node.js.",
-    status: "historical",
-    urls: [],
-    people: ["aneeb", "mehak"],
-    collaborators: ["Breakthrough Pulse"],
-    work: ["Langflow workflow", "Multi-persona agents", "Image generation"],
-  },
-  {
-    id: "social-automation",
-    name: "Social media automation",
-    scope: "Automation built on LangGraph, LangChain and Langflow.",
-    status: "shipped",
-    urls: [],
-    people: ["mehak"],
-    collaborators: ["Private client"],
-    work: ["LangGraph and LangChain workflows", "Langflow orchestration"],
-  },
-  {
-    id: "trip-planner",
-    name: "AI trip planner",
-    scope: "AI application fixes.",
-    status: "shipped",
-    urls: [],
-    people: ["mehak"],
-    collaborators: ["Private client"],
-    work: ["AI application fixes"],
-  },
-  {
-    id: "anyplace-viewer",
-    name: "Anyplace Viewer",
-    scope: "PDR and indoor positioning.",
-    status: "shipped",
-    urls: [],
-    people: ["mehak"],
-    collaborators: ["Aneeb Iqbal (historical association)"],
-    work: ["Pedestrian dead reckoning", "Indoor positioning"],
-  },
-  {
-    id: "oidc-authentication",
-    name: "OIDC authentication",
-    scope: "Next.js, Auth0 and session management.",
-    status: "shipped",
-    urls: [],
-    people: ["mehak"],
-    collaborators: ["Aneeb Iqbal (historical association)"],
-    work: ["Auth0 integration", "Session management"],
-  },
-  {
-    id: "financial-services-website",
-    name: "Financial services website",
-    scope: "Headless CMS and technical search.",
-    status: "historical",
-    urls: [],
-    people: ["aneeb"],
-    collaborators: ["Private client"],
-    work: ["Headless CMS", "Technical search"],
-  },
-  {
-    id: "ecommerce-backend",
-    name: "AI e-commerce backend",
-    scope: "Firebase, payments and AI integration.",
-    status: "historical",
-    urls: [],
-    people: ["aneeb"],
-    collaborators: ["Private client"],
-    work: ["Firebase backend", "Payments", "AI integration"],
-  },
-  {
-    id: "web3-trading-tool",
-    name: "Web3 trading tool",
-    scope: "Next.js, NestJS and SDKs.",
-    status: "historical",
-    urls: [],
-    people: ["aneeb"],
-    collaborators: ["Private client"],
-    work: ["Next.js frontend", "NestJS services", "SDKs"],
-  },
-  {
-    id: "payment-integration",
-    name: "Payment integration platform",
-    scope: "Cloudflare Workers, Stripe and APIs.",
-    status: "historical",
-    urls: [],
-    people: ["aneeb"],
-    collaborators: ["Private client"],
-    work: ["Cloudflare Workers", "Stripe integration"],
-  },
-  {
-    id: "execution-os",
-    name: "Kept / Execution OS",
-    scope: "Team operations and execution workflows.",
-    status: "unknown",
-    urls: [],
-    people: [],
-    collaborators: ["Breakthrough Pulse"],
-    work: ["Operating workflows"],
-  },
-
-  /* ── Already published, not in the latest directory ── */
-  {
-    id: "indoorgis",
-    name: "IndoorGIS",
-    scope: "Navigation and asset management across a real building.",
-    status: "unknown",
-    urls: [],
-    people: [],
-    collaborators: [],
-    work: ["Indoor navigation", "Asset management"],
-  },
-  {
-    id: "cutlio",
-    name: "Cutlio",
-    scope: "Feature development and platform support.",
-    status: "unknown",
-    urls: [],
-    people: [],
-    collaborators: [],
-    work: ["Frontend and serverless backend"],
-  },
-  {
-    id: "logistics",
-    name: "Logistics platform",
-    scope: "Logistics platform with payments and backend architecture.",
-    status: "unknown",
-    urls: [],
-    people: [],
-    collaborators: [],
-    work: ["Payments", "Backend architecture"],
-  },
-  {
-    id: "joseph-platforms",
-    name: "Joseph Kim platforms",
-    scope: "Dual platform engagement including Solana escrow.",
-    status: "unknown",
-    urls: [],
-    people: [],
-    collaborators: ["Joseph Kim"],
-    work: ["Solana escrow architecture"],
-  },
-  {
-    id: "uvel",
-    name: "UVEL",
-    scope: "Ride-sharing product delivered milestone by milestone.",
-    status: "unknown",
-    urls: [],
-    people: [],
-    collaborators: ["UVEL"],
-    work: ["Milestone delivery"],
-  },
-  {
-    id: "wayne-engagement",
-    name: "Wayne Scholar platforms",
-    scope: "Multi-product delivery across six products.",
-    status: "unknown",
-    urls: [],
-    people: [],
-    collaborators: ["Wayne Scholar"],
-    work: ["CounselOS", "BlueSky", "CattleVerify", "PilotLedger", "SignalFoundry", "Verity"],
-  },
+    capabilities: ["saas", "architecture", "integrations"],
+    scope:
+      "A multi-vendor cart with dynamic pricing, inventory sync and order fulfilment.",
+    challenge:
+      "Wholesale prices depend on the buyer and the order. Work that happens after purchase, such as inventory sync, should not hold up the cart.",
+    walkthrough: {
+      title: "From cart to fulfilment",
+      steps: [
+        "Group a buyer’s items by supplier.",
+        "Apply each customer’s pricing rules and quantity tiers.",
+        "Submit the priced order through the ordering API.",
+        "Separate inventory updates and fulfilment into background tasks.",
+      ],
+      note: "The buyer can see the priced order while the slower fulfilment work runs separately.",
+    },
+    flow: ["Buyer cart", "Price items", "Place order", "Fulfilment jobs"],
+    work: [
+      "Resolve prices inside cart management for multi-vendor orders.",
+      "Expose ordering through REST and GraphQL endpoints.",
+      "Move inventory synchronisation and fulfilment into background jobs and report changes through notifications.",
+    ],
+    outcome:
+      "A pricing and order path that can respond to the buyer while background work continues.",
+  }),
+  study({
+    id: "myusta",
+    featured: true,
+    urls: [{ label: "app.myusta.al", href: "https://app.myusta.al/" }],
+    image: "/projects/myusta.png",
+    imageFit: "contain",
+    name: "myUsta",
+    art: "matching",
+    industry: "Marketplace",
+    platforms: ["Web", "API"],
+    technologies: ["Python", "LangChain", "AWS Lambda"],
+    capabilities: ["ai", "cloud", "integrations"],
+    scope:
+      "Natural-language search and professional matching for a home services marketplace.",
+    challenge:
+      "A homeowner can describe a leaking sink more easily than they can name a service category. The best match also has to work nearby.",
+    flow: ["Job request", "Search intent", "Rank providers", "Book service"],
+    work: [
+      "Interpret the request through language-model search.",
+      "Rank professionals using job type, location and ratings.",
+      "Connect recommendations to booking workflows using cloud functions.",
+    ],
+    outcome:
+      "A route from an everyday description to a shortlist and a booking.",
+  }),
+  study({
+    id: "wearmeout",
+    featured: true,
+    image: "/projects/wearmeout.jpg",
+    imageFit: "contain",
+    name: "WearMeOut.ai",
+    art: "print",
+    industry: "Commerce",
+    platforms: ["Web", "API"],
+    technologies: [
+      "React",
+      "Firebase",
+      "Firestore",
+      "Firebase Auth",
+      "Replicate",
+      "fal.ai",
+      "OpenAI Vision",
+      "Tap Payments",
+      "Vercel",
+    ],
+    capabilities: ["ai", "web", "integrations", "cloud"],
+    scope:
+      "Connecting a bilingual storefront to image generation, moderation, payments and print approval.",
+    challenge:
+      "An image request can fail at a provider or produce something unsuitable for print. A paid order needs a review step before it reaches production.",
+    walkthrough: {
+      title: "Two checks before production",
+      steps: [
+        "Screen the prompt before contacting an image service.",
+        "Ask a provider for an image. If the request fails, use the fallback.",
+        "Assess the returned image separately from the original text.",
+        "Keep the order on hold until the artwork passes review.",
+      ],
+      note: "A suitable prompt can still produce an unsuitable image. Each check belongs on its own side of generation.",
+    },
+    flow: [
+      "Prompt check",
+      "Image generation",
+      "Image review",
+      "Print approval",
+    ],
+    work: [
+      "Connect an existing React interface to identity and order services in Firebase.",
+      "Check prompts before generation and the output afterwards. Provide a fallback when a generation service fails.",
+      "Combine payment handling with an order queue in Firestore so staff can approve a design before printing.",
+    ],
+    outcome:
+      "An order record that connects the generated image to its payment and the final human decision.",
+  }),
+  study({
+    id: "boolerize",
+    urls: [{ label: "boolerize.com", href: "https://www.boolerize.com/" }],
+    image: "/projects/boolerize.png",
+    imageFit: "contain",
+    name: "Boolerize",
+    art: "sourcing",
+    industry: "Recruitment",
+    platforms: ["Browser extension", "API"],
+    technologies: [
+      "WXT",
+      "Vite",
+      "Svelte",
+      "TypeScript",
+      "Ruby on Rails",
+      "REST",
+      "JWT",
+      "Meilisearch",
+      "Vitest",
+      "RSpec",
+    ],
+    capabilities: ["ai", "web", "integrations", "devops"],
+    scope:
+      "Boolean query tools, saved searches and notifications in a browser extension.",
+    challenge:
+      "A recruiter moves between multiple search surfaces. Each presents filters differently, but saving and finding the same search should work consistently.",
+    flow: ["Search criteria", "Boolean query", "Save search", "Index results"],
+    work: [
+      "Capture and synchronise search criteria between the extension and a Rails API.",
+      "Separate suggested Boolean queries from saved searches. Limit repeat notifications when the user is already active.",
+      "Check search index readiness before asserting results in automated tests.",
+    ],
+    outcome:
+      "One searchable history across browser surfaces, with the query suggestion design kept distinct from release status.",
+  }),
+  study({
+    id: "tenant-isolation",
+    name: "Compliance workspace",
+    art: "compliance",
+    industry: "Compliance",
+    platforms: ["Web", "Database"],
+    technologies: ["Lovable", "Row-level security"],
+    capabilities: ["saas", "security", "architecture"],
+    scope:
+      "Tenant isolation and administrative controls for a compliance product.",
+    challenge:
+      "A permissions check in the interface cannot protect evidence if an underlying query can still cross an organisation boundary.",
+    flow: ["Signed-in user", "Tenant scope", "Row policy", "Evidence"],
+    work: [
+      "Review how organisations, users and evidence relate in the existing MVP.",
+      "Apply row-level access policies at the data layer.",
+      "Provide administration separately from the tenant workspace and document the changes.",
+    ],
+    outcome:
+      "A tenant boundary at the data layer, with a separate administration surface. Regulatory certification is outside this scope.",
+  }),
+  study({
+    id: "knowledge-architecture",
+    name: "Knowledge architecture",
+    art: "architecture",
+    industry: "Publishing",
+    platforms: ["Web", "API"],
+    technologies: ["OWASP"],
+    capabilities: ["architecture", "ai", "security"],
+    scope:
+      "A discovery sprint for a reference platform with AI-assisted queries.",
+    challenge:
+      "A reference entry can be connected to many others. Those relationships determine what a query may retrieve and what needs editorial review.",
+    flow: ["Content model", "Query routing", "Moderation", "Roadmap"],
+    work: [
+      "Model the relationships that the reference library needs to preserve.",
+      "Plan the frontend, APIs, authentication, hosting and database together.",
+      "Specify query routing, moderation, security review and risks before sequencing delivery.",
+    ],
+    outcome:
+      "A design brief, data model, risk assessment and phased roadmap. This is an architecture exercise.",
+  }),
+  study({
+    id: "editorial-agents",
+    name: "Editorial agents",
+    art: "editorial",
+    industry: "Publishing",
+    platforms: ["Automation", "API"],
+    technologies: ["Langflow", "Node.js"],
+    capabilities: ["ai", "agents", "integrations", "architecture"],
+    scope:
+      "Connecting research agents and image services in an editorial workflow.",
+    challenge:
+      "A marketing team needs to understand which part of a draft came from research and which part came from a creative instruction.",
+    flow: ["Research", "Strategy", "Production", "Formats"],
+    work: [
+      "Separate research and production responsibilities in Langflow.",
+      "Connect trend and image services through Node.js.",
+      "Document the agent and API dependencies for the people operating the workflow.",
+    ],
+    outcome:
+      "A mapped workflow that a non-technical editor can follow from research to output.",
+  }),
+  study({
+    id: "sba504",
+    image: "/projects/sba504.png",
+    imageFit: "contain",
+    name: "SBA 504 Loan Hub",
+    art: "seo",
+    industry: "Fintech",
+    platforms: ["Web", "CMS"],
+    technologies: ["Astro", "Sanity", "Vercel", "GA4", "JSON-LD"],
+    capabilities: ["seo", "web", "cloud"],
+    scope:
+      "A static-first publishing system for commercial lending pages and lead capture.",
+    challenge:
+      "Editors need to publish new pages independently while keeping search metadata, canonical links and conversion events consistent.",
+    flow: ["CMS fields", "Page template", "Static build", "Lead event"],
+    work: [
+      "Structure content in Sanity around reusable Astro templates.",
+      "Generate canonical tags, structured data, sitemap entries and crawler rules from the page data.",
+      "Add spam filtering and conversion tracking to the enquiry path and check the build in staging.",
+    ],
+    outcome:
+      "A repeatable editorial path from CMS entry to an indexable page with measurable enquiries.",
+  }),
+  study({
+    id: "indoor-navigation",
+    name: "Indoor navigation",
+    art: "mobile",
+    industry: "Mapping",
+    platforms: ["Mobile"],
+    technologies: ["Device sensors", "Pedestrian dead reckoning"],
+    capabilities: ["mobile", "integrations"],
+    scope: "Testing indoor movement estimates from a phone’s motion sensors.",
+    challenge:
+      "GPS can lose precision inside a building. A new positioning method needs a comparison with the current tracker before it can be relied on.",
+    flow: ["Motion sensors", "Step estimate", "Heading", "Compare tracks"],
+    work: [
+      "Use step and heading estimates to update a position relative to the last point.",
+      "Run the new calculation alongside the existing positioning framework for comparison.",
+    ],
+    outcome:
+      "A parallel tracking path that lets a team evaluate movement estimates without replacing the existing tracker.",
+  }),
+  study({
+    id: "review-integration",
+    name: "Product reviews",
+    art: "integration",
+    industry: "Commerce",
+    platforms: ["CMS", "API"],
+    technologies: ["Ruby on Rails", "Avenue CMS", "Yotpo"],
+    capabilities: ["web", "integrations"],
+    scope: "A product-specific review widget inside an existing store.",
+    challenge:
+      "A review is useful only when the store can associate it with the product being viewed.",
+    flow: ["Product page", "Product ID", "Reviews API", "Widget"],
+    work: [
+      "Connect the store’s Rails layer to the reviews service.",
+      "Bind the widget to the current catalog item on each product page.",
+    ],
+    outcome: "Reviews appear alongside the product they describe.",
+  }),
+  study({
+    id: "sign-in",
+    name: "Sign-in and sessions",
+    art: "authentication",
+    industry: "Software",
+    platforms: ["Web"],
+    technologies: ["Next.js", "OpenID Connect"],
+    capabilities: ["security", "integrations", "web"],
+    scope:
+      "Introducing OpenID Connect into a Next.js application with existing session behaviour.",
+    challenge:
+      "A successful first login covers only one part of authentication. A returning user also encounters expired, refreshed and revoked sessions.",
+    flow: ["Sign in", "Issue session", "Refresh", "Revoke"],
+    work: [
+      "Integrate the identity flow into the existing application structure.",
+      "Exercise token issuance, renewal, expiry and revocation through the session lifecycle.",
+    ],
+    outcome:
+      "A sign-in flow with explicit handling for the points where a session changes or ends.",
+  }),
+  study({
+    id: "background-workers",
+    name: "Background workers",
+    art: "cloud",
+    industry: "Fintech",
+    platforms: ["Cloud", "API"],
+    technologies: ["Python", "Flask", "Gunicorn", "Railway"],
+    capabilities: ["cloud", "devops"],
+    scope:
+      "Deploying a Python service with a web dashboard and a long-running worker.",
+    challenge:
+      "The dashboard answers short requests while the worker needs to keep running. Coupling them gives both processes the wrong lifecycle.",
+    walkthrough: {
+      title: "One release, two processes",
+      steps: [
+        "Prepare the existing Python application for hosting.",
+        "Configure each process for its runtime environment.",
+        "Gunicorn serves the Flask dashboard and handles short web requests.",
+        "The worker runs independently. A working dashboard alone cannot show that a background job is running.",
+      ],
+      note: "Keep the operating instructions for both processes together at handover.",
+    },
+    flow: ["Release", "Configuration", "Web dashboard", "Background worker"],
+    work: [
+      "Run Flask through Gunicorn and start the background process separately.",
+      "Check continued operation and write down the release steps for handover.",
+    ],
+    outcome:
+      "Independent web and worker processes with a documented release path.",
+  }),
+  study({
+    id: "asset-library",
+    name: "Partner media library",
+    art: "media",
+    industry: "Publishing",
+    platforms: ["Web", "CMS"],
+    technologies: [
+      "React",
+      "Next.js",
+      "Tailwind CSS",
+      "Better Auth",
+      "TanStack",
+      "CDN",
+    ],
+    capabilities: ["saas", "security", "web", "cloud"],
+    scope:
+      "A bilingual media library that gives partners access to their own brand assets.",
+    challenge:
+      "Staff organise several brands in one library. A distributor should only see the materials their organisation can use.",
+    flow: ["Upload asset", "Assign brand", "Check access", "Deliver file"],
+    work: [
+      "Separate staff, administrator and partner permissions.",
+      "Connect a bilingual React interface to a headless CMS and serve large assets through a CDN.",
+    ],
+    outcome: "One publishing workflow with a scoped view for each distributor.",
+  }),
+  study({
+    id: "visual-discovery",
+    name: "Visual software search",
+    art: "search",
+    industry: "Software",
+    platforms: ["Web"],
+    technologies: [
+      "React",
+      "Next.js",
+      "Node.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "shadcn/ui",
+      "Framer Motion",
+      "Base44",
+      "Python",
+    ],
+    capabilities: ["web", "saas", "architecture"],
+    scope:
+      "Joining a visual search prototype and an existing website into one product.",
+    challenge:
+      "Neither codebase contains the whole experience. The live site and the prototype each have working pieces worth keeping.",
+    flow: ["Compare builds", "Map features", "Merge data", "Refine search"],
+    work: [
+      "Map working search features and data dependencies across both implementations.",
+      "Bring the prototype into the live experience and refine interaction states against the design.",
+    ],
+    outcome:
+      "A consolidated search interface in place of two separate implementations.",
+  }),
+  study({
+    id: "mythos-archive",
+    featured: true,
+    image: "/projects/mythos-archive.png",
+    imageFit: "contain",
+    name: "Mythos Archive",
+    art: "mobile",
+    industry: "Education",
+    platforms: ["iOS", "Android"],
+    technologies: ["React Native", "Expo", "Supabase", "RevenueCat"],
+    capabilities: ["mobile", "integrations"],
+    scope:
+      "A mobile library for exploring mythology and managing subscriptions.",
+    challenge:
+      "How does a reader move between stories and keep access after changing devices?",
+    flow: ["Browse worlds", "Open story", "Check access", "Restore purchase"],
+    work: [
+      "Connect the story library to the mobile experience.",
+      "Keep purchases, restores and account entitlements in sync.",
+    ],
+    outcome:
+      "A reader can explore linked stories and check subscription access.",
+  }),
+  study({
+    id: "clearance",
+    image: "/project-shots/project-clearance.webp",
+    imageFit: "contain",
+    name: "Clearance AI",
+    art: "compliance",
+    industry: "Compliance",
+    platforms: ["Web"],
+    technologies: ["AI workflows"],
+    capabilities: ["ai", "architecture"],
+    scope: "An engineering study of clearance workflows and decision support.",
+    challenge: "Which steps can a model prepare for a reviewer?",
+    flow: ["Request", "Check", "Review", "Decision"],
+    work: ["Keep the reviewer’s decision separate from automated analysis."],
+    outcome: "A review process with a visible decision point.",
+  }),
+  study({
+    id: "evidero",
+    image: "/project-shots/project-evidero.webp",
+    imageFit: "contain",
+    name: "Evidero",
+    art: "seo",
+    industry: "Compliance",
+    platforms: ["Web"],
+    technologies: ["Technical SEO"],
+    capabilities: ["seo"],
+    scope: "How people discover B2B compliance software through search.",
+    challenge:
+      "How can a search query lead a buyer to the right product information?",
+    flow: ["Search intent", "Topic", "Page", "Enquiry"],
+    work: ["Group related queries by the problem a buyer needs to solve."],
+    outcome: "A structure for planning search content.",
+  }),
+  study({
+    id: "third-app",
+    image: "/projects/third-app.png",
+    imageFit: "contain",
+    name: "ThirdApp",
+    art: "authentication",
+    industry: "Safety",
+    platforms: ["Mobile", "API"],
+    technologies: ["Mobile APIs"],
+    capabilities: ["mobile", "security"],
+    scope:
+      "A privacy-focused mobile safety product with secure records and export.",
+    challenge: "How should a person control the information in an export?",
+    flow: ["Record", "Select", "Review", "Export"],
+    work: [
+      "Separate stored records from the subset a person chooses to share.",
+    ],
+    outcome: "An export a person can review before sharing.",
+  }),
+  study({
+    id: "noti",
+    image: "/projects/noti.png",
+    imageFit: "contain",
+    name: "Noti",
+    art: "integration",
+    industry: "Fintech",
+    platforms: ["Bot", "API"],
+    technologies: ["Telegram"],
+    capabilities: ["integrations"],
+    scope: "A Telegram interface for following blockchain activity.",
+    challenge: "Which changes are useful enough to send to a subscriber?",
+    flow: ["Event", "Filter", "Format", "Notify"],
+    work: ["Connect chain monitoring to a messaging workflow."],
+    outcome: "Relevant activity can reach a subscriber in a conversation.",
+  }),
+  study({
+    id: "minio",
+    image: "/projects/minio.png",
+    imageFit: "contain",
+    name: "MinIO",
+    art: "cloud",
+    industry: "Infrastructure",
+    platforms: ["Cloud", "API"],
+    technologies: ["Object storage", "S3 API"],
+    capabilities: ["cloud", "integrations"],
+    scope: "An engineering study of object storage with an S3-compatible API.",
+    challenge:
+      "How should an application separate its file metadata from the objects it stores?",
+    flow: ["File", "Object key", "Storage", "Lookup"],
+    work: [
+      "Use an object key to connect application metadata to stored content.",
+    ],
+    outcome:
+      "A storage interface that can be exercised independently of the application.",
+  }),
+  study({
+    id: "nexacare",
+    image: "/projects/nexacare.png",
+    imageFit: "contain",
+    name: "NexaCare Tech",
+    art: "clinical",
+    industry: "Healthcare",
+    platforms: ["API", "Cloud"],
+    technologies: ["AWS", "Node.js", "PostgreSQL"],
+    capabilities: ["ai", "cloud", "architecture"],
+    scope: "Healthcare data services and AI assistants on an AWS backend.",
+    challenge:
+      "How can a product connect an assistant to a structured data service?",
+    flow: ["Request", "Node.js API", "PostgreSQL", "Response"],
+    work: [
+      "Keep the data access rules in the service that owns the records.",
+      "Use an API to control the context supplied to the assistant.",
+    ],
+    outcome: "A clear boundary between an assistant and the data service.",
+  }),
+  studio(
+    {
+      id: "relay",
+      image: "/projects/relay.png",
+      imageFit: "contain",
+      name: "Relay",
+      art: "relay",
+      industry: "Operations",
+      platforms: ["Web", "Database"],
+      technologies: [
+        "Next.js",
+        "TypeScript",
+        "Neon",
+        "PostgreSQL",
+        "Drizzle",
+        "Row-level security",
+      ],
+      capabilities: ["agents", "saas", "security", "architecture"],
+      scope:
+        "An internal workspace for enquiries, conversations and follow-up.",
+      challenge:
+        "A conversation can lose its context when the person picking it up has no record of what was agreed or who owns the next step.",
+      flow: ["Enquiry", "Context", "Human review", "Next action"],
+      work: [
+        "Keep conversations, tasks and decisions connected to a single record.",
+        "Prepare information for review while leaving external communication with a person.",
+        "Scope data access in PostgreSQL using row-level security.",
+      ],
+      outcome:
+        "An internal system of record for business development. External decisions remain with a person.",
+    },
+    "ongoing",
+    [
+      {
+        personId: "aneeb",
+        line: "Product owner for Relay, the studio’s internal business development workspace.",
+      },
+    ]
+  ),
+  studio(
+    {
+      id: "clipdesk",
+      name: "Clipdesk",
+      art: "clipdesk",
+      industry: "Publishing",
+      platforms: ["Desktop"],
+      technologies: ["macOS"],
+      capabilities: ["architecture", "integrations"],
+      scope:
+        "A desktop workspace for recording and developing original technology stories.",
+      challenge:
+        "A solo creator has to manage sources, recording devices and useful takes without a separate production crew.",
+      flow: ["Select device", "Countdown", "Record", "Mark a take"],
+      work: [
+        "Bring device selection and recording controls together on the desktop.",
+        "Support countdowns, keyboard shortcuts and marks during a take.",
+      ],
+      outcome:
+        "An internal desktop build exercised with device selection and recording controls. Public release and wider device support remain unconfirmed.",
+    },
+    "prototype"
+  ),
+  studio(
+    {
+      id: "breakthrough-pulse",
+      image: "/projects/breakthrough-pulse.png",
+      imageFit: "contain",
+      name: "Breakthrough Pulse",
+      art: "website",
+      industry: "Software",
+      platforms: ["Web"],
+      technologies: ["Next.js", "React", "TypeScript", "JSON-LD"],
+      capabilities: ["web", "seo", "architecture"],
+      scope:
+        "The engineering directory, work library and project intake you are using now.",
+      challenge:
+        "Visitors can arrive with a technology, a person or a business problem in mind. Each route should lead to relevant work and a useful next conversation.",
+      flow: ["Explore work", "Find expertise", "Choose scope", "Send brief"],
+      work: [
+        "Use the same project and capability records for search, navigation and page metadata.",
+        "Keep offer prices in a shared schedule and carry the enquiry’s starting point into intake.",
+      ],
+      outcome:
+        "Connected project, capability and profile pages with a shared path into a project brief.",
+    },
+    "ongoing",
+    [
+      {
+        personId: "aneeb",
+        line: "Founder and product owner for the studio website and publishing platform.",
+      },
+    ]
+  ),
 ];
 
-const projectMap = new Map(projects.map((project) => [project.id, project]));
-
-export function findProject(id: string): ProjectEntry | undefined {
-  return projectMap.get(id);
+const byId = new Map(projects.map((p) => [p.id, p]));
+export const findProject = (id: string) => byId.get(id);
+export function getProject(id: string) {
+  const p = findProject(id);
+  if (!p) throw new Error(`Unknown project: ${id}`);
+  return p;
 }
-
-export function getProject(id: string): ProjectEntry {
-  const found = projectMap.get(id);
-  if (!found) throw new Error(`Unknown project: ${id}`);
-  return found;
-}
-
-/** The projects that have a published address. */
-export function projectsWithUrls(): ProjectEntry[] {
-  return projects.filter((project) => project.urls.length > 0);
-}
-
-/** The projects that carry a recovered image. */
-export function projectsWithImages(): ProjectEntry[] {
-  return projects.filter((project) => Boolean(project.image));
-}
-
-/** Everyone who collaborated on a project, by id. */
-export function collaboratorsOf(id: string): string[] {
-  return projectMap.get(id)?.collaborators ?? [];
-}
-
-/** Every project a person appears on. */
-export function projectsForPerson(personId: string): ProjectEntry[] {
-  return projects.filter((project) => project.people.includes(personId));
+export const projectsForPerson = (id: string) =>
+  projects.filter((p) => p.people.includes(id));
+export const projectsForTechnology = (tech: string) =>
+  projects.filter((p) => p.technologies.includes(tech));
+export const projectsForCapability = (id: string) =>
+  projects.filter((p) => p.capabilities.includes(id));
+export const projectForLot = findProject;
+export function relatedProjects(id: string, limit = 3) {
+  const source = getProject(id);
+  const score = (p: ProjectEntry) =>
+    Number(p.industry === source.industry) * 3 +
+    p.capabilities.filter((c) => source.capabilities.includes(c)).length * 2 +
+    p.technologies.filter((t) => source.technologies.includes(t)).length;
+  return projects
+    .filter((p) => p.id !== id && score(p) > 0)
+    .sort((a, b) => score(b) - score(a))
+    .slice(0, limit);
 }

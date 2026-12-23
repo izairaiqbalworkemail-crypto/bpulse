@@ -3802,3 +3802,6 @@ a.bpe-sits-row:hover .bpe-sits-name {
     transition: none !important;
   }
 }
+.bpe-choice{margin-top:22px;display:grid;gap:12px;justify-items:start}
+.bpe-choice h2{font-size:1.7rem;letter-spacing:-.03em;font-weight:600}
+.bpe-choice p{color:var(--bp-soft);max-width:64ch}

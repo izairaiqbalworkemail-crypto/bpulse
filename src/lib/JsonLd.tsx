@@ -79,11 +79,13 @@ type BreadcrumbList = JsonLdBase & {
   }>;
 };
 
-function JsonLdScript({ data }: { data: Record<string, unknown> }) {
+export function JsonLdScript({ data }: { data: Record<string, unknown> }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(data).replace(/</g, "\\u003c"),
+      }}
     />
   );
 }
@@ -127,6 +129,9 @@ export function ServiceJsonLd(props: {
   description: string;
   price: number | string;
 }) {
+  // A service can have a published range. Only a fixed price is an Offer.
+  const amount =
+    props.price === "Free" ? "0" : String(props.price).replace(/[$,]/g, "");
   const data: Service = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -136,26 +141,29 @@ export function ServiceJsonLd(props: {
       "@type": "Organization",
       name: brand.legalName,
     },
-    offers: {
-      "@type": "Offer",
-      price: props.price,
-      priceCurrency: "USD",
-      description: props.description,
-    },
+    offers: /^\d+(?:\.\d+)?$/.test(amount)
+      ? {
+          "@type": "Offer",
+          price: Number(amount),
+          priceCurrency: "USD",
+          description: props.description,
+        }
+      : undefined,
   };
   return <JsonLdScript data={data} />;
 }
 
-export function PersonJsonLd(props: { name: string; jobTitle: string }) {
-  const data: Person = {
+export function PersonJsonLd(props: {
+  name: string;
+  jobTitle: string;
+  url: string;
+  sameAs: string[];
+  knowsAbout: string[];
+}) {
+  const data: Person & typeof props = {
     "@context": "https://schema.org",
     "@type": "Person",
-    name: props.name,
-    jobTitle: props.jobTitle,
-    worksFor: {
-      "@type": "Organization",
-      name: brand.legalName,
-    },
+    ...props,
   };
   return <JsonLdScript data={data} />;
 }

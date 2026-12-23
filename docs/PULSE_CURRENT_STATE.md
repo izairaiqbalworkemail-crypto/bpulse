@@ -1,6 +1,6 @@
 # bpulse — current state
 
-**For the next agent.** Read this instead of re-deriving the repository. Updated 23 Dec 2026.
+**For the next agent.** Read this instead of re-deriving the repository. Updated 24 Dec 2026.
 
 ---
 
@@ -38,78 +38,71 @@ complete under `prefers-reduced-motion`.
 
 ---
 
-## 2. Shared building blocks
+## 2. Local restoration and publication scope
 
-| Piece | File | Notes |
-|---|---|---|
-| Project cover | `components/pulse/Poster.tsx` | One original vector drawing per client project (all nine). Fills its parent. |
-| Faces | `components/pulse/Faces.tsx` | The people credited on a project. |
-| Portrait | `components/pulse/Portrait.tsx` | Real photo framed on the face, or initials. |
-| Reveal | `components/pulse/InView.tsx` | Clips an inner `.bp-mask`, never the observed element. |
-| Credits | `content/credits.ts` | A person is credited only where their own profile names the client. |
-| Capabilities | `content/capabilities.ts` | Five needs → people, evidence, ladder offer. |
-| Expertise explorer | `components/pulse/Explorer.tsx` + `app/pulse-explorer.css` | Needs · engineers · work as one graph with drawn connections. Used on `/` and `/missions`. |
-| Navigation / footer | `primitives/Masthead.tsx`, `Footer.tsx` | Work · People · Capabilities (`/missions`) · Products, **Start a project**, full menu. |
+The owner approved a redesign of the homepage hero and process, People, personal portfolios, Capabilities, Products and Start a project. The five-choice graph remains. Give each person equal space in the directory. Real project names and the original product images remain available. The owner’s development server is at [localhost on port 3210](http://localhost:3210). This work is local.
 
----
-
-## 3. Pages and where their code lives
-
-Each area has its own stylesheet (imported by its routes) and component folder.
-
-| Route(s) | Stylesheet | Components |
-|---|---|---|
-| `/` | `pulse.css` | `components/pulse/{Hero,Work,People,Capabilities,Path,Enquiry}.tsx` |
-| `/work`, `/work/[slug]` | `pulse-work.css` | `pulse/work/` (filters: `facets.ts`, `Catalog.tsx`) |
-| `/team`, `/team/[slug]` | `pulse-people.css` | `pulse/people/` (`expertise.ts`, `Directory.tsx`, `Profile.tsx`) |
-| `/missions` | `pulse-caps.css` + explorer | `pulse/caps/` |
-| `/missions/[slug]` | `pulse-mission.css` | `pulse/mission/` |
-| `/products` | `pulse-products.css` | `pulse/products/` |
-| `/contact` | `pulse-contact.css` | `pulse/contact/` |
-| `/about` | `pulse-about.css` | `pulse/about/` |
-| `/standard` | `pulse-standard.css` | `pulse/standard/` |
-| `/start` | `pulse-start.css` | `components/start/MissionBuilder.tsx` (logic untouched) |
-| `/pricing`, `/how-it-works`, `/read`, `/check`, `/session`, `/first-slice`, `/second-chair`, `/match` | `pulse-engage.css` | `pulse/engage/` |
-| `/lab`, `/security`, `/notices`, `/legal*`, `/careers`, 404, error | `pulse-caps.css`, `pulse-studio.css` | `pulse/caps/`, `pulse/studio/` |
-
----
-
-## 4. Verification (run 23 Dec 2026, after all page work)
-
-| Check | Result |
+| Register | Coverage |
 |---|---|
-| `npx tsc --noEmit` | clean |
-| `npx vitest run` | 165 passed / 0 failed (21 files) |
-| `npx next build` | passes |
-| Dev server | `http://localhost:3210` |
+| Internal records | 64 in `src/content/master.ts`. The attachment accounts for 44 after consolidation and the repository supplies 20 additional entries. These count records, including internal initiatives, and do not count signed contracts. |
+| Named studies | 17 product names restored for local review. Their scopes describe engineering patterns. A product name, URL, screenshot or match in the graph does not establish delivery, attribution, employment or rights to distribute client materials. |
+| Studio | 3 entries cover Relay, the Clipdesk prototype and the Breakthrough Pulse website. The products page focuses on the first two. Public product releases have not been verified. |
+| Remaining records | 42 held for evidence or permission, one explicitly excluded and one outside the software catalog. The excluded engagement has no public example or marketing asset. |
+| Work catalog | 29 dedicated pages in total. The 17 named studies and 3 studio entries appear alongside 9 general engineering studies. The general studies do not add to the engagement count. |
+| People | 17 internal records and 10 public profiles. Two explicit project credits connect Aneeb to Relay and the studio website as product owner. The other nine profiles link to relevant studies by skill. They have no approved personal project credits in this build. |
 
-Screenshots (individual desktop and mobile files per page, plus interaction states):
-`docs/screenshots/platform-2026-12-23/`.
+The named studies include DeepIDV, Sully.ai, OLX Mall, Dubizzle Motors, Fullscript, Magaloop, myUsta, WearMeOut.ai, Boolerize, Mythos Archive, SBA 504 Loan Hub, Clearance AI, Evidero, ThirdApp, Noti, MinIO and NexaCare Tech.
 
-**Not exercised:** any real form submission (homepage enquiry, `/contact`, `/start`, offer
-forms). They post to the existing endpoints; a real send may email the studio. Success and
-failure states on `/contact` were captured against a mocked response only.
+The internal register keeps mythology and AI knowledge architecture separate. It groups the property platform names together and treats the browser extension and the recruiter product as one project. Proposed aliases and candidate people remain internal. Fizza has an independent practice. Mehak and NajiUllah have historical associations. Hassan’s proposed collaboration and all availability require confirmation. The directory retains the existing public spelling for Zaira. Initials stand in for Zaira, Mehak and Aleena.
 
----
+## 3. Page inventory
 
-## 5. Open items (genuine)
+| Routes | Implementation and scope |
+|---|---|
+| `/` | Three client goals, an eleven-project library, selected work, matching profiles with access to all ten people, the capabilities graph, four steps and a free review form. |
+| `/team`, `/team/[slug]` | `components/pulse/people/TeamIndex.tsx`, `TeamGrid.tsx`, `TeamCard.tsx` and `Profile.tsx`. Seven expertise filters, search and shareable project links lead to individual portfolios with a personal introduction, toolkit, studies, credits, offers and a free in-browser assistant. |
+| `/missions`, `/missions/[slug]` | `components/pulse/Explorer.tsx` uses five buyer needs with animated paths on desktop and filtered lists on mobile. Projects shuffle on each visit and on demand. Selecting someone puts their credited work first, followed by the same studies as their portfolio. The six original engagement routes and eleven specialist discipline pages share published pricing. |
+| `/work`, `/work/[slug]` | `components/pulse/work/` contains the featured project, visual collection, compact index, six filters, walkthroughs, project links and previous/next navigation. The original named paths work directly. Interim addresses redirect to the named paths. |
+| `/products`, `/about`, `/standard` | Interactive Relay and Clipdesk examples use illustrative data. Both retain their internal status. The other pages cover ownership, professional relationships and links. |
+| `/direct`, `/direct/[slug]` | Separate enquiry directory and individual briefs. Studio contact does not promise a particular person is available. |
+| `/pricing`, `/start`, `/contact`, `/read`, `/check`, `/session`, `/first-slice`, `/second-chair`, `/how-it-works`, `/match` | The six-step brief supports editing, download and a separate consent step. Pricing, contextual links, form origins and sample work remain available. The published ladder in `src/content/ladder.ts` remains authoritative. |
+| `/careers`, `/security`, `/notices`, `/legal`, `/legal/data` | Careers fallback, contact and policy navigation. Only current public documents can reach the document pages or downloads. Unpublished document links lead to the legal index. |
+| `/demo/*`, `/admin/login`, `/portal`, `/admin`, `/studio/*`, `/access` | Sample workspace, sign-in and shared workspace styles. Session guards remain in place. The portal uses seeded sample data. |
+| Private brief, read, match, report and candidate URLs | Generic, non-indexable metadata. Private preview links no longer read client data. |
+| `/lab`, `/design`, `/report`, `/edpulse`, error pages | Inspected supporting pages, report landing, legacy redirect and missing-page handling. The design reference remains outside the sitemap. |
 
-1. **The database is unreachable** (unchanged). `/careers` and `/admin` fail at runtime;
-   intake degrades to the local store.
-2. **Portrait quality is uneven.** `aneeb.jpg` and `hamza.jpg` are 400px; Zaira, Mehak and
-   Mazar have no published photo (`public/team/mazar.jpg` has an "#OPENTOWORK" frame and is
-   not used). One portrait session would lift every page that shows people.
-3. **No authentic imagery for Relay or Clipdesk.** `/products` uses original identity
-   artwork, not interfaces.
-4. **Rescue-leaning copy still lives in content**: goal chips on `/start` ("Ship what is
-   stuck"), mission headlines, some beliefs on `/about`, "Stalled" on case pages.
-5. **`/contact` behaviour changes:** consent is now required; the stage answer is posted as
-   `state`, so the studio notification email shows that raw key unless `src/lib/email.ts`
-   gets a label.
-6. **`/about` cites DeepIDV's 211-country figure** inside a belief (from `beliefs.ts`);
-   FOUNDER-CONFIRM.md keeps DeepIDV figures to its own case page.
-7. **Legal register ships as `draft`** (unchanged).
-8. **Legacy CSS.** `globals.css` still holds many rules for components that no longer exist.
-   The unused components and images themselves were removed on 23 Dec 2026; a local-only
-   branch, `backup/pre-cleanup-2026-12-23`, holds the state before that cleanup.
-9. `components/home/Where.tsx` is unused by any page but is read by `content/funnel.test.ts`.
+### Content and assets
+
+- `src/content/projects.ts` contains the public catalog. Personal credits come from explicit contributions. `lots.ts` and `catalogue.ts` adapt these entries to the existing intake and matching workflows.
+- `src/content/capabilities.ts` holds the five needs and eleven disciplines. `src/lib/intake/origin.ts` resolves only recognized referral IDs. Original prices and operational endpoints remain in place.
+- `src/content/master.ts` is server-only. The reference flag permits a named study in this local review. Never use candidate lists as credits. The source attachment remains outside public assets. Three sensitive legacy logos are preserved locally outside the public tree in `.data/mission008/withdrawn/`.
+- All 14 owner-supplied files in `public/projects/` are referenced by the shared catalog. `ProjectArt.tsx` preserves the complete image. Original illustrations remain available when there is no image. Some source images contain the product vendor’s own marketing claims. Review their use and rights before external publication.
+- Social previews and JSON-LD use the public data. The sitemap omits token pages, internal records and draft documents.
+
+### Portfolio maintenance
+
+- Add confirmed HTTPS links to the relevant person in `src/content/specialists.ts` using `linkedin`, `upwork` or `github`. LinkedIn links for Aneeb and Aleena are present. Where a LinkedIn or Upwork URL is missing, `Networks.tsx` displays a local preview using public profile information. No invented profile URL, ratings or client history enter metadata.
+- The curated studies in `src/components/pulse/people/portfolio.ts` feed the directory, capability graph and portfolio assistants. A project can link back to a filtered directory at `/team?project=deepidv`. Confirmed contributions come from the public project entry.
+- Each assistant identifies itself and uses local rules, the published profile and curated guidance. It has no model subscription, remote inference, live messaging or availability lookup. Visitors can choose to transfer their latest question or a three-answer draft to Contact. A one-time key in the same tab carries the note. The client removes it after loading the form. Only the visitor can submit the reviewed note.
+- The homepage uses supplied product artwork in the hero. Portraits appear in the profiles and capabilities graph. The shared project cover uses original product assets or a vector cover when artwork is missing. The earlier [generated concepts](screenshots/mission-009/originals/) are unused.
+
+## 4. Homepage review on 24 December 2026
+
+The [new product](http://localhost:3210/?goal=new-product), [existing product](http://localhost:3210/?goal=existing) and [AI integration](http://localhost:3210/?goal=ai) links select a path defined in `src/components/pulse/homePaths.ts`. Each path connects its featured study, selected work and people to a starting need in the graph. Changing the need in the graph updates the offer, brief and enquiry prompt. The form preserves an unsent draft. The directory distinguishes project credits from related studies.
+
+Review [desktop](screenshots/landing/home-1440.png), [mobile](screenshots/landing/home-390.png), [selected work](screenshots/landing/work-1440.png) and the [browser checks](screenshots/landing/checks.json). The production build generated 164 outputs. All 192 tests passed. Chromium checked the three paths at 14 widths. All 50 tested local destinations resolved, including the existing redirect from the unpublished privacy policy to the legal overview. Form requests used local test responses.
+
+### Previous verification on 23 December 2026
+
+The local production build generated 164 outputs. TypeScript, ESLint on changed TypeScript files and 183 tests in 23 files passed. Chromium checked 101 page routes at 1440 × 1000 and 390 × 844, including all 91 sitemap entries. No horizontal page overflow or broken images were detected. The run checked 105 distinct local link paths, ten interim redirects, and 56 distinct 1200 × 630 sharing images for work, people, disciplines and engagements. Canonical URLs and structured data were checked on those 56 detail pages.
+
+The browser exercised all 112 work filter options, seven directory groups, the five needs, search, reset, a combined query, a walkthrough and a mocked contact submission. The interaction run covered the 15 project filters, project links back to the directory, ten portfolio assistants, social previews, guided notes, four steps in each product example, the brief download and mocked submissions. The graph passed keyboard, hover, touch and shuffle checks. Additional width checks covered 320, 768 and 1024 px.
+
+[Review the six-page overview](screenshots/mission-009/overview.jpg) or [download the four full-resolution images](screenshots/mission-009/project-artwork.zip). [The previous desktop and mobile screenshots](screenshots/mission-009/) include the homepage, all ten portfolios, the directory, Capabilities, Products and Start. [Route checks](screenshots/mission-009/verification.json) and [interaction checks](screenshots/mission-009/flows.json) cover rendering, filters, chat, the brief and mocked form submissions. [Earlier captures](screenshots/mission-008/) remain available. Screenshots are local and ignored by Git.
+
+## 5. Remaining evidence and infrastructure
+
+- Confirm external publication permission, individual roles and any outcome figures before release. Original product materials are included for the requested local review. No new claims of ownership or testimonials were inferred from them.
+- The database was previously unreachable. No authenticated workspace data, persistence, uploads, live mail, scheduling, third-party integrations or external destination content were verified. Browser form posts were intercepted. Unauthenticated workspace requests and draft PDF, text and comparison requests returned 404 as expected.
+- Document templates remain drafts. No approved legal text was supplied. The public document index provides contact information.
+- The authenticated interiors were reviewed in source only. No session was fabricated or bypassed. No real enquiries were sent.

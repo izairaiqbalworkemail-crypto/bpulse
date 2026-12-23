@@ -1,10 +1,11 @@
+import "@/app/pulse-portfolios.css";
 import "@/app/pulse-people.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { buildMetadata } from "@/lib/seo";
 import { PersonJsonLd, BreadcrumbJsonLd } from "@/lib/JsonLd";
 import { specialists, findSpecialist } from "@/content/specialists";
-import { pageFrame } from "@/content/platform";
+import { socialLinks } from "@/components/pulse/people/data";
 import { brand } from "@/config/brand";
 import { Profile } from "@/components/pulse/people/Profile";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
@@ -27,7 +28,8 @@ export async function generateMetadata({
   if (!specialist) notFound();
   return buildMetadata({
     title: specialist.name,
-    description: pageFrame.teamSlug,
+    description: specialist.bio,
+    image: `/team/${specialist.id}/opengraph-image`,
     path: `/team/${specialist.id}`,
   });
 }
@@ -39,10 +41,16 @@ export default async function SpecialistPage({ params }: Readonly<PageProps>) {
 
   return (
     <>
-      <PersonJsonLd name={specialist.name} jobTitle={specialist.role} />
+      <PersonJsonLd
+        name={specialist.name}
+        jobTitle={specialist.role}
+        url={`${brand.url}/team/${specialist.id}`}
+        sameAs={socialLinks(specialist).map((l) => l.url)}
+        knowsAbout={specialist.focus}
+      />
       <BreadcrumbJsonLd
         items={[
-          { name: "Our engineers", url: `${brand.url}/team` },
+          { name: "People", url: `${brand.url}/team` },
           { name: specialist.name, url: `${brand.url}/team/${specialist.id}` },
         ]}
       />

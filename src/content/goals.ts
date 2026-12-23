@@ -45,7 +45,7 @@ export const goals: Goal[] = [
   },
   {
     id: "ship-stuck",
-    label: "Ship what is stuck",
+    label: "Release an existing product",
     mission: "ship-the-last-twenty",
     ladderId: "close",
     firstMove: "A deploy path you can run yourself, and a rollback you have tested.",
@@ -59,14 +59,14 @@ export const goals: Goal[] = [
   },
   {
     id: "prove-model",
-    label: "Prove the model",
+    label: "Evaluate a model",
     mission: "prove-the-model",
     ladderId: "check",
     firstMove: "An eval set drawn from your real cases, with a pass line in writing.",
   },
   {
     id: "hold-production",
-    label: "Hold production",
+    label: "Improve reliability",
     mission: "hold-production",
     ladderId: "check",
     firstMove: "Environment parity and a watch that reaches a person.",

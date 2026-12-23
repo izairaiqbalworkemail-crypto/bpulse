@@ -1,0 +1,70 @@
+.pricing { background: var(--bp-white); }
+.offers {
+  display: grid;
+  grid-template-columns: minmax(0,.9fr) minmax(0,1.2fr);
+  gap: clamp(44px, 6vw, 92px);
+}
+.review {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: #eaf0ff;
+  border-radius: var(--bp-r-l);
+  padding: clamp(32px, 3.5vw, 56px);
+}
+.review > p:first-child {
+  color: var(--bp-blue-deep);
+  font-size: .96rem;
+  font-weight: 570;
+}
+.review h3 {
+  margin-block: 20px;
+  font-weight: 590;
+  font-size: clamp(2.15rem, 3.25vw, 3.2rem);
+  line-height: 1.1;
+  letter-spacing: -.045em;
+}
+.review h3 + p {
+  color: var(--bp-soft);
+  font-size: clamp(1.03rem, 1.3vw, 1.16rem);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.review > div { margin-top: 36px; }
+.list li + li { border-top: 1px solid var(--bp-line); }
+.list a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 24px;
+  padding-block: 32px;
+}
+.list li:first-child a { padding-top: 10px; }
+.list li:last-child a { padding-bottom: 10px; }
+.list h3, .list strong {
+  font-size: clamp(1.33rem, 1.82vw, 1.68rem);
+  line-height: 1.24;
+  font-weight: 580;
+  letter-spacing: -.032em;
+}
+.list strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.list strong span { margin-left: 12px; font-size: .82em; }
+.list p { margin-block: 10px; font-size: 1.05rem; color: var(--bp-soft); text-wrap: pretty; }
+.list div > span { font-size: .9rem; color: var(--bp-soft); font-weight: 540; }
+.list strong span, .list a:hover h3 { color: var(--bp-blue); }
+@media(max-width: 840px) {
+  .offers { grid-template-columns: 1fr; gap: 32px; }
+  .review { padding: clamp(24px, 5vw, 42px); }
+  .review h3 { margin-block: 14px; }
+  .review > div { margin-top: 24px; }
+  .list a { gap: 14px; padding-block: 26px; }
+  .list p { font-size: 1rem; }
+  .list strong span { margin-left: 2px; }
+}
+@media(max-width: 560px) {
+  .list div { display: contents; }
+  .list h3, .list strong { font-size: 1.18rem; }
+  .list strong { grid-area: 1/2; }
+  .list p, .list div > span { margin: 0; grid-column: 1/-1; }
+  .list a { gap: 10px 12px; }
+}

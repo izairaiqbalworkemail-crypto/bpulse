@@ -1,17 +1,44 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import "@/app/pulse-people.css";
 import { buildMetadata } from "@/lib/seo";
-import { Atmosphere } from "@/components/landing/Atmosphere";
 import { PageHero } from "@/components/PageHero";
-import { DirectDesk } from "@/components/direct/DirectDesk";
 import { BreadcrumbJsonLd } from "@/lib/JsonLd";
+import { InView } from "@/components/pulse/InView";
+import { DirectDesk } from "@/components/direct/DirectDesk";
+import { PersonPreview } from "@/components/pulse/people/PersonCard";
 import { brand } from "@/config/brand";
-import { specialists, getSpecialist } from "@/content/specialists";
+import {
+  specialists,
+  getSpecialist,
+  introductionFor,
+} from "@/content/specialists";
+import { crewCapability } from "@/content/crew-lines";
 import { firstName } from "@/lib/lot-trace";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
+
+/** What happens after the button, in the order it happens. */
+const STEPS = [
+  {
+    n: "01",
+    title: "You write six answers",
+    text: "No account, no call booked. The form saves as you go, so you can stop and come back.",
+  },
+  {
+    n: "02",
+    title: "A person reads it",
+    text: "The studio reviews your brief and checks availability.",
+  },
+  {
+    n: "03",
+    title: "You hear back within one business day",
+    text: "The studio replies by email with a suggested next step.",
+  },
+] as const;
 
 export function generateStaticParams() {
   return specialists.map((person) => ({ slug: person.id }));
@@ -25,8 +52,8 @@ export async function generateMetadata({
   if (!person) return {};
   const first = firstName(person.name);
   return buildMetadata({
-    title: `Write ${first}`,
-    description: `A written intake for ${person.name}. Nobody is typing. ${first} replies within one business day.`,
+    title: `Enquiry · ${first}`,
+    description: `Share a brief about ${person.name}’s area of expertise for studio review.`,
     path: `/direct/${person.id}`,
   });
 }
@@ -39,7 +66,7 @@ export default async function DirectConversationPage({ params }: PageProps) {
   const first = firstName(specialist.name);
 
   return (
-    <>
+    <div className="bp-page bpp bpp-direct">
       <BreadcrumbJsonLd
         items={[
           { name: "Direct", url: `${brand.url}/direct` },
@@ -47,20 +74,82 @@ export default async function DirectConversationPage({ params }: PageProps) {
         ]}
       />
       <PageHero
-        kicker="Direct line"
-        title={`Write ${first}.`}
-        dek={`A written intake, not a chatbot. Nobody is typing. ${first} reads every one and replies within one business day.`}
+        kicker={`Direct line · ${crewCapability[specialist.id]}`}
+        title={`Enquiry · ${first}.`}
+        dek={introductionFor(specialist)}
         hideAction
       />
-      <section className="relative w-full overflow-hidden bg-paper">
-        <Atmosphere kind="paper" opacity={0.12} />
-        <div className="relative mx-auto max-w-[960px] px-5 py-8 pb-24 md:px-8 md:py-12 md:pb-32">
+
+      <section className="bp-shell bpp-direct-grid">
+        <div className="bpp-direct-who">
+          <PersonPreview person={specialist} />
+        </div>
+        <div className="bpp-direct-desk">
           <DirectDesk
             specialistId={specialist.id}
             pageSource={`direct/${specialist.id}`}
           />
+          {specialist.email ? (
+            <p className="bpp-direct-address">
+              Prefer your own inbox? Write to{" "}
+              <a href={`mailto:${specialist.email}`}>{specialist.email}</a>.
+            </p>
+          ) : null}
         </div>
       </section>
-    </>
+
+      <section
+        className="bp-shell bpp-sec bpp-sec-tight"
+        aria-labelledby="bpp-how-title"
+      >
+        <InView className="bp-head">
+          <h2 id="bpp-how-title" className="bpp-h2">
+            What happens after you press send
+          </h2>
+        </InView>
+        <ol className="bpp-how">
+          {STEPS.map((step, i) => (
+            <InView
+              as="li"
+              key={step.n}
+              delay={i * 70}
+              className="bpp-how-step"
+            >
+              <span className="bpp-how-n">{step.n}</span>
+              <h3 className="bpp-how-title">{step.title}</h3>
+              <p className="bpp-how-text">{step.text}</p>
+            </InView>
+          ))}
+        </ol>
+      </section>
+
+      <section
+        className="bp-shell bpp-end"
+        aria-labelledby="bpp-direct-end-title"
+      >
+        <div className="bpp-end-card">
+          <div>
+            <h2 id="bpp-direct-end-title" className="bpp-end-title">
+              Writing to the wrong person? Every profile has its own line.
+            </h2>
+            <p>
+              Pick the engineer whose work looks like yours. If you are still
+              unsure, the match suggests profiles based on your brief.
+            </p>
+          </div>
+          <div className="bpp-end-actions">
+            <Link href="/direct" className="bp-btn bp-btn-pulse">
+              All {specialists.length} specialists
+              <span className="bp-btn-arrow" aria-hidden="true">
+                →
+              </span>
+            </Link>
+            <Link href="/match" className="bp-btn bp-btn-quiet">
+              Match it against our work
+            </Link>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }

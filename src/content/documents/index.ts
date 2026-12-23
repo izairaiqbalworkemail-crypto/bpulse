@@ -6,12 +6,26 @@ import { internalDocs } from "./internal";
 /** One source of truth. Public + engagement + candidate + crew. */
 export const LEGAL_PUBLISH_STATUS: LegalStatus = "draft";
 
-const sourceDocuments: LegalDoc[] = [...siteDocs, ...engagementDocs, ...internalDocs];
+const sourceDocuments: LegalDoc[] = [
+  ...siteDocs,
+  ...engagementDocs,
+  ...internalDocs,
+];
 
 export const legalDocuments: LegalDoc[] = sourceDocuments.map((doc) => ({
   ...doc,
   status: LEGAL_PUBLISH_STATUS,
 }));
+
+export const publicDocuments = legalDocuments.filter(
+  (d) => d.family === "public" && d.status === "current"
+);
+export function publicDocument(slug: string) {
+  return (
+    publicDocuments.find((d) => d.slug === slug || d.aliases?.includes(slug)) ??
+    null
+  );
+}
 
 export function documentsByFamily(): Record<LegalFamily, LegalDoc[]> {
   return {
@@ -32,7 +46,11 @@ export function getLegalDoc(slug: string): LegalDoc | null {
   return slugMap.get(slug) ?? null;
 }
 
-export function clauseNumber(sectionNumber: string, index: number, override?: string) {
+export function clauseNumber(
+  sectionNumber: string,
+  index: number,
+  override?: string
+) {
   return override ?? `${sectionNumber}.${index + 1}`;
 }
 
@@ -57,30 +75,44 @@ export const contractSet = [
   "change-order",
   "ip-assignment",
   "data-processing-agreement",
-]
-  .map((slug) => {
-    const doc = slugMap.get(slug);
-    if (!doc) throw new Error(`core document missing: ${slug}`);
-    return {
-      name: doc.name
-        .toLowerCase()
-        .split(" ")
-        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-        .join(" "),
-      line: doc.lead,
-      slug: doc.slug,
-    };
-  });
+].map((slug) => {
+  const doc = slugMap.get(slug);
+  if (!doc) throw new Error(`core document missing: ${slug}`);
+  return {
+    name: doc.name
+      .toLowerCase()
+      .split(" ")
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(" "),
+    line: doc.lead,
+    slug: doc.slug,
+  };
+});
 
 export function collectReviewNotes() {
-  const rows: Array<{ slug: string; reference: string; note: string; where: string }> = [];
+  const rows: Array<{
+    slug: string;
+    reference: string;
+    note: string;
+    where: string;
+  }> = [];
   for (const doc of legalDocuments) {
     if (doc.reviewNote) {
-      rows.push({ slug: doc.slug, reference: doc.reference, note: doc.reviewNote, where: "document" });
+      rows.push({
+        slug: doc.slug,
+        reference: doc.reference,
+        note: doc.reviewNote,
+        where: "document",
+      });
     }
     for (const section of doc.sections) {
       if (section.reviewNote) {
-        rows.push({ slug: doc.slug, reference: doc.reference, note: section.reviewNote, where: `section ${section.number}` });
+        rows.push({
+          slug: doc.slug,
+          reference: doc.reference,
+          note: section.reviewNote,
+          where: `section ${section.number}`,
+        });
       }
     }
   }

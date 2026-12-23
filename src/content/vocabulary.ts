@@ -35,5 +35,5 @@ export const vocabulary = {
   },
 } as const;
 
-export const assignmentStatuses = ["assigned", "available", "limited"] as const;
+export const assignmentStatuses = ["assigned", "available", "limited", "unconfirmed"] as const;
 export type AssignmentStatus = (typeof assignmentStatuses)[number];

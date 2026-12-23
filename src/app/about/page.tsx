@@ -18,7 +18,7 @@ import {
   aboutStart,
   aboutWhere,
 } from "@/content/about";
-import { studioBeliefs } from "@/content/beliefs";
+
 import { creditsFor, engagementCount, selectedWork } from "@/content/credits";
 import { studio } from "@/content/studio";
 import { pageFrame } from "@/content/platform";
@@ -60,8 +60,7 @@ export default function AboutPage() {
             An independent engineering studio <em>in {studio.city}.</em>
           </h1>
           <p className="bpa-top-lede">
-            Twelve named engineers, held to a published standard, working with companies in
-            the US and EU.
+            A network of specialists building software for companies in the US and EU.
           </p>
           <div className="bpa-top-acts">
             <Link href="/team" className="bp-btn bp-btn-pulse">
@@ -85,7 +84,7 @@ export default function AboutPage() {
             <div className="bp-head">
               <p className="bp-label">In their own words</p>
               <h2 id="words" className="bp-display">
-                Twelve people, and the line each one works by
+                Principles from the people in our network
               </h2>
             </div>
             <Voices />
@@ -117,7 +116,7 @@ export default function AboutPage() {
             </div>
 
             <ul className="bpa-creed">
-              {aboutBeliefs.map((belief, index) => {
+              {aboutBeliefs.map((belief) => {
                 const lot = belief.href.startsWith("/work/")
                   ? findLot(belief.href.replace("/work/", ""))
                   : undefined;
@@ -125,7 +124,7 @@ export default function AboutPage() {
                   <InView as="li" key={belief.statement} className="bpa-creed-row">
                     <h3 className="bpa-creed-say">{belief.statement}</h3>
                     <div className="bpa-creed-body">
-                      <p>{studioBeliefs[index]?.body}</p>
+
                       <Link href={belief.href} className="bpa-proof">
                         {lot ? (
                           <span className="bpa-proof-art">
@@ -158,11 +157,11 @@ export default function AboutPage() {
               <div className="bp-head">
                 <p className="bp-label">Selected work</p>
                 <h2 id="work" className="bp-display">
-                  What they built, and who built it
+                  Inside the engineering work
                 </h2>
               </div>
               <Link href="/work" className="bp-link">
-                All {engagementCount} projects
+                All {engagementCount} entries
               </Link>
             </div>
             <div className="bpa-covers">
@@ -270,7 +269,7 @@ export default function AboutPage() {
               <Link href="/team" className="bpa-path">
                 <span className="bpa-path-say">Meet the people</span>
                 <span className="bpa-path-what">
-                  Twelve public profiles, each with what that person has shipped.
+                  Professional profiles, areas of expertise and studio relationships.
                 </span>
                 <span className="bpa-path-arrow" aria-hidden="true">
                   →
@@ -279,7 +278,7 @@ export default function AboutPage() {
               <Link href="/work" className="bpa-path">
                 <span className="bpa-path-say">See the work</span>
                 <span className="bpa-path-what">
-                  All {engagementCount} projects, each with the people who built it.
+                  Explore {engagementCount} studies and studio projects.
                 </span>
                 <span className="bpa-path-arrow" aria-hidden="true">
                   →

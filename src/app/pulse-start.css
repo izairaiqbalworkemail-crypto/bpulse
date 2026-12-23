@@ -313,7 +313,9 @@
 
 .sp-option.is-on .sp-option-mark {
   background: var(--bp-blue);
-  box-shadow: inset 0 0 0 4px var(--bp-mist), 0 0 0 1.5px var(--bp-blue);
+  box-shadow:
+    inset 0 0 0 4px var(--bp-mist),
+    0 0 0 1.5px var(--bp-blue);
 }
 
 .sp-option-label {
@@ -1016,5 +1018,215 @@
   .sp-option,
   .sp-seg::before {
     transition: none;
+  }
+}
+
+/* Keep the active question and the editable summary in view together. */
+.sp-page .sp {
+  scroll-margin-top: calc(var(--bp-nav-h) + 12px);
+  box-shadow:
+    0 0 0 1px var(--bp-line),
+    0 16px 56px -36px #28326040;
+}
+.sp-top .sp-title {
+  font-size: clamp(2.5rem, 4.2vw, 3.8rem);
+  letter-spacing: -0.048em;
+}
+.sp-top .sp-privacy {
+  color: var(--bp-soft);
+  font-size: 0.94rem;
+}
+.sp-page .sp-ask {
+  min-height: 0;
+}
+.sp-page .sp-progress {
+  gap: 6px;
+}
+.sp-page .sp-panel {
+  padding-top: 24px;
+}
+.sp-page .sp-question {
+  font-size: clamp(1.78rem, 2.7vw, 2.45rem);
+}
+.sp-page .sp-hint {
+  font-size: 1rem;
+}
+.sp-page .sp-answer {
+  margin-top: 21px;
+  min-width: 0;
+}
+.sp-goals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.sp-goals .sp-chip {
+  padding: 13px 14px;
+  gap: 12px;
+  min-height: 56px;
+  line-height: 1.3;
+}
+.sp-goals svg {
+  width: 22px;
+  color: var(--bp-blue);
+  flex: none;
+}
+.sp-goals .is-on svg {
+  color: white;
+}
+.sp-page .sp-input-lg {
+  min-height: 54px;
+  font-size: 1rem;
+}
+.sp-page .sp-doc {
+  background: #f0f3ff;
+  gap: 16px;
+  min-width: 0;
+}
+.sp-doc .sp-doc-title {
+  font-size: 1.36rem;
+}
+.sp-doc-head .bp-chip {
+  background: white;
+  color: var(--bp-blue);
+  font-variant-numeric: tabular-nums;
+}
+.sp-doc .sp-doc-line {
+  grid-template-columns: 92px minmax(0, 1fr);
+}
+.sp-doc .sp-doc-line dt {
+  font-size: 0.91rem;
+  color: var(--bp-soft);
+}
+.sp-doc .sp-doc-line button {
+  overflow-wrap: anywhere;
+  min-height: 48px;
+  text-align: right;
+}
+.sp-doc .sp-doc-line[data-current="true"] > *,
+.sp-doc .sp-doc-line[data-current="true"] button {
+  color: var(--bp-blue);
+}
+.sp-doc-line:hover {
+  background: #f7f8ff;
+}
+.sp-paper {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 14px;
+  flex: 1;
+  color: var(--bp-soft);
+  text-align: center;
+  font-size: 0.95rem;
+}
+.sp-paper p {
+  max-width: 26ch;
+}
+.sp-paper svg {
+  width: 140px;
+}
+.sp-page .sp-nav {
+  margin-top: 22px;
+}
+.sp-nav > .bp-btn-pulse {
+  min-width: 134px;
+  justify-content: center;
+}
+.sp-page .sp-brief,
+.sp-told dd,
+.sp-brief-main,
+.sp-option,
+.sp-page .sp-ask {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1100px) and (min-width: 941px) {
+  .sp-goals .sp-chip {
+    padding-inline: 10px;
+    font-size: 0.88rem;
+    gap: 8px;
+  }
+}
+@media (max-width: 600px) {
+  .sp-page .sp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp-page .sp-ask,
+  .sp-page .sp-doc {
+    padding: 20px 16px;
+  }
+  .sp-goals .sp-chip {
+    font-size: 0.87rem;
+    gap: 7px;
+    padding: 10px 9px;
+    min-height: 66px;
+  }
+  .sp-goals svg {
+    width: 18px;
+  }
+  .sp-page .sp-panel {
+    padding-top: 16px;
+  }
+  .sp-nav > .bp-btn-pulse {
+    min-width: 110px;
+  }
+  .sp-nav > .sp-skip {
+    font-size: 0.86rem;
+    padding-inline: 4px;
+  }
+  .sp-top .sp-privacy {
+    font-size: 0.85rem;
+  }
+  .sp-top {
+    gap: 8px;
+  }
+  .sp-paper {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .sp-goals .sp-chip {
+    display: grid;
+    align-content: start;
+  }
+}
+
+.sp-brief-hero:not(:has(.sp-brief-art)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sp-brief-intro {
+  min-width: 0;
+  max-width: 68ch;
+}
+.sp-brief-hero .sp-brief-art {
+  aspect-ratio: 1.45;
+}
+.sp-match .sp-match-art {
+  aspect-ratio: 1.32;
+  height: auto;
+}
+@media (max-width: 600px) {
+  .sp-brief .sp-brief-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .sp-brief-hero .sp-brief-art {
+    width: 100%;
+    aspect-ratio: 1.86;
+  }
+  .sp-brief-top .bp-btn {
+    font-size: 0.92rem;
+    padding-inline: 12px;
+  }
+  .sp-match {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp-match .sp-match-art {
+    width: 100%;
+    aspect-ratio: 1.85;
+  }
+  .sp-brief-price-value {
+    font-size: 1.5rem;
   }
 }

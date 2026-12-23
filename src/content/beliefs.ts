@@ -1,36 +1,6 @@
-export const studioOpening =
-  "Breakthrough Pulse is a senior studio in Lahore. We take products that already exist, built, demoed, stuck, and we finish them. Ten named people. The ones who scope the work ship it.";
-
-export const studioBeliefs = [
-  {
-    statement: "Done means deployed",
-    body: "Not a staging URL that looks finished. Real users, a real URL, and a product you can show someone without a screenshot.",
-    example: "WearMeOut came in looking done in demo mode. The last pass was production. It is live.",
-    href: "/work/wearmeout",
-    lot: "WearMeOut.ai",
-  },
-  {
-    statement: "The people who scope it ship it",
-    body: "The seniors who meet you are the ones on the keyboard all the way through. No juniors learning at your expense.",
-    example: "Aneeb scoped Sully and stayed on the build through HIPAA production. Same hands.",
-    href: "/work/sully",
-    lot: "Sully.ai",
-  },
-  {
-    statement: "No hostage codebases",
-    body: "You walk away with a codebase you can actually run and support yourself. You're never locked into us.",
-    example: "SBA 504 shipped with a clean ownership handover. The hub runs without us.",
-    href: "/work/sba504",
-    lot: "SBA 504 Loan Hub",
-  },
-  {
-    statement: "Stays until it's live",
-    body: "We're paid to reach production, not to send an invoice and disappear.",
-    example: "myUsta came in unlaunched. It shipped on iOS and Android, Albania-wide.",
-    href: "/work/myusta",
-    lot: "myUsta",
-  },
-] as const;
+import {aboutBeliefs,aboutWhat} from "./about";
+export const studioOpening=aboutWhat.dek;
+export const studioBeliefs=aboutBeliefs.map(b=>({...b,body:b.proof,example:b.proof,lot:b.mark}));
 
 export const crewBeliefs = [
   {

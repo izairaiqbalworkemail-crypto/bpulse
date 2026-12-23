@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { getSpecialist } from "@/content/specialists";
+import { introductionFor, getSpecialist } from "@/content/specialists";
 import { gateLine } from "@/lib/direct/gate";
 import { firstName } from "@/lib/lot-trace";
 import { storeMatchBrief } from "@/lib/match/session";
@@ -38,12 +38,7 @@ export function SpecialistCard({
   const absent = person.photoStatus === "Photo pending" || !person.photo;
   const gate = gateLine(person.id);
   const open = hits.filter((hit) => !row.signals.includes(hit.signalId));
-  const availabilityLine =
-    person.availability === "available"
-      ? "Free to take this on"
-      : person.availability === "on an engagement"
-        ? "Already on an engagement. The fit is as a handoff"
-        : "Not taking new work right now";
+  const availabilityLine=introductionFor(person);
   const isFounder = row.specialistId === "aneeb";
 
   function book() {

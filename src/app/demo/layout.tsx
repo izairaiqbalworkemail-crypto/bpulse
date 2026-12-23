@@ -5,13 +5,11 @@ import { DemoAnalytics } from "@/components/analytics/DemoAnalytics";
 
 export default function DemoLayout({ children }: { children: ReactNode }) {
   return (
-    <>
+    <div className="bp-workspace">
       <DemoAnalytics />
       {/* The masthead is fixed. Without this spacer it covers the banner. */}
       <div className="h-[5.25rem] bg-paper md:h-[5.75rem]" aria-hidden />
-      <p className="bg-ink px-4 py-2 text-center font-plex-mono text-[13px] text-paper">
-        {demoBanner}
-      </p>
+      <h1 className="bp-demo-title">{demoBanner}</h1>
       <nav aria-label="Demo views" className="border-b border-ink/15 bg-paper">
         <div className="grid-container flex flex-wrap items-baseline gap-x-6 gap-y-2 py-4">
           {demoViews.map((view) => (
@@ -32,6 +30,6 @@ export default function DemoLayout({ children }: { children: ReactNode }) {
         </div>
       </nav>
       {children}
-    </>
+    </div>
   );
 }

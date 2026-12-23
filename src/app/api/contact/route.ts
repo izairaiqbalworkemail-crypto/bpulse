@@ -1,3 +1,4 @@
+import { resolveOrigin } from "@/lib/intake/origin";
 import { NextResponse } from "next/server";
 
 import { env, hasDeliveryChannel } from "@/lib/env";
@@ -28,6 +29,8 @@ export async function POST(request: Request) {
   } catch {
     return fail("invalid body", 400);
   }
+
+  if (!body || typeof body !== "object" || Array.isArray(body)) return fail("invalid body", 400);
 
   if (typeof body.website === "string" && body.website.trim() !== "") {
     return NextResponse.json({ ok: true, id: crypto.randomUUID(), stored: "honeypot", emailed: false });
@@ -65,8 +68,12 @@ export async function POST(request: Request) {
   const budget = typeof body.budget === "string" ? body.budget : undefined;
   const timeline = typeof body.timeline === "string" ? body.timeline : undefined;
   const state = typeof body.state === "string" ? body.state : undefined;
-  const { website: _website, ...payload } = body;
-  void _website;
+  const payload = { ...body };
+  delete payload.website;
+  delete payload.origin;
+  delete payload.referral;
+  const origin = type === "direct" ? { person: body.with } : body.origin;
+  Object.assign(payload, resolveOrigin(origin));
 
   let submissionId = requestId;
   let stored: "database" | "local" = "local";

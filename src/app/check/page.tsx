@@ -30,9 +30,9 @@ import { ladder } from "@/content/ladder";
 import { caseNumber } from "@/content/lots";
 import { offer } from "@/content/offer";
 import { pageFrame } from "@/content/platform";
-import { getSignal } from "@/content/signals";
+
 import { getSpecialist } from "@/content/specialists";
-import { admission, assignmentHistory, signalsClosed } from "@/lib/assignment";
+import { admission, assignmentHistory } from "@/lib/assignment";
 import { parseCheckCase } from "@/lib/check-case";
 
 export const metadata: Metadata = buildMetadata({
@@ -54,8 +54,8 @@ export default async function CheckPage({ searchParams }: Readonly<PageProps>) {
 
   const person = getSpecialist(checkRunner.id);
   const line = admission(person);
-  const led = assignmentHistory(person).filter((item) => item.lead);
-  const fixed = signalsClosed(person);
+  const led = assignmentHistory(person);
+  const fixed = person.focus;
 
   return (
     <div className="bp-page bpe">
@@ -113,7 +113,7 @@ export default async function CheckPage({ searchParams }: Readonly<PageProps>) {
             <Head
               id="deliverable-heading"
               title="A real report, in full"
-              lede="Not a preview. One where we repaired it, and one where we said you don't need us."
+              lede="Compare example recommendations for repair and maintenance."
             />
             <CheckReports />
           </div>
@@ -150,8 +150,8 @@ export default async function CheckPage({ searchParams }: Readonly<PageProps>) {
               </>
             }
           >
-            <div>
-              <h3 className="bpe-hw-k">Products led · {person.years}</h3>
+            {led.length>0 && <div>
+              <h3 className="bpe-hw-k">Project credits</h3>
               <ul>
                 {led.map((item) => (
                   <li key={item.lot.slug}>
@@ -160,12 +160,12 @@ export default async function CheckPage({ searchParams }: Readonly<PageProps>) {
                   </li>
                 ))}
               </ul>
-            </div>
+            </div>}
             <div>
-              <h3 className="bpe-hw-k">What they fixed</h3>
+              <h3 className="bpe-hw-k">Areas of focus</h3>
               <ul>
                 {fixed.map((id) => (
-                  <li key={id}>{getSignal(id).says}</li>
+                  <li key={id}>{id}</li>
                 ))}
               </ul>
             </div>

@@ -1,0 +1,147 @@
+.sequence {
+  display: grid;
+  gap: 8px;
+  background: white;
+  color: var(--bp-ink);
+  padding: 16px clamp(22px, 2.4vw, 36px) 20px;
+  min-width: 0;
+  isolation: isolate;
+}
+.meta,
+.frame,
+.scrub,
+.scrub button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.meta {
+  font-weight: 550;
+  letter-spacing: -0.018em;
+  color: var(--bp-soft);
+  font-size: 0.91rem;
+}
+.meta button,
+.scrub button {
+  cursor: pointer;
+  min-height: 39px;
+  font-weight: 570;
+  color: var(--bp-blue);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.frame {
+  justify-content: start;
+  gap: clamp(20px, 2vw, 32px);
+  min-height: 100px;
+}
+.frame svg {
+  width: clamp(64px, 6.6vw, 95px);
+  flex: none;
+  color: var(--bp-blue);
+}
+.frame b {
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  font-size: clamp(1.14rem, 1.65vw, 1.53rem);
+  line-height: 1.14;
+}
+.frame p {
+  color: var(--bp-soft);
+  font-size: 1rem;
+  line-height: 1.5;
+  margin-top: 7px;
+  text-wrap: pretty;
+}
+.scrub {
+  gap: 10px;
+}
+.scrub button {
+  flex: 1;
+  gap: 6px;
+  color: var(--bp-soft);
+  font-variant-numeric: tabular-nums;
+}
+.scrub button i {
+  background: var(--bp-line);
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+}
+.scrub button[data-complete="true"] i {
+  background: var(--bp-blue);
+}
+.scrub button:hover,
+.scrub button[aria-pressed="true"] {
+  color: var(--bp-blue);
+}
+.scrub button:hover i {
+  background: var(--bp-blue-deep);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .frame div {
+    animation: appear 0.42s var(--bp-ease) both;
+  }
+  .frame svg[data-active="true"] path {
+    stroke-dasharray: 1;
+    animation: sketch 1.24s var(--bp-ease) backwards;
+  }
+  .scrub button[aria-pressed="true"] i {
+    animation: fill 0.47s var(--bp-ease) both;
+    transform-origin: left;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateX(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes sketch {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+@media (max-width: 920px) {
+  .sequence {
+    padding: 10px 16px 6px;
+    gap: 8px;
+  }
+  .frame {
+    gap: 15px;
+    min-height: 94px;
+  }
+  .frame p {
+    font-size: 0.89rem;
+  }
+  .scrub button {
+    font-size: 0.75rem;
+  }
+}
+@media (max-width: 380px) {
+  .frame svg {
+    width: 48px;
+  }
+  .frame b {
+    font-size: 1rem;
+  }
+  .meta {
+    font-size: 0.82rem;
+  }
+}

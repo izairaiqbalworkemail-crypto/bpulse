@@ -10,6 +10,8 @@ import {
   missionWithPrice,
   missions,
 } from "@/content/missions";
+import { CapabilityPage } from "@/components/pulse/caps/CapabilityPage";
+import { capabilities, findCapability } from "@/content/capabilities";
 import { creditsFor } from "@/content/credits";
 import { getLot } from "@/content/lots";
 import { pageFrame } from "@/content/platform";
@@ -27,15 +29,27 @@ import { MissionArt } from "@/components/pulse/mission/MissionArt";
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return missions.map((mission) => ({ slug: mission.slug }));
+  return [
+    ...missions.map((m) => ({ slug: m.slug })),
+    ...capabilities.map((c) => ({ slug: c.id })),
+  ];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
+  const cap = findCapability(slug);
+  if (cap)
+    return buildMetadata({
+      title: cap.need,
+      description: cap.involves,
+      path: cap.href,
+      image: cap.href + "/opengraph-image",
+    });
   const mission = missionBySlug(slug);
   if (!mission) return notFound();
   return buildMetadata({
     title: mission.name,
+    image: `/missions/${slug}/opengraph-image`,
     description: mission.problem,
     path: `/missions/${mission.slug}`,
   });
@@ -43,7 +57,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 function Tick() {
   return (
-    <svg viewBox="0 0 30 30" className="bpm-tick" aria-hidden="true" focusable="false">
+    <svg
+      viewBox="0 0 30 30"
+      className="bpm-tick"
+      aria-hidden="true"
+      focusable="false"
+    >
       <circle cx="15" cy="15" r="15" />
       <path d="M9.2 15.6l3.9 3.9 7.9-8.6" />
     </svg>
@@ -57,6 +76,8 @@ function names(list: readonly string[]) {
 
 export default async function MissionPage({ params }: Props) {
   const { slug } = await params;
+  const cap = findCapability(slug);
+  if (cap) return <CapabilityPage cap={cap} />;
   const mission = missionWithPrice(slug);
   if (!mission) notFound();
 
@@ -105,8 +126,10 @@ export default async function MissionPage({ params }: Props) {
             <div>
               <p className="bpm-offer-price">{mission.ladder.price}</p>
               <p className="bpm-offer-terms">
-                <Link href={mission.ladder.href}>{mission.ladder.name}</Link> ·{" "}
-                {mission.ladder.meter}
+                <Link href={mission.ladder.href + "?mission=" + mission.slug}>
+                  {mission.ladder.name}
+                </Link>{" "}
+                · {mission.ladder.meter}
               </p>
             </div>
             <div className="bpm-offer-act">
@@ -116,7 +139,10 @@ export default async function MissionPage({ params }: Props) {
                   →
                 </span>
               </Link>
-              <Link href="/read" className="bpm-offer-alt">
+              <Link
+                href={`/read?mission=${mission.slug}`}
+                className="bpm-offer-alt"
+              >
                 Or get a free read first
               </Link>
             </div>
@@ -132,8 +158,10 @@ export default async function MissionPage({ params }: Props) {
               ))}
             </span>
             <span className="bpm-crew-text">
-              Taken by
-              <strong>{names(mission.people.map((person) => person.name))}</strong>
+              Related profiles
+              <strong>
+                {names(mission.people.map((person) => person.name))}
+              </strong>
             </span>
           </Link>
         </div>
@@ -148,7 +176,8 @@ export default async function MissionPage({ params }: Props) {
                 What you walk away with
               </h2>
               <p className="bpm-note">
-                It lands in your repository. Named before we start, so it can be refused.
+                It lands in your repository. Named before we start, so it can be
+                refused.
               </p>
             </InView>
             <InView as="div">
@@ -170,8 +199,8 @@ export default async function MissionPage({ params }: Props) {
                 How you know it worked
               </h2>
               <p className="bpm-note">
-                Written before the work, not after. If we cannot state how you will judge it, we
-                cannot estimate it.
+                Written before the work, not after. If we cannot state how you
+                will judge it, we cannot estimate it.
               </p>
               <ol className="bpm-steps">
                 {mission.acceptance.map((item) => (
@@ -181,20 +210,22 @@ export default async function MissionPage({ params }: Props) {
             </InView>
           </section>
 
-          {/* ── Who takes it ── */}
+          {/* ── Relevant expertise ── */}
           <section id="who" aria-labelledby="who-h">
             <InView className="bpm-sec-head">
               <h2 id="who-h" className="bpm-h2">
-                Who takes it
+                Relevant expertise
               </h2>
               <p className="bpm-note">
-                Assignment is public. If the person named is on an engagement, we say so and
-                name the alternative.
+                We confirm project staffing separately. Independent
+                professionals collaborate by agreement.
               </p>
             </InView>
             <ul
               className={
-                mission.engineers.length === 1 ? "bpm-people bpm-people-one" : "bpm-people"
+                mission.engineers.length === 1
+                  ? "bpm-people bpm-people-one"
+                  : "bpm-people"
               }
             >
               {mission.engineers.map((entry, i) => {
@@ -212,15 +243,6 @@ export default async function MissionPage({ params }: Props) {
                         <span className="bpm-person-name">{person.name}</span>
                         <span className="bpm-person-role">{person.role}</span>
                         <span className="bpm-person-why">{entry.why}</span>
-                        <span
-                          className={
-                            person.availability === "available"
-                              ? "bp-chip bp-chip-mint"
-                              : "bp-chip"
-                          }
-                        >
-                          Currently {person.availability}
-                        </span>
                       </span>
                     </Link>
                   </InView>
@@ -229,24 +251,32 @@ export default async function MissionPage({ params }: Props) {
             </ul>
           </section>
 
-          {/* ── Where we have done it ── */}
+          {/* ── Related engineering studies ── */}
           <section id="evidence" aria-labelledby="evidence-h">
             {cases.length > 0 ? (
               <>
                 <InView className="bpm-sec-head">
                   <h2 id="evidence-h" className="bpm-h2">
-                    Where we have done it
+                    Related engineering studies
                   </h2>
                   <p className="bpm-note">
-                    These engagements share the condition this mission closes. They are the
-                    reason the mission exists.
+                    Explore the design decisions involved in similar systems.
                   </p>
                 </InView>
-                <ul className={cases.length === 1 ? "bpm-cases bpm-cases-one" : "bpm-cases"}>
+                <ul
+                  className={
+                    cases.length === 1 ? "bpm-cases bpm-cases-one" : "bpm-cases"
+                  }
+                >
                   {cases.map((lot, i) => {
                     const credits = creditsFor(lot);
                     return (
-                      <InView as="li" key={lot.slug} className="bpm-case" delay={i * 80}>
+                      <InView
+                        as="li"
+                        key={lot.slug}
+                        className="bpm-case"
+                        delay={i * 80}
+                      >
                         <Link
                           href={`/work/${lot.slug}`}
                           className="bpm-case-cover"
@@ -268,10 +298,17 @@ export default async function MissionPage({ params }: Props) {
                             {credits.length > 0 ? (
                               <span className="bpm-case-credits">
                                 <Faces lot={lot} max={5} />
-                                <span>{credits.map(({ person }) => person.name).join(", ")}</span>
+                                <span>
+                                  {credits
+                                    .map(({ person }) => person.name)
+                                    .join(", ")}
+                                </span>
                               </span>
                             ) : null}
-                            <Link href={`/work/${lot.slug}`} className="bp-link">
+                            <Link
+                              href={`/work/${lot.slug}`}
+                              className="bp-link"
+                            >
                               Read the case
                             </Link>
                           </div>
@@ -289,8 +326,9 @@ export default async function MissionPage({ params }: Props) {
                     No client has bought this mission yet.
                   </h2>
                   <p>
-                    There is no case on file, and we do not pretend there is. The proof for this
-                    mission is the published criteria we admit people on, not a client story.
+                    There is no case on file, and we do not pretend there is.
+                    The proof for this mission is the published criteria we
+                    admit people on, not a client story.
                   </p>
                 </div>
               </InView>
@@ -304,14 +342,17 @@ export default async function MissionPage({ params }: Props) {
                 Before you decide
               </h2>
               <p className="bpm-note">
-                What we need, what we refuse, and where this offer stops being the right one.
+                What we need, what we refuse, and where this offer stops being
+                the right one.
               </p>
             </InView>
             <div className="bpm-folds">
               <details className="bpm-fold">
                 <summary>
                   <span className="bpm-fold-title">What we need from you</span>
-                  <span className="bpm-fold-peek">{mission.prerequisites[0]}</span>
+                  <span className="bpm-fold-peek">
+                    {mission.prerequisites[0]}
+                  </span>
                   <span className="bpm-fold-sign" aria-hidden="true" />
                 </summary>
                 <ul className="bpm-fold-body">
@@ -336,7 +377,9 @@ export default async function MissionPage({ params }: Props) {
 
               <details className="bpm-fold">
                 <summary>
-                  <span className="bpm-fold-title">The conditions it addresses</span>
+                  <span className="bpm-fold-title">
+                    The conditions it addresses
+                  </span>
                   <span className="bpm-fold-peek">{conditions[0]?.says}</span>
                   <span className="bpm-fold-sign" aria-hidden="true" />
                 </summary>
@@ -349,7 +392,9 @@ export default async function MissionPage({ params }: Props) {
 
               <details id="not-proven" className="bpm-fold bpm-fold-honest">
                 <summary>
-                  <span className="bpm-fold-title">What we could not prove</span>
+                  <span className="bpm-fold-title">
+                    What we could not prove
+                  </span>
                   <span className="bpm-fold-peek">{mission.notProven}</span>
                   <span className="bpm-fold-sign" aria-hidden="true" />
                 </summary>
@@ -360,7 +405,9 @@ export default async function MissionPage({ params }: Props) {
 
               <details id="wrong-fit" className="bpm-fold bpm-fold-honest">
                 <summary>
-                  <span className="bpm-fold-title">The honest reason not to buy</span>
+                  <span className="bpm-fold-title">
+                    The honest reason not to buy
+                  </span>
                   <span className="bpm-fold-peek">{mission.wrongFit}</span>
                   <span className="bpm-fold-sign" aria-hidden="true" />
                 </summary>
@@ -368,11 +415,17 @@ export default async function MissionPage({ params }: Props) {
                   <p>{mission.wrongFit}</p>
                   <p>
                     Not sure this is your problem? The Read names it free.{" "}
-                    <Link href="/read" className="bpm-text-link">
+                    <Link
+                      href={`/read?mission=${mission.slug}`}
+                      className="bpm-text-link"
+                    >
                       Get my free read
                     </Link>{" "}
                     or{" "}
-                    <Link href="/check" className="bpm-text-link">
+                    <Link
+                      href={`/check?mission=${mission.slug}`}
+                      className="bpm-text-link"
+                    >
                       reserve the Check · {check}
                     </Link>
                     .
@@ -407,14 +460,15 @@ export default async function MissionPage({ params }: Props) {
               </span>
             </Link>
             <p className="bpm-rail-alt">
-              A published price, not a quote. <Link href="#pricing">How the price works</Link>
+              A published price, not a quote.{" "}
+              <Link href="#pricing">How the price works</Link>
             </p>
           </div>
           <nav className="bpm-jump" aria-label="On this page">
             <a href="#outcomes">What you walk away with</a>
             <a href="#acceptance">How you know it worked</a>
-            <a href="#who">Who takes it</a>
-            <a href="#evidence">Where we have done it</a>
+            <a href="#who">Relevant expertise</a>
+            <a href="#evidence">Related engineering studies</a>
             <a href="#detail">Before you decide</a>
             <a href="#pricing">Pricing</a>
           </nav>
@@ -424,7 +478,11 @@ export default async function MissionPage({ params }: Props) {
       <div className="bpm-under">
         <div className="bp-sheet bp-sheet-white">
           {/* ── Pricing, explained ── */}
-          <section id="pricing" className="bp-shell bpm-pricing" aria-labelledby="pricing-h">
+          <section
+            id="pricing"
+            className="bp-shell bpm-pricing"
+            aria-labelledby="pricing-h"
+          >
             <div className="bpm-pricing-grid">
               <InView>
                 <h2 id="pricing-h" className="bp-label">
@@ -449,7 +507,10 @@ export default async function MissionPage({ params }: Props) {
                       →
                     </span>
                   </Link>
-                  <Link href={mission.ladder.href} className="bp-link">
+                  <Link
+                    href={mission.ladder.href + "?mission=" + mission.slug}
+                    className="bp-link"
+                  >
                     About {mission.ladder.name}
                   </Link>
                 </div>
@@ -472,10 +533,12 @@ export default async function MissionPage({ params }: Props) {
                 </dl>
                 <p className="bpm-quote">
                   <strong>
-                    The price above is the published price for this mission, not a quote.
+                    The price above is the published price for this mission, not
+                    a quote.
                   </strong>{" "}
-                  The number for your matter is written before any code, and only after a Check
-                  has read the repository. {pageFrame.pricing}
+                  The number for your matter is written before any code, and
+                  only after a Check has read the repository.{" "}
+                  {pageFrame.pricing}
                 </p>
               </InView>
             </div>
@@ -486,7 +549,9 @@ export default async function MissionPage({ params }: Props) {
                   <li key={item.id}>
                     <Link
                       href={item.href}
-                      aria-current={item.id === mission.ladder.id ? "true" : undefined}
+                      aria-current={
+                        item.id === mission.ladder.id ? "true" : undefined
+                      }
                     >
                       <span className="bpm-scale-name">{item.name}</span>
                       <span className="bpm-scale-price">{item.price}</span>
@@ -533,20 +598,32 @@ export default async function MissionPage({ params }: Props) {
           </nav>
 
           {/* ── The Read first, then the Check ── */}
-          <section id="bpm-end" className="bp-shell bpm-end" aria-label="The Read">
+          <section
+            id="bpm-end"
+            className="bp-shell bpm-end"
+            aria-label="The Read"
+          >
             <div className="bpm-end-in">
               <div>
                 <p className="bpm-end-label">The Read · Free</p>
-                <p className="bpm-end-line">Not sure which mission? The Read names it for free.</p>
+                <p className="bpm-end-line">
+                  Not sure which mission? The Read names it for free.
+                </p>
               </div>
               <div className="bpm-end-act">
-                <Link href="/read" className="bp-btn bp-btn-pulse">
+                <Link
+                  href={`/read?mission=${mission.slug}`}
+                  className="bp-btn bp-btn-pulse"
+                >
                   Get my free read
                   <span className="bp-btn-arrow" aria-hidden="true">
                     →
                   </span>
                 </Link>
-                <Link href="/check" className="bpm-end-alt">
+                <Link
+                  href={`/check?mission=${mission.slug}`}
+                  className="bpm-end-alt"
+                >
                   Or reserve the Check · {check}
                 </Link>
               </div>

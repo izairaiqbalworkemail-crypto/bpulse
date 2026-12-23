@@ -72,6 +72,7 @@ describe("wave 1 funnel locks", () => {
     expect(findLot("not-a-lot")).toBeUndefined();
     expect(findSpecialist("not-a-person")).toBeUndefined();
     expect(findLot("deepidv")?.client).toBe("DeepIDV");
+    expect(findLot("verification-workflows")).toBeUndefined();
     expect(findSpecialist("aneeb")?.name).toMatch(/Aneeb/);
   });
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { currentOrigin } from "@/lib/intake/current-origin";
+
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { dismissKeyboard } from "@/components/PressButton";
 import {
@@ -215,6 +217,7 @@ export function BriefIntake({
           with: person?.name ?? "",
           source: source ?? type,
           ...answers,
+          origin: currentOrigin(),
         }),
       });
       const data = (await response.json()) as {

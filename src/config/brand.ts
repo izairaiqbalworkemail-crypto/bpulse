@@ -11,7 +11,7 @@ export const brand = {
   /** Channel positioning. */
   positioning: "Technology. Tested Differently.",
   description:
-    "Lahore software studio. It looks finished. It will not ship. Named people take the last twenty percent to production.",
+    "Independent engineering studio in Lahore for AI, web and mobile products. Explore work, specialist profiles and project options.",
   url: "https://bpulse.dev",
   logo: "/logo.png",
   ogImage: "/bpulse-brand/identity/bpulse-social-card-1200x630.png",

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LostArt } from "./art";
 
 const ways = [
-  { label: "Work", href: "/work", note: "Products we have built, extended and run" },
+  { label: "Work", href: "/work", note: "Engineering studies and studio products" },
   { label: "People", href: "/team", note: "The engineers, each with a public profile" },
   { label: "Capabilities", href: "/missions", note: "What we do, who does it and the published price" },
   { label: "Products", href: "/products", note: "The two systems we built for ourselves" },

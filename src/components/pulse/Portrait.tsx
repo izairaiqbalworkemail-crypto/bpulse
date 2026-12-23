@@ -22,6 +22,10 @@ const focus: Record<string, string> = {
   madiha: "52% 30%",
 };
 
+export function portraitSource(person: Specialist) {
+  return person.photo ? (fullSize[person.id] ?? person.photo) : undefined;
+}
+
 export function initialsOf(name: string) {
   const parts = name.split(/\s+/).filter(Boolean);
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
@@ -41,7 +45,7 @@ export function Portrait({
   sizes: string;
   className?: string;
 }) {
-  const src = person.photo ? (fullSize[person.id] ?? person.photo) : null;
+  const src = portraitSource(person);
   return (
     <span className={className ? `bp-portrait ${className}` : "bp-portrait"}>
       {src ? (

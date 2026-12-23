@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
+import type { Referral } from "@/lib/intake/origin";
 import type { Specialist } from "@/content/types";
 import { Portrait } from "@/components/pulse/Portrait";
 import { track } from "@/lib/analytics/public";
@@ -15,6 +16,7 @@ type Done = { id: string; emailed: boolean };
 
 type Props = {
   reader: Specialist;
+  referral?: Referral;
   email: string;
   legalName: string;
   address: string;
@@ -89,6 +91,7 @@ function Choice({
  */
 export function ProjectNote({
   reader,
+  referral,
   email: studioEmail,
   legalName,
   address,
@@ -134,6 +137,7 @@ export function ProjectNote({
     hint: useId(),
   };
 
+  const query = referral ? `?${new URLSearchParams(referral.origin)}` : "";
   const first = reader.name.split(" ")[0];
 
   useEffect(() => {
@@ -141,6 +145,25 @@ export function ProjectNote({
     started.current = true;
     track("contact.started", { surface: "contact" });
   }, []);
+
+  // A question becomes a draft only on the visitor's explicit request.
+  // Consume once, in this tab, without putting the text into the address.
+  const person = referral?.origin.person;
+  useEffect(() => {
+    const draft = new URLSearchParams(window.location.search).get("draft");
+    if (!person || !draft || !/^[a-f0-9-]{36}$/.test(draft)) return;
+    const key = "pulse-note-" + person + "-" + draft;
+    const frame = requestAnimationFrame(() => {
+      try {
+        const note = sessionStorage.getItem(key);
+        if (note) {
+          sessionStorage.removeItem(key);
+          setBuild((value) => value || note.slice(0, 2600));
+        }
+      } catch { /* Private browsing can disable tab storage. */ }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [person]);
 
   /* A complaint about a field goes away once that field is touched again. */
   const clear = (field: FieldId) =>
@@ -223,6 +246,7 @@ export function ProjectNote({
           website: honeypot,
           with: "",
           source: "contact",
+          origin: referral?.origin,
           name: name.trim(),
           email: email.trim(),
           build: build.trim(),
@@ -316,7 +340,7 @@ export function ProjectNote({
             </p>
             <p className="bpk-to-note">
               <span className="bpk-dot" aria-hidden="true" />
-              Read by a person, not a chatbot
+              {referral ? "Enquiry from " + referral.referral : "Written reply in one business day"}
             </p>
           </div>
 
@@ -357,7 +381,7 @@ export function ProjectNote({
                 </Link>
                 <p className="bpk-done-more">
                   Want to add detail in the meantime?{" "}
-                  <Link href="/start">Answer six short questions</Link> and we will have a
+                  <Link href={`/start${query}`}>Answer six short questions</Link> and we will have a
                   brief ready when we write back.
                 </p>
               </div>
@@ -564,13 +588,13 @@ export function ProjectNote({
 
           <ul className="bpk-ways">
             <li>
-              <Link href="/start">
+              <Link href={`/start${query}`}>
                 <span className="bpk-ways-t">Prefer a guided start?</span>
                 <span className="bpk-ways-d">Six questions, and a written brief</span>
               </Link>
             </li>
             <li>
-              <Link href="/read">
+              <Link href={`/read${query}`}>
                 <span className="bpk-ways-t">A stuck build?</span>
                 <span className="bpk-ways-d">The Read is faster</span>
               </Link>

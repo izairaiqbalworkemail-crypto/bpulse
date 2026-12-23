@@ -35,7 +35,7 @@ export const homeRooms = {
     n: "03",
     kicker: "Work we actually did",
     heading: "Shipped work. Not rented profiles.",
-    dek: "DeepIDV, Sully, WearMeOut. The public sites, as they shipped.",
+    dek: "Explore engineering studies and internal projects.",
     they: "Browse a network of cards.",
     we: "Open the cases we put in production.",
   },

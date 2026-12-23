@@ -1,55 +1,58 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import "@/app/pulse-work.css";
+import { notFound } from "next/navigation";
 import { buildMetadata } from "@/lib/seo";
-import { BreadcrumbJsonLd } from "@/lib/JsonLd";
-import { lots, findLot } from "@/content/lots";
-import { pageFrame } from "@/content/platform";
+import { BreadcrumbJsonLd, JsonLdScript } from "@/lib/JsonLd";
+import { projects, findProject } from "@/content/projects";
 import { brand } from "@/config/brand";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 import { CasePage } from "@/components/pulse/work/CasePage";
+import { studyType } from "@/components/pulse/work/data";
 
-type PageProps = {
-  params: Promise<{ slug: string }>;
-};
-
+type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
-
-export async function generateStaticParams() {
-  return lots.map((lot) => ({ slug: lot.slug }));
+export function generateStaticParams() {
+  return projects.map((p) => ({ slug: p.id }));
 }
-
-export async function generateMetadata({
-  params,
-}: PageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const lot = findLot(slug);
-  if (!lot) notFound();
+export async function generateMetadata({ params }: Props) {
+  const p = findProject((await params).slug);
+  if (!p) notFound();
   return buildMetadata({
-    title: lot.client,
-    description: pageFrame.workSlug,
-    path: `/work/${lot.slug}`,
+    title: `${p.name} · ${studyType[p.kind]}`,
+    description: p.scope,
+    path: `/work/${p.id}`,
+    image: `/work/${p.id}/opengraph-image`,
   });
 }
-
-export default async function LotPage({ params }: Readonly<PageProps>) {
-  const { slug } = await params;
-  const lot = findLot(slug);
-  if (!lot) notFound();
-
+export default async function LotPage({ params }: Props) {
+  const p = findProject((await params).slug);
+  if (!p) notFound();
+  const url = `${brand.url}/work/${p.id}`;
   return (
     <>
       <BreadcrumbJsonLd
         items={[
-          { name: "Our work", url: `${brand.url}/work` },
-          {
-            name: lot.client,
-            url: `${brand.url}/work/${lot.slug}`,
-          },
+          { name: "Work", url: brand.url + "/work" },
+          { name: p.name, url },
         ]}
       />
-      <TrackOnMount event="lot.opened" props={{ slug: lot.slug }} />
-      <CasePage lot={lot} />
+      <JsonLdScript
+        data={{
+          "@context": "https://schema.org",
+          "@type": "CreativeWork",
+          name: p.name,
+          description: p.scope,
+          url,
+          genre: studyType[p.kind],
+          keywords: p.technologies,
+          image: url + "/opengraph-image",
+          contributor: p.contributions.map((c) => ({
+            "@type": "Person",
+            url: brand.url + "/team/" + c.personId,
+          })),
+        }}
+      />
+      <TrackOnMount event="lot.opened" props={{ slug: p.id }} />
+      <CasePage project={p} />
     </>
   );
 }

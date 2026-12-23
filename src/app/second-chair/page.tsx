@@ -172,7 +172,7 @@ export default function SecondChairPage() {
                     <Link href="/standard">The standard</Link>
                   </li>
                   <li>
-                    <Link href={`/team/${person.id}`}>Assignment history</Link>
+                    <Link href={`/team/${person.id}`}>Professional profile</Link>
                   </li>
                 </ul>
               </div>

@@ -1,71 +1,45 @@
-/**
- * The two proprietary systems.
- *
- * These are internal tools, not products for sale. Nothing on this page is a
- * customer story, a success metric or a released public capability unless it is
- * marked as one. Where the record is silent, the page says so.
- */
-
-export type ProductStatus = "internal" | "in development";
-
-export const productStatusLabel: Record<ProductStatus, string> = {
-  internal: "Internal · in use by the studio",
-  "in development": "In development · not released",
+import { getProject } from "./projects";
+export const productStatusLabel = {
+  internal: "Internal · studio use",
+  "in development": "Desktop prototype · internal",
 };
-
-export type Product = {
-  slug: string;
-  name: string;
-  line: string;
-  status: ProductStatus;
-  /** What it is for, in one paragraph. */
-  purpose: string;
-  /** What is actually true today. */
-  verified: string[];
-  /** What we deliberately do not claim. */
-  notClaimed: string[];
-  /** Where it sits in the ecosystem. */
-  role: string;
-};
-
-export const products: Product[] = [
-  {
-    slug: "relay",
-    name: "Relay",
-    line: "The acquisition system of record.",
-    status: "internal",
-    purpose:
-      "Relay holds the commercial record: where an enquiry came from, who read it, what was said back, and what state the matter is in. It is the system the studio works from, not a dashboard for clients.",
-    verified: [
-      "It is the system of record for inbound enquiries and follow-up.",
-      "It holds the state of a matter from first enquiry to a Close.",
-      "It is internal. There is no client-facing surface and no public API.",
-    ],
-    notClaimed: [
-      "We do not publish revenue, pipeline value or conversion rates from it.",
-      "We do not claim it is a product you can buy.",
-    ],
-    role: "Acquisition and business development.",
-  },
-  {
-    slug: "clipdesk",
-    name: "Clipdesk",
-    line: "Evidence-backed content, made and distributed.",
-    status: "in development",
-    purpose:
-      "Clipdesk is the content side of the studio: turning finished work into published evidence. The intent is that what we publish is drawn from our own work rather than written to sound impressive.",
-    verified: [
-      "It is in development. There is no released public capability to point at.",
-      "The publishing standard it serves is the one on this site: evidence first, no invented claims.",
-    ],
-    notClaimed: [
-      "We do not claim released features, integrations or usage figures.",
-      "We do not present it as a product for sale.",
-    ],
-    role: "Content creation and inbound demand.",
-  },
+export type ProductStatus = keyof typeof productStatusLabel;
+function product(
+  slug: string,
+  status: ProductStatus,
+  role: string,
+  notClaimed: string[]
+) {
+  const p = getProject(slug);
+  return {
+    slug,
+    name: p.name,
+    line: p.scope,
+    purpose: p.challenge,
+    verified: p.work,
+    role,
+    status,
+    notClaimed,
+  };
+}
+export type Product = ReturnType<typeof product>;
+export const products = [
+  product(
+    "relay",
+    "internal",
+    "Business development · product owner Aneeb Iqbal",
+    ["Outreach requires human approval.", "Relay is for internal use."]
+  ),
+  product(
+    "clipdesk",
+    "in development",
+    "Research, recording and editorial production",
+    [
+      "A public release has yet to be confirmed.",
+      "Device support is limited to the tested setup.",
+    ]
+  ),
 ];
-
-export function productBySlug(slug: string): Product | null {
-  return products.find((product) => product.slug === slug) ?? null;
+export function productBySlug(slug: string) {
+  return products.find((p) => p.slug === slug) ?? null;
 }

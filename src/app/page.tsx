@@ -3,9 +3,9 @@ import { buildMetadata } from "@/lib/seo";
 import { HomePage } from "@/components/pulse/HomePage";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Great products begin with the right people",
+  title: "Software engineering studio for web, mobile and AI",
   description:
-    "Breakthrough Pulse is an independent engineering studio in Lahore building AI, web and mobile products with people who take ownership. Meet the engineers, explore the work, start a project.",
+    "Launch a product, unblock a release or move an AI feature into a real workflow with bpulse, a product engineering studio in Lahore.",
   path: "/",
   image: "/bpulse-brand/identity/bpulse-social-card-1200x630.png",
 });

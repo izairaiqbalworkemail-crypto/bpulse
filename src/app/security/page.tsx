@@ -60,11 +60,7 @@ export default function SecurityPage() {
 
         <ReadingSection id="in-legal" title="The same facts in /legal">
           <p className="bps-body">
-            The same vendors, with regions and the Pakistan transfer position:{" "}
-            <Link href="/legal/data">/legal/data</Link>. Privacy:{" "}
-            <Link href="/legal/privacy-policy">/legal/privacy-policy</Link>. Cookies:{" "}
-            <Link href="/legal/cookie-policy">/legal/cookie-policy</Link>. Disclosure:{" "}
-            <Link href="/legal/vulnerability-disclosure">/legal/vulnerability-disclosure</Link>.
+            Read about <Link href="/legal/data">data handling and transfers</Link> or <Link href="/legal">request the studio’s terms</Link>.
           </p>
         </ReadingSection>
 

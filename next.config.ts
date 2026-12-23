@@ -41,10 +41,32 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  devIndicators: false,
+  async redirects() {
+    // Keep interim study links working at the original project addresses.
+    const legacy: Record<string, string> = {
+      "verification-workflows": "deepidv",
+      "clinical-workspace": "sully",
+      "service-matching": "myusta",
+      "print-on-demand": "wearmeout",
+      "search-ready-publishing": "sba504",
+      "dispensary-catalog": "fullscript",
+      "parcel-routing": "olx-mall",
+      "vehicle-marketplace": "dubizzle-motors",
+      "wholesale-commerce": "magaloop",
+      "recruiter-search": "boolerize",
+    };
+    return Object.entries(legacy).map(([slug, to]) => ({
+      source: "/work/" + slug,
+      destination: to ? "/work/" + to : "/work",
+      permanent: false,
+    }));
+  },
   outputFileTracingIncludes: {
     "/*": [
       "./src/lib/legal/fonts/**/*",
       "./public/bpulse-brand/identity/bpulse-mark-1024.png",
+      "./public/logo.png",
     ],
   },
   async headers() {

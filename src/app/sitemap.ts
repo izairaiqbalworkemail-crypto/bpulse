@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 import { brand } from "@/config/brand";
-import { edition } from "@/config/site";
-import { lots } from "@/content/lots";
+import { projects } from "@/content/projects";
+import { capabilities } from "@/content/capabilities";
 import { missions } from "@/content/missions";
 import { specialists } from "@/content/specialists";
-import { legalDocuments } from "@/content/documents";
+import { publicDocuments } from "@/content/documents";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = brand.url;
@@ -34,27 +34,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/direct",
     "/legal",
     "/legal/data",
-    "/legal/terms",
-    "/legal/privacy-policy",
-    "/legal/cookie-policy",
-    "/legal/accessibility",
-    "/legal/complaints",
-    "/legal/sub-processors",
-    ...lots.map((lot) => `/work/${lot.slug}`),
+    "/start",
+    ...projects.map((p) => "/work/" + p.id),
+    ...capabilities.map((c) => c.href),
     ...missions.map((mission) => `/missions/${mission.slug}`),
     ...specialists.map((person) => `/team/${person.id}`),
     ...specialists.map((person) => `/direct/${person.id}`),
-    ...legalDocuments.flatMap((doc) => [
-      `/legal/${doc.slug}`,
-      ...(doc.aliases?.map((alias) => `/legal/${alias}`) ?? []),
-    ]),
+    ...publicDocuments.map((d) => "/legal/" + d.slug),
   ];
 
   return indexedRoutes.map((path) => ({
     url: `${base}${path}`,
-    // The edition's publication date. `new Date()` here would claim every page
-    // changed on every request.
-    lastModified: new Date(edition.iso),
     changeFrequency: "weekly" as const,
     priority: path.startsWith("/legal")
       ? 0.5

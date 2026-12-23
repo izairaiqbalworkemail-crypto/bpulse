@@ -97,7 +97,7 @@ export const missions: Mission[] = [
     ],
     engineers: [
       { id: "aneeb", why: "Takes the build to production and stays for the release." },
-      { id: "fizza", why: "Took an AI product to production from an unfinished state." },
+      { id: "fizza", why: "Independent SaaS architecture and product engineering by agreement." },
     ],
     proof: ["wearmeout", "sully"],
     ladderId: "close",
@@ -141,10 +141,10 @@ export const missions: Mission[] = [
       "Your team runs one incident using the runbook without us.",
     ],
     engineers: [
-      { id: "hassan", why: "Owns the compliance-grade infrastructure on the DeepIDV record." },
+      { id: "hassan", why: "Cloud infrastructure and release pipelines." },
       { id: "moiz", why: "Owns the infrastructure and the release path the system runs on." },
     ],
-    proof: ["deepidv", "evidero"],
+    proof: ["background-workers", "tenant-isolation"],
     ladderId: "check",
     duration: "Five business days to a written verdict, then the repair as a priced scope.",
     notProven:
@@ -185,14 +185,14 @@ export const missions: Mission[] = [
       "With the model switched off, the product still works.",
     ],
     engineers: [
-      { id: "najiullah", why: "AI and ML on the published record." },
-      { id: "mehak", why: "Architects the interface around the model, not the reverse." },
+      { id: "aneeb", why: "Applied AI and agent workflows." },
+      { id: "aleena", why: "Retrieval and product interfaces." },
     ],
-    proof: ["clearance", "wearmeout"],
+    proof: ["myusta", "wearmeout"],
     ladderId: "slice",
     duration: "Two weeks for the first slice; the rest is a priced scope.",
     notProven:
-      "The published lots do not state model accuracy, and neither do we.",
+      "Accuracy depends on the task and the examples you provide.",
     wrongFit:
       "If the model is still an open research question, this is a Session, not a Slice.",
   },
@@ -229,14 +229,14 @@ export const missions: Mission[] = [
       "You can state what the model is not fit for, in one sentence.",
     ],
     engineers: [
-      { id: "najiullah", why: "Builds the eval and the guardrail on the same record." },
+      { id: "aleena", why: "Retrieval and language model evaluation." },
       { id: "hassan", why: "Holds the infrastructure the model is measured on." },
     ],
-    proof: ["clearance", "deepidv"],
+    proof: ["knowledge-architecture", "wearmeout"],
     ladderId: "check",
     duration: "Five business days to a verdict; the repair is a priced scope.",
     notProven:
-      "The published lots do not publish eval scores, so neither do we.",
+      "Model scores require evaluation against your dataset.",
     wrongFit:
       "If there is no model in the product yet, build one first.",
   },
@@ -273,14 +273,14 @@ export const missions: Mission[] = [
       "The evidence pack exists and your reviewer can read it.",
     ],
     engineers: [
-      { id: "mehak", why: "Owned the compliance-grade infrastructure on the DeepIDV record." },
+      { id: "hamza", why: "Backend systems and risk review." },
       { id: "hassan", why: "Builds and holds the infrastructure underneath it." },
     ],
     proof: ["deepidv"],
     ladderId: "close",
     duration: "Six to ten weeks, fixed scope agreed in writing first.",
     notProven:
-      "The DeepIDV record does not publish the auditor's findings or the certificate.",
+      "A technical review cannot confer certification.",
     wrongFit:
       "If you need a certificate, not foundations, this mission is the wrong shape.",
   },
@@ -316,7 +316,7 @@ export const missions: Mission[] = [
       "The quarterly audit says what changed, in writing.",
       "You stop needing it, and say so.",
     ],
-    engineers: [{ id: "hassan", why: "Holds the Second Chair record and the audit criteria." }],
+    engineers: [{ id: "hassan", why: "Cloud engineering and release practices." }],
     proof: [],
     ladderId: "standing",
     duration: "Monthly, cancellable. The audit is buyable on its own.",

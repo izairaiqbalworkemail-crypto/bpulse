@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { redirect,notFound } from "next/navigation";
 import { buildMetadata } from "@/lib/seo";
 import { LegalDocumentView } from "@/components/legal/LegalDocumentView";
-import { getLegalDoc, legalDocuments, legalOwner } from "@/content/documents";
+import { getLegalDoc,publicDocument, publicDocuments, legalOwner } from "@/content/documents";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -10,7 +10,7 @@ type PageProps = {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const doc = getLegalDoc(slug);
+  const doc = publicDocument(slug);
   if (!doc) return {};
   return buildMetadata({
     title: doc.name,
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export async function generateStaticParams() {
   const slugs = new Set<string>();
-  for (const { slug, aliases } of legalDocuments) {
+  for (const { slug, aliases } of publicDocuments) {
     slugs.add(slug);
     for (const alias of aliases ?? []) slugs.add(alias);
   }
@@ -30,7 +30,8 @@ export async function generateStaticParams() {
 
 export default async function LegalDocPage({ params }: PageProps) {
   const { slug } = await params;
-  const doc = getLegalDoc(slug);
+  const doc = publicDocument(slug);
+  if (!doc && getLegalDoc(slug)) redirect("/legal");
   if (!doc) notFound();
   return <LegalDocumentView doc={doc} />;
 }

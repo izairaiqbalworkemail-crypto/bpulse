@@ -27,13 +27,13 @@ export const stages: { id: StageId; label: string; detail: string }[] = [
   { id: "prototype", label: "A prototype", detail: "It works in a demo." },
   {
     id: "unshipped",
-    label: "A build that will not ship",
-    detail: "It looks finished. It is not.",
+    label: "In development",
+    detail: "Getting ready for a first release.",
   },
   {
     id: "shipped",
     label: "A shipped product",
-    detail: "It is live and something is wrong with it.",
+    detail: "Improving or extending a live product.",
   },
 ];
 
@@ -111,8 +111,8 @@ export const emptyAnswers: BuilderAnswers = {
 
 /** Which missions a stage usually opens. */
 const stageMissions: Record<StageId, string[]> = {
-  idea: ["model-in-the-product"],
-  prototype: ["model-in-the-product", "prove-the-model"],
+  idea: [],
+  prototype: [],
   unshipped: ["ship-the-last-twenty", "hold-production", "compliance-grade"],
   shipped: ["hold-production", "prove-the-model", "keep-the-capability"],
 };
@@ -153,7 +153,7 @@ export function matchMissions(
   const scored = missions
     .map((mission) => {
       const shared = mission.signals.filter((signal) => picked.has(signal));
-      const stageHit = answers.stage ? stageMissions[answers.stage].includes(mission.slug) : false;
+      const stageHit = answers.stage && goal?.mission !== null ? stageMissions[answers.stage].includes(mission.slug) : false;
       const goalHit = goal?.mission === mission.slug;
       const constraintHit = named.has(mission.slug);
 
@@ -182,8 +182,8 @@ export function matchMissions(
       matches: [],
       ready: false,
       emptyReason: rungOnly
-        ? "Your goal resolves to a published offer rather than a mission: The First Slice, one working slice in production inside two weeks. There is no mission on record for a product that does not exist yet."
-        : "Nothing on record shares what you described. That is the honest answer, and the Read is how we name a condition we have not seen before.",
+        ? "The First Slice takes one part of a new product into production."
+        : "We need more context to recommend a specific engagement. An engineer can review your brief for free.",
     };
   }
 

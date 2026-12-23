@@ -1,4 +1,5 @@
 import Link from "next/link";
+export const metadata={robots:{index:false,follow:false,nocache:true}};
 import { StageRail } from "@/components/StageRail";
 import type { RailStage } from "@/content/types";
 import { demoBanner, demoViews } from "@/content/demo";
@@ -27,12 +28,12 @@ export default function PortalOverviewPage() {
           <span className="em-app-title">Portal</span>
           <nav aria-label="Portal views" className="em-app-nav">
             {demoViews.slice(0, 5).map((view, index) => (
-              <span
+              <Link href={index===0?"/portal":"/demo/"+view.slug}
                 key={view.slug}
                 className={index === 0 ? "em-app-link is-on" : "em-app-link"}
               >
                 {view.label}
-              </span>
+              </Link>
             ))}
           </nav>
         </div>

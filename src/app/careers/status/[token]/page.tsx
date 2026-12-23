@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { buildMetadata } from "@/lib/seo";
 import { getCandidateStatusData } from "@/lib/careers/repo";
 import { PageHero } from "@/components/PageHero";
 
@@ -10,17 +9,11 @@ type PageProps = {
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { token } = await params;
-  const status = await getCandidateStatusData(token);
-  if (!status) return {};
-  return buildMetadata({
-    title: "Application status",
-    description: "Private gate status for an active application.",
-    path: `/careers/status/${token}`,
-    robots: "noindex, nofollow",
-  });
-}
+export const metadata: Metadata = {
+  title: "Application status",
+  robots: { index: false, follow: false, nocache: true },
+  referrer: "no-referrer",
+};
 
 export default async function CareersStatusPage({ params }: PageProps) {
   const { token } = await params;

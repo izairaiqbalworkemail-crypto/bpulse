@@ -225,8 +225,8 @@ export function DirectDesk({
     return (
       <div className="docket">
         <SubmissionSuccess
-          heading={`${headerFirst} has the brief.`}
-          body="A person replies from a real inbox, within one business day."
+          heading="Your enquiry is saved."
+          body={`You requested help with ${headerFirst}’s area of work. The studio will confirm who can help by email.`}
           referenceId={record.id}
           emailed={record.emailed}
         />
@@ -246,7 +246,7 @@ export function DirectDesk({
             href="/direct"
             className="min-h-11 font-plex-sans text-[14px] text-quill/50 underline decoration-ink/15 underline-offset-4 hover:text-ink"
           >
-            Write someone else
+            Choose another specialist
           </Link>
         </div>
       </div>
@@ -254,13 +254,13 @@ export function DirectDesk({
   }
 
   const ask = reviewing
-    ? "Check it, then file it."
-    : (current?.ask ?? "Write what is stuck.");
+    ? "Review your enquiry"
+    : (current?.ask ?? "Describe your project.");
 
   return (
     <>
       <Docket
-        kicker={`Write ${headerFirst}`}
+        kicker="Project enquiry"
         step={index}
         of={visible.length}
         ask={ask}
@@ -277,7 +277,7 @@ export function DirectDesk({
                 void submit();
               }}
             >
-              {busy ? "Filing…" : `File it for ${headerFirst}`}
+              {busy ? "Sending…" : "Send to the studio"}
             </DocketFile>
           ) : current?.kind === "chips" ? null : current?.kind === "identity" ? (
             <DocketNext onPress={sendIdentity}>Continue</DocketNext>
@@ -313,6 +313,7 @@ export function DirectDesk({
             <div className="mt-3">
               <DocketWrite
                 label="Email"
+                autoFocus={false}
                 value={note}
                 onChange={setNote}
                 onSubmit={sendIdentity}
@@ -326,6 +327,8 @@ export function DirectDesk({
             value={draft}
             onChange={setDraft}
             onSubmit={() => sendField(current, draft)}
+            label="Your answer"
+            autoFocus={index > 1}
             placeholder={current.placeholder}
             type="textarea"
             rows={2}

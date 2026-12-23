@@ -1055,3 +1055,72 @@
     transition: none;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   Every address the studio publishes
+   ══════════════════════════════════════════════════════════════════ */
+
+.bpk-book {
+  display: grid;
+  gap: clamp(24px, 3vw, 40px);
+  padding-block: clamp(40px, 5vw, 72px) clamp(56px, 7vw, 104px);
+}
+
+.bpk-book-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+  gap: var(--bp-gap);
+}
+
+.bpk-book-list li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: clamp(18px, 2.2vw, 26px);
+  border-radius: var(--bp-r-l);
+  background: var(--bp-white);
+  box-shadow: 0 0 0 1px var(--bp-line);
+}
+
+.bpk-book-list a {
+  justify-self: start;
+  font-size: 1.0625rem;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  color: var(--bp-blue-deep);
+  text-decoration: none;
+}
+
+.bpk-book-list a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bpk-book-list span {
+  font-size: 0.875rem;
+  font-weight: 550;
+  color: var(--bp-ink);
+}
+
+.bpk-book-list p {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--bp-soft);
+}
+
+.bpk-book-sub {
+  font-size: 1.0625rem;
+  font-weight: 620;
+  letter-spacing: -0.018em;
+  color: var(--bp-ink);
+}
+
+.bpk-book-host {
+  font-size: 0.875rem;
+  color: var(--bp-mute);
+}
+
+.bpk-book-host span {
+  font-weight: 600;
+  color: var(--bp-soft);
+}

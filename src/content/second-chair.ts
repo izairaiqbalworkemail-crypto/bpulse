@@ -31,7 +31,7 @@ export const secondChair = {
     "Cancel any month. If it is working, you will stop needing it. That is the point.",
   ],
   teachLine:
-    "You would work with Hassan. He owned the compliance-grade infrastructure on DeepIDV. He would teach your team on your repository, not a sample one.",
+    "A cloud engineer works alongside your team on your own repository. We confirm availability and name the engineer before kickoff.",
   concede:
     "A platform has a thousand courses. We have one engineer and your repository.",
 } as const;

@@ -7,7 +7,7 @@ describe("closestReadingLot", () => {
     expect(closestReadingLot(["scope-unbounded", "no-release-owner"])).toBeNull();
   });
 
-  it("names Sully when ownership signals pair", () => {
+  it("names clinical workspace when ownership signals pair", () => {
     const match = closestReadingLot([
       "single-point-knowledge",
       "no-release-owner",
@@ -16,7 +16,7 @@ describe("closestReadingLot", () => {
     expect(match?.shared).toBe(2);
   });
 
-  it("names DeepIDV when integration signals pair", () => {
+  it("names verification when integration signals pair", () => {
     const match = closestReadingLot([
       "third-party-sprawl",
       "scope-unbounded",
@@ -25,7 +25,7 @@ describe("closestReadingLot", () => {
     expect(match?.shared).toBe(2);
   });
 
-  it("names WearMeOut when delivery signals pair", () => {
+  it("names print studio when delivery signals pair", () => {
     const match = closestReadingLot(["staging-only", "no-deploy-path"]);
     expect(match?.lot.slug).toBe("wearmeout");
   });

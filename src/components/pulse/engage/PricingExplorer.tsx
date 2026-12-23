@@ -8,6 +8,7 @@ import { offerRow, offerRows, pathSteps, type OfferId } from "@/components/pulse
 import { afterCopy } from "@/content/home";
 import { pricingStart } from "@/content/pricing";
 import { secondChairTiers } from "@/content/second-chair";
+import {capabilitiesForOffer} from "@/content/capabilities";
 import { track } from "@/lib/analytics/public";
 
 /** The tiers that are bought after launch; Handover is part of every project. */
@@ -69,6 +70,12 @@ export function PricingExplorer({ children }: Readonly<{ children: React.ReactNo
             </p>
           </div>
         </div>
+        {chosen && <div className="bp-shell bpe-choice">
+          <h2>{chosen.name}</h2>
+          <p>{chosen.body}</p>
+          <div className="bp-chips">{capabilitiesForOffer(chosen.id).map(c=><Link className="bp-chip" href={c.href} key={c.id}>{c.need} ↗</Link>)}</div>
+          <Link className="bp-link" href={chosen.href}>Explore {chosen.name}</Link>
+        </div>}
       </section>
 
       <section className="bpe-pr-offers" aria-label="The published offers">

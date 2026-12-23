@@ -225,16 +225,11 @@ function domainScore(inputTokens: string[], domains: string[]): number {
   return clamp01(overlap / 2);
 }
 
-function availabilityScore(specialistId: string): number {
-  const busy = lots.some(
-    (lot) =>
-      lot.specialistId === specialistId &&
-      lot.dataLines.some(
-        (line) =>
-          line.label === "Status" && /ongoing/i.test(line.value),
-      ),
-  );
-  return busy ? 0.4 : 1;
+// Never infer bookability from the publication date or state of a project.
+function availabilityScore(status: (typeof specialists)[number]["availability"]): number {
+  if(status==="available")return 1;
+  if(status==="on an engagement")return 0.4;
+  return 0;
 }
 
 function stageLift(specialistId: string, stage?: MatchInput["stage"]): number {
@@ -333,7 +328,7 @@ function evidenceFor(args: {
     lines.push({
       kind: "signal",
       claim: `You said “${signal.quote}.” ${
-        say ? `${say.says} That is the condition they already ship past.` : ""
+        say ? `${say.says} This aligns with their technical focus.` : ""
       }`,
     });
   } else if (ownLot) {
@@ -346,8 +341,8 @@ function evidenceFor(args: {
         claim: `${
           quoted
             ? `You said “${quoted}.”`
-            : "What you described sits next to a lot we already took."
-        } ${lot.client} came to us the same way. ${lot.condition.split(".")[0]!.trim()}.`,
+            : "This pattern appears in the catalog."
+        } Related study · ${lot.client}. ${lot.condition.split(".")[0]!.trim()}.`,
       });
     }
   } else if (signal && !signal.quote && args.addressed.length > 0) {
@@ -411,8 +406,8 @@ function shapeFor(
         : "A month, aiming at the first shippable slice";
   const dominant = dominantComparison(outcome.comparisons);
   const consequence = dominant
-    ? `${name} closes these conditions by the book. ${dominant.client} came to us the same way and shipped.`
-    : `${name} closes these conditions in published work. The scope narrows before it widens.`;
+    ? `Explore ${name}’s expertise alongside the ${dominant.client} example. The studio confirms staffing separately.`
+    : `${name} has relevant expertise. The studio confirms scope and availability.`;
   return { estimate, consequence };
 }
 
@@ -466,7 +461,7 @@ export function runMatch(input: MatchInput): MatchOutcome {
       const capScore = clamp01(caps.length / 3);
       const domScore = domainScore(descTokens, person.domains);
       const stacks = stackScore([...descTokens, ...chipTokens], person.stack);
-      const avail = availabilityScore(person.id);
+      const avail = availabilityScore(person.availability);
       const urgencyBoost = input.urgency === "now" ? avail * 0.15 : 0;
       const total =
         signalScore * WEIGHT.signals +

@@ -1,35 +1,73 @@
 import type { Specialist } from "./types";
 
+/**
+ * The existing public profiles. A discipline describes expertise, never
+ * current employment or bookability. Project credits come exclusively from
+ * the public project register. Legacy matching fields are for routing only.
+ */
+export function affiliationOf(person: Pick<Specialist, "id">) {
+  switch (person.id) {
+    case "aneeb":
+      return "Studio founder";
+    case "fizza":
+      return "Independent practice";
+    case "mehak":
+    case "najiullah":
+      return "Past association";
+    case "hassan":
+      return "Proposed collaboration";
+    case "kamran":
+      return "Studio network";
+    case "madiha":
+      return "Pulse Growth";
+    case "zaira":
+      return "Studio network";
+    default:
+      return "Professional network";
+  }
+}
+
+export function introductionFor(person: Pick<Specialist, "id">) {
+  switch (affiliationOf(person)) {
+    case "Independent practice":
+      return "Fizza works independently. The studio can request an introduction. Any collaboration requires her agreement.";
+    case "Past association":
+      return "This is a historical profile. The studio can discuss similar work and confirm who is available.";
+    default:
+      return "The studio reviews your brief and confirms scope and availability before work begins.";
+  }
+}
+
 export const specialists: Specialist[] = [
   {
     id: "aneeb",
     name: "Aneeb Iqbal",
     role: "Founder · Principal Engineer",
-    funTitle: "The closer. If your product needs a pulse, he finds it.",
-    bio: "Six years shipping across hospitals, crypto, verification, and HR tools. Runs the whole operation.",
-    years: "6+ years shipping",
-    record: [
-      {
-        org: "Sully.ai",
-        line: "Led the hospital AI build to HIPAA production, with role-based access, clinical dashboards, and EHR integration.",
-        url: "https://sully.ai",
-      },
-      {
-        org: "Noti.io",
-        line: "Shipped the Web3 crypto-sniping platform, wired through a Telegram bot on live chains.",
-      },
-      {
-        org: "myUsta",
-        line: "Built the two-sided tradesperson marketplace for the Albanian market, live on iOS and Android.",
-        url: "https://myusta.com",
-      },
-    ],
+    funTitle: "",
+    bio: "Aneeb leads product direction at Breakthrough Pulse. He designs AI systems around the decisions people need to make, from local language models to agents that prepare work for review.",
+    years: "",
+    record: [],
     photo: "/team/aneeb.jpg",
     photoStatus: "Photo",
-    availability: "on an engagement",
-    writeAbout: "Scope, who is left, and whether a Check is the right door.",
-    stack: ["TypeScript", "Next.js", "Node", "React", "React Native", "AWS"],
-    focus: ["HIPAA production", "product architecture", "scoping", "rescue"],
+    availability: "unconfirmed",
+    writeAbout:
+      "An AI workflow, the decision it supports and the point where a person needs to step in.",
+    stack: [
+      "TypeScript",
+      "Next.js",
+      "Node.js",
+      "React",
+      "React Native",
+      "AWS",
+      "PostgreSQL",
+      "LLMs",
+    ],
+    focus: [
+      "Agentic systems",
+      "Product architecture",
+      "Local language models",
+      "Scoping",
+    ],
     signalsAddressed: [
       "single-point-knowledge",
       "scope-unbounded",
@@ -38,107 +76,83 @@ export const specialists: Specialist[] = [
       "no-deploy-path",
       "manual-release",
     ],
-    domains: ["healthcare", "crypto", "marketplaces", "verification", "product rescue"],
+    domains: [
+      "Healthcare",
+      "Marketplaces",
+      "Identity verification",
+      "Product strategy",
+    ],
     philosophy: "Ship the smallest thing that proves the biggest risk wrong.",
-    funFacts: [
-      "Reads spec docs for fun",
-      "Killed 30+ weekend build tasks nobody asked for",
-    ],
-    hobbies: [
-      "Deep-diving LLM agent architecture",
-      "Killing weekend build tasks nobody asked for",
-      "Reading indie-hacker teardowns",
-    ],
-    genzLine: "Founder-eng. I ship, so you don't have to babysit a build.",
+    funFacts: [],
     linkedin: "https://www.linkedin.com/in/aneebiqbal",
-    reviews: [
-      {
-        quote:
-          "Aneeb read every line of the spec before quoting - and it is exactly why we signed. He cared about production more than the invoice.",
-        name: "Sully.ai",
-        role: "co-founder",
-        source: "client engagement",
-      },
-      {
-        quote:
-          "The first dev lead who told us what would fail before it did, then fixed it before launch.",
-        name: "myUsta",
-        role: "founder",
-        source: "client engagement",
-      },
-    ],
   },
   {
     id: "zaira",
     name: "Zaira Iqbal",
-    role: "Principal Engineer · Full Stack",
-    funTitle: "The godmother. Ten years of full-stack scar tissue, zero tolerance for halfway.",
-    bio: "Principal full-stack engineer with ten years across the front, the back, and everything in between.",
-    years: "10+ years",
-    record: [
-      {
-        org: "Sully.ai",
-        line: "Owned full-stack architecture for the healthcare AI platform across its production builds.",
-        url: "https://sully.ai",
-      },
-      {
-        org: "DeepIDV",
-        line: "Led architecture for the compliance-facing verification platform and its agentic workflows.",
-        url: "https://deepidv.com",
-      },
-      {
-        org: "Dubizzle",
-        line: "Delivered platform work inside the UAE's largest classifieds ecosystem.",
-      },
-    ],
+    role: "SaaS & AI Full Stack Engineer",
+    funTitle: "",
+    bio: "Zaira connects customer-facing software with the systems people use behind the scenes. Her focus is on CRM integrations, frontend workflows and getting early SaaS products ready for real users.",
+    years: "",
+    record: [],
     photoStatus: "Photo pending",
-    availability: "available",
-    writeAbout: "Architecture. What you refuse to build, and why.",
-    stack: ["React", "Node.js", "TypeScript", "PostgreSQL", "AWS", "REST"],
-    focus: ["full-stack architecture", "system design", "TypeScript"],
-    signalsAddressed: ["env-drift", "no-observability", "legacy-coupling", "scope-unbounded"],
-    domains: ["healthcare", "verification", "full-stack architecture"],
+    availability: "unconfirmed",
+    writeAbout:
+      "A customer journey that breaks when information moves between your product and your CRM.",
+    stack: [
+      "React",
+      "Node.js",
+      "TypeScript",
+      "PostgreSQL",
+      "AWS",
+      "REST",
+      "Supabase",
+    ],
+    focus: [
+      "Workflow automation",
+      "CRM integration",
+      "Full-stack architecture",
+      "MVP stabilization",
+    ],
+    signalsAddressed: [
+      "env-drift",
+      "no-observability",
+      "legacy-coupling",
+      "scope-unbounded",
+    ],
+    domains: ["Healthcare", "Verification", "Marketplaces", "SaaS"],
     philosophy: "Architecture is deciding what you refuse to build.",
-    funFacts: [
-      "Thinks in TypeScript types",
-      "Debugged a prod outage from a wedding",
-    ],
-    reviews: [
-      {
-        quote:
-          "Zaira turned a messy brief into an architecture we could actually build against.",
-        name: "Sully.ai",
-        role: "engineering lead",
-      },
-    ],
+    funFacts: [],
   },
   {
     id: "fizza",
     name: "Fizza Iqbal",
-    role: "Principal Engineer",
-    funTitle: "The one who holds the hard parts together.",
-    bio: "Senior engineer holding the hardest parts of the stack together.",
-    years: "8+ years",
-    record: [
-      {
-        org: "SBA 504 Lead-Gen Site",
-        line: "Deployed an Astro + Sanity + Vercel SBA 504 loan site with full technical SEO, lead capture, and ownership handover.",
-      },
-      {
-        org: "Mythos Archive",
-        line: "Architecture and discovery sprint: full technical plan, database modeling, AI strategy, and a phased roadmap.",
-      },
-      {
-        org: "WearMeOut.ai",
-        line: "Backend for an AI custom t-shirt platform: Firebase auth, AI image pipeline, payments, and moderation.",
-      },
-    ],
+    role: "Independent AI Product Engineer & Software Architect",
+    funTitle: "",
+    bio: "Fizza runs an independent engineering practice. She designs SaaS products and integrates AI into existing Rails and React applications, with a focus on the work between a working prototype and a reliable release.",
+    years: "",
+    record: [],
     photo: "/team/fizza.jpg",
     photoStatus: "Photo",
-    availability: "available",
-    writeAbout: "Getting a build across the line. The last twenty percent.",
-    stack: ["Next.js", "React", "Astro", "Node", "Firebase", "Python", "TypeScript"],
-    focus: ["full-stack", "SEO lead-gen", "AI integrations", "architecture"],
+    availability: "unconfirmed",
+    writeAbout:
+      "A Rails or React application, the feature you want to add and the constraints of the existing system.",
+    stack: [
+      "Next.js",
+      "React",
+      "Astro",
+      "Node.js",
+      "Ruby on Rails",
+      "Firebase",
+      "PostgreSQL",
+      "Python",
+      "TypeScript",
+    ],
+    focus: [
+      "SaaS architecture",
+      "AI integrations",
+      "Rails modernization",
+      "Technical SEO",
+    ],
     signalsAddressed: [
       "staging-only",
       "no-deploy-path",
@@ -148,54 +162,35 @@ export const specialists: Specialist[] = [
       "third-party-sprawl",
       "api-contract-drift",
     ],
-    domains: ["healthcare", "ai integrations", "seo", "lead generation"],
+    domains: [
+      "Healthcare",
+      "AI integrations",
+      "SEO",
+      "Lead generation",
+      "Marketplaces",
+    ],
     philosophy: "The hard 20% is where the money hides.",
-    funFacts: [
-      "Has never met a legacy codebase she could not read",
-      "Keeps a folder called told-you-so",
-    ],
-    reviews: [
-      {
-        quote:
-          "Fizza built and deployed our entire site and delivered clean, well-structured work. What set her apart came after the project ended: when we hit a deployment issue weeks later, she diagnosed the root cause quickly, fixed it on her side, and gave our team clear instructions to complete it. Would hire again.",
-        name: "Shohel Ahmed",
-        role: "Founder",
-      },
-      {
-        quote:
-          "What began as a mythology reference app has evolved into a polished, immersive experience because of her technical skill, attention to detail, and willingness to take ownership of the vision. She is not only an excellent developer but a true product partner.",
-        name: "Robby Struthers",
-        role: "Founder",
-      },
-    ],
+    funFacts: [],
   },
   {
     id: "mehak",
     name: "Mehak Seedat",
     role: "Solution Architect",
-    funTitle: "Chaos translator. Messy requirements in, working system out.",
-    bio: "Turns messy requirements into a system that actually holds up in production.",
-    years: "7+ years",
-    record: [
-      {
-        org: "DeepIDV",
-        line: "Specced the agentic compliance workflows and modular verification flows.",
-        url: "https://deepidv.com",
-      },
-      {
-        org: "Cosell",
-        line: "Owned architecture support on the mature Rails ecommerce ecosystem.",
-      },
-      {
-        org: "Fullscript",
-        line: "Designed healthcare product workflows for supplements, labs, and adherence.",
-      },
-    ],
+    funTitle: "",
+    bio: "Mehak translates requirements into system designs. Her work centers on permissions, cloud security and the data that needs to move between services in a regulated workflow.",
+    years: "",
+    record: [],
     photoStatus: "Photo pending",
-    availability: "on an engagement",
-    writeAbout: "Messy requirements, compliance paths, a system that holds.",
-    stack: ["React", "Node.js", "AWS", "PostgreSQL", "System Design"],
-    focus: ["solution architecture", "compliance workflows", "specs"],
+    availability: "unconfirmed",
+    writeAbout:
+      "The roles in a workflow, what each person can see and where the rules are unclear.",
+    stack: ["React", "Node.js", "AWS", "PostgreSQL", "Stripe", "System Design"],
+    focus: [
+      "Solution architecture",
+      "Compliance workflows",
+      "Cloud security",
+      "Specifications",
+    ],
     signalsAddressed: [
       "auth-undocumented",
       "api-contract-drift",
@@ -204,50 +199,31 @@ export const specialists: Specialist[] = [
       "third-party-sprawl",
       "scope-unbounded",
     ],
-    domains: ["verification", "compliance", "healthcare", "ecommerce"],
+    domains: [
+      "Verification",
+      "Compliance",
+      "Healthcare",
+      "E-commerce",
+      "Cloud security",
+    ],
     philosophy: "Messy requirements are just systems that have not been drawn yet.",
-    funFacts: [
-      "Turns meetings into diagrams",
-      "Writes specs people actually read",
-    ],
-    reviews: [
-      {
-        quote:
-          "Mehak turned requirements into a system. First call we were guessing, second call we had a plan.",
-        name: "DeepIDV",
-        role: "CTO",
-      },
-    ],
+    funFacts: [],
   },
   {
     id: "najiullah",
     name: "NajiUllah",
-    role: "AI / ML Expert",
-    funTitle: "The model whisperer. RAG today, whatever it takes tomorrow.",
-    bio: "Builds the models and the RAG and eval layers the AI work stands on.",
-    years: "5+ years",
-    record: [
-      {
-        org: "Sully.ai",
-        line: "Built the RAG and eval layers behind the hospital AI agents that run 5M+ clinical tasks.",
-        url: "https://sully.ai",
-      },
-      {
-        org: "DeepIDV",
-        line: "Contributed to the agentic fraud and verification agents.",
-        url: "https://deepidv.com",
-      },
-      {
-        org: "Mythos Archive",
-        line: "Shipped AI storytelling grounded in verified historical sources.",
-      },
-    ],
+    role: "AI & Machine Learning",
+    funTitle: "",
+    bio: "NajiUllah works on how language models retrieve information and how teams measure the quality of their answers. His technical focus spans retrieval, evaluation and model operations.",
+    years: "",
+    record: [],
     photo: "/team/najiullah.webp",
     photoStatus: "Photo",
-    availability: "available",
-    writeAbout: "Models, RAG, and whether it holds on real data.",
+    availability: "unconfirmed",
+    writeAbout:
+      "A model that behaves differently on real inputs, with a redacted example of the answer you expected.",
     stack: ["Python", "RAG", "LLMs", "FastAPI", "Evals", "TensorFlow"],
-    focus: ["RAG", "LLMs", "evals", "model ops"],
+    focus: ["Retrieval", "LLM evaluation", "Model operations"],
     signalsAddressed: [
       "notebook-only",
       "no-evals",
@@ -255,50 +231,31 @@ export const specialists: Specialist[] = [
       "latency-unbounded",
       "hallucination-unguarded",
     ],
-    domains: ["healthcare", "verification", "ai research"],
+    domains: ["Healthcare", "Verification", "AI research"],
     philosophy: "A model is a decision you can measure, not magic you trust.",
-    funFacts: [
-      "Reads eval reports like novels",
-      "Breaks LLMs for fun, then fixes them",
-    ],
-    reviews: [
-      {
-        quote:
-          "Najiullah explained the model decisions in plain English, and the evals held up in production.",
-        name: "Sully.ai",
-        role: "co-founder",
-      },
-    ],
+    funFacts: [],
+    email: "najiullah@bpulse.dev",
   },
   {
     id: "hassan",
     name: "Hassan Saulat",
-    role: "DevOps Expert",
-    funTitle: "Keeps the lights on so the rest of us can build.",
-    bio: "Keeps deploys green and production alive. Owns the pipeline end to end.",
-    years: "6+ years",
-    record: [
-      {
-        org: "Sully.ai",
-        line: "Built the pipelines and AWS infrastructure that keep hospital AI projects green.",
-        url: "https://sully.ai",
-      },
-      {
-        org: "DeepIDV",
-        line: "Owned the compliance-grade infrastructure and monitoring behind sub-150ms checks.",
-        url: "https://deepidv.com",
-      },
-      {
-        org: "Dubizzle",
-        line: "Kept production healthy under millions of monthly visits.",
-      },
-    ],
+    role: "Cloud infrastructure & DevOps",
+    funTitle: "",
+    bio: "Hassan’s technical focus is the path from code to production. His areas of practice include AWS infrastructure, container orchestration and repeatable release pipelines.",
+    years: "",
+    record: [],
     photo: "/team/hassan.jpg",
     photoStatus: "Photo",
-    availability: "available",
-    writeAbout: "Deploys, staging, and whether production has ever existed.",
+    availability: "unconfirmed",
+    writeAbout:
+      "How you release software today, who owns the pipeline and where you need a safer rollback.",
     stack: ["AWS", "Kubernetes", "Terraform", "CI/CD", "Docker"],
-    focus: ["CI/CD", "uptime", "AWS", "cloud infra"],
+    focus: [
+      "CI/CD",
+      "Infrastructure as code",
+      "Cloud operations",
+      "Container orchestration",
+    ],
     signalsAddressed: [
       "no-deploy-path",
       "staging-only",
@@ -307,167 +264,176 @@ export const specialists: Specialist[] = [
       "env-drift",
       "no-observability",
     ],
-    domains: ["healthcare", "verification", "cloud infrastructure"],
+    domains: ["Cloud infrastructure", "Release engineering"],
     philosophy: "If a deploy is exciting, the pipeline is not done.",
-    funFacts: [
-      "Sleeps through deploys on purpose",
-      "Has uptime goals, not dreams",
+    funFacts: [],
+    email: "hassan@bpulse.dev",
+  },
+  {
+    id: "kamran",
+    name: "Kamran Virk",
+    role: "Site Reliability Engineer",
+    funTitle: "",
+    bio: "Kamran works on the reliability of production systems: Kubernetes clusters, cloud infrastructure, and the observability that shows where a system actually breaks.",
+    years: "",
+    record: [],
+    photoStatus: "Photo pending",
+    availability: "unconfirmed",
+    writeAbout:
+      "A slow request, a queue that will not drain, or the point where you stopped trusting the telemetry.",
+    stack: [
+      "Kubernetes",
+      "AWS",
+      "Docker",
+      "Prometheus",
+      "Grafana",
+      "PostgreSQL",
+      "Redis",
+      "Python",
+      "TypeScript",
     ],
-    reviews: [
-      {
-        quote:
-          "Deploys went from scary to boring. That is the highest compliment I can give a platform engineer.",
-        name: "Sully.ai",
-        role: "co-founder",
-      },
+    focus: [
+      "Site reliability",
+      "Kubernetes",
+      "Observability",
+      "Cloud infrastructure",
+      "AI platform reliability",
     ],
+    signalsAddressed: [
+      "no-observability",
+      "no-deploy-path",
+      "manual-release",
+      "no-rollback",
+      "env-drift",
+      "latency-unbounded",
+    ],
+    domains: [
+      "Cloud infrastructure",
+      "Release engineering",
+      "Merchant platforms",
+      "AI platforms",
+    ],
+    philosophy:
+      "Follow the bottleneck to the runtime it lives in, then codify the fix so it cannot happen twice.",
+    funFacts: [],
+    email: "contactkamran@bpulse.dev",
+    linkedin: "https://www.linkedin.com/in/kamranv1rk",
   },
   {
     id: "aleena",
     name: "Aleena Saman",
     role: "Full Stack & AI Developer",
-    funTitle: "The one who wires the model into the product.",
-    bio: "Full-stack and AI developer building retrieval, LLM features and the backend architecture that keeps them working in production.",
-    years: "5+ years",
-    record: [
-      {
-        org: "Spark Solutions",
-        line: "Leads AI and full-stack builds for clients across the US and EU, from first scope to production.",
-      },
-      {
-        org: "Mythos Archive",
-        line: "Built the AI mythology learning app: retrieval over vector search, LLM lessons and quizzes, and the mobile interfaces behind it.",
-        url: "https://www.mythosarchive.org/",
-      },
-      {
-        org: "WearMeOut.ai",
-        line: "Built the AI custom t-shirt platform: design generation from a prompt, preview, checkout and payment.",
-        url: "https://wearmeout-frontend.onrender.com/",
-      },
-      {
-        org: "Zodiac Technologies",
-        line: "Led a team of developers and owned the technical direction on client projects.",
-      },
-      {
-        org: "Mingsol Limited",
-        line: "Shipped full-stack features on React, React Native, Node and .NET for live client products.",
-      },
-    ],
+    funTitle: "",
+    bio: "Aleena connects search and language models to web and mobile interfaces. Her work spans vector retrieval, API design and the application logic around authentication and payments.",
+    years: "",
+    record: [],
     photoStatus: "Photo pending",
-    availability: "available",
-    writeAbout: "Retrieval, LLM features, and the interface and API behind them.",
-    stack: ["React", "Next.js", "React Native", "Node.js", "Python", "RAG", "LLMs", "Firebase"],
-    focus: ["RAG", "LLM features", "AI agents", "vector search", "full-stack"],
-    signalsAddressed: ["notebook-only", "no-evals", "api-contract-drift", "auth-undocumented"],
-    domains: ["ai integrations", "compliance", "saas"],
-    philosophy: "A model is only useful once the product around it holds.",
-    funFacts: [
-      "Ships the fallback path before the happy path",
-      "Reads eval results like release notes",
+    availability: "unconfirmed",
+    writeAbout:
+      "A feature that needs to retrieve information, generate a response and present it clearly to the user.",
+    stack: [
+      "React",
+      "Next.js",
+      "React Native",
+      "Node.js",
+      "Python",
+      ".NET",
+      "RAG",
+      "LLMs",
+      "Firebase",
+      "Cloudflare",
     ],
+    focus: [
+      "Vector search",
+      "AI agents",
+      "Full-stack development",
+      "Language models",
+    ],
+    signalsAddressed: [
+      "notebook-only",
+      "no-evals",
+      "api-contract-drift",
+      "auth-undocumented",
+    ],
+    domains: ["AI integrations", "Compliance", "SaaS"],
+    philosophy: "A model is only useful once the product around it holds.",
+    funFacts: [],
     linkedin: "https://www.linkedin.com/in/aleena-sanam",
   },
   {
     id: "moiz",
     name: "Moiz",
     role: "Full Stack Engineer",
-    funTitle: "The one who makes the full stack look easy.",
-    bio: "Full-stack engineer with a sharp eye for clean architecture and production-ready code.",
-    years: "4+ years",
-    record: [
-      {
-        org: "Breakthrough Pulse",
-        line: "Shipped full-stack features across multiple client deliveries.",
-      },
-    ],
+    funTitle: "",
+    bio: "Moiz works across React interfaces, Node.js services and PostgreSQL. His focus is keeping the behavior people see in the browser consistent with the data an API returns.",
+    years: "",
+    record: [],
     photo: "/team/moiz.webp",
     photoStatus: "Photo",
-    availability: "available",
-    writeAbout: "Full-stack delivery. APIs, the page, and the change that has to ship.",
+    availability: "unconfirmed",
+    writeAbout: "A change to a screen, the API behind it or both.",
     stack: ["React", "Node.js", "TypeScript", "PostgreSQL", "Next.js"],
-    focus: ["full-stack", "frontend", "API design"],
+    focus: ["Frontend engineering", "API design", "Full-stack development"],
     signalsAddressed: ["no-deploy-path", "staging-only", "no-observability"],
-    domains: ["full-stack", "infrastructure"],
+    domains: ["Web applications", "Infrastructure"],
     philosophy: "Clean code is not about style. It is about speed of change.",
-    funFacts: [
-      "Refactors for fun on weekends",
-      "Types everything twice",
-    ],
-    reviews: [
-      {
-        quote: "Moiz delivered clean, well-structured work on schedule.",
-        name: "Client",
-        role: "founder",
-      },
-    ],
+    funFacts: [],
+    email: "moiz@bpulse.dev",
   },
   {
     id: "hamza",
     name: "Hamza Khan",
-    role: "Backend Engineer · Legal & Risk Owner",
-    funTitle: "The one who keeps the servers honest.",
-    bio: "Backend engineer focused on APIs and infrastructure, and named owner for NDAs, IP assignment, and legal-risk routing.",
-    years: "3+ years",
-    record: [
-      {
-        org: "Breakthrough Pulse",
-        line: "Built and maintained backend services across multiple production projects.",
-      },
-    ],
+    role: "Backend Engineer · Risk Coordination",
+    funTitle: "",
+    bio: "Hamza works on backend services, databases and infrastructure. He also coordinates questions about confidentiality agreements, IP assignment and handover with the studio.",
+    years: "",
+    record: [],
     photo: "/team/hamza.jpg",
     photoStatus: "Photo",
-    availability: "available",
-    writeAbout: "NDAs, IP assignment, and what you should not sign yet.",
+    availability: "unconfirmed",
+    writeAbout:
+      "The services, access and ownership terms your team needs to clarify before a handover.",
     stack: ["Node.js", "Python", "PostgreSQL", "AWS", "Docker"],
-    focus: ["backend", "APIs", "databases", "infrastructure"],
+    focus: ["Backend engineering", "API design", "Databases", "Infrastructure"],
     signalsAddressed: ["no-release-owner", "scope-unbounded"],
-    domains: ["legal", "risk", "backend"],
+    domains: ["Contracts", "Risk", "Backend services"],
     philosophy: "A good API is one you never have to think about twice.",
-    funFacts: [
-      "Writes tests before code",
-      "Reads changelogs for breakfast",
-    ],
-    reviews: [
-      {
-        quote: "Hamza's backend work was solid and reliable.",
-        name: "Client",
-        role: "CTO",
-      },
-    ],
+    funFacts: [],
+    email: "hamza@bpulse.dev",
   },
   {
     id: "madiha",
-    name: "Madiha",
-    role: "Operations Lead",
-    funTitle: "The one who keeps the machine running.",
-    bio: "Operations lead who handles the people side and reads every message herself.",
-    years: "5+ years",
-    record: [
-      {
-        org: "Breakthrough Pulse",
-        line: "Runs operations, people management, and client communications.",
-      },
-    ],
+    name: "Madiha Irfan",
+    role: "SEO & Digital Marketing Specialist",
+    funTitle: "",
+    bio: "Madiha works on how people discover products in search engines, AI answers and app stores. She connects technical SEO and content strategy with analytics so teams can see which channels lead to enquiries.",
+    years: "",
+    record: [],
     photo: "/team/madiha.webp",
     photoStatus: "Photo",
-    availability: "available",
-    writeAbout: "Who is on the build, and how the studio talks to you.",
-    stack: ["Operations", "People Management", "Client Relations"],
-    focus: ["operations", "hiring", "client success"],
+    availability: "unconfirmed",
+    writeAbout:
+      "A page or app listing, the audience you want to reach and what you want visitors to do next.",
+    stack: [
+      "Google Search Console",
+      "Google Analytics",
+      "Google Tag Manager",
+      "SEO",
+      "GEO",
+      "ASO",
+      "AEO",
+    ],
+    focus: [
+      "Technical SEO",
+      "AI search",
+      "App store optimization",
+      "Analytics",
+    ],
     signalsAddressed: [],
-    domains: ["operations", "people"],
+    domains: ["Organic search", "App stores", "Digital marketing"],
     philosophy: "The best operations are invisible. Everything just works.",
-    funFacts: [
-      "Reads every message herself",
-      "Keeps the team fed and focused",
-    ],
-    reviews: [
-      {
-        quote: "Madiha made the whole process feel effortless.",
-        name: "Client",
-        role: "founder",
-      },
-    ],
+    funFacts: [],
+    email: "madiha@bpulse.dev",
   },
 ];
 

@@ -2,6 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, beforeEach } from "vitest";
+import { projects } from "@/content/projects";
 import { lots } from "@/content/lots";
 import { signalTaxonomy } from "@/content/signals";
 import {
@@ -131,9 +132,9 @@ describe("extractSignals", () => {
    ────────────────────────────────────────────── */
 
 describe("compareEngagements / sameWayCount / dominantComparison", () => {
-  it("scores every engagement in the record (9 lots + 29 index rows)", () => {
+  it("scores every public catalog entry exactly once", () => {
     const comparisons = compareEngagements(extractSignals(PAYROLL), PAYROLL);
-    expect(comparisons).toHaveLength(38);
+    expect(comparisons.map(c=>c.id).sort()).toEqual(projects.map(p=>p.id).sort());
     expect(comparisons.some((row) => row.kind === "lot")).toBe(true);
     expect(comparisons.some((row) => row.kind === "index")).toBe(true);
   });

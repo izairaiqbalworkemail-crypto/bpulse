@@ -9,18 +9,7 @@ type PageProps = {
   params: Promise<{ token: string }>;
 };
 
-export async function generateMetadata({
-  params,
-}: PageProps): Promise<Metadata> {
-  const { token } = await params;
-  const match = await getMatch(token);
-  return {
-    title: match ? "A saved match read" : "The Match",
-    description:
-      "A read of what you described, matched against real engagements from their own condition text. Not a model. Not a score.",
-    robots: { index: false, follow: false, nocache: true },
-  };
-}
+export const metadata:Metadata={title:"Saved match",robots:{index:false,follow:false,nocache:true},referrer:"no-referrer"};
 
 export default async function MatchTokenPage({ params }: PageProps) {
   const { token } = await params;

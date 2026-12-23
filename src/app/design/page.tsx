@@ -405,7 +405,7 @@ export default function DesignPage() {
         <SectionLabel>DataLine</SectionLabel>
         <div className="max-w-[640px] border-t border-ink/10 pt-8">
           <dl className="flex flex-col gap-4">
-            <DataLine label="Client" value="Sully.ai" />
+            <DataLine label="Client" value="Clinical workspace" />
             <DataLine label="Scope" value="$42,000" />
             <DataLine label="Duration" value="11 weeks" />
             <DataLine label="Assessment" value="12 Mar 2026" />
@@ -472,7 +472,7 @@ export default function DesignPage() {
             title="A hospital platform that stopped at 80%"
             condition="What was stuck: role-based access under HIPAA, real-time clinical dashboards, and automated document processing. What was wrong: the audit trail was not wired to production, and the model fine-tune was not reproducible."
             dataLines={[
-              { label: "Client", value: "Sully.ai" },
+              { label: "Client", value: "Clinical workspace" },
               { label: "Scope", value: "$42,000" },
               { label: "Duration", value: "11 weeks" },
             ]}

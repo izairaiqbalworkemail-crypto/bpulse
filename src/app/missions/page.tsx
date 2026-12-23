@@ -2,78 +2,126 @@ import "@/app/pulse-caps.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
-import { getLot } from "@/content/lots";
+import { getProject } from "@/content/projects";
+import { ProjectCover } from "@/components/pulse/Poster";
 import { allMissionsWithPrice } from "@/content/missions";
-import { pageFrame } from "@/content/platform";
+
 import { InView } from "@/components/pulse/InView";
 import { Portrait } from "@/components/pulse/Portrait";
-import { MissionLedger, type LedgerMission } from "@/components/pulse/caps/MissionLedger";
+import {
+  MissionLedger,
+  type LedgerMission,
+} from "@/components/pulse/caps/MissionLedger";
 import { Explorer } from "@/components/pulse/Explorer";
 import { CapsClose } from "@/components/pulse/caps/shared";
-import { GlyphAccept, GlyphBoundary, GlyphDeliver } from "@/components/pulse/caps/emblems";
+import {
+  GlyphAccept,
+  GlyphBoundary,
+  GlyphDeliver,
+} from "@/components/pulse/caps/emblems";
 
 export const metadata: Metadata = buildMetadata({
   title: "Capabilities",
   description:
-    "Start from what you need, or from the business problem. Each capability names its people, the products where we have done it and a published price; each mission names its deliverables, its prerequisites, its boundaries and the evidence it rests on.",
+    "Connect your product goals to the skills, projects and engineering services that fit them.",
   path: "/missions",
 });
 
 const shape = [
   {
     title: "Deliverables",
-    body: "What lands in your repository. Named before we start, so it can be refused.",
+    body: "Agree on the code, documentation and walkthrough your team will receive.",
     glyph: <GlyphDeliver />,
   },
   {
     title: "Boundaries",
-    body: "What we will not do. A scope that cannot be refused cannot be estimated.",
+    body: "See which requests are included and which would change the estimate.",
     glyph: <GlyphBoundary />,
   },
   {
     title: "Acceptance",
-    body: "How you will know it worked, written before the work rather than after.",
+    body: "Decide how to test the result before the first change is made.",
     glyph: <GlyphAccept />,
   },
 ];
+
+const solutions: Record<string, [string, string, string]> = {
+  "ship-the-last-twenty": [
+    "We’re stuck before launch.",
+    "Build a repeatable release process and test how to roll back a change.",
+    "sully",
+  ],
+  "hold-production": [
+    "The same failures keep coming back.",
+    "Find the failure, set up alerts and give your team a recovery guide.",
+    "fullscript",
+  ],
+  "model-in-the-product": [
+    "Our AI demo needs real users.",
+    "Connect the model to a product screen and plan what happens if it fails.",
+    "myusta",
+  ],
+  "prove-the-model": [
+    "We can’t tell when the AI is wrong.",
+    "Test real examples and agree on the answers that need a human review.",
+    "wearmeout",
+  ],
+  "compliance-grade": [
+    "We need to pass a security review.",
+    "Document access rules, test permissions and make data changes reversible.",
+    "deepidv",
+  ],
+  "keep-the-capability": [
+    "Only one person knows the system.",
+    "Pair on real changes and leave the team with a guide they can use independently.",
+    "breakthrough-pulse",
+  ],
+};
 
 export default function MissionsPage() {
   const missions = allMissionsWithPrice();
 
   const ledger: LedgerMission[] = missions.map((mission) => {
-    const proof = mission.proof.map((slug) => getLot(slug).client);
+    const [problem, solution, example] = solutions[mission.slug];
+    const project = getProject(example);
+    const href = "/missions/" + mission.slug;
     return {
       slug: mission.slug,
       category: mission.category,
       card: (
         <>
-          <p className="bp-chip">{mission.category}</p>
-          <h3 className="bpc-card-title">
-            <Link href={`/missions/${mission.slug}`}>{mission.problem}</Link>
-          </h3>
-          <p className="bpc-card-name">{mission.name}</p>
-
-          <div className="bpc-card-who">
-            <span className="bp-faces">
-              {mission.people.map((person) => (
-                <Portrait key={person.id} person={person} sizes="30px" />
-              ))}
-            </span>
-            <span>{mission.people.map((person) => person.name).join(", ")}</span>
+          <div className="bpc-solution">
+            <p className="bp-label">{mission.category}</p>
+            <h3 className="bpc-card-title">
+              <Link href={href}>{problem}</Link>
+            </h3>
+            <p className="bpc-card-name">{solution}</p>
           </div>
-          <p className="bpc-card-proof">
-            {proof.length > 0 ? `Shown on ${proof.join(" and ")}` : "No client case yet"}
-          </p>
-
-          <p className="bpc-card-foot">
+          <div className="bpc-connections">
+            <div className="bpc-people-links">
+              {mission.people.map((person) => (
+                <Link key={person.id} href={"/team/" + person.id}>
+                  <Portrait person={person} sizes="28px" />
+                  {person.name.split(" ")[0]}
+                </Link>
+              ))}
+            </div>
+            <Link className="bpc-example" href={"/work/" + project.id}>
+              <span>
+                <ProjectCover project={project} />
+              </span>
+              Related work · {project.name} ↗
+            </Link>
+          </div>
+          <Link className="bpc-card-foot" href={href}>
             <span>
               <strong>{mission.ladder.price}</strong>
               {mission.ladder.name}
             </span>
-            <span className="bpc-card-go" aria-hidden="true">
-              →
+            <span>
+              View scope <span aria-hidden>→</span>
             </span>
-          </p>
+          </Link>
         </>
       ),
     };
@@ -90,9 +138,9 @@ export default function MissionsPage() {
         </div>
         <div className="bpc-top-side">
           <p>
-            We build new products, put AI into production, finish and extend existing
-            software, untangle hard technical problems and keep products running. Choose a
-            need, a person or a project and see what it is connected to.
+            Choose a goal to see relevant skills and project examples. Open a
+            profile for individual credits or a project for the technical
+            details.
           </p>
         </div>
       </header>
@@ -102,18 +150,24 @@ export default function MissionsPage() {
       </section>
 
       <div className="bp-under-cloud">
-        <section className="bp-sheet bp-sheet-white bpc-catalogue" aria-labelledby="catalogue">
+        <section
+          className="bp-sheet bp-sheet-white bpc-catalogue"
+          aria-labelledby="catalogue"
+        >
           <div className="bp-shell">
             <div className="bp-head-row">
               <InView as="header" className="bp-head">
-                <p className="bp-label">Engagements in detail</p>
+                <p className="bp-label">Project planning</p>
                 <h2 id="catalogue" className="bp-display">
-                  Or start from the problem.
+                  What’s holding you back?
                 </h2>
-                <p className="bp-lede">{pageFrame.missions}</p>
+                <p className="bp-lede">
+                  Find the problem closest to yours. Open a scope to see what’s
+                  included and how to test the result.
+                </p>
               </InView>
               <Link href="/pricing" className="bp-link">
-                Every published price
+                Compare prices
               </Link>
             </div>
 
@@ -121,7 +175,12 @@ export default function MissionsPage() {
 
             <ul className="bpc-shape" aria-label="What every engagement names">
               {shape.map((block, i) => (
-                <InView as="li" key={block.title} className="bpc-shape-item" delay={i * 80}>
+                <InView
+                  as="li"
+                  key={block.title}
+                  className="bpc-shape-item"
+                  delay={i * 80}
+                >
                   {block.glyph}
                   <div>
                     <h3>{block.title}</h3>
@@ -133,19 +192,18 @@ export default function MissionsPage() {
 
             <aside className="bpc-quote" aria-labelledby="not-a-quote">
               <h2 id="not-a-quote" className="bpc-quote-title">
-                A published price is not a quote.
+                How pricing works
               </h2>
               <p>
-                The price on a mission is the published price of the offer that buys it. The
-                number for your matter is written before any code, and only after a Check has
-                read the repository. No mission here is a binding quotation.
+                Use the prices above to compare starting options. We confirm the
+                scope and fee in writing after reviewing your project.
               </p>
             </aside>
           </div>
         </section>
       </div>
 
-      <CapsClose line="Not sure which mission? The Read names it for free." />
+      <CapsClose line="Tell us where you’re stuck. Get a free written recommendation." />
     </div>
   );
 }

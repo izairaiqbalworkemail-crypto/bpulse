@@ -7,7 +7,7 @@ import { Episode, EpisodeHead } from "@/components/episode/Episode";
 import { Reveal } from "@/components/landing/Reveal";
 import { DataLine } from "@/components/primitives/DataLine";
 import { Credit } from "@/components/primitives/Credit";
-import { briefByToken, briefs } from "@/content/briefs";
+import { briefByToken } from "@/content/briefs";
 import { missionBySlug } from "@/content/missions";
 import { getSpecialist } from "@/content/specialists";
 import { brand } from "@/config/brand";
@@ -19,32 +19,9 @@ import {
 } from "@/lib/briefs/token";
 import { readSessionFromCookieHeader } from "@/lib/security/studio-auth";
 
-// Only tokens in the register resolve. Everything else is a 404.
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return briefs.map((brief) => ({ token: brief.token }));
-}
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ token: string }>;
-}): Promise<Metadata> {
-  const { token } = await params;
-  const brief = isValidToken(token) ? briefByToken(token) : null;
-  if (!brief) return notFound();
-
-  return {
-    title: brief.title,
-    description: brief.summary,
-    // A brief is addressed, not published. Never indexed, never archived, and
-    // never sent as a referrer to a third party.
-    robots: { index: false, follow: false, nocache: true },
-    referrer: "no-referrer",
-    alternates: { canonical: `${brand.url}/brief/${brief.token}` },
-  };
-}
+// Resolve the token only inside the access-checked request.
+export const dynamic="force-dynamic";
+export const metadata:Metadata={title:"Project brief",robots:{index:false,follow:false,nocache:true},referrer:"no-referrer"};
 
 export default async function BriefPage({
   params,

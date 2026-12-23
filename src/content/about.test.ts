@@ -63,8 +63,8 @@ describe("about page copy", () => {
 
   it("counts the published bench", () => {
     expect(admittedCount).toBe(specialists.length);
-    expect(admittedCount).toBe(10);
-    expect(aboutCrewLine).toMatch(/Ten of our engineers/);
+    expect(admittedCount).toBe(11);
+    expect(aboutCrewLine).toMatch(/professional network/);
     expect(aboutCrewLine).toMatch(/\/standard|standard is published/);
   });
 

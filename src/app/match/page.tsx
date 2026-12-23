@@ -30,14 +30,14 @@ const PASSES = [
   {
     number: "02",
     label: "Checked our work",
-    title: `${caseCount} engagements, tagged from their own text`,
-    body: "Every case is tagged from how it came in. Your words sit next to a case we already took, or they do not, and the page shows you the row.",
+    title: `${caseCount} catalog entries`,
+    body: "Compare the terms in your brief with public engineering examples.",
   },
   {
     number: "03",
     label: "Ranked who could take it",
-    title: "What we found first, then what they have shipped",
-    body: "What we found, then capability, domain, stack, and availability. The reason is the evidence, not a score.",
+    title: "Relevant profiles",
+    body: "Suggestions use technical focus, domain and stack. The studio confirms availability separately.",
   },
   {
     number: "04",
@@ -67,13 +67,11 @@ export default function MatchPage() {
             <div className="bpe-mt-side">
               <p>
                 <b>
-                  Other firms match on skills people typed about themselves. We assign from work
-                  already shipped.
+                  Find the right expertise for your product.
                 </b>
               </p>
               <p>
-                What came in broken, what the fix shipped. Your words run against the same language,
-                and the page shows the rows that line up.
+                See which terms in your description point to a specialist or a related engineering study.
               </p>
             </div>
           </div>
