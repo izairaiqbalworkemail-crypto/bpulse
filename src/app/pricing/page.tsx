@@ -35,7 +35,7 @@ export default function PricingPage() {
       <PricingExplorer>
         <div className="bpe-pr-say">
           <h1 id="pricing-heading" className="bp-page-title bpe-pr-title">
-            Every price, <em>published.</em>
+            Plan your <em>engineering budget.</em>
           </h1>
           <p className="bp-lede">{pageFrame.pricing}</p>
         </div>

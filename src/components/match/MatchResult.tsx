@@ -58,7 +58,7 @@ function SectionHead({
 }
 
 function confidenceLine(value: MatchConfidence): string {
-  if (value === "strong") return "Close to work we have already done.";
+  if (value === "strong") return "Closely aligned with the listed expertise.";
   if (value === "partial") return "A partial read. Check the reasons.";
   return "Nothing we have published closely matches this.";
 }
@@ -270,8 +270,8 @@ export function MatchResult({
     },
     {
       label: "Checked our work",
-      count: `${sameWay} of 24 engagements came to us the same way`,
-      note: "Cases and indexed work, tagged from their own condition text.",
+      count: `${sameWay} of ${outcome.comparisons.length} entries share a pattern`,
+      note: "Engineering studies and internal products.",
       href: "#match-record",
       tone: "partial" as const,
     },
@@ -281,7 +281,7 @@ export function MatchResult({
         outcome.confidence === "exploratory"
           ? "No one on file is close"
           : `${outcome.results.length} on the bench fit`,
-      note: "Condition match first, then capability, domain, stack, and availability.",
+      note: "Condition match first, then capability, domain and stack.",
       href: "#match-bench",
       tone: "signal" as const,
     },
@@ -381,7 +381,7 @@ export function MatchResult({
         <SectionHead
           label="What we heard. Your words, our names for it"
           tone="blocked"
-          note="Heard from the words you wrote, not typed about yourself. Each one sits in an engagement we have already taken."
+          note="Heard from the words you wrote, not typed about yourself. Each describes a product engineering decision."
         />
         {outcome.extraction.count > 0 ? (
           <div className="mt-5">
@@ -444,7 +444,7 @@ export function MatchResult({
             note={
               outcome.confidence === "exploratory"
                 ? `${leadPerson?.name ?? "Aneeb"} is the fallback our work leaves us: no fabrication, a named person.`
-                : "Assigned from what we have already fixed, not a score."
+                : "Relevant skills and technologies. Confirm availability with the studio."
             }
           />
           <div className="mt-5">

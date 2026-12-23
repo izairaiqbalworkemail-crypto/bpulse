@@ -1,28 +1,40 @@
+"use client";
+
 import { Hero } from "./Hero";
 import { Work } from "./Work";
 import { People } from "./People";
 import { Capabilities } from "./Capabilities";
+import { Engagement } from "./Engagement";
 import { Path } from "./Path";
 import { Enquiry } from "./Enquiry";
+import {
+  chooseNeed,
+  useHomePath,
+  setReference,
+  type StartEnquiry,
+} from "./useHomePath";
 
-/**
- * The homepage of an open product studio. The claim is that great products
- * begin with the right people, so every section pairs the two: projects with
- * the faces that built them, people with the projects they have been on,
- * capabilities with who does them and where.
- */
 export function HomePage() {
+  const { goal, plan, origin } = useHomePath();
+  const start: StartEnquiry = (ref) => {
+    if (ref) setReference(ref);
+    const section = document.getElementById("start");
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView({ block: "start" });
+  };
   return (
     <div className="bp-home">
-      <noscript>
-        <style>{`.bp-in,.bp-mask{opacity:1!important;transform:none!important;clip-path:none!important}`}</style>
-      </noscript>
-      <Hero />
-      <Work />
-      <People />
-      <Capabilities />
-      <Path />
-      <Enquiry />
+      <Hero path={goal} />
+      <Capabilities
+        initialNeed={plan.need.id}
+        onSelect={chooseNeed}
+        onStart={start}
+      />
+      <Work key={"work-" + goal.id} path={goal} onStart={start} />
+      <Path key={"demo-" + plan.need.id} path={plan} onStart={start} />
+      <People key={"team-" + plan.need.id} path={plan} onStart={start} />
+      <Engagement onStart={start} />
+      <Enquiry path={plan} goal={goal} origin={origin} />
     </div>
   );
 }

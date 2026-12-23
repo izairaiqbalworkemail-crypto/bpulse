@@ -1,3 +1,4 @@
+import { resolveOrigin } from "@/lib/intake/origin";
 import { NextResponse } from "next/server";
 import { env, hasDeliveryChannel } from "@/lib/env";
 import { generateRead } from "@/lib/read/generate";
@@ -26,6 +27,8 @@ export async function POST(request: Request) {
   } catch {
     return fail("invalid body", 400);
   }
+
+  if (!body || typeof body !== "object" || Array.isArray(body)) return fail("invalid body", 400);
 
   if (typeof body.website === "string" && body.website.trim() !== "") {
     return NextResponse.json({ ok: true, token: crypto.randomUUID() });
@@ -61,6 +64,10 @@ export async function POST(request: Request) {
       : token;
   const source = body.source === "read" ? "read" : "check-intake";
   const read = generateRead(answers, token, undefined, source);
+  const intake = { ...answers };
+  delete intake.origin;
+  delete intake.referral;
+  const payload = { ...intake, ...resolveOrigin(body.origin) };
   const readUrl = `${brand.url}/read/${token}`;
 
   try {
@@ -76,7 +83,7 @@ export async function POST(request: Request) {
         .values({
           type: source,
           source,
-          payload: { ...answers, readToken: token },
+          payload: { ...payload, readToken: token },
           email,
           requestId,
         })
@@ -87,7 +94,7 @@ export async function POST(request: Request) {
         type: source,
         source,
         email,
-        payload: { ...answers, readToken: token },
+        payload: { ...payload, readToken: token },
         requestId,
       });
     }
@@ -97,7 +104,7 @@ export async function POST(request: Request) {
       type: source,
       source,
       email,
-      payload: { ...answers, readToken: token },
+      payload: { ...payload, readToken: token },
       requestId,
     });
   }
@@ -109,7 +116,7 @@ export async function POST(request: Request) {
         requestId,
         readUrl,
         title: read.title,
-        payload: { ...answers, readUrl },
+        payload: { ...payload, readUrl },
         source,
       });
     } catch (error) {
@@ -125,7 +132,7 @@ export async function POST(request: Request) {
         requestId,
         readUrl,
         title: read.title,
-        payload: { ...answers, readUrl },
+        payload: { ...payload, readUrl },
         source,
       });
     } catch (error) {

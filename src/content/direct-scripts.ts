@@ -7,17 +7,17 @@ const YES_NO = [
   { id: "unsure", label: "I don't know yet" },
 ] as const;
 
-function identity(first: string): Field {
+function identity(): Field {
   return {
     name: "identity",
-    ask: `Where should ${first} write back?`,
+    ask: "Where should we send our reply?",
     kind: "identity",
     required: true,
   };
 }
 
 function banner(first: string): string {
-  return `A written intake, not a chatbot. Nobody is typing. ${first} reads every one and replies within one business day.`;
+  return `The studio will review your enquiry about ${first}’s area of work and confirm who can help.`;
 }
 
 function script(
@@ -29,7 +29,7 @@ function script(
     id,
     source: id,
     banner: banner(first),
-    fields: [...fields, identity(first)],
+    fields: [...fields, identity()],
   };
 }
 
@@ -47,13 +47,13 @@ export const BRIEF_LABEL: Record<string, string> = {
   whoLeft: "Who's left",
   docsLeft: "What's written down",
   architecture: "Architecture",
-  refuse: "Refuse",
-  lastTwenty: "Last twenty",
+  refuse: "Out of scope",
+  lastTwenty: "Scope",
   fieldUse: "In the field",
   tested: "Tested",
   interface: "Interface",
   legal: "Legal",
-  people: "People",
+  people: "Audience",
   trust: "Trust",
   deadline: "Timeline",
   name: "Contact",
@@ -64,39 +64,39 @@ export const directScripts: Record<string, Script> = {
   aneeb: script("direct-aneeb", "Aneeb", [
     {
       name: "product",
-      ask: "What are you sitting on?",
+      ask: "What are you building?",
       kind: "textarea",
       required: true,
       placeholder: "The product, in a sentence.",
     },
     {
       name: "scope",
-      ask: "Is the stuck part scoped, or is that the work?",
+      ask: "How clearly have you defined the work?",
       kind: "chips",
       required: true,
       chips: [
-        { id: "scoped", label: "We know the stuck part" },
-        { id: "not-scoped", label: "That's what we need named" },
+        { id: "scoped", label: "We have a clear scope" },
+        { id: "not-scoped", label: "We need help with scope" },
         { id: "idea", label: "It's still an idea" },
       ],
     },
     {
       name: "whoLeft",
-      ask: "Who built it, and are they still there?",
+      ask: "Who is working on it today?",
       kind: "chips",
       required: true,
       chips: [
-        { id: "still", label: "Still here" },
-        { id: "left", label: "They left" },
-        { id: "mixed", label: "Some left" },
+        { id: "still", label: "The original team" },
+        { id: "left", label: "The team moved on" },
+        { id: "mixed", label: "Part of the original team" },
       ],
     },
     {
       name: "docsLeft",
-      ask: "Is any of it written down? The auth, the deploy, the decisions.",
+      ask: "What documentation could help a new engineer understand the product?",
       kind: "textarea",
       required: true,
-      placeholder: "A README, a Notion page, nothing, a person who left with it.",
+      placeholder: "For example, an architecture diagram or a setup guide.",
       when: (answers) => answers.whoLeft === "left" || answers.whoLeft === "mixed",
     },
     {
@@ -112,10 +112,10 @@ export const directScripts: Record<string, Script> = {
     },
     {
       name: "deadline",
-      ask: "What date actually matters?",
+      ask: "Is there a deadline we should plan for?",
       kind: "textarea",
       required: true,
-      placeholder: "A board, a contract, or none.",
+      placeholder: "A launch, a milestone or a flexible timeline.",
     },
   ]),
   hassan: script("direct-hassan", "Hassan", [
@@ -139,10 +139,10 @@ export const directScripts: Record<string, Script> = {
     },
     {
       name: "firstDeploy",
-      ask: "What's stopping the first deploy?",
+      ask: "What needs to happen before the first release?",
       kind: "textarea",
       required: true,
-      placeholder: "Secrets, a VPC, a person who left…",
+      placeholder: "Describe any blockers without including credentials.",
       when: (answers) => answers.deployed === "never",
     },
     {
@@ -150,7 +150,7 @@ export const directScripts: Record<string, Script> = {
       ask: "What happens when you try to ship the next one?",
       kind: "textarea",
       required: true,
-      placeholder: "The rollback, the freeze, the Friday fear.",
+      placeholder: "Where does the process slow down or fail?",
       when: (answers) => answers.deployed === "once" || answers.deployed === "it-does",
     },
     {
@@ -158,14 +158,45 @@ export const directScripts: Record<string, Script> = {
       ask: "Who owns the pipeline today?",
       kind: "textarea",
       required: true,
-      placeholder: "A name, a shop, or nobody.",
+      placeholder: "An internal team, a vendor or nobody yet.",
     },
     {
       name: "deadline",
-      ask: "What date actually matters?",
+      ask: "Is there a deadline we should plan for?",
       kind: "textarea",
       required: true,
       placeholder: "Or none.",
+    },
+  ]),
+  kamran: script("direct-kamran", "Kamran", [
+    {
+      name: "system",
+      ask: "What is behaving badly in production?",
+      kind: "textarea",
+      required: true,
+      placeholder: "The slow request, the queue that will not drain, the deploy that scares you.",
+    },
+    {
+      name: "evidence",
+      ask: "What does the telemetry show today?",
+      kind: "chips",
+      required: true,
+      chips: [
+        { id: "nothing", label: "Nothing useful" },
+        { id: "partial", label: "Some dashboards" },
+        { id: "solid", label: "It is solid" },
+      ],
+    },
+    {
+      name: "release",
+      ask: "How does a release reach production?",
+      kind: "chips",
+      required: true,
+      chips: [
+        { id: "manual", label: "By hand" },
+        { id: "pipeline", label: "A pipeline" },
+        { id: "mixed", label: "A mix of both" },
+      ],
     },
   ]),
   najiullah: script("direct-najiullah", "NajiUllah", [
@@ -178,13 +209,13 @@ export const directScripts: Record<string, Script> = {
     },
     {
       name: "model",
-      ask: "Is there a model in it, or is that the wrong door?",
+      ask: "Does your product use a language or machine learning model?",
       kind: "chips",
       required: true,
       chips: [
         { id: "yes", label: "There is a model" },
         { id: "planned", label: "We're about to add one" },
-        { id: "no", label: "Wrong door" },
+        { id: "no", label: "No model involved" },
       ],
     },
     {
@@ -197,7 +228,7 @@ export const directScripts: Record<string, Script> = {
     },
     {
       name: "evals",
-      ask: "Can you measure that, or is it a feeling?",
+      ask: "Do you have a way to evaluate the output?",
       kind: "chips",
       required: true,
       chips: YES_NO,
@@ -205,7 +236,7 @@ export const directScripts: Record<string, Script> = {
     },
     {
       name: "deadline",
-      ask: "What date actually matters?",
+      ask: "Is there a deadline we should plan for?",
       kind: "textarea",
       required: true,
     },
@@ -213,27 +244,27 @@ export const directScripts: Record<string, Script> = {
   zaira: script("direct-zaira", "Zaira", [
     {
       name: "product",
-      ask: "What is the system supposed to hold?",
+      ask: "Which workflow or integration do you need help with?",
       kind: "textarea",
       required: true,
     },
     {
       name: "architecture",
-      ask: "Is there a written architecture, or is it in someone's head?",
+      ask: "How is the architecture documented?",
       kind: "chips",
       required: true,
       chips: [
         { id: "written", label: "Written" },
-        { id: "head", label: "In someone's head" },
+        { id: "head", label: "Known by the team" },
         { id: "none", label: "None yet" },
       ],
     },
     {
       name: "refuse",
-      ask: "What should we refuse to build?",
+      ask: "What should stay outside the scope of this work?",
       kind: "textarea",
       required: true,
-      placeholder: "The part that would paint you into a corner.",
+      placeholder: "For example, replacing a CRM that your team already uses.",
     },
     {
       name: "whoLeft",
@@ -242,13 +273,13 @@ export const directScripts: Record<string, Script> = {
       required: true,
       chips: [
         { id: "named", label: "A named person" },
-        { id: "left", label: "They left" },
+        { id: "left", label: "The team moved on" },
         { id: "none", label: "Nobody, really" },
       ],
     },
     {
       name: "deadline",
-      ask: "What date actually matters?",
+      ask: "Is there a deadline we should plan for?",
       kind: "textarea",
       required: true,
     },
@@ -256,13 +287,13 @@ export const directScripts: Record<string, Script> = {
   fizza: script("direct-fizza", "Fizza", [
     {
       name: "product",
-      ask: "What is almost done?",
+      ask: "What would you like to discuss with Fizza?",
       kind: "textarea",
       required: true,
     },
     {
       name: "lastTwenty",
-      ask: "What is the last twenty percent, in your words?",
+      ask: "Which parts of the product need architecture or implementation work?",
       kind: "textarea",
       required: true,
     },
@@ -279,18 +310,18 @@ export const directScripts: Record<string, Script> = {
     },
     {
       name: "whoLeft",
-      ask: "Who is left to ship the last twenty?",
+      ask: "Which members of the original team are involved?",
       kind: "chips",
       required: true,
       chips: [
-        { id: "still", label: "Still here" },
-        { id: "left", label: "They left" },
-        { id: "mixed", label: "Some left" },
+        { id: "still", label: "The original team" },
+        { id: "left", label: "The team moved on" },
+        { id: "mixed", label: "Part of the original team" },
       ],
     },
     {
       name: "deadline",
-      ask: "What date actually matters?",
+      ask: "Is there a deadline we should plan for?",
       kind: "textarea",
       required: true,
     },
@@ -298,18 +329,18 @@ export const directScripts: Record<string, Script> = {
   mehak: script("direct-mehak", "Mehak", [
     {
       name: "product",
-      ask: "What requirements are still messy?",
+      ask: "Which requirements need clarification?",
       kind: "textarea",
       required: true,
     },
     {
       name: "scope",
-      ask: "Has anyone signed off on a system, or are you still guessing?",
+      ask: "Has your team agreed on a system design?",
       kind: "chips",
       required: true,
       chips: [
         { id: "signed", label: "Signed off" },
-        { id: "guessing", label: "Still guessing" },
+        { id: "guessing", label: "Still exploring" },
       ],
     },
     {
@@ -325,7 +356,7 @@ export const directScripts: Record<string, Script> = {
     },
     {
       name: "deadline",
-      ask: "What date actually matters?",
+      ask: "Is there a deadline we should plan for?",
       kind: "textarea",
       required: true,
     },
@@ -350,7 +381,7 @@ export const directScripts: Record<string, Script> = {
     },
     {
       name: "deadline",
-      ask: "What date actually matters?",
+      ask: "Is there a deadline we should plan for?",
       kind: "textarea",
       required: true,
     },
@@ -365,13 +396,13 @@ export const directScripts: Record<string, Script> = {
     },
     {
       name: "interface",
-      ask: "What can they not use today?",
+      ask: "Which parts of the experience are missing?",
       kind: "textarea",
       required: true,
     },
     {
       name: "state",
-      ask: "Is this a new surface or a repair?",
+      ask: "Are you building a new feature or improving an existing one?",
       kind: "chips",
       required: true,
       chips: [
@@ -381,7 +412,7 @@ export const directScripts: Record<string, Script> = {
     },
     {
       name: "deadline",
-      ask: "What date actually matters?",
+      ask: "Is there a deadline we should plan for?",
       kind: "textarea",
       required: true,
     },
@@ -389,25 +420,25 @@ export const directScripts: Record<string, Script> = {
   hamza: script("direct-hamza", "Hamza", [
     {
       name: "legal",
-      ask: "What are you about to sign, or wish you had?",
+      ask: "Which document or handover are you asking about?",
       kind: "textarea",
       required: true,
-      placeholder: "NDA, assignment, a vendor paper.",
+      placeholder: "Describe the type of agreement. Leave out confidential terms.",
     },
     {
       name: "scope",
-      ask: "Has IP been assigned in writing, or is that still a handshake?",
+      ask: "Is IP assignment documented?",
       kind: "chips",
       required: true,
       chips: [
         { id: "written", label: "In writing" },
-        { id: "handshake", label: "A handshake" },
+        { id: "handshake", label: "Verbal agreement" },
         { id: "none", label: "Nothing yet" },
       ],
     },
     {
       name: "deadline",
-      ask: "When does the paper need to be real?",
+      ask: "When do you need to complete the paperwork?",
       kind: "textarea",
       required: true,
     },
@@ -415,19 +446,19 @@ export const directScripts: Record<string, Script> = {
   madiha: script("direct-madiha", "Madiha", [
     {
       name: "people",
-      ask: "Who on your side needs to talk to us?",
+      ask: "Who are you trying to reach through search or app stores?",
       kind: "textarea",
       required: true,
     },
     {
       name: "trust",
-      ask: "What would make the next week feel less chaotic?",
+      ask: "How do you measure whether people find and use your product?",
       kind: "textarea",
       required: true,
     },
     {
       name: "deadline",
-      ask: "What date actually matters?",
+      ask: "Is there a deadline we should plan for?",
       kind: "textarea",
       required: true,
     },
@@ -438,7 +469,7 @@ export const aboutDirectScript: Script = {
   id: "direct-about",
   source: "about-crew",
   banner:
-    "A written intake, not a chatbot. Nobody is typing. Different people would read different answers. A person replies within one business day.",
+    "The studio will review your answers and reply by email.",
   fields: [
     {
       name: "product",
@@ -460,12 +491,12 @@ export const aboutDirectScript: Script = {
     },
     {
       name: "model",
-      ask: "Is there a model in it, or is that the wrong door?",
+      ask: "Does your product use a language or machine learning model?",
       kind: "chips",
       required: true,
       chips: [
         { id: "yes", label: "There is a model" },
-        { id: "no", label: "Wrong door" },
+        { id: "no", label: "No model involved" },
       ],
     },
     {
@@ -481,7 +512,7 @@ export const aboutDirectScript: Script = {
       kind: "textarea",
       required: true,
     },
-    identity("Aneeb"),
+    identity(),
   ],
 };
 
@@ -516,7 +547,7 @@ export function getDirectScript(specialistId: string): Script {
       },
       {
         name: "deadline",
-        ask: "What date actually matters?",
+        ask: "Is there a deadline we should plan for?",
         kind: "textarea",
         required: true,
       },

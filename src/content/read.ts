@@ -66,9 +66,9 @@ export const readSpecimen = {
   },
   means: {
     label: "WHAT THAT USUALLY MEANS",
-    body: `${before} of the ${catalogue} builds we have taken over came to us the same way. In each, the gap was smaller than it looked from inside: a deploy path that was never written down, not a rebuild.`,
+    body: `${before} of the ${catalogue} diagnostic examples cover pre-release decisions. Check the deployment path before deciding how much needs to change.`,
     href: "/work/deepidv",
-    see: "see 031, DeepIDV",
+    see: "Explore identity verification",
   },
   look: {
     label: "WHAT WE WOULD LOOK AT FIRST",

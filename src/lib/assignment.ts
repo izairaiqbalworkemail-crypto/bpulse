@@ -1,5 +1,5 @@
 import { crewCapability } from "@/content/crew-lines";
-import { getSpecialist, specialists } from "@/content/specialists";
+import { creditsFor } from "@/content/credits";
 import type { AssignmentStatus } from "@/content/vocabulary";
 import type { SignalId } from "@/content/signals";
 import type { Lot, Specialist } from "@/content/types";
@@ -7,12 +7,14 @@ import { gateLine } from "@/lib/direct/gate";
 import { lotsForPerson } from "@/lib/lot-trace";
 
 export function assignmentStatus(person: Specialist): AssignmentStatus {
+  if (person.availability === "unconfirmed") return "unconfirmed";
   if (person.availability === "on an engagement") return "assigned";
   if (person.availability === "not taking new work") return "limited";
   return "available";
 }
 
 export function assignmentStatusLabel(status: AssignmentStatus): string {
+  if (status === "unconfirmed") return "Confirm with studio";
   if (status === "assigned") return "Assigned";
   if (status === "limited") return "Limited";
   return "Available";
@@ -41,7 +43,7 @@ export function assignmentHistory(person: Specialist) {
       lot.specialistId === person.id
         ? lot.specialistCapability
         : crewCapability[person.id],
-    lead: lot.specialistId === person.id,
+    lead: false,
     status: lotStatus(lot),
     arrived: lot.grade.label,
     date: lot.grade.date ?? null,
@@ -57,18 +59,9 @@ export function signalsClosed(person: Specialist): SignalId[] {
 }
 
 export function assignedCrew(lot: Lot) {
-  const lead = getSpecialist(lot.specialistId);
-  const others = specialists.filter(
-    (person) =>
-      person.id !== lot.specialistId &&
-      lotsForPerson(person).some((item) => item.slug === lot.slug),
-  );
-  return [
-    { person: lead, capability: lot.specialistCapability, lead: true as const },
-    ...others.map((person) => ({
-      person,
-      capability: crewCapability[person.id],
-      lead: false as const,
-    })),
-  ];
+  return creditsFor(lot).map(({ person, line }) => ({
+    person,
+    capability: line,
+    lead: false,
+  }));
 }

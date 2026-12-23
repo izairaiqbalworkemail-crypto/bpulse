@@ -309,7 +309,7 @@ export const afterCopy = {
   lede: "Your repo, your keys, your team taught on your code. Then we revoke what we held.",
   engineerId: "hassan",
   teach:
-    "You would work with Hassan. He owned the compliance-grade infrastructure on DeepIDV. He would teach your team on your repository, not a sample one.",
+    "A cloud engineer works alongside your team on your own repository. We confirm availability and name the engineer before kickoff.",
   track: [
     { step: "01", title: "Your repo", note: "Yours from the first commit. No hostage code." },
     { step: "02", title: "Your keys", note: "Documented access, revoked on handover day." },

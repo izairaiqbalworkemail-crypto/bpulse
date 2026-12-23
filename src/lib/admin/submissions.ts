@@ -313,7 +313,7 @@ export async function listCandidateBoard(): Promise<AdminCandidateRow[]> {
 function summarizeSubmissionPayload(payload: unknown): string {
   if (!payload || typeof payload !== "object") return "No structured fields.";
   const record = payload as Record<string, unknown>;
-  const keys = ["name", "company", "shipWound", "state", "timeline", "budget", "brief", "title"];
+  const keys = ["name", "referral", "goal", "build", "message", "company", "shipWound", "state", "timeline", "budget", "brief", "title"];
   const lines: string[] = [];
   for (const key of keys) {
     const value = record[key];

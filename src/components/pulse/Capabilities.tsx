@@ -1,33 +1,38 @@
+import Link from "next/link";
 import { Explorer } from "./Explorer";
+import s from "./Landing.module.css";
+import type { StartEnquiry } from "./useHomePath";
+import styles from "./Capabilities.module.css";
 
-/**
- * Capabilities on the homepage: the expertise explorer, framed as a sheet.
- */
-export function Capabilities() {
+export function Capabilities({
+  initialNeed,
+  onSelect,
+  onStart,
+}: {
+  initialNeed: string;
+  onSelect: (id: string) => void;
+  onStart: StartEnquiry;
+}) {
   return (
-    <div className="bp-under-mist">
-      <section
-        id="capabilities"
-        className="bp-block bp-sheet bp-sheet-white"
-        aria-labelledby="bp-caps-title"
-      >
-        <div className="bp-shell">
+    <section
+      id="capabilities"
+      aria-labelledby="bp-capabilities-title"
+      className={`${s.section} ${styles.network}`}
+    >
+      <div className="bp-shell">
+        <header className={s.heading}>
+          <div className={s.sectionIntro}>
+            <h2 className={s.title} id="bp-capabilities-title">What do you need help with<span>?</span></h2>
+            <p>Choose a goal to find the right people and see related work.</p>
+          </div>
+          <Link href="/missions" className={s.textLink}>All capabilities <span aria-hidden>↗</span></Link>
+        </header>
           <Explorer
-            heading={
-              <div className="bp-head">
-                <p className="bp-label">Capabilities</p>
-                <h2 id="bp-caps-title" className="bp-display">
-                  Start from a need, a person or a project.
-                </h2>
-                <p className="bp-lede">
-                  Choose anything below and see what it is connected to: who does it, where it has
-                  been done, and what you would walk away with.
-                </p>
-              </div>
-            }
+            initialNeed={initialNeed}
+            onNeedChange={onSelect}
+            onStart={onStart}
           />
-        </div>
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }

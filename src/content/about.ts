@@ -7,21 +7,21 @@ import { specialists } from "./specialists";
 
 export const aboutWhat = {
   heading: "A studio in Lahore.",
-  dek: "Ten engineers, through a published standard, put on products that are built and will not ship.",
+  dek: "An independent engineering studio building AI, web and mobile products.",
 } as const;
 
 export const aboutBeliefs = [
   {
-    statement: "Done means deployed.",
+    statement: "Make policy changes manageable.",
     proof:
-      "DeepIDV. Came in with the compliance path demo-tight. Live now. Client-reported reach of 211 countries.",
+      "A configurable workflow lets a compliance team change the order of checks without scheduling a code release.",
     href: "/work/deepidv",
     mark: "our work",
   },
   {
-    statement: "The people who scope it ship it.",
+    statement: "Plan the migration around the user.",
     proof:
-      "No handoff exists between the Check and the build. The engineer who reads your repository leads the work. On Sully, the person who scoped it stayed through HIPAA production.",
+      "A change of database still has to preserve the clinician’s view of each visit.",
     href: "/work/sully",
     mark: "our work",
   },
@@ -50,7 +50,7 @@ export const aboutOrigin = {
 } as const;
 
 export const aboutCrewLine =
-  "Ten of our engineers. The standard is published and applies to all of them, every quarter.";
+  "Meet our professional network. The standard is published for prospective studio engineers.";
 
 export const aboutWhere = [
   {

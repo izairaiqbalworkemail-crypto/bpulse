@@ -125,7 +125,7 @@ export type Specialist = {
    * owners as on an engagement. Everyone else is available unless
    * content says they are not taking new work. Never a live dot.
    */
-  availability: "on an engagement" | "available" | "not taking new work";
+  availability: "unconfirmed" | "on an engagement" | "available" | "not taking new work";
   /** One line: what to write to them about. */
   writeAbout: string;
   stack: string[];
@@ -152,6 +152,11 @@ export type Specialist = {
   linkedin?: string;
   github?: string;
   upwork?: string;
+  /**
+   * This person's own studio address, where one is published. Where it is
+   * missing, the profile points at the studio inbox instead of inventing one.
+   */
+  email?: string;
   hobbies?: string[];
   genzLine?: string;
   /**

@@ -1,95 +1,39 @@
-import Link from "next/link";
-import { getLot, lots } from "@/content/lots";
-import { Faces } from "./Faces";
-import { Poster } from "./Poster";
+import { useState } from "react";
+import type { HomePath } from "./homePaths";
+import { ProjectStrip } from "./ProjectStrip";
+import { PulseField } from "./PulseField";
+import styles from "./Hero.module.css";
 
-/** Five projects on the shelf, the strongest in the middle. */
-const shelf = ["myusta", "deepidv", "sully", "mythos-archive", "wearmeout"].map(getLot);
-
-/** Every published project, so the landing page links the whole catalogue. */
-const clients = lots;
-
-/** The headline, word by word, so each can rise on its own beat. */
-const headline = [
-  { text: "Great" },
-  { text: "products" },
-  { text: "begin" },
-  { text: "with" },
-  { text: "the", accent: true },
-  { text: "right", accent: true },
-  { text: "people.", accent: true },
-];
-
-/**
- * The hero. The claim, then the evidence in the same view: a shelf of real
- * projects, each cover an original drawing of what the product is, each
- * carrying the faces of the people who built it.
- */
-export function Hero() {
+export function Hero({path}: {path:HomePath}) {
+  const [paused, setPaused] = useState(false);
   return (
-    <section className="bp-hero" aria-labelledby="bp-hero-title">
-      <div className="bp-hero-orbit" aria-hidden="true">
-        <span />
-        <span />
-      </div>
-      <div className="bp-shell bp-hero-copy">
-        <p className="bp-hero-tag">Independent engineering studio · Lahore</p>
-        <h1
-          id="bp-hero-title"
-          className="bp-hero-title"
-          aria-label="Great products begin with the right people."
-        >
-          {headline.map((word, i) => (
-            <span key={i} className={word.accent ? "bp-w bp-w-accent" : "bp-w"} aria-hidden="true">
-              <span style={{ ["--i" as string]: i }}>{word.text}</span>
-            </span>
-          ))}
+    <section className={styles.heroBand} data-paused={paused} aria-labelledby="bp-hero-title">
+      <PulseField paused={paused}/>
+      <div className={styles.intro}>
+        <p className={styles.studio}><i aria-hidden/> Independent software studio</p>
+        <h1 id="bp-hero-title" className={styles.title}>
+          {path.headline[0]}{" "}
+          <span>{path.headline[1]}</span>
         </h1>
-        <p className="bp-hero-lede">
-          An independent engineering studio building AI, web and mobile
-          products with people who take ownership.
-        </p>
-        <div className="bp-hero-actions">
-          <Link href="/start" className="bp-btn bp-btn-pulse">
-            Start a project
-            <span className="bp-btn-arrow" aria-hidden="true">
-              →
-            </span>
-          </Link>
-          <Link href="/team" className="bp-btn bp-btn-quiet">
-            Meet the engineers
-          </Link>
+        <p className={styles.description}>{path.intro}</p>
+        <div className={styles.actions}>
+          <a href="#start" className="bp-btn bp-btn-pulse">
+            Get a free review
+            <svg viewBox="0 0 20 20" aria-hidden><path d="M3 10h14m-6-6 6 6-6 6"/></svg>
+          </a>
+          <a href="#work" className="bp-btn bp-btn-quiet">
+            See our work
+            <svg viewBox="0 0 20 20" aria-hidden><path d="M10 3v14m-6-6 6 6 6-6"/></svg>
+          </a>
         </div>
       </div>
-
-      <ul className="bp-shelf" aria-label="Projects we have worked on">
-        {shelf.map((lot) => (
-          <li key={lot.slug} className="bp-shelf-item">
-            <Link href={`/work/${lot.slug}`} className="bp-cover">
-              <span className="bp-cover-art">
-                <Poster lot={lot} />
-              </span>
-              <span className="bp-cover-meta">
-                <span className="bp-cover-kind">Built by</span>
-                <Faces lot={lot} />
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-
-      <div className="bp-clients">
-        <div className="bp-shell bp-clients-inner">
-          <p>Engineering for</p>
-          <ul>
-            {clients.map((lot) => (
-              <li key={lot.slug}>
-                <Link href={`/work/${lot.slug}`}>{lot.client}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
+      <ProjectStrip/>
+      <button type="button" className={styles.pause} onClick={()=>setPaused(!paused)}
+        aria-label={paused ? "Play hero animation" : "Pause hero animation"}>
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden>
+          <path d={paused ? "M5 3 17 10 5 17Z" : "M5 4h3.5v12H5zm6.5 0H15v12h-3.5z"}/>
+        </svg>
+      </button>
     </section>
   );
 }

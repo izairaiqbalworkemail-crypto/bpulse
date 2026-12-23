@@ -44,7 +44,7 @@ function patternFor(answers: Answers): ReadPattern | null {
     const featured = matched[0];
     if (!featured || matched.length === 0) return null;
     return {
-      claim: `${matched.length} of the ${catalogue} lots in the catalogue arrived before they were live. In each, the remaining work was a production path — not a new product.`,
+      claim: `${matched.length} of the ${catalogue} diagnostic examples look at pre-release decisions. Check what remains between testing and production.`,
       lotSlug: featured.slug,
       lotName: featured.client,
       count: matched.length,
@@ -57,7 +57,7 @@ function patternFor(answers: Answers): ReadPattern | null {
     const featured = matched[0];
     if (!featured) return null;
     return {
-      claim: `${matched.length} of the ${catalogue} lots in the catalogue arrived with something working that would not ship. The gap, in those records, was a path — deploy, compliance, or ownership — not a rebuild.`,
+      claim: `${matched.length} of the ${catalogue} diagnostic examples cover release planning. Start by checking deployment, permissions and ownership.`,
       lotSlug: featured.slug,
       lotName: featured.client,
       count: matched.length,
@@ -71,7 +71,7 @@ function patternFor(answers: Answers): ReadPattern | null {
     const featured = matched[0];
     if (!featured) return null;
     return {
-      claim: `${matched.length} of the ${catalogue} lots in the catalogue had a model in the stack when they arrived. What we could say then, and what we can say here, is only what you typed — not how it behaves on your data.`,
+      claim: `${matched.length} of the ${catalogue} diagnostic examples involve a model. Its behaviour on your data still needs testing.`,
       lotSlug: featured.slug,
       lotName: featured.client,
       count: matched.length,

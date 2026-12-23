@@ -9,7 +9,7 @@ export function DirectStrip() {
         className="flex h-14 w-full items-center justify-between gap-4 px-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-paper sm:px-8"
       >
         <span className="truncate font-newsreader text-[16px] text-paper">
-          Ten specialists. Write to one directly.
+          Send a specialist enquiry.
         </span>
         <span className="site-link shrink-0 font-plex-sans text-[14px]">
           Open <span aria-hidden="true">→</span>

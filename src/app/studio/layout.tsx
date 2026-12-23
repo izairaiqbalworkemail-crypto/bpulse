@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+export const metadata = {
+  robots: { index: false, follow: false, nocache: true },
+};
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { readSessionFromCookieHeader } from "@/lib/security/studio-auth";

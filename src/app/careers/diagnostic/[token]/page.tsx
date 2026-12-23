@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { buildMetadata } from "@/lib/seo";
 import { diagnosticScenarios } from "@/lib/careers/store";
 import {
   getDiagnosticContextData,
-  getDiagnosticByTokenData,
   openDiagnosticData,
 } from "@/lib/careers/repo";
 import { DiagnosticForm } from "@/components/careers/DiagnosticForm";
@@ -17,17 +15,11 @@ type PageProps = {
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { token } = await params;
-  const exists = await getDiagnosticByTokenData(token);
-  if (!exists) return {};
-  return buildMetadata({
-    title: "Gate 0 diagnostic",
-    description: "Private diagnostic brief and submission route.",
-    path: `/careers/diagnostic/${token}`,
-    robots: "noindex, nofollow",
-  });
-}
+export const metadata: Metadata = {
+  title: "Private diagnostic",
+  robots: { index: false, follow: false, nocache: true },
+  referrer: "no-referrer",
+};
 
 export default async function DiagnosticTokenPage({ params }: PageProps) {
   const { token } = await params;

@@ -22,6 +22,7 @@ declare global {
 }
 
 function shouldTrack(pathname: string): boolean {
+  if (/^\/(?:brief|report|read|match|careers\/(?:diagnostic|status))\//.test(pathname))return false;
   if (pathname.startsWith("/admin")) return false;
   if (pathname.startsWith("/studio")) return false;
   if (pathname.startsWith("/portal")) return false;
@@ -38,7 +39,7 @@ export function PublicAnalytics() {
     window.posthog?.capture("$pageview", { path: pathname });
   }, [pathname]);
 
-  if (analyticsDisabled) return null;
+  if (analyticsDisabled || !shouldTrack(pathname)) return null;
 
   const hasUmami = Boolean(scriptUrl && websiteId);
   const hasPosthog = Boolean(posthogHost && posthogKey);

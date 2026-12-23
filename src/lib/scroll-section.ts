@@ -31,11 +31,11 @@ export function scrollToSection(id: string) {
     block: "start",
     behavior: reduceMotion() ? "auto" : "smooth",
   });
-  window.history.replaceState(null, "", window.location.pathname);
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
 }
 
 export function scrollToHero() {
-  window.history.replaceState(null, "", "/");
+  window.history.replaceState(null, "", "/" + window.location.search);
   window.scrollTo({
     top: 0,
     behavior: reduceMotion() ? "auto" : "smooth",

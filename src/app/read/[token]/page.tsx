@@ -10,18 +10,7 @@ type PageProps = {
   params: Promise<{ token: string }>;
 };
 
-export async function generateMetadata({
-  params,
-}: PageProps): Promise<Metadata> {
-  const { token } = await params;
-  const read = await getRead(token);
-  return {
-    title: read ? `The Read. ${read.title}` : "The Read",
-    description:
-      "A written read of what you described. Built from your words. Not a diagnosis of code we have not seen.",
-    robots: { index: false, follow: false, nocache: true },
-  };
-}
+export const metadata:Metadata={title:"Private project review",robots:{index:false,follow:false,nocache:true},referrer:"no-referrer"};
 
 export default async function ReadPage({ params }: PageProps) {
   const { token } = await params;
@@ -66,7 +55,7 @@ export default async function ReadPage({ params }: PageProps) {
                 href={`/work/${read.pattern.lotSlug}`}
                 className="font-plex-sans text-[15px] text-ink underline decoration-ink/30 underline-offset-4"
               >
-                See how {read.pattern.lotName} came to us
+                Explore {read.pattern.lotName}
               </Link>
             </p>
           </section>

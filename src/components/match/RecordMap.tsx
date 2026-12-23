@@ -32,7 +32,7 @@ export function RecordMap({
         Our work, row by row
       </p>
       <p className="mt-2 max-w-[48ch] font-newsreader text-[16px] leading-[1.45] text-quill">
-        {sameWay} of {comparisons.length} engagements came to us the same way.
+        {sameWay} of {comparisons.length} examples share a pattern.
         Every row below is tagged from its own condition text. Nothing here is
         inferred.
       </p>

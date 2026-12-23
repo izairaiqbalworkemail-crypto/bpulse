@@ -1,4 +1,5 @@
-import { lots } from "@/content/lots";
+import { projectsForPerson } from "@/content/projects";
+import { getLot } from "@/content/lots";
 import type { IndexProject, Lot, Specialist } from "@/content/types";
 
 export const TRACE_SIZES = {
@@ -201,23 +202,8 @@ export function specFromLots(
   };
 }
 
-function sameClient(org: string, client: string) {
-  return org.trim().toLowerCase() === client.trim().toLowerCase();
-}
-
-/** Lots they own, plus lots named on their published record. */
-export function lotsForPerson(person: Specialist): Lot[] {
-  const owned = lots.filter(
-    (lot) =>
-      lot.specialistId === person.id ||
-      person.record.some((row) => sameClient(row.org, lot.client)),
-  );
-  const seen = new Set<string>();
-  return owned.filter((lot) => {
-    if (seen.has(lot.slug)) return false;
-    seen.add(lot.slug);
-    return true;
-  });
+export function lotsForPerson(person:Specialist):Lot[] {
+ return projectsForPerson(person.id).map(p=>getLot(p.id));
 }
 
 const SKIP_FIGURES = new Set([

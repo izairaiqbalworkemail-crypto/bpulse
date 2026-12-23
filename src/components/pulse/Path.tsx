@@ -1,190 +1,252 @@
-"use client";
-
-import { useState, type ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
-import { ladder } from "@/content/ladder";
+import { useState } from "react";
+import type { NextStep } from "./homePaths";
+import type { StartEnquiry } from "./useHomePath";
+import s from "./Landing.module.css";
 
-function offer(id: (typeof ladder)[number]["id"]) {
-  return ladder.find((entry) => entry.id === id) ?? null;
-}
-
-/** What you hold at the end of each step, drawn as the object itself. */
-const art: ReactNode[] = [
-  // A written read: a page, already answered.
-  <svg key="read" viewBox="0 0 160 160" aria-hidden="true" focusable="false">
-    <rect x="34" y="18" width="92" height="124" rx="10" fill="#fff" />
-    <path d="M100 18h16a10 10 0 0 1 10 10v16h-16a10 10 0 0 1-10-10z" fill="#FF6547" />
-    <path d="M50 62h60M50 80h60M50 98h60M50 116h34" stroke="#171923" strokeWidth="5" strokeLinecap="round" />
-  </svg>,
-  // A scope and a price: the page, with its figure fixed to it.
-  <svg key="scope" viewBox="0 0 160 160" aria-hidden="true" focusable="false">
-    <rect x="24" y="26" width="92" height="116" rx="10" fill="#fff" />
-    <path d="M40 54h60M40 72h60M40 90h36" stroke="#171923" strokeWidth="5" strokeLinecap="round" />
-    <circle cx="108" cy="108" r="32" fill="#3545EE" />
-    <path d="M94 108l10 10 18-20" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>,
-  // Working software: layers, and the one on top is live.
-  <svg key="build" viewBox="0 0 160 160" aria-hidden="true" focusable="false">
-    <path d="M80 92 24 64l56-28 56 28z" fill="#fff" opacity=".45" transform="translate(0 40)" />
-    <path d="M80 92 24 64l56-28 56 28z" fill="#fff" opacity=".7" transform="translate(0 20)" />
-    <path d="M80 92 24 64l56-28 56 28z" fill="#fff" />
-    <circle cx="80" cy="64" r="11" fill="#FF6547" />
-  </svg>,
-  // The handover: the key.
-  <svg key="own" viewBox="0 0 160 160" aria-hidden="true" focusable="false">
-    <circle cx="58" cy="58" r="30" fill="none" stroke="#fff" strokeWidth="14" />
-    <path d="M80 80l48 48M108 108l14-14M122 122l12-12" fill="none" stroke="#fff" strokeWidth="14" strokeLinecap="round" />
-    <circle cx="58" cy="58" r="7" fill="#FF6547" />
-  </svg>,
-];
-
-const steps = [
-  {
-    title: "Tell us",
-    body: "Describe what you are building, or what is stuck. A named engineer reads it and writes back within one business day.",
-    holds: "A written read of your situation",
-    offers: ["read"],
-    tone: "mist",
-  },
-  {
-    title: "Agree the scope",
-    body: "Ninety minutes on your actual problem, or five days inside your repository. You leave with the scope and the price in writing.",
-    holds: "A written scope and a fixed price",
-    offers: ["session", "check"],
-    tone: "mint",
-  },
-  {
-    title: "Build in the open",
-    body: "The people named on the scope do the work. You follow progress, findings and documents in your own client workspace.",
-    holds: "Working software, in production",
-    offers: ["slice", "close"],
-    tone: "blue",
-  },
-  {
-    title: "Own it, or keep us on",
-    body: "The repository, the notes and the release process are yours. If you want the same people to stay on after launch, they do.",
-    holds: "The handover, and a team on call",
-    offers: ["standing"],
-    tone: "ink",
-  },
+const stages = [
+  [
+    "Review",
+    "Start with a few sentences",
+    "Tell us who you’re building for and what’s in the way. An engineer will write back with a first recommendation and a question worth answering.",
+  ],
+  [
+    "Scope",
+    "Agree on the first milestone",
+    "You decide whether to go ahead. We write down what we’ll deliver, what can wait, how much it costs and how you’ll check the result.",
+  ],
+  [
+    "Delivery",
+    "Work you can inspect",
+    "Review the result with the engineer. Try the feature or walk through the findings and see what still needs attention.",
+  ],
+  [
+    "Acceptance",
+    "Try it for yourself",
+    "Compare each result with the agreed criteria. Record what passes and what needs another look before sign-off.",
+  ],
+  [
+    "Handover",
+    "Everything your team needs",
+    "Keep the work, the reasoning and a practical guide to the next change. We walk through it with the person taking over.",
+  ],
 ] as const;
+const labels = [
+  ["First finding", "Open question"],
+  ["Included", "Outside this scope"],
+  ["Ready for review", "Try this"],
+  ["Acceptance check", "Expected result"],
+  ["You keep", "Next step"],
+];
+type Pair = [string, string];
+type Sample = { title: string; pages: [Pair, Pair, Pair, Pair, Pair] };
+const samples: Record<string, Sample> = {
+  "new-product": {
+    title: "Appointment booking",
+    pages: [
+      [
+        "Start with one calendar and a confirmed reservation.",
+        "What happens if two customers choose the same time?",
+      ],
+      [
+        "A customer can find a free slot, reserve it and receive confirmation.",
+        "Payments, reminders and repeat bookings.",
+      ],
+      [
+        "A working reservation flow with a shareable test link.",
+        "Open the same slot in two windows and confirm in both.",
+      ],
+      [
+        "Two customers request the last slot.",
+        "One gets a confirmation. The other sees the next available time.",
+      ],
+      [
+        "Source code, release instructions and a test for double bookings.",
+        "Add a second calendar using the included setup guide.",
+      ],
+    ],
+  },
+  existing: {
+    title: "Checkout review",
+    pages: [
+      [
+        "Check the point between reserving stock and taking payment.",
+        "Can the payment provider repeat an event after a timeout?",
+      ],
+      [
+        "Review order creation, payment retries and stock updates.",
+        "Changes to production code.",
+      ],
+      [
+        "A report showing where duplicate orders can occur.",
+        "Follow a repeated payment event through the marked code paths.",
+      ],
+      [
+        "Can your team reproduce the failure from the report?",
+        "The test shows the duplicate order and links it to a missing check.",
+      ],
+      [
+        "A prioritised repair plan, test inputs and a release checklist.",
+        "Assign the first fix and agree a repeatable test before release.",
+      ],
+    ],
+  },
+  ai: {
+    title: "Support triage",
+    pages: [
+      [
+        "Start with suggested categories that an agent can correct.",
+        "Which tickets should always go straight to a person?",
+      ],
+      [
+        "Suggest a category, record corrections and flag uncertain requests.",
+        "Automatic replies and account changes.",
+      ],
+      [
+        "A queue with category suggestions and an option to override them.",
+        "Submit a ticket that mixes a billing question with a cancellation.",
+      ],
+      [
+        "The model cannot choose between two categories.",
+        "The ticket stays open for a person. No reply is sent.",
+      ],
+      [
+        "Feature code, evaluation examples and instructions to disable suggestions.",
+        "Review the first set of corrections with the support lead.",
+      ],
+    ],
+  },
+  systems: {
+    title: "Provider integration",
+    pages: [
+      [
+        "Map the fields both providers use to identify a customer.",
+        "Can either provider change an identifier?",
+      ],
+      [
+        "A design for matching records and a list of required permissions.",
+        "Implementation and live data transfer.",
+      ],
+      [
+        "A field map with a proposed rule for unmatched customers.",
+        "Follow a sample request that has no matching identifier.",
+      ],
+      [
+        "A record arrives without an identifier.",
+        "The design routes it to review without overwriting a customer.",
+      ],
+      [
+        "The field map, access checklist and an estimate for the first build.",
+        "Confirm access with each provider before implementation.",
+      ],
+    ],
+  },
+  run: {
+    title: "Release monitoring",
+    pages: [
+      [
+        "Watch the first successful order after each release.",
+        "Who can roll back a change if checkout fails?",
+      ],
+      [
+        "A checkout monitor, alert routing and a rollback guide.",
+        "Redesigning the checkout.",
+      ],
+      [
+        "An alert preview and a guide for the on-call engineer.",
+        "Run the failure check against a test environment.",
+      ],
+      [
+        "The test checkout stops responding.",
+        "The on-call engineer receives the alert with recovery instructions.",
+      ],
+      [
+        "Monitor settings, alert history and a recovery guide.",
+        "Confirm the next release window with the support contact.",
+      ],
+    ],
+  },
+};
 
-/**
- * How an engagement runs. One line with four stops; choose a stop and the
- * stage beneath it changes: what happens, the thing you hold at the end of
- * it (drawn as the object), and the published offers that buy it. Without
- * scripts, and on small screens, all four stages are simply laid out in order.
- */
-export function Path() {
-  const [active, setActive] = useState(0);
-
+export function Path({
+  path,
+  onStart,
+}: {
+  path: NextStep;
+  onStart: StartEnquiry;
+}) {
+  const reduce = useReducedMotion();
+  const [index, setIndex] = useState(0);
+  const [stage, title, details] = stages[index];
+  const sample = samples[path.need.id];
   return (
-    <div className="bp-under-white">
-      <section id="process" className="bp-block bp-sheet bp-sheet-mist" aria-labelledby="bp-path-title">
-        <div className="bp-shell">
-          <div className="bp-head-row">
-            <div className="bp-head">
-              <p className="bp-label">How engagements work</p>
-              <h2 id="bp-path-title" className="bp-display">
-                Four steps, and something in your hands after each.
-              </h2>
-            </div>
-            <Link href="/pricing" className="bp-link">
-              Every published price
-            </Link>
+    <section
+      id="process"
+      aria-labelledby="bp-process-title"
+      className={s.section}
+    >
+      <div className="bp-shell">
+        <header className={s.heading}>
+          <div className={s.sectionIntro}>
+            <h2 id="bp-process-title" className={s.title}>
+              How we work<span>.</span>
+            </h2>
+            <p>Follow a sample project from your first email to handover.</p>
           </div>
-
-          <div className="bp-jr" style={{ ["--bp-jr-at" as string]: active }}>
-            <ol className="bp-jr-line" role="tablist" aria-label="The four steps">
-              {steps.map((step, i) => (
-                <li key={step.title}>
-                  <button
-                    type="button"
-                    role="tab"
-                    id={`bp-jr-tab-${i}`}
-                    aria-selected={i === active}
-                    aria-controls={`bp-jr-stage-${i}`}
-                    onClick={() => setActive(i)}
-                    className={i === active ? "bp-jr-stop is-on" : i < active ? "bp-jr-stop is-done" : "bp-jr-stop"}
-                  >
-                    <span className="bp-jr-dot" aria-hidden="true" />
-                    <span className="bp-jr-step">Step {i + 1}</span>
-                    <span className="bp-jr-name">{step.title}</span>
-                  </button>
-                </li>
-              ))}
-            </ol>
-
-            {steps.map((step, i) => (
-              <article
-                key={step.title}
-                id={`bp-jr-stage-${i}`}
-                role="tabpanel"
-                aria-labelledby={`bp-jr-tab-${i}`}
-                className={i === active ? "bp-jr-stage is-on" : "bp-jr-stage"}
-              >
-                <div className="bp-jr-copy">
-                  <p className="bp-jr-kicker">Step {i + 1}</p>
-                  <h3 className="bp-jr-title">{step.title}</h3>
-                  <p className="bp-jr-body">{step.body}</p>
-                  <ul className="bp-jr-offers">
-                    {step.offers.map((id) => {
-                      const item = offer(id);
-                      if (!item) return null;
-                      return (
-                        <li key={id}>
-                          <Link href={item.href}>
-                            <span className="bp-jr-offer-name">{item.name}</span>
-                            <span className="bp-jr-offer-meter">{item.meter}</span>
-                            <span className="bp-jr-offer-price">{item.price}</span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-
-                <div className={`bp-jr-hold bp-jr-${step.tone}`}>
-                  <div className="bp-jr-art">{art[i]}</div>
-                  <p className="bp-jr-hold-text">
-                    <span>You hold</span>
-                    {step.holds}
-                  </p>
-                </div>
-              </article>
-            ))}
-
-            <div className="bp-jr-nav">
-              <button
-                type="button"
-                className="bp-btn bp-btn-quiet"
-                onClick={() => setActive((value) => Math.max(0, value - 1))}
-                disabled={active === 0}
-              >
-                Back
-              </button>
-              <button
-                type="button"
-                className="bp-btn bp-btn-ink"
-                onClick={() => setActive((value) => Math.min(steps.length - 1, value + 1))}
-                disabled={active === steps.length - 1}
-              >
-                Next step
-                <span className="bp-btn-arrow" aria-hidden="true">
-                  →
-                </span>
-              </button>
-              <p className="bp-sample">
-                <span className="bp-chip bp-chip-mist">Sample</span>
-                See the client workspace with an invented project in it.
-                <Link href="/demo" className="bp-link">
-                  Open the sample workspace
-                </Link>
-              </p>
-            </div>
-          </div>
+          <Link className={s.textLink} href="/demo">Explore the client workspace <span aria-hidden>↗</span></Link>
+        </header>
+        <div className={s.steps} role="group" aria-label="Engagement stages">
+          {stages.map(([label], i) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={index === i}
+              aria-controls="bp-document"
+              onClick={() => setIndex(i)}
+            >
+              <span>0{i + 1}</span>
+              {label}
+              {index === i && (
+                <motion.i
+                  aria-hidden
+                  layoutId={reduce ? undefined : "demo-stage"}
+                  transition={{ type: "spring", bounce: 0, duration: 0.44 }}
+                />
+              )}
+            </button>
+          ))}
         </div>
-      </section>
-    </div>
+        <div id="bp-document" className={s.demo} aria-live="polite">
+          <div className={s.explanation}>
+            <h3>{title}</h3>
+            <p>{details}</p>
+            <div className={s.actions}>
+              <button className="bp-btn bp-btn-pulse" type="button" onClick={() => onStart()}>
+                Get a free review <span aria-hidden>→</span>
+              </button>
+              <button className={s.textLink} type="button" onClick={() => setIndex((index + 1) % stages.length)}>
+                {index < stages.length-1 ? "Next · " + stages[index + 1][0] : "Back to review"} <span aria-hidden>{index < stages.length-1 ? "→" : "↺"}</span>
+              </button>
+            </div>
+          </div>
+          <article className={s.page} key={stage + sample.title}>
+            <div>
+              <span>Sample · {stage}</span>
+              <span>0{index + 1} / 05</span>
+            </div>
+            <h4>{sample.title}</h4>
+            <dl>
+              {sample.pages[index].map((line, i) => (
+                <div key={line}>
+                  <dt>{labels[index][i]}</dt>
+                  <dd>{line}</dd>
+                </div>
+              ))}
+            </dl>
+          </article>
+        </div>
+      </div>
+    </section>
   );
 }

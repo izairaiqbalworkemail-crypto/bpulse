@@ -10,15 +10,16 @@ import {
 } from "@/lib/assignment";
 
 describe("assignment", () => {
-  it("treats DeepIDV lead as Mehak, not Hassan", () => {
-    const crew = assignedCrew(getLot("deepidv"));
-    expect(crew[0]?.person.id).toBe("mehak");
-    expect(crew.some((row) => row.person.id === "hassan")).toBe(true);
+  it("only credits named contributions and never assigns a study", () => {
+    expect(assignedCrew(getLot("deepidv"))).toEqual([]);
+    expect(assignedCrew(getLot("relay")).map((c) => c.person.id)).toEqual([
+      "aneeb",
+    ]);
   });
 
-  it("maps published availability, and invents no third status", () => {
-    expect(assignmentStatus(getSpecialist("aneeb"))).toBe("assigned");
-    expect(assignmentStatus(getSpecialist("hassan"))).toBe("available");
+  it("never implies availability from a public profile", () => {
+    expect(assignmentStatus(getSpecialist("aneeb"))).toBe("unconfirmed");
+    expect(assignmentStatus(getSpecialist("hassan"))).toBe("unconfirmed");
   });
 
   it("refuses a clearance date", () => {
@@ -27,12 +28,11 @@ describe("assignment", () => {
     expect(line.dateNote).toMatch(/not published yet/i);
   });
 
-  it("closes signals from lots on the record only", () => {
-    const closed = signalsClosed(getSpecialist("fizza"));
-    expect(closed).toContain("staging-only");
-    expect(closed).toContain("no-deploy-path");
-    expect(assignmentHistory(getSpecialist("fizza")).some((row) => row.lead)).toBe(
-      true,
-    );
+  it("does not infer an assignment from matching expertise", () => {
+    expect(signalsClosed(getSpecialist("fizza"))).toEqual([]);
+    expect(assignmentHistory(getSpecialist("fizza"))).toEqual([]);
+    expect(
+      assignmentHistory(getSpecialist("aneeb")).map((c) => c.lot.slug)
+    ).toEqual(["relay", "breakthrough-pulse"]);
   });
 });

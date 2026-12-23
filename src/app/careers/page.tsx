@@ -35,15 +35,15 @@ const gets = [
   {
     id: "after-gate-4",
     label: "After Gate 4",
-    title: "A public assignment record.",
-    body: "The name on the page is the name on the work.",
+    title: "A named project role.",
+    body: "The agreed scope identifies the people responsible.",
     href: "/team/hamza",
     ask: "Open an example",
   },
 ] as const;
 
 export default async function CareersPage() {
-  const roles = await listRolesData();
+  const roles = await listRolesData().catch(()=>null);
 
   return (
     <div className="bp-page bps">
@@ -56,8 +56,8 @@ export default async function CareersPage() {
             A written Gate 0. <em>Then the rest of the gates.</em>
           </h1>
           <div className="bps-top-acts">
-            <a href="#intake" className="bp-btn bp-btn-pulse">
-              Start my application
+            <a href={roles?"#intake":"#start"} className="bp-btn bp-btn-pulse">
+              {roles?"Start my application":"Check open roles"}
               <span className="bp-btn-arrow" aria-hidden="true">
                 →
               </span>
@@ -91,7 +91,7 @@ export default async function CareersPage() {
         <h2 id="plan" className="bps-h2">
           Admission plan
         </h2>
-        <JobsBoard roles={roles} />
+        {roles ? <JobsBoard roles={roles} /> : <p role="status" id="intake" className="bp-lede">We couldn’t load open positions. Please check back later or <Link href="/contact" className="bp-link">contact the studio</Link>.</p>}
       </section>
 
       <section className="bp-shell bps-gates" aria-labelledby="gates">

@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { allMissionsWithPrice } from "@/content/missions";
+import type { Referral } from "@/lib/intake/origin";
+import { ladder } from "@/content/ladder";
 import { goals } from "@/content/goals";
 import { brand } from "@/config/brand";
 import { findLot } from "@/content/lots";
@@ -30,48 +32,57 @@ const ease = [0.22, 1, 0.36, 1] as const;
 const STEP_IDS = ["goal", "stage", "conditions", "constraints", "timing", "budget"] as const;
 type StepId = (typeof STEP_IDS)[number];
 
+const goalIcons: Record<string,string> = {
+ "new-product":"M12 3v18M3 12h18 M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2",
+ "ship-stuck":"M5 19 19 5M6 5h13v13",
+ "integrate-ai":"M8 3v3M16 3v3M8 18v3M16 18v3M3 8h3M3 16h3M18 8h3M18 16h3M6 6h12v12H6z M10 10h4v4h-4z",
+ "prove-model":"M4 18V9m5 9V5m5 13v-5m5 5V8",
+ "hold-production":"M2 12h5l3-8 4 16 3-8h5",
+ "security-review":"M12 2 4 6v6q0 6 8 10 8-4 8-10V6z M9 12l2 2 4-4"
+};
 const stepMeta: Record<StepId, { n: string; kicker: string; question: string; hint: string }> = {
   goal: {
     n: "01",
     kicker: "The goal",
-    question: "What are you trying to do?",
-    hint: "Say it the way you would say it to a colleague. Pick a starting point or write your own.",
+    question: "What’s your goal?",
+    hint: "Pick a starting point or describe it in one sentence.",
   },
   stage: {
     n: "02",
     kicker: "Where it is",
     question: "Where is it today?",
-    hint: "The closest one. You can change it.",
+    hint: "Choose the description that fits best. You can change it later.",
   },
   conditions: {
     n: "03",
-    kicker: "What is true",
-    question: "What is true about the build?",
-    hint: "Pick everything that is true. These are conditions we have seen before, in our words.",
+    kicker: "Challenges",
+    question: "Which issues have you run into?",
+    hint: "Pick any that apply or continue without selecting one.",
   },
   constraints: {
     n: "04",
     kicker: "Constraints",
     question: "What constraints apply?",
-    hint: "Optional. These change what the brief warns you about, not the price.",
+    hint: "These details help us plan access, handover and review.",
   },
   timing: {
     n: "05",
     kicker: "Timing",
-    question: "When does this need to be true?",
-    hint: "This changes how quickly a person can look. It does not change the price.",
+    question: "When would you like to start?",
+    hint: "An approximate date helps us check availability.",
   },
   budget: {
     n: "06",
     kicker: "Budget",
     question: "What is the budget range?",
-    hint: "Optional. The published prices are on every mission, so this is only to check the shape fits.",
+    hint: "Optional. We use this range to check whether the proposed scope fits.",
   },
 };
 
 type Submission = { id: string; emailed: boolean; stored: string } | null;
 
-export function MissionBuilder({ initialMission }: { initialMission?: string }) {
+export function MissionBuilder({ referral }: { referral?: Referral }) {
+  const initialMission = referral?.origin.mission;
   const missions = useMemo(() => allMissionsWithPrice(), []);
   const reduce = useReducedMotion();
 
@@ -91,15 +102,31 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submission, setSubmission] = useState<Submission>(null);
-  const [requestId] = useState(() => globalThis.crypto.randomUUID());
+  const requestId = useRef<string | null>(null);
   const [honeypot, setHoneypot] = useState("");
   /** Presentation only: answering the questions, or reading the finished brief. */
   const [view, setView] = useState<"ask" | "brief">("ask");
   const inputRef = useRef<HTMLInputElement>(null);
+  const stageRef=useRef<HTMLDivElement>(null);
+  const previousStep=useRef({stepIndex,view});
+  useEffect(()=>{
+   const previous=previousStep.current;
+   if(previous.view===view && previous.stepIndex===stepIndex) return;
+   previousStep.current={view,stepIndex};
+   const panel=stageRef.current;
+   if(panel && panel.getBoundingClientRect().top<68)panel.scrollIntoView({block:"start",behavior:reduce?"instant":"smooth"});
+  },[stepIndex,view,reduce]);
 
   const step = STEP_IDS[stepIndex] ?? "goal";
   const result = useMemo(() => matchMissions(answers, missions), [answers, missions]);
   const top = result.matches[0] ?? null;
+  const selectedGoal = goals.find((goal) => goal.id === answers.goalId);
+  const starter = !top && selectedGoal?.mission === null
+    ? ladder.find((offer) => offer.id === selectedGoal.ladderId)
+    : undefined;
+  const offer = top?.mission.ladder ?? starter;
+  const suggestion = top?.mission.name ?? starter?.name;
+  const canReview = answers.goalText.trim().length > 0;
   const plan = top ? buildPlan(top.mission) : null;
   const notes = top ? constraintNotes(answers, top.mission) : [];
 
@@ -165,6 +192,8 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
       setError("A name, an email, and the consent box. That is all this needs.");
       return;
     }
+    if (!canReview || submitting) return;
+    requestId.current ??= crypto.randomUUID();
     setSubmitting(true);
     setError(null);
 
@@ -175,7 +204,9 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
         body: JSON.stringify({
           type: "mission-builder",
           website: honeypot,
-          requestId,
+          requestId: requestId.current,
+          source: "start",
+          origin: referral?.origin,
           name: contact.name.trim(),
           email: contact.email.trim(),
           consent: contact.consent,
@@ -185,8 +216,8 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
           constraints: answers.constraints,
           timing: answers.timing,
           budget: answers.budget,
-          recommended: top?.mission.slug ?? null,
-          recommendedPrice: top?.mission.ladder.price ?? null,
+          recommended: top?.mission.slug ?? starter?.id ?? null,
+          recommendedPrice: offer?.price ?? null,
         }),
       });
 
@@ -198,12 +229,12 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
         error?: string;
       };
 
-      if (!response.ok || !data.ok) {
+      if (!response.ok || !data.ok || !data.id) {
         throw new Error(data.error ?? "Submission failed");
       }
 
       setSubmission({
-        id: data.id ?? requestId,
+        id: data.id,
         emailed: Boolean(data.emailed),
         stored: data.stored ?? "local",
       });
@@ -219,9 +250,11 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
   }
 
   function restart() {
+    requestId.current = null;
     setAnswers(emptyAnswers);
     setGoalDraft("");
     setContact({ name: "", email: "", consent: false });
+    setTouched(false);
     setSubmission(null);
     setError(null);
     setStepIndex(0);
@@ -239,7 +272,7 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
     { step: 1, label: "Stage", value: stageLabel },
     {
       step: 2,
-      label: "What is true",
+      label: "Challenges",
       value: answers.conditions.length ? picked(answers.conditions, conditions).join("; ") : null,
     },
     {
@@ -251,16 +284,38 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
     { step: 5, label: "Budget", value: answers.budget },
   ];
 
+  function downloadBrief() {
+    const text = [
+      "Breakthrough Pulse  /  Pulse Brief",
+      ...(referral ? [referral.referral] : []),
+      "",
+      ...lines.filter((line) => line.value).map((line) => line.label + " — " + line.value),
+      "",
+      ...(offer ? [suggestion, offer.price + " · " + offer.meter, offer.body] : []),
+      ...(plan ? ["", "Proposed work", ...plan.deliverables, "", "Acceptance criteria", ...plan.acceptance, "", "Assumptions", ...plan.prerequisites, ...notes] : []),
+      "",
+      "Indicative scope only. Confirm timing, availability and terms with the studio.",
+      brand.contact.email,
+    ].join("\n");
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+    link.download = "pulse-brief.txt";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
   /* ── Sent ────────────────────────────────────────────────── */
   if (submission) {
+    const localOnly = submission.stored === "local" && !submission.emailed;
     return (
       <div className="sp sp-sent">
         <div className="sp-sent-card">
-          <p className="bp-chip bp-chip-mint">Sent to the studio · awaiting a reply</p>
-          <h2 className="sp-sent-title">Your brief is with us. A person reads it next.</h2>
+          <p className="bp-chip bp-chip-mint">{localOnly ? "Saved locally" : "Brief saved"}</p>
+          <h2 className="sp-sent-title">{localOnly ? "Email the studio to finish." : "Thanks for sharing your brief."}</h2>
           <p className="sp-sent-body">
-            Nobody has replied yet. A named engineer reads new briefs in the order
-            they come in, usually within one business day.
+            {localOnly
+              ? "We could only save a local copy. Download it and send it to the address below so an engineer can review it."
+              : "An engineer reviews new briefs and usually replies within one business day."}
           </p>
 
           <dl className="sp-sent-facts">
@@ -271,14 +326,12 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
             <div>
               <dt>Where it is stored</dt>
               <dd>
-                {submission.stored === "database"
-                  ? "Studio database"
-                  : "Studio local store — the database is unreachable from this environment"}
+                {submission.stored === "database" ? "Studio database" : submission.stored === "local" ? "Local copy" : "Previously saved"}
               </dd>
             </div>
             <div>
-              <dt>Email copy</dt>
-              <dd>{submission.emailed ? "Sent" : "Not sent — no delivery channel configured"}</dd>
+              <dt>Studio notification</dt>
+              <dd>{submission.emailed ? "Sent" : "No new email sent"}</dd>
             </div>
             {top ? (
               <div>
@@ -292,19 +345,16 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
           </dl>
 
           <div className="sp-actions">
-            <Link href="/work" className="bp-btn bp-btn-pulse">
-              Look at the work while you wait
-              <span className="bp-btn-arrow" aria-hidden="true">
-                →
-              </span>
-            </Link>
+            <button type="button" onClick={downloadBrief} className="bp-btn bp-btn-pulse">
+              Save my brief
+            </button>
             <button type="button" onClick={restart} className="bp-btn bp-btn-quiet">
               Start again
             </button>
           </div>
 
           <p className="sp-fine">
-            If you would rather not wait, write to{" "}
+            Write to{" "}
             <a href={`mailto:${brand.contact.email}`}>{brand.contact.email}</a> and quote the
             reference above.
           </p>
@@ -317,15 +367,15 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
   const liveBrief = (
     <aside className="sp-doc" aria-label="Your project brief so far">
       <div className="sp-doc-head">
-        <p className="sp-doc-title">Your project brief</p>
+        <p className="sp-doc-title">Your brief</p>
         <span className="bp-chip">
-          {answeredCount} of {STEP_IDS.length} answered
+          {answeredCount} / {STEP_IDS.length}
         </span>
       </div>
 
       <dl className="sp-doc-lines">
         {lines.map((line) => (
-          <div key={line.label} className={line.value ? "sp-doc-line is-set" : "sp-doc-line"}>
+          <div key={line.label} data-current={line.step === stepIndex} className={line.value ? "sp-doc-line is-set" : "sp-doc-line"}>
             <dt>{line.label}</dt>
             <dd>
               <button
@@ -336,14 +386,24 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
                 }}
                 aria-label={`${line.label}: ${line.value ?? "not answered"}. Edit`}
               >
-                {line.value ?? "Not answered yet"}
+                {line.value ?? (line.step === stepIndex ? "Editing" : "—")}
               </button>
             </dd>
           </div>
         ))}
       </dl>
 
-      <div className="sp-doc-match" aria-live="polite">
+      {!canReview&&!top?<div className="sp-paper">
+    <svg aria-hidden viewBox="0 0 180 102" fill="none">
+      <g transform="rotate(-10 84 50)"><rect x="42" y="16" width="84" height="92" rx="10" fill="#aebaff"/></g>
+      <g transform="rotate(7 94 55)">
+        <rect x="54" y="8" width="88" height="110" rx="11" fill="white" stroke="#cad2ff"/>
+        <path stroke="#3445ef" strokeWidth="6" strokeLinecap="round" d="M71 29h25"/>
+        <path stroke="#d5dcfa" strokeWidth="5" strokeLinecap="round" d="M71 47h52M71 58h43M71 69h52M71 80h32"/>
+        <path fill="#ff6748" d="m112 77 34-45 9 7-34 45-14 8z"/>
+      </g>
+    </svg>
+    <p>See your scope and price here as you answer.</p></div>:<div className="sp-doc-match" aria-live="polite">
         {top ? (
           <motion.div
             key={top.mission.slug}
@@ -358,7 +418,7 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
               </span>
             ) : null}
             <span className="sp-match-body">
-              <span className="sp-match-label">Closest engagement</span>
+              <span className="sp-match-label">Suggested starting point</span>
               <span className="sp-match-name">{top.mission.name}</span>
               <span className="sp-match-price">
                 {top.mission.ladder.name} · {top.mission.ladder.price}
@@ -373,36 +433,37 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
         ) : (
           <div className="sp-match sp-match-empty">
             <span className="sp-match-body">
-              <span className="sp-match-label">Closest engagement</span>
+              <span className="sp-match-label">Suggested starting point</span>
               <span className="sp-match-name">
-                {result.emptyReason ? "Nothing we have done matches yet." : "Not enough to name one yet."}
+                {starter ? starter.name + " · " + starter.price : "Tell us about your project"}
               </span>
               <span className="sp-match-note">
-                {result.emptyReason ??
-                  "Pick a stage or something that is true, and the closest engagement opens here."}
+                {starter?.body ?? result.emptyReason ??
+                  "Choose a goal or stage to see a recommendation and its published price."}
               </span>
             </span>
           </div>
         )}
-      </div>
+      </div>}
 
-      <p className="sp-fine">
-        Matched by published rules, not a model. It is a recommendation, not a
-        diagnosis or a quote, and nothing is sent until you ask.
-      </p>
+      {canReview&&<p className="sp-fine">
+        An engineer confirms scope, availability and pricing before work starts.
+      </p>}
     </aside>
   );
 
   /* ── The finished brief ──────────────────────────────────── */
   if (view === "brief") {
     return (
-      <div className="sp sp-brief-view">
+      <div ref={stageRef} className="sp sp-brief-view">
         <section id="brief" className="sp-brief" aria-labelledby="brief-heading">
           <div className="sp-brief-top">
             <button type="button" onClick={() => setView("ask")} className="sp-back">
               ← Edit my answers
             </button>
-            <span className="bp-chip bp-chip-mist">A recommendation, not a quote</span>
+            <button type="button" onClick={downloadBrief} className="bp-btn bp-btn-quiet">
+              Save my brief <span aria-hidden="true">↓</span>
+            </button>
           </div>
 
           <div className="sp-brief-hero">
@@ -412,23 +473,20 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
               </span>
             ) : null}
             <div className="sp-brief-intro">
-              <p className="bp-label">Your brief</p>
+              <p className="bp-label">Pulse Brief · Draft</p>
               <h2 id="brief-heading" className="sp-brief-title">
-                {top ? top.mission.name : "No engagement named yet."}
+                {suggestion ?? "A brief for review"}
               </h2>
               <p className="sp-brief-lede">
-                {top
-                  ? `Matched from ${top.reasons.length} ${
-                      top.reasons.length === 1 ? "reason" : "reasons"
-                    } over the published engagements. Read the reasons, argue with them, then decide.`
-                  : "The rules found nothing we have done that shares what you described. That is a real answer, not a failure. Send it anyway and a person will read it."}
+                {offer?.body ?? "Your brief needs an individual review before we can recommend an engagement. Send it to the studio for a free written response."}
               </p>
-              {top ? (
+              {offer ? (
                 <div className="sp-brief-price">
-                  <span className="sp-brief-price-value">{top.mission.ladder.price}</span>
+                  <span className="sp-brief-price-value">{offer.price}</span>
                   <span className="sp-brief-price-note">
-                    {top.mission.ladder.name} · {top.mission.ladder.meter}
+                    {offer.name} · {offer.meter}
                   </span>
+                  <Link href={offer.href + (referral ? "?" + new URLSearchParams(referral.origin) : "")}>See offer</Link>
                 </div>
               ) : null}
             </div>
@@ -468,7 +526,8 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
                   </div>
 
                   <div className="sp-block">
-                    <h3 className="sp-h">Who would take it</h3>
+                    <h3 className="sp-h">Relevant specialists</h3>
+                    <p className="sp-text">We confirm who can join before you commit. Independent collaborators participate by agreement.</p>
                     <ul className="sp-people">
                       {top.mission.people.map((person) => (
                         <li key={person.id}>
@@ -529,11 +588,9 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
                 void submit();
               }}
             >
-              <h3 className="sp-send-title">Send this brief to a named engineer</h3>
+              <h3 className="sp-send-title">Ask for an engineer’s review</h3>
               <p className="sp-text">
-                A person reads it and writes back: whether this is the right
-                engagement, what we could not tell from your description, and what
-                a Check would cost. Nothing is charged for the reply.
+                We’ll confirm the best starting point, flag any open questions and explain what it would cost. The reply is free.
               </p>
 
               <input
@@ -555,6 +612,7 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
                   onChange={(event) => setContact((prev) => ({ ...prev, name: event.target.value }))}
                   placeholder="Full name"
                   className="sp-input"
+                  required
                   autoComplete="name"
                 />
               </label>
@@ -567,6 +625,7 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
                   onChange={(event) => setContact((prev) => ({ ...prev, email: event.target.value }))}
                   placeholder="you@company.com"
                   className="sp-input"
+                  required
                   autoComplete="email"
                 />
               </label>
@@ -593,7 +652,7 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
               ) : null}
 
               <button type="submit" disabled={submitting} className="bp-btn bp-btn-pulse sp-submit">
-                {submitting ? "Sending…" : "Request human review"}
+                {submitting ? "Sending…" : "Send my brief"}
                 {!submitting ? (
                   <span className="bp-btn-arrow" aria-hidden="true">
                     →
@@ -602,10 +661,7 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
               </button>
 
               <p className="sp-fine">
-                We store what you send so the studio can read it. We do not add you
-                to a list. If the studio&rsquo;s database is unreachable, the brief is
-                written to the local store and the page tells you which one held it.
-                Nothing is shown as received until the server confirms it.
+                We use your contact details only to reply to this enquiry. Keep credentials and confidential information out of your brief.
               </p>
             </form>
           </div>
@@ -616,10 +672,10 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
 
   /* ── The questions ───────────────────────────────────────── */
   return (
-    <div className="sp">
+    <div ref={stageRef} className="sp">
       <div className="sp-ask">
         <div className="sp-progress">
-          <p className="sp-progress-label">
+          <p className="sp-progress-label" aria-live="polite">
             Question {stepIndex + 1} of {STEP_IDS.length}
             <span>{stepMeta[step].kicker}</span>
           </p>
@@ -662,6 +718,20 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
 
             {step === "goal" ? (
               <div className="sp-answer">
+                <div className="sp-chips sp-goals">
+                  {goals.map((goal) => (
+                    <button
+                      key={goal.id}
+                      type="button"
+                      onClick={() => pickGoal(goal.label, goal.id)}
+                      aria-pressed={answers.goalId === goal.id}
+                      className={answers.goalId === goal.id ? "sp-chip is-on" : "sp-chip"}
+                    >
+                      <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round"><path d={goalIcons[goal.id]}/></svg>{goal.label}
+                    </button>
+                  ))}
+                </div>
+
                 <form
                   onSubmit={(event) => {
                     event.preventDefault();
@@ -681,26 +751,11 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
                       set("goalText", value.trim());
                       set("goalId", hit ? hit.id : null);
                     }}
-                    placeholder="e.g. A booking app for clinics, with an AI assistant"
+                    placeholder="Or describe your project…"
                     className="sp-input sp-input-lg"
-                    aria-label="What are you trying to do?"
+                    aria-label="What’s your goal?"
                   />
                 </form>
-
-                <p className="sp-sub">Or start from one of these</p>
-                <div className="sp-chips">
-                  {goals.map((goal) => (
-                    <button
-                      key={goal.id}
-                      type="button"
-                      onClick={() => pickGoal(goal.label, goal.id)}
-                      aria-pressed={answers.goalId === goal.id}
-                      className={answers.goalId === goal.id ? "sp-chip is-on" : "sp-chip"}
-                    >
-                      {goal.label}
-                    </button>
-                  ))}
-                </div>
 
                 {touched && goalDraft.trim().length === 0 ? (
                   <p className="sp-error" role="alert">
@@ -844,21 +899,24 @@ export function MissionBuilder({ initialMission }: { initialMission?: string }) 
               </span>
             </button>
           ) : (
-            <button type="button" onClick={() => setView("brief")} className="bp-btn bp-btn-pulse">
+            <button type="button" onClick={() => {
+              if (canReview) setView("brief");
+              else { setStepIndex(0); setTouched(true); }
+            }} className="bp-btn bp-btn-pulse">
               See my brief
               <span className="bp-btn-arrow" aria-hidden="true">
                 →
               </span>
             </button>
           )}
-          {answeredCount > 0 && stepIndex < STEP_IDS.length - 1 ? (
+          {canReview && stepIndex < STEP_IDS.length - 1 ? (
             <button type="button" onClick={() => setView("brief")} className="sp-skip">
               Skip to my brief
             </button>
           ) : null}
-          <button type="button" onClick={restart} className="sp-skip sp-skip-end">
+          {answeredCount>0&&<button type="button" onClick={restart} className="sp-skip sp-skip-end">
             Start over
-          </button>
+          </button>}
         </div>
       </div>
 

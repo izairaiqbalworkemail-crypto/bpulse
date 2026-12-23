@@ -134,11 +134,7 @@ export default function LegalDataPage() {
             </table>
           </div>
           <p className="bps-body bps-body-soft" >
-            Full list: <Link href="/legal/sub-processors">/legal/sub-processors</Link>. SCC cover:{" "}
-            <Link href="/legal/standard-contractual-clauses">
-              /legal/standard-contractual-clauses
-            </Link>
-            .
+            <Link href="/legal">Request the current terms for your project</Link>.
           </p>
         </ReadingSection>
 

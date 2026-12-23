@@ -94,9 +94,9 @@ export default function StandardPage() {
       <section className="bp-shell bpg-twelve" aria-labelledby="through">
         <div className="bpg-twelve-say">
           <h2 id="through" className="bpg-h2">
-            Our engineers. Client-facing only after Gate 4.
+            Meet the professional network.
           </h2>
-          <p>These twelve people have cleared the standard.</p>
+          <p>Explore studio profiles, independent practices and past associations.</p>
         </div>
         <div className="bpg-twelve-row">
           <ul className="bpg-people">

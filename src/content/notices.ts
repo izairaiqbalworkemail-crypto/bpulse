@@ -5,7 +5,7 @@ export const notices: Notice[] = [
     id: "no-fake-metrics",
     question: "Where are your big numbers?",
     answer:
-      "On the cases that have them, they are client-reported and checkable against the client's own site. On the cases that do not, Mythos Archive and SBA 504 among them, there is no invented proof. A quiet number beats a false one.",
+      "Engineering studies explain design decisions. We only publish a personal contribution when the scope and attribution are clear.",
   },
   {
     id: "what-is-a-lot",

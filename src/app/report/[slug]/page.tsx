@@ -14,19 +14,7 @@ type PageProps = {
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({
-  params,
-}: PageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const report = getReport(slug);
-  if (!report) return { robots: { index: false, follow: false } };
-  return {
-    title: `${report.company}. bpulse report`,
-    description: report.theRead,
-    robots: { index: false, follow: false },
-    alternates: { canonical: `https://report.bpulse.dev/${report.slug}` },
-  };
-}
+export const metadata:Metadata={title:"Private report",robots:{index:false,follow:false,nocache:true},referrer:"no-referrer"};
 
 export default async function ReportPage({ params }: PageProps) {
   const { slug } = await params;

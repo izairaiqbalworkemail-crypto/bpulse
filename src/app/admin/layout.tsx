@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+export const metadata = {
+  robots: { index: false, follow: false, nocache: true },
+};
 import { headers } from "next/headers";
 import { PageHero } from "@/components/PageHero";
 import { readSessionFromCookieHeader } from "@/lib/security/studio-auth";
@@ -13,7 +16,11 @@ const adminViews = [
   { id: "numbers", label: "Numbers" },
 ] as const;
 
-export default async function AdminLayout({ children }: { children: ReactNode }) {
+export default async function AdminLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   const cookieHeader = (await headers()).get("cookie");
   const session = readSessionFromCookieHeader(cookieHeader);
   if (!session) {
@@ -21,7 +28,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   }
 
   return (
-    <>
+    <div className="bp-workspace">
       <div className="h-[5.25rem] bg-paper md:h-[5.75rem]" aria-hidden />
       <PageHero
         kicker="Admin"
@@ -32,7 +39,10 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       />
       <div className="border-b border-ink/15 bg-paper">
         <div className="grid-container flex flex-wrap items-center justify-between gap-3 py-4">
-          <nav aria-label="Admin views" className="flex flex-wrap gap-x-6 gap-y-2">
+          <nav
+            aria-label="Admin views"
+            className="flex flex-wrap gap-x-6 gap-y-2"
+          >
             {adminViews.map((view) => (
               <Link
                 key={view.id}
@@ -52,6 +62,6 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         </div>
       </div>
       {children}
-    </>
+    </div>
   );
 }

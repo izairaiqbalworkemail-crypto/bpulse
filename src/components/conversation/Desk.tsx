@@ -1,5 +1,7 @@
 "use client";
 
+import { currentOrigin } from "@/lib/intake/current-origin";
+
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { dismissKeyboard } from "@/components/PressButton";
@@ -212,6 +214,7 @@ export function Desk({ scriptId, ending }: Readonly<DeskProps>) {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
             answers,
+            origin: currentOrigin(),
             requestId,
             website: honeypot,
             source: script.source,
@@ -241,6 +244,7 @@ export function Desk({ scriptId, ending }: Readonly<DeskProps>) {
           requestId,
           website: honeypot,
           ...answers,
+          origin: currentOrigin(),
         }),
       });
       const data = (await response.json()) as {

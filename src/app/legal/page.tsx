@@ -10,6 +10,7 @@ import {
 } from "@/components/pulse/studio/Reading";
 import { LegalOwnerLine, legalTitle } from "@/components/legal/legal-ui";
 import {
+  publicDocuments,
   contractSet,
   documentsByFamily,
   LEGAL_PUBLISH_STATUS,
@@ -30,9 +31,14 @@ export const metadata: Metadata = buildMetadata({
   path: "/legal",
 });
 
-const registerOrder = ["public", "engagement", "candidate", "crew"] as const;
+const registerOrder = ["public"] as const;
 
-const solid = new Set<LegalStatus>(["current", "active", "signed", "awaiting-signature"]);
+const solid = new Set<LegalStatus>([
+  "current",
+  "active",
+  "signed",
+  "awaiting-signature",
+]);
 const quiet = new Set<LegalStatus>(["draft", "superseded", "not-reached"]);
 
 function statusClass(status: LegalStatus) {
@@ -40,15 +46,44 @@ function statusClass(status: LegalStatus) {
 }
 
 export default function LegalIndexPage() {
+  if (!publicDocuments.length)
+    return (
+      <div className="bp-page bps">
+        <ReadingHead
+          label="Legal & compliance"
+          title="Agreements and privacy"
+          lede="The studio’s document templates are under review. Contact us to request terms for your project or ask a question about your data."
+        />
+        <section className="bp-shell bpd-legal">
+          <h2 className="bp-display">How can we help?</h2>
+          <Link className="bp-link" href="/legal/data">
+            Data handling and transfers
+          </Link>
+          <Link className="bp-link" href="/security">
+            Security and disclosure
+          </Link>
+          <Link className="bp-link" href="/contact">
+            Request terms or ask about privacy
+          </Link>
+          <LegalOwnerLine />
+        </section>
+      </div>
+    );
   const byFamily = documentsByFamily();
-  const families = registerOrder.filter((family) => byFamily[family].length > 0);
+  const families = registerOrder.filter(
+    (family) => byFamily[family].length > 0
+  );
   const index = [
     ...families.map((family) => ({
       id: `family-${family}`,
       href: `#family-${family}`,
       label: LEGAL_FAMILY_LABEL[family],
     })),
-    { id: "signed-set", href: "#signed-set", label: "What we sign with every client" },
+    {
+      id: "signed-set",
+      href: "#signed-set",
+      label: "What we sign with every client",
+    },
     { id: "transfers", href: "#transfers", label: "Transfers" },
   ];
 
@@ -59,7 +94,8 @@ export default function LegalIndexPage() {
         title="The register."
         lede={
           <>
-            {pageFrame.legal} Owned by <Link href="/team/hamza">{legalOwner.name}</Link>.
+            {pageFrame.legal} Owned by{" "}
+            <Link href="/team/hamza">{legalOwner.name}</Link>.
           </>
         }
       >
@@ -78,37 +114,51 @@ export default function LegalIndexPage() {
             n={`${byFamily[family].length} ${byFamily[family].length === 1 ? "document" : "documents"}`}
             title={LEGAL_FAMILY_LABEL[family]}
           >
-            <div className="bps-reg" role="table" aria-label={LEGAL_FAMILY_LABEL[family]}>
+            <div
+              className="bps-reg"
+              role="table"
+              aria-label={LEGAL_FAMILY_LABEL[family]}
+            >
               <div className="bps-reg-row bps-reg-head" role="row">
                 <span role="columnheader">Document</span>
                 <span role="columnheader">Version</span>
                 <span role="columnheader">Updated</span>
                 <span role="columnheader">Status</span>
               </div>
-              {byFamily[family].map((doc) => (
-                <div key={doc.slug} className="bps-reg-row" role="row">
-                  <span className="bps-reg-doc" role="rowheader">
-                    <Link href={`/legal/${doc.slug}`}>{legalTitle(doc.name)}</Link>
-                  </span>
-                  <span className="bps-reg-data" role="cell">
-                    {doc.version}
-                  </span>
-                  <span className="bps-reg-data" role="cell">
-                    {doc.updatedAt}
-                  </span>
-                  <span className="bps-reg-status" role="cell">
-                    <span className={statusClass(doc.status)}>
-                      {LEGAL_STATUS_META[doc.status].label}
+              {byFamily[family]
+                .filter((d) => publicDocuments.includes(d))
+                .map((doc) => (
+                  <div key={doc.slug} className="bps-reg-row" role="row">
+                    <span className="bps-reg-doc" role="rowheader">
+                      <Link href={`/legal/${doc.slug}`}>
+                        {legalTitle(doc.name)}
+                      </Link>
                     </span>
-                  </span>
-                </div>
-              ))}
+                    <span className="bps-reg-data" role="cell">
+                      {doc.version}
+                    </span>
+                    <span className="bps-reg-data" role="cell">
+                      {doc.updatedAt}
+                    </span>
+                    <span className="bps-reg-status" role="cell">
+                      <span className={statusClass(doc.status)}>
+                        {LEGAL_STATUS_META[doc.status].label}
+                      </span>
+                    </span>
+                  </div>
+                ))}
             </div>
           </ReadingSection>
         ))}
 
-        <ReadingSection id="signed-set" title="What we sign with every client" small>
-          <p className="bps-big-line">{contractSet.map((item) => item.name).join(" · ")}</p>
+        <ReadingSection
+          id="signed-set"
+          title="What we sign with every client"
+          small
+        >
+          <p className="bps-big-line">
+            {contractSet.map((item) => item.name).join(" · ")}
+          </p>
           <p className="bps-body bps-body-soft">
             A DPA and the SCC cover where personal data is involved.
           </p>
@@ -119,12 +169,12 @@ export default function LegalIndexPage() {
 
         <ReadingSection id="transfers" title="Transfers" small>
           <p className="bps-big-line">
-            Where data lives, what leaves Pakistan, and the SCC route for EU
-            and UK clients.
+            Where data lives, what leaves Pakistan, and the SCC route for EU and
+            UK clients.
           </p>
           <p className="bps-body bps-body-soft">
-            <Link href="/legal/data">/legal/data</Link>. {legalDocuments.length} documents on this
-            register.
+            <Link href="/legal/data">/legal/data</Link>. {legalDocuments.length}{" "}
+            documents on this register.
           </p>
         </ReadingSection>
 

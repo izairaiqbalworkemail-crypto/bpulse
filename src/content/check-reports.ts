@@ -41,7 +41,7 @@ export function buildRepairReport(): CheckReport {
     verdict: "repair",
     prepared: lot.grade.date ?? null,
     preparedNote: dateNote,
-    clientLine: `[Client redacted] · ${lot.grade.label}`,
+    clientLine: `Example · ${lot.grade.label}`,
     read: lot.condition,
     findings: lot.signals.map((id, index) => ({
       n: String(index + 1).padStart(2, "0"),
@@ -51,7 +51,7 @@ export function buildRepairReport(): CheckReport {
     takes: `${lot.outcome} Duration is not published.`,
     limits,
     sourceNote:
-      "Redacted from a published case. The client name is removed. Findings are what we found on that file, not a rewritten sample.",
+      "Sample assessment using the print studio engineering study.",
   };
 }
 

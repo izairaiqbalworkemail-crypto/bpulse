@@ -5,16 +5,16 @@
 export const pageFrame = {
   howItWorks:
     "This page is how we work together: the Read, the Session, the Check, scope lock, build, handover, and after launch. You engage a process. People execute it.",
-  work: "Products we have built, extended and run. Every case shows what it is, our part in it, and who was on it.",
+  work: "Browse engineering studies and studio projects by technology, industry, platform and capability.",
   workSlug:
     "One case. Who did the work, what was stuck, what shipped, and what we still cannot claim.",
-  team: "These ten people have cleared the standard. Pick a name, or start with the Read. A missing photograph is initials, not a hole.",
+  team: "Explore specialist profiles across AI, architecture, engineering and growth. Find relevant skills, studies and ways to get in touch.",
   teamSlug:
     "One of our engineers: how they got here, work they have finished, what they fixed, and a direct line.",
   match:
-    "Describe what is stuck. We name who has fixed that kind of thing before, and why.",
+    "Describe the engineering challenge. Get relevant profiles and see why they match.",
   check:
-    "The Check sits between the Session and the First Slice. $1,500. Five business days. A written verdict: keep, repair or rebuild, and a real report on this page, readable in full.",
+    "The Check sits between the Session and the First Slice. $1,500. Five business days. A written verdict: keep, repair or rebuild, with examples you can read in full.",
   read: "Tell us what is stuck. We write back in one business day: what we think is happening, what we would look at first, and what we cannot tell from a description. No call. No pitch inside it.",
   session:
     "Ninety minutes with a senior engineer, on your actual problem. $400. You leave with a written scope and a range, credited against anything you buy in 30 days.",
@@ -34,15 +34,15 @@ export const pageFrame = {
   security:
     "Operational claims on this page point to the same facts in /legal.",
   legal:
-    "The forms the platform actually signs. Every claim here points to a named document.",
+    "Contact the studio about agreements, privacy and data handling.",
   legalData:
     "Where data lives, what leaves Pakistan, and why EU and UK clients need Standard Contractual Clauses. Pakistan has no enacted data protection law. We say that here.",
   about:
-    "A studio in Lahore. Ten engineers, through a published standard, put on products that are built and will not ship.",
+    "Meet the Lahore studio, its professional network and its delivery approach.",
   pricing:
     "How we work together. Free to $95,000. The same prices for everyone. No form to see them.",
   missions:
-    "Six problems we have already seen. Each names its deliverables, its boundaries, the engineers who would take it, and the case it rests on.",
+    "Compare delivery options by scope, acceptance criteria and price.",
   missionSlug:
     "One mission: the problem, what lands in your repository, what we will not do, who takes it, and how you will know it worked.",
   start:
@@ -59,8 +59,8 @@ export const guarantees = [
     href: "/demo/scope",
   },
   {
-    claim: "Assignment is public",
-    proof: "who, why, and whether they are available now",
+    claim: "Explore the network",
+    proof: "roles, expertise and studio relationships",
     href: "/work",
   },
   {
@@ -74,7 +74,7 @@ export const guarantees = [
     href: "/demo/handover",
   },
   {
-    claim: "The crew is our engineers, not a pool",
+    claim: "We confirm the team before work begins",
     proof: "the standard is published",
     href: "/standard",
   },
