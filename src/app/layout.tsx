@@ -6,6 +6,7 @@ import { SiteChrome } from "@/components/SiteChrome";
 import { PublicAnalytics } from "@/components/analytics/PublicAnalytics";
 import "./globals.css";
 import "./pulse.css";
+import "./pulse-nav.css";
 
 export const viewport: Viewport = {
   width: "device-width",

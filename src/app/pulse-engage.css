@@ -3805,3 +3805,29 @@ a.bpe-sits-row:hover .bpe-sits-name {
 .bpe-choice{margin-top:22px;display:grid;gap:12px;justify-items:start}
 .bpe-choice h2{font-size:1.7rem;letter-spacing:-.03em;font-weight:600}
 .bpe-choice p{color:var(--bp-soft);max-width:64ch}
+
+/* Launch offer: the published price stays visible, struck through, beside the offer price. */
+.bpe-price-was {
+  display: block;
+  margin-bottom: 0.2em;
+  font-size: max(0.42em, 0.875rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--bp-mute);
+  text-decoration-thickness: 1.5px;
+}
+.bpe-price-cell .bpe-price-was { font-size: 0.8125rem; }
+.bpe-offerline {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--bp-coral);
+  border-radius: 0 var(--bp-r-s) var(--bp-r-s) 0;
+  background: var(--bp-coral-soft);
+  color: var(--bp-ink);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  max-width: 52ch;
+}
+.bpe-offerline b { font-weight: 620; }
+.bpe-price { position: relative; }
+.bpe-tablewrap { position: relative; }

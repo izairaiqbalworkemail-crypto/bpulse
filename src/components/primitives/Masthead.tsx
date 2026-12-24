@@ -1,95 +1,31 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import { findCapability } from "@/content/capabilities";
 import { resolveOrigin } from "@/lib/intake/origin";
-import { projects } from "@/content/projects";
-import { specialists } from "@/content/specialists";
 import { brand } from "@/config/brand";
 import { Logo } from "@/components/Logo";
 import { scrollToHero } from "@/lib/scroll-section";
+import { ArrowIcon, ChevronIcon, SearchIcon } from "@/components/pulse/nav/icons";
+import { MobileMenu } from "@/components/pulse/nav/MobileMenu";
+import { ServicesPanel, WorkPanel } from "@/components/pulse/nav/Panels";
+import { itemOwnsPath, navItems } from "@/components/pulse/nav/model";
+import { loadSearchIndex } from "@/components/pulse/nav/searchIndex";
 
-const ease = [0.2, 0.7, 0.1, 1] as const;
+/** The dialog is only fetched when somebody asks to search. */
+const SearchDialog = dynamic(
+  () => import("@/components/pulse/nav/SearchDialog"),
+  { ssr: false }
+);
 
-/** The four destinations the bar carries. Everything else lives in the menu. */
-const primary = [
-  { label: "Work", href: "/work", count: String(projects.length) },
-  { label: "People", href: "/team", count: String(specialists.length) },
-  { label: "Capabilities", href: "/missions", count: "" },
-  { label: "Products", href: "/products", count: "" },
-] as const;
-
-/** Every other public route, grouped the way a buyer looks for it. */
-const menuGroups = [
-  {
-    label: "Engage",
-    links: [
-      { label: "Start a project", href: "/start" },
-      { label: "Pricing", href: "/pricing" },
-      { label: "How it works", href: "/how-it-works" },
-      { label: "The Read", href: "/read" },
-      { label: "The Check", href: "/check" },
-      { label: "Second Chair", href: "/second-chair" },
-    ],
-  },
-  {
-    label: "Studio",
-    links: [
-      { label: "About", href: "/about" },
-      { label: "The standard", href: "/standard" },
-      { label: "Proof lab", href: "/lab" },
-      { label: "Match", href: "/match" },
-      { label: "Careers", href: "/careers" },
-      { label: "Contact", href: "/contact" },
-    ],
-  },
-  {
-    label: "Legal",
-    links: [
-      { label: "Legal", href: "/legal" },
-      { label: "Where data goes", href: "/legal/data" },
-      { label: "Terms", href: "/legal/terms" },
-      { label: "Privacy", href: "/legal/privacy-policy" },
-      { label: "Security", href: "/security" },
-      { label: "Notices", href: "/notices" },
-    ],
-  },
-] as const;
-
-const FOCUS_TRAP_SELECTOR = "a[href], button:not([disabled])";
-
-/**
- * The studio's clock. Clients abroad ask one question before any other:
- * when are you awake. This answers it, in the bar, from the visitor's own
- * device. It renders nothing until the browser has told us the time.
- */
-function LahoreTime() {
-  const [time, setTime] = useState<string | null>(null);
-  useEffect(() => {
-    const format = new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Asia/Karachi",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    });
-    const tick = () => setTime(format.format(new Date()));
-    tick();
-    const timer = window.setInterval(tick, 20_000);
-    return () => window.clearInterval(timer);
-  }, []);
-  return (
-    <p
-      className="bp-nav-time"
-      aria-label={time ? `Lahore time ${time}` : undefined}
-    >
-      <span>Lahore</span>
-      <span className="bp-nav-time-value">{time ?? "--:--"}</span>
-    </p>
-  );
-}
+/** Hover intent: long enough to cross the bar without opening everything. */
+const OPEN_DELAY = 110;
+const SWITCH_DELAY = 60;
+const CLOSE_DELAY = 220;
 
 export function Masthead() {
   const pathname = usePathname();
@@ -109,15 +45,39 @@ export function Masthead() {
     referral && ["/start", "/contact", "/read", "/check"].includes(url)
       ? url + "?" + new URLSearchParams(referral.origin)
       : url;
-  const reduce = useReducedMotion();
+
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [panel, setPanel] = useState<string | null>(null);
+  /** A panel opened by click or key stays until it is dismissed. */
+  const [pinned, setPinned] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const overlayRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
   const lastY = useRef(0);
+  const intent = useRef<number | undefined>(undefined);
 
-  const close = () => setMenuOpen(false);
-  const open = () => setMenuOpen(true);
+  const closeMenu = () => setMenuOpen(false);
+  const closeSearch = () => setSearchOpen(false);
+
+  const cancelIntent = () => window.clearTimeout(intent.current);
+  const closePanel = useCallback(() => {
+    window.clearTimeout(intent.current);
+    setPanel(null);
+    setPinned(false);
+  }, []);
+  const hoverTo = (id: string | null, delay: number) => {
+    cancelIntent();
+    intent.current = window.setTimeout(() => {
+      setPanel(id);
+      if (!id) setPinned(false);
+    }, delay);
+  };
+  /** Pointer left for somewhere that is not a panel. Pinned panels stay. */
+  const hoverAway = (event: React.PointerEvent) => {
+    if (event.pointerType !== "mouse" || pinned) return;
+    hoverTo(null, CLOSE_DELAY);
+  };
 
   // The bar steps aside while you read down, and returns the moment you turn back.
   useEffect(() => {
@@ -134,59 +94,103 @@ export function Masthead() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // A new page always starts with the menu shut.
-  const [menuPath, setMenuPath] = useState(pathname);
-  if (menuPath !== pathname) {
-    setMenuPath(pathname);
+  // A new page always starts with everything shut.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
     setMenuOpen(false);
+    setSearchOpen(false);
+    setPanel(null);
+    setPinned(false);
   }
 
+  // Search opens from anywhere: "/" when not typing, Cmd or Ctrl with K always.
   useEffect(() => {
-    if (!menuOpen) return;
-    const overlay = overlayRef.current;
-    if (!overlay) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const focusables =
-      overlay.querySelectorAll<HTMLElement>(FOCUS_TRAP_SELECTOR);
-    (focusables[0] ?? overlay).focus();
-
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setMenuOpen(false);
-        return;
-      }
-      if (event.key !== "Tab" || focusables.length === 0) return;
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
+      const combo =
+        (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
+      const target = event.target as HTMLElement | null;
+      const typing =
+        target?.isContentEditable ||
+        ["INPUT", "TEXTAREA", "SELECT"].includes(target?.tagName ?? "");
+      const slash =
+        event.key === "/" &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !typing;
+      if (!combo && !slash) return;
+      event.preventDefault();
+      setMenuOpen(false);
+      setPanel(null);
+      setPinned(false);
+      setSearchOpen((open) => (combo ? !open : true));
     };
-
     document.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = previous;
-      document.removeEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
+  // While a panel is open: Escape closes it and hands focus back to its
+  // trigger; a press anywhere outside the bar closes it too.
+  useEffect(() => {
+    if (!panel) return;
+    const header = headerRef.current;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      const item = header?.querySelector(`[data-item="${panel}"]`);
+      if (item?.contains(document.activeElement))
+        item.querySelector<HTMLElement>("button")?.focus();
+      closePanel();
     };
-  }, [menuOpen]);
+    const onPress = (event: PointerEvent) => {
+      if (!header?.contains(event.target as Node)) closePanel();
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPress);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPress);
+    };
+  }, [panel, closePanel]);
+
+  useEffect(() => () => window.clearTimeout(intent.current), []);
 
   function goHome(event: React.MouseEvent<HTMLAnchorElement>) {
+    closePanel();
     if (pathname !== "/") return;
     event.preventDefault();
-    close();
+    closeMenu();
     scrollToHero();
+  }
+
+  function openSearch() {
+    closeMenu();
+    closePanel();
+    setSearchOpen(true);
+  }
+
+  /** Arrow down on a panel's link or its toggle opens it and steps inside. */
+  function onItemKey(event: React.KeyboardEvent<HTMLElement>, id: string) {
+    if (event.key !== "ArrowDown") return;
+    event.preventDefault();
+    cancelIntent();
+    setPanel(id);
+    setPinned(true);
+    const item = event.currentTarget.closest("[data-item]");
+    // The panel becomes focusable once it is shown, a frame from now.
+    window.requestAnimationFrame(() =>
+      window.requestAnimationFrame(() =>
+        item?.querySelector<HTMLElement>(".bp-nav-sheet a")?.focus()
+      )
+    );
   }
 
   const barClass = [
     "bp-nav",
     pathname === "/" ? "bp-nav-home" : "",
     scrolled ? "is-scrolled" : "",
-    hidden && !menuOpen ? "is-hidden" : "",
+    hidden && !menuOpen && !panel ? "is-hidden" : "",
+    panel ? "has-panel" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -197,7 +201,7 @@ export function Masthead() {
         Skip to content
       </a>
 
-      <header className={barClass}>
+      <header ref={headerRef} className={barClass}>
         <div className="bp-nav-bar">
           <Link
             href="/"
@@ -210,36 +214,115 @@ export function Masthead() {
           </Link>
 
           <nav aria-label="Primary" className="bp-nav-links">
-            {primary.map((item) => {
-              const on =
-                pathname === item.href || pathname.startsWith(`${item.href}/`);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={on ? "page" : undefined}
-                  className={on ? "bp-nav-link is-on" : "bp-nav-link"}
-                >
-                  {item.label}
-                  {item.count ? <sup>{item.count}</sup> : null}
-                </Link>
-              );
-            })}
+            <ul>
+              {navItems.map((item) => {
+                const on = itemOwnsPath(item, pathname);
+                const link = (
+                  <Link
+                    href={item.href}
+                    aria-current={pathname === item.href ? "page" : undefined}
+                    onClick={closePanel}
+                    onKeyDown={
+                      item.panel ? (event) => onItemKey(event, item.id) : undefined
+                    }
+                    className={on ? "bp-nav-link is-on" : "bp-nav-link"}
+                  >
+                    {item.label}
+                  </Link>
+                );
+                if (!item.panel) return <li key={item.id}>{link}</li>;
+
+                const open = panel === item.id;
+                const sheetId = `site-nav-${item.id}`;
+                return (
+                  <li
+                    key={item.id}
+                    data-item={item.id}
+                    data-open={open}
+                    className="bp-nav-item"
+                    onPointerEnter={(event) => {
+                      if (event.pointerType !== "mouse") return;
+                      if (open) cancelIntent();
+                      else hoverTo(item.id, panel ? SWITCH_DELAY : OPEN_DELAY);
+                    }}
+                    onPointerLeave={hoverAway}
+                    onBlur={(event) => {
+                      if (!open || event.currentTarget.contains(event.relatedTarget))
+                        return;
+                      closePanel();
+                    }}
+                  >
+                    {link}
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      aria-controls={sheetId}
+                      aria-label={`${item.label} menu`}
+                      onClick={() => {
+                        cancelIntent();
+                        if (open && pinned) {
+                          closePanel();
+                        } else {
+                          setPanel(item.id);
+                          setPinned(true);
+                        }
+                      }}
+                      onKeyDown={(event) => onItemKey(event, item.id)}
+                      className="bp-nav-more"
+                    >
+                      <ChevronIcon />
+                    </button>
+                    <div
+                      id={sheetId}
+                      role="region"
+                      aria-label={item.label}
+                      data-open={open}
+                      inert={!open}
+                      className="bp-nav-sheet"
+                    >
+                      {item.panel === "work" ? (
+                        <WorkPanel onNavigate={closePanel} />
+                      ) : (
+                        <ServicesPanel onNavigate={closePanel} />
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           </nav>
 
           <div className="bp-nav-end">
-            <LahoreTime />
+            <button
+              type="button"
+              onClick={openSearch}
+              onPointerEnter={() => void loadSearchIndex().catch(() => {})}
+              onFocus={() => void loadSearchIndex().catch(() => {})}
+              aria-haspopup="dialog"
+              aria-keyshortcuts="/ Meta+K Control+K"
+              className="bp-nav-search"
+            >
+              <SearchIcon />
+              <span className="bp-vh">Search</span>
+            </button>
             <Link href={enquiry("/start")} className="bp-nav-cta">
               Start a project
+              <i aria-hidden="true">
+                <ArrowIcon />
+              </i>
             </Link>
             <button
               type="button"
-              onClick={open}
+              onClick={() => {
+                closePanel();
+                setMenuOpen(true);
+              }}
+              aria-haspopup="dialog"
               aria-expanded={menuOpen}
               aria-controls="site-menu"
               className="bp-nav-menu"
             >
-              <span className="bp-nav-menu-word">Menu</span>
+              <span className="bp-vh">Menu</span>
               <span className="bp-nav-menu-icon" aria-hidden="true">
                 <span />
                 <span />
@@ -251,109 +334,24 @@ export function Masthead() {
 
       <AnimatePresence>
         {menuOpen ? (
-          <motion.div
-            id="site-menu"
-            ref={overlayRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Site menu"
-            className="bp-menu"
-            initial={reduce ? false : { clipPath: "inset(0 0 100% 0)" }}
-            animate={{ clipPath: "inset(0 0 0% 0)" }}
-            exit={reduce ? undefined : { clipPath: "inset(0 0 100% 0)" }}
-            transition={{ duration: 0.6, ease }}
-          >
-            <div className="bp-menu-bar">
-              <Link
-                href="/"
-                onClick={goHome}
-                className="bp-nav-mark"
-                aria-label={`${brand.legalName}, home`}
-              >
-                <Logo className="bp-nav-glyph" />
-                <span className="bp-nav-word">{brand.name}</span>
-              </Link>
-              <button type="button" onClick={close} className="bp-menu-close">
-                Close
-              </button>
-            </div>
-
-            <div className="bp-menu-body">
-              <nav aria-label="Main" className="bp-menu-primary">
-                {primary.map((item, i) => (
-                  <motion.div
-                    key={item.href}
-                    className="bp-menu-big-wrap"
-                    initial={reduce ? false : { y: "105%" }}
-                    animate={{ y: 0 }}
-                    transition={{
-                      duration: 0.7,
-                      ease,
-                      delay: reduce ? 0 : 0.12 + i * 0.05,
-                    }}
-                  >
-                    <Link
-                      href={item.href}
-                      onClick={close}
-                      className="bp-menu-big"
-                    >
-                      {item.label}
-                      {item.count ? <sup>{item.count}</sup> : null}
-                    </Link>
-                  </motion.div>
-                ))}
-              </nav>
-
-              <motion.div
-                className="bp-menu-side"
-                initial={reduce ? false : { opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, ease, delay: reduce ? 0 : 0.3 }}
-              >
-                <div className="bp-menu-groups">
-                  {menuGroups.map((group) => (
-                    <nav
-                      key={group.label}
-                      aria-label={group.label}
-                      className="bp-menu-group"
-                    >
-                      <p className="bp-menu-label">{group.label}</p>
-                      <ul>
-                        {group.links.map((link) => (
-                          <li key={link.href}>
-                            <Link href={enquiry(link.href)} onClick={close}>
-                              {link.label}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    </nav>
-                  ))}
-                </div>
-
-                <div className="bp-menu-foot">
-                  <Link
-                    href={enquiry("/start")}
-                    onClick={close}
-                    className="bp-btn bp-btn-pulse"
-                  >
-                    Start a project
-                    <span className="bp-btn-arrow" aria-hidden="true">
-                      →
-                    </span>
-                  </Link>
-                  <a
-                    href={`mailto:${brand.contact.email}`}
-                    className="bp-menu-mail"
-                  >
-                    {brand.contact.email}
-                  </a>
-                </div>
-              </motion.div>
-            </div>
-          </motion.div>
+          <MobileMenu
+            key="menu"
+            pathname={pathname}
+            onClose={closeMenu}
+            onSearch={openSearch}
+            onHome={goHome}
+            enquiry={enquiry}
+          />
         ) : null}
       </AnimatePresence>
+
+      {searchOpen ? (
+        <SearchDialog
+          onClose={closeSearch}
+          startHref={enquiry("/start")}
+          contactHref={enquiry("/contact")}
+        />
+      ) : null}
     </>
   );
 }

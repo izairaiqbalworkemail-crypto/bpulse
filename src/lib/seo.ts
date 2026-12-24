@@ -9,10 +9,125 @@ type PageSEO = {
   robots?: string;
   /** Override OG image */
   image?: string;
+  /** Open Graph object type. Defaults to "website". */
+  type?: "website" | "article" | "profile";
 };
 
+/** The suffix the root layout's title template appends to every page title. */
+export const TITLE_SUFFIX = ` · ${brand.name}`;
+
+/**
+ * Bump this date when public content changes. The sitemap reports it as
+ * `lastModified`. A date that moves on every request teaches crawlers to
+ * ignore it, so this is a written date, not `new Date()`.
+ */
+export const CONTENT_UPDATED = "2026-12-24";
+
+/**
+ * The one canonical address for a path: absolute, no query string, no
+ * fragment, no trailing slash. The homepage is the bare origin.
+ */
+export function canonicalUrl(path: string): string {
+  const clean = path.split(/[?#]/)[0].replace(/\/+$/, "");
+  if (clean === "") return brand.url;
+  return `${brand.url}${clean.startsWith("/") ? clean : `/${clean}`}`;
+}
+
+/**
+ * A trailing slash blocks what sits under a path and leaves the public
+ * landing page at that path crawlable: `/read/` blocks the private
+ * `/read/[token]` replies and keeps `/read` open. No trailing slash blocks
+ * the page and everything beneath it.
+ */
+export const disallowedPaths = [
+  // Private, token-based replies, briefs and reports.
+  "/report/",
+  "/read/",
+  "/match/",
+  "/brief/",
+  "/careers/diagnostic/",
+  "/careers/status/",
+  // Workspaces and sign-in.
+  "/studio",
+  "/admin",
+  "/access",
+  "/portal",
+  // Work in progress and internal references.
+  "/preview",
+  "/design",
+  // Machine endpoints. Not pages.
+  "/api/",
+  "/search-index.json",
+];
+
+/**
+ * Every fixed public page. The sitemap lists these, and the test beside
+ * `src/content/seo-copy.ts` requires written search copy for each one.
+ * Dynamic pages (projects, capabilities, people and so on) are added by the
+ * sitemap from the content records.
+ */
+export const staticPublicRoutes = [
+  "/",
+  "/missions",
+  "/check",
+  "/read",
+  "/pricing",
+  "/session",
+  "/first-slice",
+  "/how-it-works",
+  "/standard",
+  "/second-chair",
+  "/products",
+  "/lab",
+  "/demo",
+  "/work",
+  "/team",
+  "/careers",
+  "/about",
+  "/notices",
+  "/contact",
+  "/security",
+  "/match",
+  "/direct",
+  "/legal",
+  "/legal/data",
+  "/start",
+  "/industries",
+  "/technologies",
+] as const;
+
+export type StaticPublicRoute = (typeof staticPublicRoutes)[number];
+
+/** True when robots.txt blocks the path. Such a path never enters the sitemap. */
+export function isDisallowed(path: string): boolean {
+  return disallowedPaths.some((rule) =>
+    rule.endsWith("/")
+      ? path.startsWith(rule)
+      : path === rule || path.startsWith(`${rule}/`) || path.startsWith(`${rule}?`),
+  );
+}
+
+/** Let search engines show a full snippet and a large image preview. */
+const indexable = {
+  index: true,
+  follow: true,
+  googleBot: {
+    index: true,
+    follow: true,
+    "max-snippet": -1,
+    "max-image-preview": "large",
+    "max-video-preview": -1,
+  },
+} satisfies Metadata["robots"];
+
+/** For private, token-based and preview pages. */
+export const noIndex = {
+  index: false,
+  follow: false,
+} satisfies Metadata["robots"];
+
 export function buildMetadata(page: PageSEO): Metadata {
-  const url = `${brand.url}${page.path}`;
+  const url = canonicalUrl(page.path);
   const image = page.image ?? brand.ogImage;
 
   return {
@@ -37,7 +152,7 @@ export function buildMetadata(page: PageSEO): Metadata {
         },
       ],
       locale: "en_US",
-      type: "website",
+      type: page.type ?? "website",
     },
     twitter: {
       card: "summary_large_image",
@@ -45,21 +160,34 @@ export function buildMetadata(page: PageSEO): Metadata {
       description: page.description,
       images: [image],
     },
-    robots: page.robots ?? {
-      index: true,
-      follow: true,
-    },
+    robots: page.robots ?? indexable,
+  };
+}
+
+/**
+ * Search Console and Bing Webmaster verification. The owner sets the tokens
+ * as environment variables; nothing is emitted when they are absent.
+ */
+function verification(): Metadata["verification"] {
+  const google = process.env.GOOGLE_SITE_VERIFICATION;
+  const bing = process.env.BING_SITE_VERIFICATION;
+  if (!google && !bing) return undefined;
+  return {
+    ...(google ? { google } : {}),
+    ...(bing ? { other: { "msvalidate.01": bing } } : {}),
   };
 }
 
 /** Default metadata for the root layout */
 export const rootMetadata: Metadata = {
   title: {
-    template: `%s · ${brand.name}`,
+    template: `%s${TITLE_SUFFIX}`,
     default: `${brand.name} · ${brand.tagline}`,
   },
   description: brand.description,
   metadataBase: new URL(brand.url),
+  applicationName: brand.legalName,
+  verification: verification(),
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },

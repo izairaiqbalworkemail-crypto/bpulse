@@ -1,13 +1,11 @@
-import "@/app/pulse-portfolios.css";
-import "@/app/pulse-people.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { buildMetadata } from "@/lib/seo";
 import { PersonJsonLd, BreadcrumbJsonLd } from "@/lib/JsonLd";
 import { specialists, findSpecialist } from "@/content/specialists";
+import { metadataFor } from "@/content/seo-copy";
 import { socialLinks } from "@/components/pulse/people/data";
 import { brand } from "@/config/brand";
-import { Profile } from "@/components/pulse/people/Profile";
+import { ProfilePage } from "@/components/pulse/people2/ProfilePage";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 
 type PageProps = {
@@ -26,11 +24,9 @@ export async function generateMetadata({
   const { slug } = await params;
   const specialist = findSpecialist(slug);
   if (!specialist) notFound();
-  return buildMetadata({
-    title: specialist.name,
-    description: specialist.bio,
+  return metadataFor(`/team/${specialist.id}`, {
     image: `/team/${specialist.id}/opengraph-image`,
-    path: `/team/${specialist.id}`,
+    type: "profile",
   });
 }
 
@@ -55,7 +51,7 @@ export default async function SpecialistPage({ params }: Readonly<PageProps>) {
         ]}
       />
       <TrackOnMount event="crew.opened" props={{ slug: specialist.id }} />
-      <Profile person={specialist} />
+      <ProfilePage person={specialist} />
     </>
   );
 }

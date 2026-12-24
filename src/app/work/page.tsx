@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
-import "@/app/pulse-work.css";
-import { buildMetadata } from "@/lib/seo";
-import { WorkIndexPage } from "@/components/pulse/work/WorkIndexPage";
-import { pageFrame } from "@/content/platform";
+import { CollectionPageJsonLd } from "@/lib/JsonLd";
+import { metadataFor, seoCopy } from "@/content/seo-copy";
+import { projects } from "@/content/projects";
+import { WorkCatalog, readFilters } from "@/components/pulse/work2/WorkCatalog";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Our work",
-  description: pageFrame.work,
-  path: "/work",
-});
+export const metadata: Metadata = metadataFor("/work");
 
-export default function WorkPage() {
-  return <WorkIndexPage />;
+type Props = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function WorkPage({ searchParams }: Props) {
+  return (
+    <>
+      <CollectionPageJsonLd
+        name={seoCopy["/work"].h1}
+        description={seoCopy["/work"].description}
+        path="/work"
+        items={projects.map((p) => ({ name: p.name, url: `/work/${p.id}`, description: p.scope }))}
+      />
+      <WorkCatalog filters={readFilters(await searchParams)} />
+    </>
+  );
 }

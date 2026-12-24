@@ -79,7 +79,8 @@ describe("pricing ladder", () => {
 
   it("states the no-discount line in plain words", () => {
     expect(noDiscount).toMatch(/same for everyone/i);
-    expect(noDiscount).toMatch(/do not discount/i);
+    expect(noDiscount).toMatch(/do not quote differently/i);
+    expect(noDiscount).toMatch(/every client equally/i);
   });
 
   it("never names a competitor and never uses an em dash", () => {

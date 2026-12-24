@@ -1,6 +1,7 @@
 /**
  * The published ladder. One source for every price on the site.
- * Never discount. Never invent a market statistic as ours.
+ * Never quote one client a different price. A discount exists only as a
+ * published offer for everyone (src/content/launch-offer.ts). Never invent a market statistic as ours.
  */
 
 export const ladderPrices = {
@@ -26,7 +27,7 @@ export const closeRange = `${money(ladderPrices.closeMin)} to ${money(ladderPric
 export const standingRange = `${money(ladderPrices.standingMin)} to ${money(ladderPrices.standingMax)} per month`;
 
 export const noDiscount =
-  "These are the prices. They are the same for everyone. We do not discount and we do not quote differently depending on who is asking.";
+  "These are the prices. They are published and the same for everyone. We do not quote differently depending on who is asking, and any offer we run is published here and applies to every client equally.";
 
 export const ladder = [
   {

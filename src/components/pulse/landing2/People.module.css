@@ -1,0 +1,130 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 80px);
+}
+.head { justify-items: start; }
+.head a { margin-top: 10px; }
+
+.collage { position: relative; aspect-ratio: 10 / 8.6; }
+/* A quiet ground of brand shapes behind the portraits. */
+.collage::before {
+  content: "";
+  position: absolute;
+  left: 18%;
+  top: 6%;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--bp-mist);
+  transform: translate3d(0, calc(var(--c, 0) * 60px), 0);
+}
+.collage::after {
+  content: "";
+  position: absolute;
+  left: 30%;
+  bottom: 4%;
+  width: 34px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--bp-coral);
+  transform: translate3d(0, calc(var(--c, 0) * -90px), 0);
+}
+.spot { position: absolute; }
+.spot:nth-child(1) { left: 0; top: 10%; width: 39%; }
+.spot:nth-child(2) { left: 44%; top: 0; width: 26%; }
+.spot:nth-child(3) { left: 45%; top: 41%; width: 28%; }
+.spot:nth-child(4) { left: 77%; top: 17%; width: 23%; }
+
+.face {
+  position: relative;
+  display: block;
+  transform: translate3d(0, calc(var(--c, 0) * var(--drift, 0px)), 0);
+}
+.face[data-n="0"] { --drift: -34px; --ar: 4 / 5; }
+.face[data-n="1"] { --drift: 46px; --ar: 1; }
+.face[data-n="2"] { --drift: -64px; --ar: 3 / 4; }
+.face[data-n="3"] { --drift: 26px; --ar: 4 / 5; }
+
+.photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: var(--ar);
+  border-radius: var(--bp-r-l);
+  background: var(--bp-tint);
+  transition: transform 0.6s var(--bp-ease);
+}
+.photo :global(.bp-portrait) { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; }
+.photo :global(.bp-portrait img) { object-fit: cover; transition: transform 0.9s var(--bp-ease); }
+.face[data-n="1"] .photo { border-radius: 50%; }
+.face[data-n="2"] .photo { border-radius: 999px 999px var(--bp-r-l) var(--bp-r-l); }
+.face[data-n="3"] .photo { border-radius: var(--bp-r); }
+
+/* A flat shape behind each portrait that swings out on hover. */
+.shape {
+  position: absolute;
+  inset: 0 0 auto 0;
+  aspect-ratio: var(--ar);
+  border-radius: var(--bp-r-l);
+  background: var(--bp-blue);
+  transform: translate(-14px, 14px);
+  transition: transform 0.6s var(--bp-ease);
+}
+.face[data-n="1"] .shape { border-radius: 50%; background: var(--bp-coral); transform: translate(12px, -10px); }
+.face[data-n="2"] .shape { border-radius: 999px 999px var(--bp-r-l) var(--bp-r-l); background: var(--bp-mint-deep); transform: translate(14px, 14px); }
+.face[data-n="3"] .shape { border-radius: var(--bp-r); background: var(--bp-graphite); transform: translate(10px, 12px); }
+
+.tag {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--bp-ink);
+  line-height: 1.25;
+  box-shadow: 0 14px 28px -16px rgba(23, 25, 35, 0.5);
+  transition: opacity 0.35s var(--bp-ease), transform 0.5s var(--bp-ease);
+}
+.tag strong { font-size: 1.0625rem; font-weight: 620; letter-spacing: -0.02em; }
+.tag span { color: var(--bp-soft); font-size: 0.9375rem; }
+.face[data-n="1"] .tag, .face[data-n="3"] .tag { left: 50%; right: auto; bottom: -18px; width: max-content; max-width: 240px; translate: -50% 0; }
+
+@media (hover: hover) and (pointer: fine) {
+  .tag { opacity: 0; transform: translateY(12px); }
+  .face:hover .tag, .face:focus-visible .tag { opacity: 1; transform: none; }
+  .face:hover .photo { transform: translate(4px, -6px); }
+  .face:hover .photo :global(.bp-portrait img) { transform: scale(1.07); }
+  .face[data-n="0"]:hover .shape { transform: translate(-24px, 22px) rotate(-4deg); }
+  .face[data-n="1"]:hover .shape { transform: translate(22px, -18px) scale(1.06); }
+  .face[data-n="2"]:hover .shape { transform: translate(24px, 20px) rotate(5deg); }
+  .face[data-n="3"]:hover .shape { transform: translate(18px, 20px) rotate(-6deg); }
+}
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  /* Phone: two staggered columns, names always shown under each face. */
+  .collage::before, .collage::after { display: none; }
+  .collage { aspect-ratio: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 22px; padding-left: 12px; }
+  .spot, .spot:nth-child(n) { position: static; width: auto; }
+  .spot:nth-child(even) { margin-top: 56px; }
+  .face { transform: translate3d(0, calc(var(--c, 0) * var(--drift, 0px) * 0.4), 0); }
+  .tag, .face[data-n="1"] .tag, .face[data-n="3"] .tag {
+    position: static;
+    width: auto;
+    max-width: none;
+    translate: none;
+    margin-top: 28px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .face { transform: none; }
+}

@@ -1,11 +1,10 @@
-import "@/app/pulse-work.css";
 import { notFound } from "next/navigation";
-import { buildMetadata } from "@/lib/seo";
 import { BreadcrumbJsonLd, JsonLdScript } from "@/lib/JsonLd";
 import { projects, findProject } from "@/content/projects";
+import { metadataFor } from "@/content/seo-copy";
 import { brand } from "@/config/brand";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
-import { CasePage } from "@/components/pulse/work/CasePage";
+import { ProjectDetail } from "@/components/pulse/work2/ProjectDetail";
 import { studyType } from "@/components/pulse/work/data";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -16,14 +15,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props) {
   const p = findProject((await params).slug);
   if (!p) notFound();
-  return buildMetadata({
-    title: `${p.name} · ${studyType[p.kind]}`,
-    description: p.scope,
-    path: `/work/${p.id}`,
+  return metadataFor(`/work/${p.id}`, {
     image: `/work/${p.id}/opengraph-image`,
+    type: "article",
   });
 }
-export default async function LotPage({ params }: Props) {
+export default async function ProjectPage({ params }: Props) {
   const p = findProject((await params).slug);
   if (!p) notFound();
   const url = `${brand.url}/work/${p.id}`;
@@ -52,7 +49,7 @@ export default async function LotPage({ params }: Props) {
         }}
       />
       <TrackOnMount event="lot.opened" props={{ slug: p.id }} />
-      <CasePage project={p} />
+      <ProjectDetail project={p} />
     </>
   );
 }

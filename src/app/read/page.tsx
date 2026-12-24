@@ -1,160 +1,119 @@
 import "@/app/pulse-engage.css";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { buildMetadata } from "@/lib/seo";
-import { ServiceJsonLd } from "@/lib/JsonLd";
+import { FAQPageJsonLd, ServiceJsonLd } from "@/lib/JsonLd";
 import { Desk } from "@/components/conversation/Desk";
-import { InView } from "@/components/pulse/InView";
-import { Arrow, Head, OfferTop, Room, Run, Sits } from "@/components/pulse/engage/parts";
+import { EngageHero } from "@/components/pulse/pricing2/engagement";
+import { Closing, NoScriptLayout, Questions, Split, cx } from "@/components/pulse/pricing2/parts";
+import { Reveal } from "@/components/pulse/pricing2/client";
+import p from "@/components/pulse/pricing2/p2.module.css";
+import { NoteToLetter } from "@/components/pulse/engage2/art";
+import { StickyBar } from "@/components/pulse/engage2/client";
+import { Block, Fit, Letter, Page, Rail } from "@/components/pulse/engage2/parts";
+import s from "@/components/pulse/engage2/e2.module.css";
 import { ladder } from "@/content/ladder";
 import { offer } from "@/content/offer";
-import { pageFrame } from "@/content/platform";
 import { readAfter, readOffer, readSpecimen, readStart, readWhy } from "@/content/read";
+import { metadataFor, seoCopy } from "@/content/seo-copy";
 
-export const metadata: Metadata = buildMetadata({
-  title: "The Read",
-  description: pageFrame.read,
-  path: "/read",
-});
+export const metadata: Metadata = metadataFor("/read");
 
 const row = ladder.find((item) => item.id === "read")!;
-const sentence = (value: string) => value.charAt(0) + value.slice(1).toLowerCase();
+const copy = seoCopy["/read"];
+const action = { href: readStart.href, label: "Get a free project review" };
+
+const questions = [
+  ...(copy.faq ?? []).map((item) => ({ q: item.question, a: item.answer })),
+  { q: readWhy.heading.replace(/\.$/, "?").replace(/^Why it is/, "Why is it"), a: `${readWhy.body} ${readWhy.next}` },
+];
 
 export default function ReadLandingPage() {
   return (
-    <div className="bp-page bpe">
-      <ServiceJsonLd
-        name={offer.read.name}
-        description={offer.read.description}
-        price={0}
-      />
+    <Page>
+      <ServiceJsonLd name={offer.read.name} description={offer.read.description} price={0} />
+      {copy.faq ? <FAQPageJsonLd items={copy.faq} /> : null}
+      <NoScriptLayout />
 
-      <OfferTop
+      <EngageHero
         name={row.name}
+        backHref="/pricing"
         tone="blue"
         title={
           <>
-            A real read. <em>No meeting.</em>
+            A free written <em>project review.</em>
           </>
         }
-        lede={pageFrame.read}
+        line={copy.intro}
         price={row.price}
         meter={row.meter}
         credit={row.credit}
-        facts={["A real person writes it", "A sentence is enough"]}
+        action={action}
       >
-        <Link href={readStart.href} className="bp-btn bp-btn-pulse">
-          {readStart.label}
-          <Arrow />
-        </Link>
-        <Link href="#sample" className="bp-link">
-          See a sample read
-        </Link>
-      </OfferTop>
+        <NoteToLetter />
+      </EngageHero>
 
-      <section className="bpe-sec bpe-tight" aria-label="What the Read is">
-        <div className="bp-shell bpe-trio">
-          <InView className="bpe-trio-card bpe-trio-in">
-            <h2 className="bpe-inout-label">What it is</h2>
-            <p>{readOffer.what}</p>
-          </InView>
-          <InView className="bpe-trio-card" delay={60}>
-            <h2 className="bpe-inout-label">Who it is for</h2>
-            <p>{readOffer.who}</p>
-            <p className="bpe-trio-more">{readOffer.idea}</p>
-          </InView>
-          <InView className="bpe-trio-card bpe-trio-out" delay={120}>
-            <h2 className="bpe-inout-label">What it is not</h2>
-            <p>{readOffer.not}</p>
-          </InView>
-        </div>
+      <section className={cx(p.band, p.bandMist)} aria-labelledby="exchange-heading">
+        <Reveal className="bp-shell">
+          <div className={cx(p.head, p.rise)}>
+            <h2 id="exchange-heading" className={p.h2}>
+              You write. <em>We write back.</em>
+            </h2>
+            <p className={p.sub}>{readOffer.idea}</p>
+          </div>
+          <div className={cx(s.exchange, p.rise)}>
+            <div id="start" className={s.exchangeSide}>
+              <p className={s.sideLabel}>
+                <b aria-hidden="true">1</b>
+                Your note
+              </p>
+              <div id="intake" className={cx("bpe-desk bpe-desk-ring", s.formCard)} style={{ scrollMarginTop: 96 }}>
+                <Desk scriptId="read" ending="read" />
+              </div>
+            </div>
+            <div id="sample" className={s.exchangeSide}>
+              <p className={s.sideLabel}>
+                <b aria-hidden="true">2</b>
+                Our reply
+                <span className={s.stamp}>Sample</span>
+              </p>
+              <Letter doc={readSpecimen} />
+            </div>
+          </div>
+        </Reveal>
       </section>
 
-      <div className="bp-under-cloud">
-        <section
-          id="sample"
-          className="bpe-sec bp-sheet bp-sheet-mist"
-          aria-labelledby="sample-heading"
-        >
-          <div className="bp-shell bpe-split">
-            <div className="bpe-split-say">
-              <Head
-                label={readSpecimen.section}
-                id="sample-heading"
-                title="A real read, as a sample"
-                lede="The same shape as the one you would be sent. The company is redacted and the date is the sample's own."
-              />
-            </div>
-            <article className="bpe-doc">
-              <header className="bpe-doc-head">
-                <p>
-                  <span className="bp-chip bp-chip-mist">Sample</span>
-                  <span>prepared {readSpecimen.prepared}</span>
-                </p>
-                <h3>{readSpecimen.title}</h3>
-              </header>
-              <section>
-                <h4>{sentence(readSpecimen.told.label)}</h4>
-                <p className="bpe-doc-lead">{readSpecimen.told.body}</p>
-              </section>
-              <section>
-                <h4>{sentence(readSpecimen.means.label)}</h4>
-                <p>{readSpecimen.means.body}</p>
-                <p className="bpe-doc-link">
-                  <Link href={readSpecimen.means.href} className="bpe-inline">
-                    {readSpecimen.means.see}
-                  </Link>
-                </p>
-              </section>
-              <section>
-                <h4>{sentence(readSpecimen.look.label)}</h4>
-                <ol className="bpe-doc-list">
-                  {readSpecimen.look.items.map((item, index) => (
-                    <li key={item}>
-                      <span>{index + 1}</span>
-                      {item}
-                    </li>
-                  ))}
-                </ol>
-              </section>
-              <section className="bpe-doc-limits">
-                <h4>{sentence(readSpecimen.not.label)}</h4>
-                <p>{readSpecimen.not.body}</p>
-              </section>
-            </article>
-          </div>
-        </section>
-      </div>
-
-      <div className="bp-under-mist">
-        <section className="bpe-sec bp-sheet bp-sheet-white" aria-labelledby="why-heading">
-          <div className="bp-shell">
-            <Head
-              id="why-heading"
-              title={readWhy.heading}
-              lede={
-                <>
-                  {readWhy.body} {readWhy.next}
-                </>
-              }
-            />
-            <h3 className="bpe-h3">{readAfter.kicker}</h3>
-            <Run steps={readAfter.steps.map((title) => ({ title }))} />
-            <p className="bpe-callout">
-              <b>{readAfter.heading}</b> {readAfter.pledge}
-            </p>
-          </div>
-        </section>
-      </div>
-
-      <Room
-        under="white"
-        title="Send it."
-        dek="Five short questions. A written reply in one business day."
-        foot={<Sits here="read" />}
+      <Block
+        id="after"
+        title={
+          <>
+            One reply. <em>Then we stop.</em>
+          </>
+        }
+        line="Nothing to buy, and nobody chases you afterwards."
       >
-        <Desk scriptId="read" ending="read" />
-      </Room>
-    </div>
+        <Rail steps={readAfter.steps} pledge={{ lead: readAfter.heading, body: readAfter.pledge }} />
+      </Block>
+
+      <Block id="fit" title="Is it for you?">
+        <Fit
+          cards={[
+            { title: "What it is", body: readOffer.what, tone: "mint", kind: "yes" },
+            { title: "Who it is for", body: readOffer.who },
+            { title: "What it is not", body: readOffer.not, tone: "coral", kind: "no" },
+          ]}
+        />
+      </Block>
+
+      <Split id="questions" title="Before you send it">
+        <Questions items={questions} />
+      </Split>
+
+      <Closing
+        id="read-close"
+        title={readOffer.heading}
+        href={action.href}
+        label={action.label}
+      />
+      <StickyBar href={action.href} label="Start" note={`${row.price} · ${row.meter}`} />
+    </Page>
   );
 }

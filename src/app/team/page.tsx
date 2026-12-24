@@ -1,16 +1,25 @@
-import "@/app/pulse-portfolios.css";
-import "@/app/pulse-people.css";
 import type { Metadata } from "next";
-import { buildMetadata } from "@/lib/seo";
-import { pageFrame } from "@/content/platform";
-import { TeamIndex } from "@/components/pulse/people/TeamIndex";
+import { CollectionPageJsonLd } from "@/lib/JsonLd";
+import { metadataFor, seoCopy } from "@/content/seo-copy";
+import { directory, discipline } from "@/components/pulse/people/portfolio";
+import { TeamPage } from "@/components/pulse/people2/TeamPage";
 
-export const metadata: Metadata = buildMetadata({
-  title: "People",
-  description: pageFrame.team,
-  path: "/team",
-});
+export const metadata: Metadata = metadataFor("/team");
 
-export default function TeamPage() {
-  return <TeamIndex />;
+export default function TeamRoute() {
+  return (
+    <>
+      <CollectionPageJsonLd
+        name={seoCopy["/team"].h1}
+        description={seoCopy["/team"].description}
+        path="/team"
+        items={directory.map((person) => ({
+          name: person.name,
+          url: `/team/${person.id}`,
+          description: discipline(person),
+        }))}
+      />
+      <TeamPage />
+    </>
+  );
 }
