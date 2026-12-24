@@ -74,18 +74,14 @@ Private and never in the sitemap: `/report/`, `/read/[token]`, `/match/[token]`,
 
 ## 5. Critical open issues
 
-1. **Production is stale.** The live site at `bpulse.dev` is an older build.
-   Live `/services`, `/pulse-check`, `/rescue`, `/vlog`, `/how-we-work`,
-   `/edpulse` return 200; the current routes `/missions`, `/check`,
-   `/technologies` return **404**. The live sitemap's `lastmod` is 2026-10-22;
-   the repo's `CONTENT_UPDATED` is 2026-12-24. **The current code has not been
-   deployed.** Until it is, nothing in this repository affects search.
-2. **Host/canonical mismatch.** The live deployment 308-redirects
-   `https://bpulse.dev/*` → `https://www.bpulse.dev/*`, but the live canonical
-   tag says `https://bpulse.dev`. The repo canonicalises to `https://bpulse.dev`
-   (`brand.url`). One host must be primary and the other must redirect in one
-   hop. This is an owner decision in the Vercel domain settings — see
-   `12-REMAINING-ACTIONS.md` item 1.
+1. **Production was stale — now deployed (24 Dec 2026).** The live site at
+   `bpulse.dev` was an older build; the current `main` is now deployed and
+   aliased to `www.bpulse.dev`. Live `/missions`, `/check`, `/technologies`,
+   `/guides`, `/tools/mvp-cost` and `/llms.txt` all return 200.
+2. **Host/canonical — fixed (24 Dec 2026).** The deployment serves
+   `www.bpulse.dev` and redirects the apex to it in one hop. `brand.url` is now
+   `https://www.bpulse.dev`, so the canonical, sitemap, Open Graph and JSON-LD
+   all name the host that is actually served.
 3. **No editorial hub.** There is no `/guides` or articles section. The
    highest-intent informational queries have no page. See `06-CONTENT-STRATEGY.md`.
 4. **Performance and mobile have not been measured on production.** A dev

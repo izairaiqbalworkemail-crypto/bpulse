@@ -12,7 +12,7 @@ export const brand = {
   positioning: "Technology. Tested Differently.",
   description:
     "Independent engineering studio in Lahore for AI, web and mobile products. Explore work, specialist profiles and project options.",
-  url: "https://bpulse.dev",
+  url: "https://www.bpulse.dev",
   logo: "/logo.png",
   ogImage: "/bpulse-brand/identity/bpulse-social-card-1200x630.png",
   profile: "/icon.svg",

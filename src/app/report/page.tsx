@@ -19,7 +19,7 @@ export default function ReportHostIndexPage() {
         Each report has its own private address. Use the full link from the
         studio or reply to the delivery email if you need help.
       </p>
-      <Link href="https://bpulse.dev" className="bp-link">Return to bpulse</Link>
+      <Link href="https://www.bpulse.dev" className="bp-link">Return to bpulse</Link>
     </article>
   );
 }

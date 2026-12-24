@@ -10,8 +10,8 @@ here has been done without authorization.**
 
 | # | Action | Why | Exact step |
 |---|---|---|---|
-| 1 | **Deploy `main`** | Production is an older build; the current routes 404 live | Push and deploy the Vercel project `bpulse` |
-| 2 | **Fix the primary host** | Live 308s `bpulse.dev` → `www.bpulse.dev`, but the canonical says `bpulse.dev` | In Vercel → Settings → Domains, make **one** host primary and the other a redirect. To keep the repo canonical (`https://bpulse.dev`), make `bpulse.dev` primary and `www` redirect to it. To keep `www` primary, change `brand.url` to `https://www.bpulse.dev` in `src/config/brand.ts` and move `CONTENT_UPDATED`. **Do not add a second redirect in code — it can loop** |
+| 1 | **Deploy `main`** | **Done 24 Dec 2026.** Live and aliased to `www.bpulse.dev` | — |
+| 2 | **Fix the primary host** | **Done.** `brand.url` is now `https://www.bpulse.dev`, matching the served host; the apex redirects to it in one hop | — |
 | 3 | **Verify Search Console** | Without it, no query data | Domain property via DNS TXT (preferred), or set `GOOGLE_SITE_VERIFICATION` |
 | 4 | **Verify Bing Webmaster** | Feeds AI assistants | Import from GSC, or set `BING_SITE_VERIFICATION` |
 | 5 | **Submit the sitemap** | Faster indexing | `https://bpulse.dev/sitemap.xml` in GSC |
