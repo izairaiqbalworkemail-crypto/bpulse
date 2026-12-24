@@ -37,6 +37,9 @@ jobs:
       - name: Unit tests
         run: pnpm test
 
+      - name: IndexNow checks
+        run: pnpm test:indexnow
+
       - name: Production build
         run: pnpm build
         env:

@@ -16,6 +16,7 @@
 | Canonical host | `https://www.bpulse.dev`; apex redirects in one hop |
 | Research | competitor, keyword and authority passes complete; claims reconciled |
 | Measurement | **not live** — Umami env is not set in production, so no sessions or events are recorded |
+| IndexNow | key live; submission script, committed state and log, deploy wrapper and daily workflow |
 | Search Console / Bing | **not verified** — owner action |
 | AI visibility | instrument complete; one partial search pass recorded, answer-engine runs still unmeasured |
 
@@ -39,6 +40,10 @@
 - **Conversion journey audited.** Every path reaches one enquiry form; duplicate
   posts are deduplicated by `requestId`; the read endpoint returns the original
   token on a retry; admin APIs return 404 without a session.
+- **IndexNow integrated.** The key file is public, `scripts/indexnow.mjs`
+  submits new/changed/deleted public URLs by content hash, and `pnpm deploy:prod`
+  runs it after a successful deploy. State and logs are committed; a daily
+  workflow is the safety net. See `INDEXNOW.md`.
 
 ## 3. The plan, in order
 

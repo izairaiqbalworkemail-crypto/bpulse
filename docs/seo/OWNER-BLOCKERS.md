@@ -62,7 +62,7 @@ contains **no Umami script**.
 | 2.2 | LinkedIn company page | A page exists at `linkedin.com/company/breakthroughpulse`; confirm ownership, then add the URL to the Organization `sameAs` in `src/lib/JsonLd.tsx` | The page appears in search results; ownership is unconfirmed |
 | 2.3 | Clutch profile | Claim with real facts only | Reviews must come from real clients through Clutch's process |
 | 2.4 | GoodFirms / Sortlist / TechBehemoths | Claim after Clutch | Lower priority |
-| 2.5 | IndexNow | Create a key, host it at the root, submit the sitemap | Optional; Bing/Seznam only |
+| 2.5 | IndexNow | **Done** — key hosted, script integrated, deploy wrapper and scheduled safety net | See `INDEXNOW.md` |
 | 2.6 | GitHub organisation | Publish the studio's OSS under one org | Currently the Clipdesk repo is under a personal account |
 
 ---
