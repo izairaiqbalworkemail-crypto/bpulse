@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { allMissionsWithPrice } from "@/content/missions";
 import type { Referral } from "@/lib/intake/origin";
+import { thankYouPath } from "@/lib/intake/thank-you";
 import { ladder } from "@/content/ladder";
 import { goals } from "@/content/goals";
 import { brand } from "@/config/brand";
@@ -82,6 +84,7 @@ const stepMeta: Record<StepId, { n: string; kicker: string; question: string; hi
 type Submission = { id: string; emailed: boolean; stored: string } | null;
 
 export function MissionBuilder({ referral }: { referral?: Referral }) {
+  const router = useRouter();
   const initialMission = referral?.origin.mission;
   const missions = useMemo(() => allMissionsWithPrice(), []);
   const reduce = useReducedMotion();
@@ -238,6 +241,7 @@ export function MissionBuilder({ referral }: { referral?: Referral }) {
         emailed: Boolean(data.emailed),
         stored: data.stored ?? "local",
       });
+      router.push(thankYouPath(data.id));
     } catch (err) {
       setError(
         err instanceof Error && err.message

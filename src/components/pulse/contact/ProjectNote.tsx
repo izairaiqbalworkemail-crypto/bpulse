@@ -2,8 +2,10 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { Referral } from "@/lib/intake/origin";
 import type { Specialist } from "@/content/types";
+import { thankYouPath } from "@/lib/intake/thank-you";
 import { Portrait } from "@/components/pulse/Portrait";
 import { track } from "@/lib/analytics/public";
 import { TwoClocks } from "./TwoClocks";
@@ -120,6 +122,7 @@ export function ProjectNote({
   );
 
   const started = useRef(false);
+  const router = useRouter();
   const buildRef = useRef<HTMLTextAreaElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -273,6 +276,7 @@ export function ProjectNote({
         return;
       }
       setDone({ id: data.id, emailed: Boolean(data.emailed) });
+      router.push(thankYouPath(data.id));
     } catch {
       setProblem({
         field: "server",

@@ -2,8 +2,10 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { brand } from "@/config/brand";
 import type { EnquiryOrigin } from "@/lib/intake/origin";
+import { thankYouPath } from "@/lib/intake/thank-you";
 import { Reveal } from "./bits";
 import { PRIMARY_ACTION } from "./journeys";
 import { useHydrated } from "./motion";
@@ -33,6 +35,7 @@ export function Closing({
   prompt: string;
   placeholder: string;
 }) {
+  const router = useRouter();
   const hydrated = useHydrated();
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
@@ -99,6 +102,7 @@ export function Closing({
         return;
       }
       setReceipt({ id: data.id, emailed: data.emailed });
+      router.push(thankYouPath(data.id));
       attempt.current = null;
       setMessage("");
       setEmail("");

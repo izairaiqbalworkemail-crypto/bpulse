@@ -3,6 +3,7 @@
 import { currentOrigin } from "@/lib/intake/current-origin";
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
 import { dismissKeyboard } from "@/components/PressButton";
 import {
   Docket,
@@ -18,6 +19,7 @@ import { applyWoundRead, readWound } from "@/lib/intake/read-wound";
 import { askLine, docketLabel } from "@/lib/intake/session-voice";
 import { getSpecialist } from "@/content/specialists";
 import { readMatchBrief } from "@/lib/match/session";
+import { thankYouPath } from "@/lib/intake/thank-you";
 import {
   clearDesk,
   emptyDesk,
@@ -83,6 +85,7 @@ export function BriefIntake({
   workWith,
   prefill,
 }: Readonly<BriefIntakeProps>) {
+  const router = useRouter();
   const person = workWith ? getSpecialist(workWith) : null;
   const first = person?.name.split(" ")[0] ?? "Aneeb";
   const fields = sessionFields[type];
@@ -248,6 +251,7 @@ export function BriefIntake({
       }
       clearDesk(persistId);
       setDone({ id: data.id ?? requestId, emailed: Boolean(data.emailed) });
+      router.push(thankYouPath(data.id ?? requestId));
     } catch (error_) {
       setError(
         error_ instanceof Error ? error_.message : "The brief did not save.",

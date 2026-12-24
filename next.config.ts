@@ -10,13 +10,31 @@ import type { NextConfig } from "next";
  */
 const isDev = process.env.NODE_ENV !== "production";
 
+/**
+ * The Google tag is only loaded on /thank-you, and only when the owner has set
+ * the Ads conversion id. The extra origins are added at build time, so an
+ * unconfigured deployment keeps a strict, self-only policy.
+ */
+const googleTagId = process.env.NEXT_PUBLIC_GOOGLE_TAG_ID;
+const googleScriptSrc = googleTagId ? " https://www.googletagmanager.com" : "";
+const googleConnectSrc = googleTagId
+  ? " https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net https://www.googleadservices.com https://googleads.g.doubleclick.net"
+  : "";
+const googleImgSrc = googleTagId
+  ? " https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net"
+  : "";
+const googleFrameSrc = googleTagId
+  ? " https://www.googleadservices.com https://googleads.g.doubleclick.net"
+  : "";
+
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${googleScriptSrc}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  `img-src 'self' data: blob:${googleImgSrc}`,
   "font-src 'self'",
-  "connect-src 'self'",
+  `connect-src 'self'${googleConnectSrc}`,
+  `frame-src 'self'${googleFrameSrc}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { dismissKeyboard } from "@/components/PressButton";
 import {
   Docket,
@@ -33,6 +34,7 @@ import {
 import { readMatchBrief } from "@/lib/match/session";
 import type { Answers, Field } from "@/lib/conversation/types";
 import { firstName } from "@/lib/lot-trace";
+import { thankYouPath } from "@/lib/intake/thank-you";
 import { track } from "@/lib/analytics/public";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -74,6 +76,7 @@ export function DirectDesk({
   variant,
   pageSource,
 }: Readonly<DirectDeskProps>) {
+  const router = useRouter();
   const script = scriptFor(specialistId, variant);
   const stored = useSyncExternalStore(
     subscribeDesk,
@@ -210,6 +213,7 @@ export function DirectDesk({
         throw new Error(data.error ?? "The note did not save.");
       }
       setRecord({ answers, id: data.id ?? requestId, emailed: Boolean(data.emailed) });
+      router.push(thankYouPath(data.id ?? requestId));
       clearDesk(script.id);
     } catch (error_) {
       setError(error_ instanceof Error ? error_.message : "It did not save.");

@@ -55,6 +55,8 @@ export const disallowedPaths = [
   // Work in progress and internal references.
   "/preview",
   "/design",
+  // A receipt after a successful enquiry. Never indexed, never in the sitemap.
+  "/thank-you",
   // Machine endpoints. Not pages.
   "/api/",
   "/search-index.json",
