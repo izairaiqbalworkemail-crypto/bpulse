@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { guides } from "./guides";
 import { specialists } from "./specialists";
 import { seoFor } from "./seo-copy";
@@ -46,6 +48,17 @@ describe("guides", () => {
       expect(new Date(guide.updated).getTime()).toBeGreaterThanOrEqual(
         new Date(guide.published).getTime(),
       );
+    }
+  });
+
+  it("links a downloadable resource that exists", () => {
+    for (const guide of guides) {
+      if (!guide.resource) continue;
+      expect(guide.resource.href.startsWith("/resources/")).toBe(true);
+      expect(
+        existsSync(join(process.cwd(), "public", guide.resource.href)),
+        `${guide.slug}: ${guide.resource.href}`,
+      ).toBe(true);
     }
   });
 });

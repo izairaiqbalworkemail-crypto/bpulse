@@ -255,10 +255,57 @@
   transform: translateY(-1px);
 }
 
+/* ── Downloadable resource ─────────────────────────────────────────────── */
+
+.resource {
+  margin-top: 32px;
+  padding: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bp-ink);
+  color: var(--bp-on-ink, #c9cde0);
+  border-radius: var(--bp-r-l, 28px);
+}
+
+.resource h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--bp-white);
+  margin-bottom: 6px;
+}
+
+.resource p {
+  font-size: 0.95rem;
+  line-height: 1.55;
+  max-width: 56ch;
+}
+
+.resourceLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--bp-white);
+  color: var(--bp-ink);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 240ms var(--bp-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.resourceLink:hover {
+  transform: translateY(-1px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .card,
   .primary,
-  .secondary {
+  .secondary,
+  .resourceLink {
     transition: none;
   }
 }

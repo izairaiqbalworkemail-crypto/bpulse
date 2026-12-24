@@ -33,6 +33,7 @@ available.
 |---|---|---|
 | Guides | 3 | **7** |
 | Free tools | 1 | **2** |
+| Downloadable engineering resource | none | **AI evaluation set template (40 cases, JSONL)** |
 | Plain-language services hub | none | **`/services`** (7 service lines) |
 | Thin hubs (`/legal`, `/industries`, `/demo`) | 178 / 248 / 209 words | **enriched with real sections** |
 | Breadcrumbs on top-level pages | 0 | **15 visible trails + markup** |
@@ -66,7 +67,19 @@ Accessibility is **0.96–1.00** on every measured page; SEO and best-practices 
 
 None of these is claimed. The instruments are in place to collect them.
 
-## 5. Verification commands
+## 5. Live verification (25 Dec 2026)
+
+| Check | Result |
+|---|---|
+| Live audit, all 128 sitemap URLs | **128/128 → 200, 0 failures** |
+| Canonical host | `https://www.bpulse.dev` |
+| Sitemap | 128 `<loc>` |
+| `/services`, `/tools/build-vs-buy`, four new guides | all 200 |
+| `BreadcrumbList` on `/services` | present |
+| Project cover `/projects/sully.webp` | 200, `image/webp` |
+| Apex redirect | one hop to `www` |
+
+## 6. Verification commands
 
 ```bash
 pnpm typecheck

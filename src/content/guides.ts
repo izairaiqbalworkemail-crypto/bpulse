@@ -30,6 +30,8 @@ export type Guide = {
   sections: GuideSection[];
   takeaways: string[];
   related: { label: string; href: string };
+  /** A downloadable asset that belongs with the guide. */
+  resource?: { label: string; href: string; note: string };
   faq: { question: string; answer: string }[];
 };
 
@@ -218,6 +220,11 @@ export const guides: Guide[] = [
       "Have a fallback for the cases the model gets wrong.",
     ],
     related: { label: "Prove the model: LLM evaluation", href: "/missions/prove-the-model" },
+    resource: {
+      label: "Download the AI evaluation set template",
+      href: "/resources/ai-evaluation-set-template.jsonl",
+      note: "40 cases across six categories, a 0/1/2 rubric and a score field. JSONL, no account, no email.",
+    },
     sections: [
       {
         heading: "The evaluation comes first",

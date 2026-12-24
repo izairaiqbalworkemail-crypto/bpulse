@@ -62,6 +62,9 @@ ${offers}
 - MVP cost calculator: ${brand.url}/tools/mvp-cost
 - Build versus buy: ${brand.url}/tools/build-vs-buy
 
+## Free resources
+- AI evaluation set template, 40 cases in JSONL: ${brand.url}/resources/ai-evaluation-set-template.jsonl
+
 ## What this site does not claim
 - Most entries in the work library are engineering studies. A study describes how a kind of product is engineered; it is not a statement that the studio built that product for the named company.
 - There are no published client reviews, ratings, awards or certifications.

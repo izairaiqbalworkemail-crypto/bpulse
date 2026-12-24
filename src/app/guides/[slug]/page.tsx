@@ -99,6 +99,23 @@ export default async function GuidePage({ params }: Props) {
           </ul>
         </section>
 
+        {guide.resource ? (
+          <section className={styles.resource} aria-labelledby="resource">
+            <div>
+              <h2 id="resource">Take it with you</h2>
+              <p>{guide.resource.note}</p>
+            </div>
+            <a
+              href={guide.resource.href}
+              download
+              className={styles.resourceLink}
+            >
+              {guide.resource.label}
+              <span aria-hidden="true">↓</span>
+            </a>
+          </section>
+        ) : null}
+
         <section className={styles.faq} aria-labelledby="questions">
           <h2 id="questions">Questions this guide answers</h2>
           {guide.faq.map((item) => (
