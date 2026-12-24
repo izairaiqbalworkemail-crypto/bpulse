@@ -28,7 +28,7 @@ eight commercial clusters, and 10 branded questions. Each row records:
 | `cluster` | The commercial cluster it belongs to |
 | `branded` | Whether the question names bpulse |
 | `intent` | commercial / informational / comparison |
-| `platform_tested` | Empty until a run is recorded |
+| `platform_tested` | What was used, or `not run in this pass` until it is measured |
 | `model`, `date`, `location` | What was used, when, and from where |
 | `mentioned` | yes / no / unknown |
 | `recommended` | yes / no / unknown |
@@ -77,7 +77,7 @@ the question, not whether a model cites it.
 
 | Result | Count | Rows |
 |---|---|---|
-| Non-branded questions tested | 9 | ai-04, ai-07, mvp-01, web-01, mobile-01, offshore-01, rescue-01, engage-01 |
+| Non-branded questions tested | 8 | ai-04, ai-07, mvp-01, web-01, mobile-01, offshore-01, rescue-01, engage-01 |
 | Non-branded mentions observed | **0** | — |
 | Branded questions tested | 3 | brand-01, brand-02, brand-03 |
 | Branded mentions observed | **2 of 3** | brand-01, brand-02 |

@@ -9,7 +9,7 @@
 
 | Area | State |
 |---|---|
-| Production | `99ac9ad` (last served-code commit), deployed and aliased to `https://www.bpulse.dev` |
+| Production | `3ea7009` (last served-code commit), deployed and aliased to `https://www.bpulse.dev` |
 | Live audit | **129/129 URLs → 200, 0 failures** (25 Dec 2026) |
 | Repository | clean, level with `origin/main` |
 | Tests | **257 passing**, typecheck clean, lint clean, build succeeds |

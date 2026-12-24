@@ -13,7 +13,9 @@ exact step and what it unblocks.
 1. Open <https://search.google.com/search-console>.
 2. Add a **Domain** property for `bpulse.dev` (not a URL prefix). A domain
    property covers `www` and the apex in one report.
-3. Verify with the DNS TXT record Google gives you at the domain registrar.
+3. Verify with the DNS TXT record Google gives you at the domain registrar
+   (preferred; it covers subdomains), or set `GOOGLE_SITE_VERIFICATION` in
+   Vercel and redeploy — the metadata builder already renders the tag.
 4. Submit `https://www.bpulse.dev/sitemap.xml`.
 5. Wait 24–48 h, then check **Pages → Sitemap** shows 129 URLs and
    **URL Inspection** on `/` says "URL is on Google".
@@ -24,7 +26,8 @@ exact step and what it unblocks.
 
 1. Open <https://www.bing.com/webmasters>.
 2. Add `https://www.bpulse.dev` and import the property from Search Console
-   (fastest), or verify with the DNS TXT / HTML file.
+   (fastest), or verify with the DNS TXT / HTML file. The metadata builder also
+   renders `BING_SITE_VERIFICATION` if that variable is set.
 3. Submit the same sitemap.
 
 **Unblocks:** Bing and Copilot discovery data.

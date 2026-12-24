@@ -87,7 +87,7 @@ None of these is claimed. The instruments are in place to collect them.
 
 ## 6. Activation run (25 Dec 2026)
 
-**Production verified against source.** The served-code commit is `99ac9ad`
+**Production verified against source.** The served-code commit is `3ea7009`
 (the last commit that changes the build). The deployed JavaScript chunks for
 `/tools/build-vs-buy` and `/tools/mvp-cost` contain the `tool.completed` event
 added in `9ff29bb`, the long-title fix is live on `/work/breakthrough-pulse`,
@@ -96,14 +96,14 @@ documentation only and are not served.
 
 | Check | Before | After | Method |
 |---|---|---|---|
-| Production SHA | unknown from the outside | **`99ac9ad`** (served-code commit) | deployed chunk contains the commit's event; title fix live |
+| Production SHA | unknown from the outside | **`3ea7009`** (served-code commit) | deployed chunk contains the commit's event; title fix live |
 | Live audit | 129/129 (previous run) | **129/129, 0 failures** | `seo.mjs audit --base=https://www.bpulse.dev` |
 | `/work` LCP element | lazy fan cover, `fetchpriority` absent | **eager, `fetchpriority="high"`** | `lcp-discovery-insight` |
 | `/work` LCP | **4.8 s** live, perf 0.73 | **3.8 s** live, perf **0.80**; **2.4 s** local, perf **0.95** | Lighthouse, mobile throttling, lab |
 | `/work` LCP resource load delay | 2,695 ms | **36 ms** live; **49 ms** local | same run |
 | Stale indexed URLs | `/how-we-work`, `/rescue`, `/work/project-*`, `/team/ahmad` → 404 | **308 to live equivalents** | live `curl` + search results |
 | AI benchmark | 0 rows measured | **11 / 59** measured, labelled | `ai-benchmark.csv` §Run 1 |
-| Non-branded mentions in that sample | — | **0 of 9** | ranked search results, not AI answers |
+| Non-branded mentions in that sample | — | **0 of 8** | ranked search results, not AI answers |
 | Branded mentions in that sample | — | **2 of 3** | brand-01, brand-02 |
 
 The `/work` after-number is measured on the live host after deploy; the local
