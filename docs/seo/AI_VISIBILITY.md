@@ -96,7 +96,7 @@ the question, not whether a model cites it.
    it, never the bare word alone.
 3. **Stale URLs are in the index.** Results showed `/how-we-work`, `/rescue`,
    `/work/project-logistics`, `/work/project-third-app` and `/team/ahmad`, all
-   of which returned 404. Permanent redirects to the live equivalents were
+   of which returned 404. Permanent (308) redirects to the live equivalents were
    added on 25 Dec 2026. Re-indexing is the owner's Search Console check.
 4. **A LinkedIn company page exists** (`linkedin.com/company/breakthroughpulse`).
    Ownership must be confirmed by the owner; the URL was not added to the

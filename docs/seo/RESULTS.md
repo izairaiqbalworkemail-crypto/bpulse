@@ -91,17 +91,19 @@ JavaScript chunks for `/tools/build-vs-buy` and `/tools/mvp-cost` contain the
 | Production SHA | unknown from the outside | **`9ff29bb`** | deployed chunk contains the commit's event |
 | Live audit | 129/129 (previous run) | **129/129, 0 failures** | `seo.mjs audit --base=https://www.bpulse.dev` |
 | `/work` LCP element | lazy fan cover, `fetchpriority` absent | **eager, `fetchpriority="high"`** | `lcp-discovery-insight` |
-| `/work` LCP | **4.8 s** live, perf 0.73 | **2.4 s** local production build, perf **0.95** | Lighthouse, mobile throttling, lab |
-| `/work` LCP resource load delay | 2,695 ms | **49 ms** | same run |
-| Stale indexed URLs | `/how-we-work`, `/rescue`, `/work/project-*`, `/team/ahmad` → 404 | **301 to live equivalents** | live `curl` + search results |
+| `/work` LCP | **4.8 s** live, perf 0.73 | **3.8 s** live, perf **0.80**; **2.4 s** local, perf **0.95** | Lighthouse, mobile throttling, lab |
+| `/work` LCP resource load delay | 2,695 ms | **36 ms** live; **49 ms** local | same run |
+| Stale indexed URLs | `/how-we-work`, `/rescue`, `/work/project-*`, `/team/ahmad` → 404 | **308 to live equivalents** | live `curl` + search results |
 | AI benchmark | 0 rows measured | **11 / 59** measured, labelled | `ai-benchmark.csv` §Run 1 |
 | Non-branded mentions in that sample | — | **0 of 9** | ranked search results, not AI answers |
 | Branded mentions in that sample | — | **2 of 3** | brand-01, brand-02 |
 
-The `/work` after-number is a **local production build**, not the live host; the
-live number is re-measured after deploy and recorded in the deploy log. The
-mechanism is the part that matters: the LCP request is discovered in the
-initial document, is no longer lazy, and carries the priority hint.
+The `/work` after-number is measured on the live host after deploy; the local
+production build is the lower bound. The mechanism is the part that matters:
+the LCP request is discovered in the initial document, is no longer lazy, and
+carries the priority hint. The remaining live cost is the 26 KB cover's download
+on mobile throttling plus 52 KiB of unused CSS and a 774 ms TTFB; none of those
+is a markup change, so they are recorded as the remaining limit.
 
 **Intake certification (code path, not a production post):**
 

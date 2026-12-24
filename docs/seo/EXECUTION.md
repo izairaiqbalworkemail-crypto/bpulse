@@ -100,7 +100,7 @@ verification. Nothing is marked done on the strength of a build alone.
 | # | Finding | Action | Evidence |
 |---|---|---|---|
 | 13.1 | `robots.txt` labelled `ClaudeBot` a search agent and omitted `Claude-SearchBot`. | Renamed the list, added `Claude-SearchBot`, documented which agents are search, user-fetch and training. **No permission changed**: `*` still allows `/`, training crawlers are still unnamed. | `src/app/robots.ts` |
-| 13.2 | Search results showed `/how-we-work`, `/rescue`, `/work/project-logistics`, `/work/project-third-app` and `/team/ahmad`; all returned 404. | Added permanent redirects to `/how-it-works`, `/missions/ship-the-last-twenty`, `/work/olx-mall`, `/work/third-app` and `/team`. | `next.config.ts`; live `curl` before and after deploy |
+| 13.2 | Search results showed `/how-we-work`, `/rescue`, `/work/project-logistics`, `/work/project-third-app` and `/team/ahmad`; all returned 404. | Added permanent (308) redirects to `/how-it-works`, `/missions/ship-the-last-twenty`, `/work/olx-mall`, `/work/third-app` and `/team`. | `next.config.ts`; live `curl` before and after deploy |
 
 ## Workstream 14 — case studies
 
