@@ -15,6 +15,8 @@ import { closeStages } from "@/content/process";
 import { secondChair } from "@/content/second-chair";
 import { metadataFor, seoCopy } from "@/content/seo-copy";
 import { getSpecialist } from "@/content/specialists";
+import { BreadcrumbJsonLd } from "@/lib/JsonLd";
+import { canonicalUrl } from "@/lib/seo";
 
 export const metadata: Metadata = metadataFor("/how-it-works");
 
@@ -75,6 +77,7 @@ const order = pathSteps.flatMap((step) =>
 export default function HowItWorksPage() {
   return (
     <Page>
+      <BreadcrumbJsonLd items={[{ name: "How it works", url: canonicalUrl("/how-it-works") }]} />
       <section className={s.howHero} aria-labelledby="how-heading">
         <div className={cx("bp-shell", s.howGrid)}>
           <div className={s.howSay}>

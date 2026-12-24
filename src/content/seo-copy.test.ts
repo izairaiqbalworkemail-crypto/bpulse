@@ -1,8 +1,10 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 import robots from "@/app/robots";
 import { brand } from "@/config/brand";
-import { TITLE_SUFFIX, isDisallowed, staticPublicRoutes } from "@/lib/seo";
+import { TITLE_SUFFIX, isDisallowed, socialImagePath, staticPublicRoutes } from "@/lib/seo";
 import { capabilities } from "./capabilities";
 import { publishedIndustries, publishedTechnologies } from "./knowledge";
 import { missions } from "./missions";
@@ -11,6 +13,7 @@ import {
   DESCRIPTION_MAX,
   DESCRIPTION_MIN,
   TITLE_MAX,
+  localModels,
   metadataFor,
   personSeo,
   seoCopy,
@@ -206,5 +209,90 @@ describe("sitemap and robots", () => {
       expect(isDisallowed(blocked), blocked).toBe(true);
     for (const open of ["/read", "/match", "/pricing", "/", "/careers"])
       expect(isDisallowed(open), open).toBe(false);
+  });
+});
+
+describe("share images", () => {
+  /** "/work/deepidv/opengraph-image" is served by src/app/work/[slug]/opengraph-image.tsx. */
+  const sourceOf = (image: string) => {
+    const dir = image.replace(/\/opengraph-image$/, "");
+    const fixed = join(process.cwd(), "src/app", dir, "opengraph-image.tsx");
+    if (existsSync(fixed)) return fixed;
+    const parent = dir.split("/").slice(0, -1).join("/");
+    const generated = join(process.cwd(), "src/app", parent, "[slug]", "opengraph-image.tsx");
+    return existsSync(generated) ? generated : null;
+  };
+
+  it("gives every page in the sitemap an image file of its own section", () => {
+    const missing: string[] = [];
+    for (const path of paths) {
+      const image = socialImagePath(path);
+      if (!image || !sourceOf(image)) missing.push(path);
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it("gives every fixed page and every project, person and topic its own image", () => {
+    const own = paths.filter((path) => !/^\/(direct|legal)\/./.test(path));
+    const images = own.map((path) => socialImagePath(path));
+    expect(new Set(images).size).toBe(own.length);
+    for (const path of own)
+      expect(socialImagePath(path)).toBe(`${path === "/" ? "" : path}/opengraph-image`);
+  });
+
+  it("points Open Graph and Twitter at the page's own image, never the shared one", () => {
+    for (const path of paths) {
+      const meta = metadataFor(path);
+      const image = socialImagePath(path);
+      const og = meta.openGraph?.images as { url: string; width: number; height: number }[];
+      expect(og[0].url, path).toBe(image);
+      expect([og[0].width, og[0].height], path).toEqual([1200, 630]);
+      expect(og[0].url, path).not.toBe(brand.ogImage);
+      const twitter = meta.twitter as { card?: string; images?: string[] };
+      expect(twitter.card, path).toBe("summary_large_image");
+      expect(twitter.images, path).toEqual([image]);
+    }
+  });
+
+  it("names no image for a private or unknown path", () => {
+    for (const path of ["/admin", "/studio/briefs", "/read/abc123", "/work/a/b", "/nope"])
+      expect(socialImagePath(path), path).toBeNull();
+    expect(socialImagePath("/pricing/?utm=x")).toBe("/pricing/opengraph-image");
+  });
+});
+
+describe("keyword themes", () => {
+  const text = (path: string) => {
+    const copy = seoFor(path)!;
+    return `${copy.title} ${copy.description}`;
+  };
+
+  it("carries each theme on the page whose content supports it", () => {
+    expect(text("/")).toMatch(/AI product engineering/);
+    expect(text("/first-slice")).toMatch(/MVP development/);
+    expect(text("/team")).toMatch(/Hire engineers for your product/);
+    expect(text("/missions/ai")).toMatch(/LLM and RAG/);
+    expect(text("/missions/ai")).toMatch(/production/);
+    expect(text("/missions/model-in-the-product")).toMatch(/production/);
+    expect(text("/technologies/rag")).toMatch(/RAG development/);
+    expect(text("/technologies/llms")).toMatch(/LLM engineering/);
+  });
+
+  it("mentions local language models only while a specialist lists them", () => {
+    const named = specialists.some((person) =>
+      person.focus.some((item) => /local language models/i.test(item)),
+    );
+    expect(localModels).toBe(named);
+    expect(/local language models/i.test(text("/technologies/llms"))).toBe(named);
+    for (const [path, copy] of written)
+      if (path !== "/technologies/llms")
+        expect(`${copy.title} ${copy.description}`, path).not.toMatch(/local language models|self-hosted/i);
+  });
+
+  it("does not sell staff by the hour", () => {
+    for (const [path, copy] of written)
+      expect(everyString(copy).join(" "), path).not.toMatch(
+        /\b(dedicated developers?|staff augmentation|hire developers? (hourly|by the hour))\b/i,
+      );
   });
 });

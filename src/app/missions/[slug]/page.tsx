@@ -15,7 +15,7 @@ import {
   findCapability,
   offerForCapability,
 } from "@/content/capabilities";
-import { metadataFor } from "@/content/seo-copy";
+import { capabilitySeo, metadataFor, missionSeo } from "@/content/seo-copy";
 import { creditsFor } from "@/content/credits";
 import { getLot } from "@/content/lots";
 import { pageFrame } from "@/content/platform";
@@ -44,7 +44,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const cap = findCapability(slug);
-  if (cap) return metadataFor(cap.href, { image: cap.href + "/opengraph-image" });
+  if (cap) return metadataFor(cap.href);
   const mission = missionBySlug(slug);
   if (!mission) return notFound();
   return metadataFor(`/missions/${mission.slug}`, {
@@ -88,6 +88,8 @@ export default async function MissionPage({ params }: Props) {
           name={cap.need}
           description={cap.involves}
           price={offerForCapability(cap.id).price.replace(/[$,]/g, "")}
+          path={cap.href}
+          serviceType={capabilitySeo(cap).title}
         />
         <CapabilityDetail cap={cap} />
       </>
@@ -120,6 +122,8 @@ export default async function MissionPage({ params }: Props) {
         name={mission.name}
         description={mission.problem}
         price={mission.ladder.price}
+        path={`/missions/${mission.slug}`}
+        serviceType={missionSeo(mission).title}
       />
 
       {/* ── The offer in one glance ── */}

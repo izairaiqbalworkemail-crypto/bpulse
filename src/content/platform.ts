@@ -48,7 +48,7 @@ export const pageFrame = {
   start:
     "Three questions, no account. We name the mission closest to what is stuck and the reason, then hand you to a person. No diagnosis, no quote, nothing sent.",
   products:
-    "Two internal systems: Relay, the acquisition system of record, and Clipdesk, the content side of the studio. What is released, what is in development, and what we will not claim.",
+    "Two products built by the studio: Relay, a live workspace for enquiries and follow-up, and Clipdesk, an open-source desktop app in early beta. What is released, what is in development, and what we will not claim.",
   lab: "One working demonstration of how we read a build, using synthetic data. Clearly labelled sample. No simulated client activity.",
 } as const;
 

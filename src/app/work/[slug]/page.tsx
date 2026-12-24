@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
-import { BreadcrumbJsonLd, JsonLdScript } from "@/lib/JsonLd";
+import { BreadcrumbJsonLd, ProjectStudyJsonLd } from "@/lib/JsonLd";
 import { projects, findProject } from "@/content/projects";
-import { metadataFor } from "@/content/seo-copy";
+import { industryForProject } from "@/content/knowledge";
+import { metadataFor, projectSeo } from "@/content/seo-copy";
 import { brand } from "@/config/brand";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 import { ProjectDetail } from "@/components/pulse/work2/ProjectDetail";
@@ -16,7 +17,6 @@ export async function generateMetadata({ params }: Props) {
   const p = findProject((await params).slug);
   if (!p) notFound();
   return metadataFor(`/work/${p.id}`, {
-    image: `/work/${p.id}/opengraph-image`,
     type: "article",
   });
 }
@@ -32,21 +32,17 @@ export default async function ProjectPage({ params }: Props) {
           { name: p.name, url },
         ]}
       />
-      <JsonLdScript
-        data={{
-          "@context": "https://schema.org",
-          "@type": "CreativeWork",
-          name: p.name,
-          description: p.scope,
-          url,
-          genre: studyType[p.kind],
-          keywords: p.technologies,
-          image: url + "/opengraph-image",
-          contributor: p.contributions.map((c) => ({
-            "@type": "Person",
-            url: brand.url + "/team/" + c.personId,
-          })),
-        }}
+      {/* A study names the studio as publisher of the write-up, never as the maker. */}
+      <ProjectStudyJsonLd
+        name={p.name}
+        description={projectSeo(p).description}
+        path={`/work/${p.id}`}
+        genre={studyType[p.kind]}
+        studioOwned={p.kind === "studio"}
+        industry={industryForProject(p)?.name}
+        technologies={p.technologies}
+        image={`/work/${p.id}/opengraph-image`}
+        contributorIds={p.contributions.map((c) => c.personId)}
       />
       <TrackOnMount event="lot.opened" props={{ slug: p.id }} />
       <ProjectDetail project={p} />

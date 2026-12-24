@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { FAQPageJsonLd } from "@/lib/JsonLd";
+import { BreadcrumbJsonLd, FAQPageJsonLd } from "@/lib/JsonLd";
+import { canonicalUrl } from "@/lib/seo";
 import { metadataFor } from "@/content/seo-copy";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 import { Included, LadderPath, PaySequence, PricingHero, StartPicker } from "@/components/pulse/pricing2/pricing";
@@ -19,6 +20,7 @@ export default function PricingPage() {
   return (
     <div className={cx("bp-page", styles.page)}>
       <TrackOnMount event="pricing.viewed" props={{ surface: "pricing" }} />
+      <BreadcrumbJsonLd items={[{ name: "Pricing", url: canonicalUrl("/pricing") }]} />
       {/* Only the questions shown on the page are marked up. */}
       <FAQPageJsonLd items={questions.map((item) => ({ question: item.q, answer: item.a }))} />
       <NoScriptLayout />

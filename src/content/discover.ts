@@ -375,7 +375,7 @@ export const industryCopy: Record<string, IndustryCopy> = {
       {
         question: "Which of these are the studio’s own products?",
         answer:
-          "Relay, the internal business development workspace, and the Breakthrough Pulse website are studio projects and are marked with their own status. The other entries are engineering studies.",
+          "Relay, the studio's business development workspace, and the Breakthrough Pulse website are studio projects and are marked with their own status. The other entries are engineering studies.",
       },
       {
         question: "What does a sign-in integration have to cover beyond login?",

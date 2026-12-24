@@ -1,6 +1,7 @@
 import "@/app/pulse-engage.css";
 import type { Metadata } from "next";
-import { FAQPageJsonLd, ServiceJsonLd } from "@/lib/JsonLd";
+import { BreadcrumbJsonLd, FAQPageJsonLd, ServiceJsonLd } from "@/lib/JsonLd";
+import { canonicalUrl } from "@/lib/seo";
 import { BriefIntake } from "@/components/intake/BriefIntake";
 import { offerRow } from "@/components/pulse/engage/offers";
 import { EngageHero } from "@/components/pulse/pricing2/engagement";
@@ -63,10 +64,13 @@ const routes: readonly RouteItem[] = [
 export default function FirstSlicePage() {
   return (
     <Page>
+      <BreadcrumbJsonLd items={[{ name: "First release", url: canonicalUrl("/first-slice") }]} />
       <ServiceJsonLd
         name={offer.slice.name}
         description={offer.slice.description}
         price={offer.slice.price}
+        path="/first-slice"
+        serviceType="MVP development: a fixed-price first release"
       />
       {copy.faq ? <FAQPageJsonLd items={copy.faq} /> : null}
       <NoScriptLayout />

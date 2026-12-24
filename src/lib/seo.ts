@@ -7,7 +7,7 @@ type PageSEO = {
   path: string;
   /** Override to exclude from indexing */
   robots?: string;
-  /** Override OG image */
+  /** Override the share image. By default a public page uses its own. */
   image?: string;
   /** Open Graph object type. Defaults to "website". */
   type?: "website" | "article" | "profile";
@@ -126,9 +126,35 @@ export const noIndex = {
   follow: false,
 } satisfies Metadata["robots"];
 
+/** Sections whose pages each have a generated share image of their own. */
+const imageSections = ["work", "team", "missions", "industries", "technologies"];
+
+/**
+ * The address of a public page's own share image: the `opengraph-image`
+ * file beside the page. Null for anything that is not a public page, which
+ * then falls back to the brand image.
+ *
+ * It has to be named here. An `images` value in a page's metadata replaces
+ * the file-based image Next would otherwise pick up, so leaving the brand
+ * image as the default gave every page the same card.
+ */
+export function socialImagePath(path: string): string | null {
+  const route = path.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
+  if ((staticPublicRoutes as readonly string[]).includes(route))
+    return `${route === "/" ? "" : route}/opengraph-image`;
+  const [, section, id, extra] = route.split("/");
+  if (!id || extra) return null;
+  if (imageSections.includes(section)) return `${route}/opengraph-image`;
+  // A brief for one person carries that person's card.
+  if (section === "direct") return `/team/${id}/opengraph-image`;
+  // A published document carries the card of the page that lists it.
+  if (section === "legal") return "/legal/opengraph-image";
+  return null;
+}
+
 export function buildMetadata(page: PageSEO): Metadata {
   const url = canonicalUrl(page.path);
-  const image = page.image ?? brand.ogImage;
+  const image = page.image ?? socialImagePath(page.path) ?? brand.ogImage;
 
   return {
     // The root layout's `title.template` appends ` · bpulse`. Appending it here

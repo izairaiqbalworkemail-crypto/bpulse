@@ -11,7 +11,16 @@
  *  - A person's entry uses only the name and role on the public profile.
  *  - No two pages share a title or a description.
  *
- * The keyword theme behind each page is in docs/SEO-PLAN.md.
+ * The keyword theme behind each page is in docs/SEO-PLAN.md. Six themes
+ * were added on top of it, each on the one page whose content supports it:
+ *  - AI product engineering: `/`.
+ *  - LLM and RAG development: `/missions/ai`, `/technologies/llms`, `/technologies/rag`.
+ *  - Local language models: `/technologies/llms`, and only while a
+ *    specialist lists it as a focus (see `localModels`).
+ *  - Taking AI features to production: `/missions/ai`, `/missions/model-in-the-product`.
+ *  - MVP development: `/first-slice`.
+ *  - Hiring engineers for a product: `/team`. The studio sells fixed scope
+ *    and monthly support, not staff by the hour, and the copy says so.
  */
 import type { Metadata } from "next";
 import { brand } from "@/config/brand";
@@ -139,7 +148,7 @@ const leadTechnologies = publishedTechnologies.slice(0, 4).map((t) => t.name);
 export const seoCopy: Record<StaticPublicRoute, SeoCopy> = {
   "/": {
     title: "Product engineering studio for AI, web and mobile",
-    description: `${studio} builds AI features, web applications and mobile apps for startups and product teams. Fixed scope in writing and prices published in full.`,
+    description: `AI product engineering from ${studio}: LLM features, web applications and mobile apps for startups and product teams. Fixed scope, published prices.`,
     h1: "Product engineering for AI, web and mobile, at a published price",
     intro: `${studio} is an independent engineering studio in ${city} that builds new products, finishes ones that will not ship and puts AI features into real workflows.`,
     faq: [
@@ -289,7 +298,7 @@ export const seoCopy: Record<StaticPublicRoute, SeoCopy> = {
 
   "/first-slice": {
     title: "MVP first release: fixed price, two weeks",
-    description: `One working feature in production in two weeks for ${price.slice}, at a fixed price and a fixed scope. A first release you can put in front of users or investors.`,
+    description: `MVP development at a fixed price: one working feature in production in two weeks for ${price.slice}. A first release to put in front of users or investors.`,
     h1: "A first working release in two weeks, at a fixed price",
     intro: `${slice.body}`,
     faq: [
@@ -328,7 +337,7 @@ export const seoCopy: Record<StaticPublicRoute, SeoCopy> = {
 
   "/team": {
     title: "Engineers for AI, full stack, cloud and DevOps",
-    description: `${stats.people} specialist profiles across AI, full-stack, cloud, reliability, security and SEO. See what each person does and the studies related to it, then write.`,
+    description: `Hire engineers for your product by fixed scope, not by the hour. ${stats.people} specialist profiles across AI, full-stack, cloud, reliability and security.`,
     h1: "The people behind the studio",
     intro: `Browse ${stats.people} specialist profiles by expertise, with each person's toolkit, related engineering studies and a way to send a brief.`,
   },
@@ -376,10 +385,10 @@ export const seoCopy: Record<StaticPublicRoute, SeoCopy> = {
   "/products": {
     title: "Relay and Clipdesk, the studio's own products",
     description:
-      "Try interactive examples of Relay, a workspace for enquiries and follow-up, and Clipdesk, a desktop tool for technology stories. Both are internal tools.",
+      "Relay, a live workspace for enquiries and follow-up with a free plan, and Clipdesk, an open-source desktop app for video scripts on local models.",
     h1: "The tools the studio builds for itself",
     intro:
-      "Two internal products shown through interactive examples that use illustrative data.",
+      "Two products built by the studio, shown with screenshots from the live sites.",
   },
 
   "/standard": {
@@ -540,7 +549,8 @@ export function projectSeo(project: ProjectEntry): SeoCopy {
 /* ── Capabilities (/missions/[id]) ──────────────────────────────────────── */
 
 const capabilityTitles: Record<string, string> = {
-  ai: "AI integration services for existing products",
+  // Applied AI lists retrieval, evaluation and model fallback as its practice.
+  ai: "AI integration: LLM and RAG features in production",
   agents: "AI agent development with human approval",
   saas: "Multi-tenant SaaS platform development",
   web: "Web application development: React and Next.js",
@@ -664,6 +674,14 @@ const technologyTitles: Record<string, string> = {
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
+/**
+ * True while a specialist's own focus list names local language models. The
+ * LLM page mentions them only then, so the phrase never outlives the record.
+ */
+export const localModels = specialists.some((person) =>
+  person.focus.some((item) => /local language models/i.test(item)),
+);
+
 export function technologySeo(technology: Technology): SeoCopy {
   const copy = technologyCopy[technology.id];
   const title = fitTitle(
@@ -688,6 +706,9 @@ export function technologySeo(technology: Technology): SeoCopy {
     title,
     description: compose(
       evidence,
+      technology.id === "llms" &&
+        localModels &&
+        "Covers hosted models and local language models.",
       beside.length > 0 && `Most often used with ${list(beside)}.`,
       needs.length > 0 && `Related services: ${list(needs)}.`,
       projectCount === 0 &&

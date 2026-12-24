@@ -797,8 +797,8 @@ export const projects: ProjectEntry[] = [
   studio(
     {
       id: "relay",
-      image: "/projects/relay.png",
-      imageFit: "contain",
+      image: "/products/relay/home.webp",
+      imageFit: "cover",
       name: "Relay",
       art: "relay",
       industry: "Operations",
@@ -812,49 +812,62 @@ export const projects: ProjectEntry[] = [
         "Row-level security",
       ],
       capabilities: ["agents", "saas", "security", "architecture"],
+      urls: [{ label: "relay.bpulse.dev", href: "https://relay.bpulse.dev/" }],
       scope:
-        "An internal workspace for enquiries, conversations and follow-up.",
+        "A workspace that brings profiles, people, channels and opportunities into one place, so every lead has context, an owner and a next move.",
       challenge:
-        "A conversation can lose its context when the person picking it up has no record of what was agreed or who owns the next step.",
-      flow: ["Enquiry", "Context", "Human review", "Next action"],
+        "Client acquisition runs across inboxes, marketplaces, spreadsheets and chats. Each tool holds a fragment, so a reply goes cold or two people message the same prospect.",
+      flow: ["Find", "Qualify", "Reach", "Follow through"],
       work: [
-        "Keep conversations, tasks and decisions connected to a single record.",
-        "Prepare information for review while leaving external communication with a person.",
-        "Scope data access in PostgreSQL using row-level security.",
+        "Eight workspaces share the same leads, profiles and history, from the daily queue to team oversight.",
+        "Prospect Check scores each lead against the organisation’s own rubric and returns a verdict: send, research more or skip.",
+        "Drafts are written in each person’s calibrated voice from facts on file. A person reviews, edits and sends.",
+        "Each organisation’s data is isolated at the database level, scoped in PostgreSQL with row-level security.",
       ],
       outcome:
-        "An internal system of record for business development. External decisions remain with a person.",
+        "Live at relay.bpulse.dev with a free plan and no card required. Pro and Team plans are listed as coming soon.",
     },
-    "ongoing",
+    "live",
     [
       {
         personId: "aneeb",
-        line: "Product owner for Relay, the studio’s internal business development workspace.",
+        line: "Product owner for Relay, the studio’s business development workspace.",
       },
     ]
   ),
   studio(
     {
       id: "clipdesk",
+      image: "/products/clipdesk/home.webp",
+      imageFit: "cover",
       name: "Clipdesk",
       art: "clipdesk",
       industry: "Publishing",
-      platforms: ["Desktop"],
-      technologies: ["macOS"],
+      platforms: ["Desktop", "Web"],
+      technologies: ["macOS", "Ollama"],
       capabilities: ["architecture", "integrations"],
+      urls: [
+        { label: "clipdesk.bpulse.dev", href: "https://clipdesk.bpulse.dev/" },
+        {
+          label: "Source on GitHub",
+          href: "https://github.com/aneebiqbal/dare-engine",
+        },
+      ],
       scope:
-        "A desktop workspace for recording and developing original technology stories.",
+        "Open-source creator intelligence that researches an audience, invents video ideas and writes scripts with AI models running on your own Mac.",
       challenge:
-        "A solo creator has to manage sources, recording devices and useful takes without a separate production crew.",
-      flow: ["Select device", "Countdown", "Record", "Mark a take"],
+        "The hardest part of creating is knowing what to create. Research piles up across tabs and half-ideas, and no script gets written.",
+      flow: ["Research", "Invent", "Write", "Produce"],
       work: [
-        "Bring device selection and recording controls together on the desktop.",
-        "Support countdowns, keyboard shortcuts and marks during a take.",
+        "Research public sources for what a niche is asking and watching, and keep links to the evidence behind every idea.",
+        "Rank eight to ten private premises and select one original video idea.",
+        "Write a scene-by-scene script with a claim check, then export a production PDF and open a teleprompter.",
+        "Run model inference on the creator’s own Apple Silicon Mac through Ollama. Recordings and transcripts stay there.",
       ],
       outcome:
-        "An internal desktop build exercised with device selection and recording controls. Public release and wider device support remain unconfirmed.",
+        "An early engineering beta under the MIT licence: run it from source, or download the macOS 0.4.0 developer preview. Shorts are in preview. Signed installers and a Windows build are still ahead.",
     },
-    "prototype"
+    "ongoing"
   ),
   studio(
     {

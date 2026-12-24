@@ -4,17 +4,24 @@ import { ClipdeskMark, RelayMark } from "@/components/pulse/products/identity";
 import { Closing, cx } from "@/components/pulse/pricing2/parts";
 import p from "@/components/pulse/pricing2/p2.module.css";
 import { Cross, Tick } from "@/components/pulse/engage2/art";
-import { FlowDemo, StickyBar } from "@/components/pulse/engage2/client";
+import { StickyBar } from "@/components/pulse/engage2/client";
 import { Go, Page } from "@/components/pulse/engage2/parts";
 import s from "@/components/pulse/engage2/e2.module.css";
+import { FeatureTiles, ProductStage } from "@/components/pulse/engage2/stage";
+import c from "@/components/pulse/engage2/stage.module.css";
 import { technologyHref } from "@/content/knowledge";
-import { productStatusLabel, products } from "@/content/products";
+import {
+  productStatusLabel,
+  products,
+  productsAhead,
+  productsCheckedOn,
+  productsIntro,
+} from "@/content/products";
 import { getProject } from "@/content/projects";
-import { metadataFor, seoCopy } from "@/content/seo-copy";
+import { metadataFor } from "@/content/seo-copy";
 
 export const metadata: Metadata = metadataFor("/products");
 
-const copy = seoCopy["/products"];
 const action = { href: "/read", label: "Get a free project review" };
 
 function Mark({ slug }: Readonly<{ slug: string }>) {
@@ -28,15 +35,29 @@ export default function ProductsPage() {
         <div className={cx("bp-shell", s.howGrid)}>
           <div className={s.howSay}>
             <h1 id="products-heading" className={p.h1}>
-              Tools the studio <em>builds for itself.</em>
+              Products the studio <em>builds and runs.</em>
             </h1>
-            <p className={s.lead}>{copy.intro}</p>
+            <p className={s.lead}>{productsIntro}</p>
             <Link href={action.href} className={cx("bp-btn bp-btn-pulse", p.big)}>
               {action.label}
               <span className="bp-btn-arrow" aria-hidden="true">
                 →
               </span>
             </Link>
+            <p className={c.heroVisits}>
+              {products.map((product) => (
+                <a
+                  key={product.slug}
+                  href={product.site.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={s.textLink}
+                >
+                  Visit {product.name}
+                  <i aria-hidden="true">↗</i>
+                </a>
+              ))}
+            </p>
           </div>
 
           <nav className={s.pair} aria-label="Jump to a product">
@@ -73,17 +94,41 @@ export default function ProductsPage() {
                   </h2>
                   <p className={s.productLine}>{product.line}</p>
                   <p className={s.productWhy}>{product.purpose}</p>
-                  <Link href={`/work/${product.slug}`} className={s.productLink}>
-                    Read the {product.name} study
-                    <Go />
-                  </Link>
+                  <ul className={c.chips}>
+                    {product.chips.map((chip) => (
+                      <li key={chip}>{chip}</li>
+                    ))}
+                  </ul>
+                  <ol className={c.flow} aria-label={`How ${product.name} works`}>
+                    {project.flow.map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
+                  </ol>
+                  <p className={c.actions}>
+                    <a
+                      href={product.site.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={s.productLink}
+                    >
+                      Visit {product.name}
+                      <i aria-hidden="true">↗</i>
+                    </a>
+                    <Link href={`/work/${product.slug}`} className={c.ghost}>
+                      How we built it
+                    </Link>
+                  </p>
                 </div>
-                <FlowDemo
-                  kind={product.slug === "relay" ? "relay" : "clipdesk"}
-                  steps={project.flow}
-                  label={`How it works, in ${project.flow.length} steps`}
+                <ProductStage
+                  host={product.site.host}
+                  href={product.site.href}
+                  views={product.views}
+                  mobile={product.mobile}
+                  checkedOn={productsCheckedOn}
                 />
               </div>
+
+              <FeatureTiles title={product.featuresTitle} features={product.features} />
 
               <div className={s.facts}>
                 <section className={s.fact}>
@@ -100,7 +145,7 @@ export default function ProductsPage() {
                   </ul>
                 </section>
                 <section className={s.fact} data-kind="not">
-                  <h3>What we do not claim</h3>
+                  <h3>What it does not do</h3>
                   <ul>
                     {product.notClaimed.map((line) => (
                       <li key={line}>
@@ -139,22 +184,12 @@ export default function ProductsPage() {
           <div className={s.lab}>
             <div>
               <p className={s.status} style={{ background: "#fff", marginBottom: 16 }}>
-                In development
+                Still ahead
               </p>
               <h2 id="lab-heading">
-                Research <em style={{ color: "var(--bp-blue)" }}>and publishing.</em>
+                What is <em style={{ color: "var(--bp-blue)" }}>not finished.</em>
               </h2>
-            </div>
-            <div>
-              <p>
-                We are exploring how to research topics, test audience interest and prepare scripts
-                before recording in Clipdesk.
-              </p>
               <p className={s.labLinks}>
-                <Link href="/work/breakthrough-pulse" className={s.textLink}>
-                  The studio website study
-                  <Go />
-                </Link>
                 <Link href="/work" className={s.textLink}>
                   Project library
                   <Go />
@@ -165,6 +200,15 @@ export default function ProductsPage() {
                 </Link>
               </p>
             </div>
+            <ul className={c.ahead}>
+              {productsAhead.map((item) => (
+                <li key={item.line}>
+                  <b>{item.product}</b>
+                  <em>{item.label}</em>
+                  <span>{item.line}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

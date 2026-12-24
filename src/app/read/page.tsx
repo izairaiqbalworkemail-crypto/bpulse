@@ -1,6 +1,7 @@
 import "@/app/pulse-engage.css";
 import type { Metadata } from "next";
-import { FAQPageJsonLd, ServiceJsonLd } from "@/lib/JsonLd";
+import { BreadcrumbJsonLd, FAQPageJsonLd, ServiceJsonLd } from "@/lib/JsonLd";
+import { canonicalUrl } from "@/lib/seo";
 import { Desk } from "@/components/conversation/Desk";
 import { EngageHero } from "@/components/pulse/pricing2/engagement";
 import { Closing, NoScriptLayout, Questions, Split, cx } from "@/components/pulse/pricing2/parts";
@@ -29,7 +30,14 @@ const questions = [
 export default function ReadLandingPage() {
   return (
     <Page>
-      <ServiceJsonLd name={offer.read.name} description={offer.read.description} price={0} />
+      <BreadcrumbJsonLd items={[{ name: "Free project review", url: canonicalUrl("/read") }]} />
+      <ServiceJsonLd
+        name={offer.read.name}
+        description={offer.read.description}
+        price={0}
+        path="/read"
+        serviceType="Written review of a software project"
+      />
       {copy.faq ? <FAQPageJsonLd items={copy.faq} /> : null}
       <NoScriptLayout />
 

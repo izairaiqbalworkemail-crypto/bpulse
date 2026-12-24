@@ -1,6 +1,7 @@
 import "@/app/pulse-engage.css";
 import type { Metadata } from "next";
-import { FAQPageJsonLd, ServiceJsonLd } from "@/lib/JsonLd";
+import { BreadcrumbJsonLd, FAQPageJsonLd, ServiceJsonLd } from "@/lib/JsonLd";
+import { canonicalUrl } from "@/lib/seo";
 import { BriefIntake } from "@/components/intake/BriefIntake";
 import { offerRow } from "@/components/pulse/engage/offers";
 import { EngageHero } from "@/components/pulse/pricing2/engagement";
@@ -70,10 +71,13 @@ const routes: readonly RouteItem[] = [
 export default function SessionPage() {
   return (
     <Page>
+      <BreadcrumbJsonLd items={[{ name: "Technical consultation", url: canonicalUrl("/session") }]} />
       <ServiceJsonLd
         name={offer.session.name}
         description={offer.session.description}
         price={offer.session.price}
+        path="/session"
+        serviceType="Technical consultation and software scoping"
       />
       {copy.faq ? <FAQPageJsonLd items={copy.faq} /> : null}
       <NoScriptLayout />

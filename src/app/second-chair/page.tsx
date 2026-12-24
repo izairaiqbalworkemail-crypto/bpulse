@@ -1,6 +1,7 @@
 import "@/app/pulse-engage.css";
 import type { Metadata } from "next";
-import { FAQPageJsonLd, ServiceJsonLd } from "@/lib/JsonLd";
+import { BreadcrumbJsonLd, FAQPageJsonLd, ServiceJsonLd } from "@/lib/JsonLd";
+import { canonicalUrl } from "@/lib/seo";
 import { Desk } from "@/components/conversation/Desk";
 import { EngageHero } from "@/components/pulse/pricing2/engagement";
 import { NoScriptLayout, Questions, Split } from "@/components/pulse/pricing2/parts";
@@ -18,7 +19,7 @@ import {
 } from "@/components/pulse/engage2/parts";
 import s from "@/components/pulse/engage2/e2.module.css";
 import { afterCopy } from "@/content/home";
-import { ladder, ladderPrices, noDiscount } from "@/content/ladder";
+import { ladder, noDiscount, standingRange } from "@/content/ladder";
 import { pageFrame } from "@/content/platform";
 import {
   secondChair,
@@ -49,10 +50,14 @@ export default function SecondChairPage() {
 
   return (
     <Page>
+      <BreadcrumbJsonLd items={[{ name: "Engineering support after launch", url: canonicalUrl("/second-chair") }]} />
+      {/* The published band, both ends, not the lowest price alone. */}
       <ServiceJsonLd
         name={secondChair.name}
         description={pageFrame.secondChair}
-        price={ladderPrices.standingMin}
+        price={standingRange}
+        path="/second-chair"
+        serviceType="Ongoing engineering support and knowledge transfer"
       />
       {copy.faq ? <FAQPageJsonLd items={copy.faq} /> : null}
       <NoScriptLayout />

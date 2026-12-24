@@ -14,7 +14,9 @@ import { addressLine } from "@/config/site";
 import { aboutWhere } from "@/content/about";
 import { mailHost, studioAddresses } from "@/content/addresses";
 import { BUDGET_BANDS } from "@/content/budgets";
-import { metadataFor } from "@/content/seo-copy";
+import { metadataFor, seoCopy } from "@/content/seo-copy";
+import { BreadcrumbJsonLd, WebPageJsonLd } from "@/lib/JsonLd";
+import { canonicalUrl } from "@/lib/seo";
 import { getSpecialist, specialists } from "@/content/specialists";
 
 export const metadata: Metadata = metadataFor("/contact");
@@ -30,6 +32,13 @@ export default async function ContactPage({ searchParams }: Props) {
 
   return (
     <div className="bp-page bpk">
+      <BreadcrumbJsonLd items={[{ name: "Contact", url: canonicalUrl("/contact") }]} />
+      <WebPageJsonLd
+        name={seoCopy["/contact"].h1}
+        description={seoCopy["/contact"].description}
+        path="/contact"
+        type="ContactPage"
+      />
       {/* The form, its preview slip, the direct address and the two clocks: unchanged. */}
       <div className={cx("bp-shell", s.root, s.contact)}>
         <ProjectNote

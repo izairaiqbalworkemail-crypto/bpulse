@@ -1,7 +1,8 @@
 import "@/app/pulse-engage.css";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FAQPageJsonLd, ServiceJsonLd } from "@/lib/JsonLd";
+import { BreadcrumbJsonLd, FAQPageJsonLd, ServiceJsonLd } from "@/lib/JsonLd";
+import { canonicalUrl } from "@/lib/seo";
 import { metadataFor } from "@/content/seo-copy";
 import { PulseCheckIntake } from "@/components/intake/PulseCheckIntake";
 import { Room } from "@/components/pulse/engage/parts";
@@ -23,7 +24,7 @@ import { caseNumber } from "@/content/lots";
 import { offer } from "@/content/offer";
 import { parseCheckCase } from "@/lib/check-case";
 
-export const metadata: Metadata = metadataFor("/check", { image: "/check/opengraph-image" });
+export const metadata: Metadata = metadataFor("/check");
 
 type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -102,10 +103,13 @@ export default async function CheckPage({ searchParams }: Readonly<PageProps>) {
 
   return (
     <div className={cx("bp-page", styles.page)}>
+      <BreadcrumbJsonLd items={[{ name: "Code audit", url: canonicalUrl("/check") }]} />
       <ServiceJsonLd
         name={offer.check.name}
         description={offer.check.description}
         price={offer.check.price}
+        path="/check"
+        serviceType="Code audit"
       />
       {/* Only the questions shown on the page are marked up. */}
       <FAQPageJsonLd items={questions.map((item) => ({ question: item.q, answer: item.a }))} />
