@@ -2,6 +2,7 @@ import "@/app/pulse-caps.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
+import { Trail } from "@/components/Trail";
 import { allMissionsWithPrice } from "@/content/missions";
 import { pageFrame } from "@/content/platform";
 import { InView } from "@/components/pulse/InView";
@@ -43,6 +44,7 @@ export default function LabPage() {
   return (
     <div className="bp-page bpc bpc-l">
       <header className="bp-shell bpc-top">
+        <Trail items={[{ name: "Proof lab" }]} />
         <div className="bpc-top-main">
           <p className="bp-label">Proof lab</p>
           <h1 className="bp-page-title bpc-title">

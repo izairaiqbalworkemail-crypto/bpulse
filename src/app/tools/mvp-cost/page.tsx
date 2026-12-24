@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { metadataFor, seoCopy } from "@/content/seo-copy";
 import { ladder } from "@/content/ladder";
-import { brand } from "@/config/brand";
-import { BreadcrumbJsonLd, FAQPageJsonLd, WebPageJsonLd } from "@/lib/JsonLd";
+import { FAQPageJsonLd, WebPageJsonLd } from "@/lib/JsonLd";
+import { Trail } from "@/components/Trail";
 import { MvpCostEstimator } from "@/components/tools/MvpCostEstimator";
 import styles from "./page.module.css";
 
@@ -15,6 +15,7 @@ export default function MvpCostPage() {
   return (
     <div className="bp-page">
       <header className={`bp-shell ${styles.head}`}>
+        <Trail items={[{ name: "MVP cost calculator" }]} />
         <p className="bp-label">Free tool</p>
         <h1 className={styles.title}>{copy.h1}</h1>
         <p className={styles.lede}>{copy.intro}</p>
@@ -72,15 +73,17 @@ export default function MvpCostPage() {
             <Link href="/check">Read a codebase before you rebuild it</Link> — a five-day audit
             with a written verdict.
           </li>
+          <li>
+            <Link href="/guides/mvp-cost">Read how much an MVP costs</Link> — what moves the
+            number and what does not.
+          </li>
+          <li>
+            <Link href="/tools/build-vs-buy">Compare building, hiring a studio and buying</Link>{" "}
+            — the same scope, three routes, your own numbers.
+          </li>
         </ul>
       </section>
 
-      <BreadcrumbJsonLd
-        items={[
-          { name: "Home", url: brand.url },
-          { name: copy.h1, url: `${brand.url}/tools/mvp-cost` },
-        ]}
-      />
       <WebPageJsonLd name={copy.title} description={copy.description} path="/tools/mvp-cost" />
       {copy.faq ? <FAQPageJsonLd items={copy.faq} /> : null}
     </div>

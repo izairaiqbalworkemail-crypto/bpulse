@@ -3,8 +3,8 @@ import Link from "next/link";
 import { metadataFor, seoCopy } from "@/content/seo-copy";
 import { guides } from "@/content/guides";
 import { specialists } from "@/content/specialists";
-import { brand } from "@/config/brand";
-import { BreadcrumbJsonLd, CollectionPageJsonLd } from "@/lib/JsonLd";
+import { CollectionPageJsonLd } from "@/lib/JsonLd";
+import { Trail } from "@/components/Trail";
 import styles from "./guides.module.css";
 
 export const metadata: Metadata = metadataFor("/guides");
@@ -23,6 +23,7 @@ export default function GuidesPage() {
   return (
     <div className="bp-page">
       <header className={`bp-shell ${styles.index} ${styles.head}`}>
+        <Trail items={[{ name: "Guides" }]} />
         <p className="bp-label">Guides</p>
         <h1 className={styles.title}>{copy.h1}</h1>
         <p className={styles.lede}>{copy.intro}</p>
@@ -53,12 +54,6 @@ export default function GuidesPage() {
         </ul>
       </section>
 
-      <BreadcrumbJsonLd
-        items={[
-          { name: "Home", url: brand.url },
-          { name: copy.h1, url: `${brand.url}/guides` },
-        ]}
-      />
       <CollectionPageJsonLd
         name={copy.title}
         description={copy.description}

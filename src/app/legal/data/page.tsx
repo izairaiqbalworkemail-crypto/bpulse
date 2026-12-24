@@ -61,6 +61,7 @@ export default function LegalDataPage() {
       <ReadingHead
         label="Legal · transfers"
         title={transferPage.title}
+        trail={[{ name: "Legal", href: "/legal" }, { name: "Data transfers" }]}
         lede={
           <>
             {transferPage.dek} Owned by <Link href="/team/hamza">{legalOwner.name}</Link>.

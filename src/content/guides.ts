@@ -293,6 +293,363 @@ export const guides: Guide[] = [
       },
     ],
   },
+
+  {
+    slug: "custom-software-development-cost",
+    title: "What custom software development costs",
+    description:
+      "A plain breakdown of what moves a custom software budget: scope, integrations, platforms and deadlines, with the published bands beside each.",
+    h1: "What custom software development costs",
+    intro:
+      "The number is set by scope, not by the label. Here is what moves it, and what does not.",
+    authorId: "aneeb",
+    published: "2026-12-25",
+    updated: "2026-12-25",
+    readingMinutes: 8,
+    takeaways: [
+      "A custom software budget is set by scope, integrations, platforms and deadlines, in that order.",
+      "The word custom does not set the price. The number of things that must work does.",
+      "Two quotes are only comparable once their scope lists match line for line.",
+    ],
+    related: { label: "Estimate your first release", href: "/tools/mvp-cost" },
+    sections: [
+      {
+        heading: "The number is a scope, not a label",
+        paragraphs: [
+          "Custom software is a description of how it is built, not a size. Two products can both be custom and differ by a factor of ten in cost, because one is a single workflow with a login and the other is a marketplace with two sides, payments, an admin and a mobile app.",
+          "This is why a published price without a published scope is hard to compare. The floor is real, but it is the floor of one specific scope. Ask what the floor includes before you compare numbers.",
+        ],
+      },
+      {
+        heading: "What moves the number",
+        paragraphs: ["Five things move a custom software budget more than anything else."],
+        list: [
+          "The number of core features. Every feature appears in design, frontend, backend and testing at once, so it is not a line item, it is four.",
+          "Integrations. Payments, accounts, a third-party API and an AI feature each add real work, and the money and compliance ones add more than the others.",
+          "Platforms. Web only is cheaper than native iOS and Android. A shared codebase is cheaper than two native apps, but not free.",
+          "The deadline. Compressing the same work costs more, because the same hours are bought sooner and fewer people can do them.",
+          "Design. A bespoke design system costs more than a proven component library, and the difference shows in every screen.",
+        ],
+      },
+      {
+        heading: "What does not move the number",
+        paragraphs: [
+          "The label does not. Calling something an MVP does not make it cheaper, and calling it a v1 does not make it more expensive. The stack matters less than people expect: a boring stack the team knows is cheaper than a fashionable one that needs learning.",
+          "Hourly rates matter less than scope. A disciplined scope at a higher rate is usually cheaper than an undisciplined one at a low rate, because the second one grows. The number that matters is the number at the end, not the number on the rate card.",
+        ],
+      },
+      {
+        heading: "The published bands",
+        paragraphs: [
+          "The studio publishes every price. A first release with one working feature is $7,500, fixed, in two weeks. A full project is a fixed scope between $18,000 and $95,000, agreed in writing before any code. A five-day code audit is $1,500, credited in full against a build within 30 days.",
+          "Those are the only three numbers a buyer needs to start. Where a scope lands inside the full band is a function of the five things above, and the number for a specific matter is written before any code, not discovered during it.",
+        ],
+      },
+      {
+        heading: "How to compare two quotes",
+        paragraphs: [
+          "Put the two scopes side by side and mark every line that is missing from one. A quote that is $3,000 cheaper usually has a shorter list, not a better price.",
+          "Ask three questions of each: what is out of scope, what happens if the scope grows, and who owns the code at the end. The answers tell you more than the total.",
+        ],
+      },
+      {
+        heading: "A worked example",
+        paragraphs: [
+          "Take a founder with one idea and no code. If the first release is one workflow with a login and a database, the honest shape is a two-week first release at a fixed price. Add payments and a third-party API and the same first release becomes a larger scope. Add a second kind of user and it is a product, not a first release.",
+          "The mistake is to compare the first release with the product and call the first one cheap. They are different scopes. The only honest comparison is between two scopes with the same list.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "How much does custom software development cost?",
+        answer:
+          "A first release with one working feature is $7,500 at a fixed price. A full project is a fixed scope between $18,000 and $95,000, set by scope, integrations, platforms and deadlines.",
+      },
+      {
+        question: "What makes custom software more expensive?",
+        answer:
+          "More core features, more integrations, native mobile, a hard deadline and bespoke design. The word custom does not change the price.",
+      },
+      {
+        question: "Why are two quotes not comparable?",
+        answer:
+          "Because a lower number usually means a shorter scope list. Compare the lists line for line before you compare the totals.",
+      },
+    ],
+  },
+
+  {
+    slug: "hire-developers-in-pakistan",
+    title: "Hiring software developers in Pakistan",
+    description:
+      "What hiring engineers in Pakistan actually involves: time zones, contracts, data transfer, payment and the questions to ask before you commit.",
+    h1: "Hiring software developers in Pakistan",
+    intro:
+      "The honest version: what works, what does not, and the questions to ask before you sign.",
+    authorId: "aneeb",
+    published: "2026-12-25",
+    updated: "2026-12-25",
+    readingMinutes: 8,
+    takeaways: [
+      "Pakistan is UTC+5: four to five hours behind the UK and five to six behind Central Europe, with no same-day overlap with US time zones.",
+      "The risk is not the code. It is the contract, the data transfer and the handover.",
+      "Ask who owns the repository, what happens when the scope grows, and who is on call after launch.",
+    ],
+    related: { label: "The team behind the work", href: "/team" },
+    sections: [
+      {
+        heading: "Why Pakistan, honestly",
+        paragraphs: [
+          "Pakistan has a large engineering population and a strong computer-science pipeline, and the daily rate is lower than in Western Europe or North America. That is the whole of the obvious case, and it is a real one.",
+          "It is not the whole case. The reasons to work with a Pakistani studio are the same reasons to work with any studio: the people, the process and the evidence. The reasons to be careful are also the same: the contract, the handover and the distance.",
+        ],
+      },
+      {
+        heading: "The time-zone arithmetic",
+        paragraphs: [
+          "Pakistan is UTC+5. That is four to five hours behind the United Kingdom and five to six hours behind Central Europe, so a working day overlaps for most of its length. With the US it is different: Eastern Time is ten hours behind, so there is no same-day overlap at all.",
+          "That does not make a US collaboration impossible. It changes the shape of it. Decisions and reviews happen in written form, overnight, and the handover at the end of a day is the unit of work. A studio that promises a daily call with a US team is promising something the clock does not allow.",
+        ],
+      },
+      {
+        heading: "Contracts, ownership and data transfer",
+        paragraphs: [
+          "The three things that go wrong in an offshore engagement are rarely technical. They are who owns the code, what happens to personal data, and what happens when the scope grows.",
+          "Ask for the repository ownership in writing, before any code. Ask where personal data is stored and whether the contract adds Standard Contractual Clauses for EU and UK transfers. Ask what the change process is when the scope grows, because it will grow.",
+        ],
+      },
+      {
+        heading: "Payment and price",
+        paragraphs: [
+          "Prices in US dollars are the same for every client, wherever the client is. That is a deliberate choice: a published price cannot be negotiated differently depending on who is asking, and it removes the guesswork from the first conversation.",
+          "The published ladder starts with a free written review, then a $400 consultation, a $1,500 code audit and a $7,500 first release. A full project is a fixed scope between $18,000 and $95,000. After launch, support runs from $900 a month.",
+        ],
+      },
+      {
+        heading: "The questions to ask",
+        paragraphs: ["Ask these before you sign, and ask for the answers in writing."],
+        list: [
+          "Who owns the repository, and who holds the credentials at the end?",
+          "Where is personal data stored, and does the contract add Standard Contractual Clauses?",
+          "What is out of scope, and what happens when the scope grows?",
+          "Who is on call after launch, and what does a support month include?",
+          "Can you show a codebase you took over, and what did you find?",
+        ],
+      },
+      {
+        heading: "What a good answer sounds like",
+        paragraphs: [
+          "A good answer is specific and a little uncomfortable. It names what is out of scope. It names what the studio could not determine. It gives a range before it gives a number.",
+          "A bad answer is fast, confident and total. Nobody can tell you everything about a codebase they have not read, and anyone who does is guessing.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "What time zone is Pakistan in?",
+        answer:
+          "Pakistan is UTC+5: four to five hours behind the UK and five to six behind Central Europe, with no same-day overlap with US Eastern Time.",
+      },
+      {
+        question: "Is it safe to outsource software development to Pakistan?",
+        answer:
+          "It is a normal commercial arrangement, provided the contract covers repository ownership, data transfer and the change process. Those three are the real risk, not the distance.",
+      },
+      {
+        question: "How much does it cost to hire developers in Pakistan?",
+        answer:
+          "A first release is $7,500 at a fixed price, and a full project is a fixed scope between $18,000 and $95,000. Support after launch starts at $900 a month. Hourly staff is not what the studio sells.",
+      },
+    ],
+  },
+
+  {
+    slug: "evaluate-a-development-agency",
+    title: "How to evaluate a software development agency",
+    description:
+      "A written checklist for comparing agencies: what to ask, what to read, and the answers that tell you whether a team can ship.",
+    h1: "How to evaluate a development agency",
+    intro:
+      "The checklist we would give a friend, and the answers that separate a team that ships from one that presents.",
+    authorId: "aneeb",
+    published: "2026-12-25",
+    updated: "2026-12-25",
+    readingMinutes: 7,
+    takeaways: [
+      "Read the work, not the website. A repository and a written scope tell you more than a portfolio grid.",
+      "Ask what happens when it goes wrong, and whether the answer names a person.",
+      "A price without a scope list is not a price. Compare the lists before the totals.",
+    ],
+    related: { label: "The Check: a five-day code audit", href: "/check" },
+    sections: [
+      {
+        heading: "Start with the work, not the website",
+        paragraphs: [
+          "Every agency has a good website. The useful evidence is elsewhere: a repository you can read, a written scope you can compare, a codebase they took over and described honestly.",
+          "Ask for three things: a piece of work that is still running, a piece of work they had to repair, and a piece of work they walked away from. The third one tells you the most.",
+        ],
+      },
+      {
+        heading: "Read the repository, not the portfolio",
+        paragraphs: [
+          "A portfolio shows what a team wants you to see. A repository shows what the team actually does: commit history, tests, review culture, the shape of the code.",
+          "You do not need to read the code yourself. Ask for the repository and ask who wrote the tests. If the answer is a name, that is a good sign. If the answer is a process, ask for the process in writing.",
+        ],
+      },
+      {
+        heading: "Ask what happens when it goes wrong",
+        paragraphs: [
+          "Every project has a problem. The question is whether the agency has a way of surfacing it early and a person responsible for it.",
+          "Ask: what happens when a release breaks? Who do you call? What is the rollback? If the answer is a ticket queue with no name, the answer is a ticket queue.",
+        ],
+      },
+      {
+        heading: "Price is a scope, not a number",
+        paragraphs: [
+          "Two quotes for the same word are two different products. Put the scope lists side by side and mark every line that is missing from one.",
+          "Ask what is out of scope, what happens when the scope grows, and who owns the code at the end. A fixed price with no scope list is a number that will move.",
+        ],
+      },
+      {
+        heading: "What a good process looks like",
+        paragraphs: [
+          "A good process is visible in the artefacts, not in the promise. Ask to see a scope document, a decision log, a release checklist and a rollback procedure. If the agency cannot show one of those, ask why.",
+          "Then ask who wrote them. A process written by the person doing the work is different from a process written for the sales deck, and the difference shows in the level of detail and the number of times it has been revised.",
+        ],
+      },
+      {
+        heading: "The five questions",
+        paragraphs: ["Ask these in the first call, and ask for the answers in writing."],
+        list: [
+          "Who will do the work, by name, and who scoped it?",
+          "What is out of scope, and what is the change process?",
+          "Who owns the repository and the credentials at the end?",
+          "What happens when a release breaks, and who is on call?",
+          "Can you show a codebase you took over, and what did you find?",
+        ],
+      },
+      {
+        heading: "The answers that should worry you",
+        paragraphs: ["A few answers are worth walking away from."],
+        list: [
+          "A total price before anyone has read the repository or the requirements.",
+          "A team described only by role, with no names.",
+          "A guarantee of a date with no scope and no change process.",
+          "A refusal to put the ownership and data terms in writing.",
+          "A portfolio with no work that is still running.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "How do I evaluate a software development agency?",
+        answer:
+          "Read the work, ask who will do it by name, ask what is out of scope, and ask what happens when a release breaks. Compare scope lists before totals.",
+      },
+      {
+        question: "What should an agency give me before I sign?",
+        answer:
+          "A written scope with an out-of-scope list, a fixed price or a published band, the ownership and data terms, and the name of the person who will do the work.",
+      },
+      {
+        question: "Is a low price a warning sign?",
+        answer:
+          "Usually it means a shorter scope list. Compare the lists line for line before you compare the numbers.",
+      },
+    ],
+  },
+
+  {
+    slug: "product-discovery-sprint",
+    title: "What happens in a product discovery sprint",
+    description:
+      "A discovery sprint turns a vague idea into a written scope, a sequence and a price. Here is what it produces and what it costs.",
+    h1: "What a product discovery sprint produces",
+    intro:
+      "Discovery is where the expensive decisions get made cheaply. Here is the shape of a good one.",
+    authorId: "fizza",
+    published: "2026-12-25",
+    updated: "2026-12-25",
+    readingMinutes: 7,
+    takeaways: [
+      "Discovery produces four things: a scope, a sequence, a risk list and a price.",
+      "It is not a design sprint and it is not a sales call. It ends in a written document.",
+      "The studio's discovery starts with a $400 session; a code audit is the discovery for an existing codebase.",
+    ],
+    related: { label: "The Session: ninety minutes on your problem", href: "/session" },
+    sections: [
+      {
+        heading: "What discovery is for",
+        paragraphs: [
+          "Discovery is where the expensive decisions get made cheaply. The question is not what to build. It is what must be true before building is worth starting.",
+          "A good discovery sprint ends with a document that a builder can price and a buyer can approve. If it ends with a mood board or a slide deck, it has not done the job.",
+        ],
+      },
+      {
+        heading: "What it is not",
+        paragraphs: [
+          "It is not a design sprint. Design starts after the scope is understood, not before. It is also not a sales call, and a discovery that ends with a proposal and no document has skipped the work.",
+          "The difference is visible in the output. A sales call produces a price. A discovery produces a scope, and the price follows from it.",
+        ],
+      },
+      {
+        heading: "The four outputs",
+        paragraphs: ["A discovery sprint should produce four things."],
+        list: [
+          "A scope: the features in, the features out, and the reason for each.",
+          "A sequence: what gets built first, and what has to be true before the next piece starts.",
+          "A risk list: the assumptions that could make the plan wrong, and how each one gets tested.",
+          "A price: a fixed number or a published band, written down before any code.",
+        ],
+      },
+      {
+        heading: "How long it takes and what it costs",
+        paragraphs: [
+          "For a first conversation, the studio's session is ninety minutes with a senior engineer, at $400, and it ends with a written scope and a range. That is the smallest honest version of discovery.",
+          "For an existing codebase, the discovery is the audit: five days inside the repository, a written verdict of keep, repair or rebuild, and a fixed quote for the repair if you want it. The audit is $1,500 and is credited in full against a build within 30 days.",
+        ],
+      },
+      {
+        heading: "What can go wrong",
+        paragraphs: [
+          "Discovery goes wrong when it becomes a feature list. The team writes down what the product should do, prices it, and starts. Six weeks later the product does the wrong thing well.",
+          "It also goes wrong when the buyer is not in the room. A discovery that interviews the people who will use the product is different from one that interviews the person who approved the budget, and the difference shows in the risk list and in the sequence.",
+        ],
+      },
+      {
+        heading: "How to prepare",
+        paragraphs: [
+          "Bring three things: the problem in your own words, the people who will use the product, and the decision the product is supposed to change. Do not bring a feature list. The feature list is the output.",
+          "If you have an existing product, bring access to the repository and the people who built it. The audit cannot read a codebase it cannot see.",
+        ],
+      },
+      {
+        heading: "What happens after",
+        paragraphs: [
+          "The document becomes the scope, and the scope becomes the price. If the decision is to build, the first release is the smallest piece that proves the riskiest assumption.",
+          "If the decision is not to build, the document still has value: it is the reason not to, in writing, which is cheaper than finding out during a build.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "What is a product discovery sprint?",
+        answer:
+          "A short, structured piece of work that turns a vague idea into a written scope, a build sequence, a risk list and a price, before any code is written.",
+      },
+      {
+        question: "How long does discovery take?",
+        answer:
+          "The smallest version is a ninety-minute session at $400. For an existing codebase, a five-day audit at $1,500 produces the same kind of document from the repository.",
+      },
+      {
+        question: "What does discovery produce?",
+        answer:
+          "A scope with an out-of-scope list, a sequence, a risk list and a price. A document a builder can price and a buyer can approve.",
+      },
+    ],
+  },
 ];
 
 export const getGuide = (slug: string) => guides.find((guide) => guide.slug === slug);

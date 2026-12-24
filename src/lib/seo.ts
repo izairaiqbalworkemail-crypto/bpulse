@@ -69,6 +69,7 @@ export const disallowedPaths = [
 export const staticPublicRoutes = [
   "/",
   "/missions",
+  "/services",
   "/check",
   "/read",
   "/pricing",
@@ -96,6 +97,7 @@ export const staticPublicRoutes = [
   "/technologies",
   "/guides",
   "/tools/mvp-cost",
+  "/tools/build-vs-buy",
 ] as const;
 
 export type StaticPublicRoute = (typeof staticPublicRoutes)[number];

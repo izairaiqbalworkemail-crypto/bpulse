@@ -71,7 +71,12 @@ const routes: readonly RouteItem[] = [
 export default function SessionPage() {
   return (
     <Page>
-      <BreadcrumbJsonLd items={[{ name: "Technical consultation", url: canonicalUrl("/session") }]} />
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Pricing", url: canonicalUrl("/pricing") },
+          { name: "Technical consultation", url: canonicalUrl("/session") },
+        ]}
+      />
       <ServiceJsonLd
         name={offer.session.name}
         description={offer.session.description}

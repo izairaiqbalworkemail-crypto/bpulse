@@ -33,6 +33,7 @@ export default function NoticesPage() {
       <ReadingHead
         label="Notices"
         title="Questions we get asked, answered plainly."
+        trail={[{ name: "Notices" }]}
         lede={pageFrame.notices}
       />
 

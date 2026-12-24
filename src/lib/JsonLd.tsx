@@ -209,10 +209,16 @@ export function BreadcrumbJsonLd({
 }: {
   items: Array<{ name: string; url: string }>;
 }) {
+  // A breadcrumb needs a root. Every trail starts at the homepage, whether or
+  // not the caller wrote it, so no page emits a one-item list.
+  const trail =
+    items[0]?.url === brand.url
+      ? items
+      : [{ name: "Home", url: brand.url }, ...items];
   const data: BreadcrumbList = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: items.map((item, i) => ({
+    itemListElement: trail.map((item, i) => ({
       "@type": "ListItem",
       position: i + 1,
       name: item.name,

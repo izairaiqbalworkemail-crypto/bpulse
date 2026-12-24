@@ -103,7 +103,12 @@ export default async function CheckPage({ searchParams }: Readonly<PageProps>) {
 
   return (
     <div className={cx("bp-page", styles.page)}>
-      <BreadcrumbJsonLd items={[{ name: "Code audit", url: canonicalUrl("/check") }]} />
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Pricing", url: canonicalUrl("/pricing") },
+          { name: "Code audit", url: canonicalUrl("/check") },
+        ]}
+      />
       <ServiceJsonLd
         name={offer.check.name}
         description={offer.check.description}

@@ -1,0 +1,75 @@
+# AI visibility benchmark
+
+**Date:** 25 Dec 2026
+**Status:** instrument prepared, **not measured**. No authorised search-enabled AI
+tool was available from this environment. Nothing in this file is a claim about
+how any model answers.
+
+---
+
+## 1. Why this exists
+
+AI answers are variable: the same prompt can return different sources on
+different days, and a single answer is not a ranking. What can be made repeatable
+is the **instrument**: a fixed set of questions, asked the same way, recorded
+with the date, the platform and the citation. Run monthly, it shows direction.
+Run once, it shows nothing.
+
+## 2. The instrument
+
+`ai-benchmark.csv` holds 50 questions: 40 non-branded buyer questions across the
+ten commercial clusters, and 10 branded questions. Each row records:
+
+| Column | Meaning |
+|---|---|
+| `id` | Stable id, so a month can be compared with the previous month |
+| `question` | The exact prompt |
+| `cluster` | The commercial cluster it belongs to |
+| `branded` | Whether the question names bpulse |
+| `intent` | commercial / informational / comparison |
+| `platform_tested` | Empty until a run is recorded |
+| `model`, `date`, `location` | What was used, when, and from where |
+| `mentioned` | yes / no / unknown |
+| `recommended` | yes / no / unknown |
+| `cited_url` | The exact URL the answer cited |
+| `evidence` | The sentence that supported the answer |
+| `limitations` | What the run could not establish |
+
+## 3. How to run it
+
+1. Ask each question in a fresh session, with no prior context.
+2. Paste the answer and the citation list into the row.
+3. Record the platform, the model name if shown, the date and the location.
+4. Do not paraphrase the question between runs.
+5. Run the same 50 on the same day each month, and compare like with like.
+
+## 4. What would legitimately improve visibility
+
+These are the resources that give a model something checkable to cite. They are
+the same resources the organic plan needs, which is the point.
+
+| Missing resource | Why it would be cited | Status |
+|---|---|---|
+| A published price ladder with a scope beside each price | Models cite numbers they can attribute; the ladder is already published | **Done** — `/pricing`, `/services` |
+| A fixed-verdict code audit with a readable sample report | A concrete method, not an opinion | **Done** — `/check` |
+| An honest guide to hiring in Pakistan (time zones, contracts, transfers) | A first-party account of a contested topic | **Done** — `/guides/hire-developers-in-pakistan` |
+| A cost guide grounded in published bands | Answers "how much" with numbers | **Done** — `/guides/custom-software-development-cost` |
+| A build-versus-buy model the reader can run | A method, not a claim | **Done** — `/tools/build-vs-buy` |
+| Named authors with public profiles | Citation needs an attributable source | Partial — guides name authors; public profiles are an owner action |
+| Original engineering evidence (studies with architecture and trade-offs) | The strongest citable asset | Partial — 29 studies exist; more depth is the work |
+| Client outcomes with permission | The one asset no competitor can copy | **Blocked on client permission** |
+
+## 5. What will not be done
+
+- No hidden instructions, prompt injections or crawler-specific pages.
+- No fake endorsements, reviews or "as seen in" claims.
+- No claim that `llms.txt` is a ranking mechanism. It is a discovery aid.
+- No invented benchmark of AI visibility. If a number is not measured, it is not
+  written down.
+
+## 6. The honest baseline
+
+Before the first run, the only defensible statement is: **bpulse has the
+first-party material a model needs to answer these questions accurately, and no
+measured record of whether it is being cited.** The first run creates that
+record.

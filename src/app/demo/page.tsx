@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { metadataFor } from "@/content/seo-copy";
+import { Trail } from "@/components/Trail";
+import { ProseSection } from "@/components/ProseSection";
 import { StageRail } from "@/components/StageRail";
 import { LetterLedger } from "@/components/letter/LetterLedger";
 import { getDemoOverview } from "@/content/demo";
@@ -12,6 +14,7 @@ export default function DemoOverviewPage() {
 
   return (
     <section className="grid-container py-16 md:py-20">
+      <Trail items={[{ name: "Sample engagement" }]} />
       <p className="font-plex-mono text-[13px] uppercase tracking-[0.14em] text-quill/60">
         Sample · {overview.client}
       </p>
@@ -78,6 +81,31 @@ export default function DemoOverviewPage() {
           </dd>
         </div>
       </dl>
+      <ProseSection
+        id="demo-what"
+        title="What this sample is"
+        links={[
+          { label: "How a real engagement runs", href: "/how-it-works" },
+          { label: "See the published prices", href: "/pricing" },
+        ]}
+      >
+        <p>
+          This is a sample engagement, not a client project. The scope, the
+          findings and the timeline are written to show the shape of the work:
+          what is locked before a build, what is reported while it runs, and what
+          is handed over at the end.
+        </p>
+        <p>
+          The stages are the same ones a real engagement uses. Scope is agreed in
+          writing before any code. Progress is reported against the locked scope,
+          not against a daily hour count. Findings are ranked by what actually
+          blocks the release.
+        </p>
+        <p>
+          A real engagement carries your scope, your people and your dates. The
+          sample carries none of those, and it does not claim a result.
+        </p>
+      </ProseSection>
     </section>
   );
 }

@@ -9,6 +9,7 @@ import {
   ReadingSection,
 } from "@/components/pulse/studio/Reading";
 import { LegalOwnerLine, legalTitle } from "@/components/legal/legal-ui";
+import { ProseSection } from "@/components/ProseSection";
 import {
   publicDocuments,
   contractSet,
@@ -48,6 +49,7 @@ export default function LegalIndexPage() {
         <ReadingHead
           label="Legal & compliance"
           title="Agreements and privacy"
+          trail={[{ name: "Legal" }]}
           lede="The studio’s document templates are under review. Contact us to request terms for your project or ask a question about your data."
         />
         <section className="bp-shell bpd-legal">
@@ -63,6 +65,32 @@ export default function LegalIndexPage() {
           </Link>
           <LegalOwnerLine />
         </section>
+        <ProseSection
+          id="legal-read"
+          title="What this register covers"
+          links={[
+            { label: "Data handling and transfers", href: "/legal/data" },
+            { label: "Security and disclosure", href: "/security" },
+          ]}
+        >
+          <p>
+            The register holds the documents that govern a project: the master
+            agreement, the data processing terms, and the statement of work that
+            fixes the scope and the price. A document is in force only when its
+            status says so. A draft is a draft, and the page says so.
+          </p>
+          <p>
+            Where personal data is involved, the contract adds a data processing
+            agreement and, for clients in the EU and the UK, Standard Contractual
+            Clauses. The transfers page sets out where data lives and what leaves
+            Pakistan.
+          </p>
+          <p>
+            If you need terms for a project, or you are reviewing this site as a
+            buyer, write to us and we will send the current versions. Nothing on
+            this page is legal advice.
+          </p>
+        </ProseSection>
       </div>
     );
   const byFamily = documentsByFamily();
@@ -88,6 +116,7 @@ export default function LegalIndexPage() {
       <ReadingHead
         label="Legal & compliance"
         title="The register."
+        trail={[{ name: "Legal" }]}
         lede={
           <>
             {pageFrame.legal} Owned by{" "}

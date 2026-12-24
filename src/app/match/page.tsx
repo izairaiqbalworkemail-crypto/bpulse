@@ -2,6 +2,7 @@ import "@/app/pulse-engage.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { metadataFor } from "@/content/seo-copy";
+import { Trail } from "@/components/Trail";
 import { MatchDesk } from "@/components/match/MatchDesk";
 import { InView } from "@/components/pulse/InView";
 import { Arrow, Head, Price, Run } from "@/components/pulse/engage/parts";
@@ -54,6 +55,9 @@ export default function MatchPage() {
   return (
     <div className="bp-page bpe">
       <section className="bpe-mt-top" aria-labelledby="match-heading">
+        <div className="bp-shell">
+          <Trail items={[{ name: "Match" }]} />
+        </div>
         <div className="bp-shell bpe-mt-grid">
           <div className="bpe-mt-say">
             <h1 id="match-heading" className="bp-page-title bpe-top-title">

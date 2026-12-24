@@ -13,6 +13,40 @@ import {
   staticPublicRoutes,
 } from "@/lib/seo";
 
+/**
+ * The date a page's own content last changed. A `lastmod` that moves on every
+ * deploy is ignored, so each route carries the date it was actually edited.
+ * Anything not listed here uses `CONTENT_UPDATED`, the date of the last
+ * site-wide content pass.
+ */
+const pageUpdated: Record<string, string> = {
+  "/": "2026-12-24",
+  "/services": "2026-12-25",
+  "/tools/build-vs-buy": "2026-12-25",
+  "/tools/mvp-cost": "2026-12-24",
+  "/guides": "2026-12-24",
+  "/missions": "2026-12-24",
+  "/check": "2026-12-24",
+  "/pricing": "2026-12-24",
+  "/start": "2026-12-24",
+  "/direct": "2026-12-24",
+  "/legal": "2026-12-24",
+  "/legal/data": "2026-12-24",
+  "/industries": "2026-12-24",
+  "/technologies": "2026-12-24",
+  "/work": "2026-12-24",
+  "/team": "2026-12-24",
+};
+
+/** A guide carries its own updated date; a legal document carries its version date. */
+const guideUpdated = new Map(guides.map((g) => [`/guides/${g.slug}`, g.updated]));
+const documentUpdated = new Map(
+  publicDocuments.map((d) => [`/legal/${d.slug}`, d.updatedAt]),
+);
+
+const dateFor = (path: string) =>
+  pageUpdated[path] ?? guideUpdated.get(path) ?? documentUpdated.get(path) ?? CONTENT_UPDATED;
+
 type Entry = MetadataRoute.Sitemap[number];
 type Frequency = NonNullable<Entry["changeFrequency"]>;
 
@@ -79,7 +113,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     .filter((path) => !isDisallowed(path))
     .map((path) => ({
       url: canonicalUrl(path),
-      lastModified: CONTENT_UPDATED,
+      lastModified: dateFor(path),
       ...weight(path),
     }));
 }

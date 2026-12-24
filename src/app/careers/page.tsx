@@ -2,6 +2,7 @@ import "@/app/pulse-studio.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { metadataFor } from "@/content/seo-copy";
+import { Trail } from "@/components/Trail";
 import { JobsBoard } from "@/components/careers/JobsBoard";
 import { Gates } from "@/components/pulse/studio/Gates";
 import { pageFrame } from "@/content/platform";
@@ -46,6 +47,7 @@ export default async function CareersPage() {
       <TrackOnMount event="careers.started" props={{ surface: "careers" }} />
 
       <header className="bp-shell bps-top">
+        <Trail items={[{ name: "Careers" }]} />
         <div className="bps-top-main">
           <p className="bp-label">Applying to the standard</p>
           <h1 className="bp-page-title bps-title">

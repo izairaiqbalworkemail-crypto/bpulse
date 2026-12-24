@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { LegalIndex, type LegalIndexItem } from "@/components/legal/LegalIndex";
 import { LegalJump } from "@/components/legal/legal-ui";
+import { Trail, type TrailItem } from "@/components/Trail";
 
 /**
  * The shared reading layout: a compact head, a section index
@@ -12,11 +13,14 @@ export function ReadingHead({
   label,
   title,
   lede,
+  trail,
   children,
 }: Readonly<{
   label: string;
   title: ReactNode;
   lede?: ReactNode;
+  /** The visible trail and its BreadcrumbList markup, when the page has one. */
+  trail?: TrailItem[];
   /** Kept so existing callers compile; every title is set at one size now. */
   long?: boolean;
   /** Status statements and document facts, under the title. */
@@ -24,6 +28,7 @@ export function ReadingHead({
 }>) {
   return (
     <header className="bp-shell bps-read-head">
+      {trail ? <Trail items={trail} /> : null}
       <p className="bp-label">{label}</p>
       <h1 className="bps-h1">{title}</h1>
       {lede ? <p className="bps-read-lede">{lede}</p> : null}

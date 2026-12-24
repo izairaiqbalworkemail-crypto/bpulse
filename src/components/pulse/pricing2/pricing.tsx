@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import { Trail } from "@/components/Trail";
 import { offerRow, offerRows, type OfferId } from "@/components/pulse/engage/offers";
 import { ladderPrices, money } from "@/content/ladder";
 import { activeOffer, offerEndLabel } from "@/content/launch-offer";
@@ -25,6 +26,7 @@ export function PricingHero() {
     <section className={styles.hero} aria-labelledby="p2-title">
       <div className={cx("bp-shell", styles.heroGrid)}>
         <div className={styles.heroSay}>
+          <Trail items={[{ name: "Pricing" }]} />
           <h1 id="p2-title" className={styles.h1}>
             Every price, published. <em>Start free.</em>
           </h1>

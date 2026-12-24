@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { stats } from "@/content/knowledge";
+import { Trail } from "@/components/Trail";
 import { Portrait } from "../Portrait";
 import { expertiseGroups, expertiseOf } from "../people/directory-groups";
 import { directory, discipline, portfolioFor } from "../people/portfolio";
@@ -43,6 +44,7 @@ export function TeamPage() {
   return (
     <div className={`bp-page ${s.page}`}>
       <header className={`bp-shell ${s.top}`}>
+        <Trail items={[{ name: "Team" }]} />
         <h1 className={s.h1}>
           Meet the <em>people.</em>
         </h1>

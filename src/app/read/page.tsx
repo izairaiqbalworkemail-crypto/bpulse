@@ -30,7 +30,12 @@ const questions = [
 export default function ReadLandingPage() {
   return (
     <Page>
-      <BreadcrumbJsonLd items={[{ name: "Free project review", url: canonicalUrl("/read") }]} />
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Pricing", url: canonicalUrl("/pricing") },
+          { name: "Free project review", url: canonicalUrl("/read") },
+        ]}
+      />
       <ServiceJsonLd
         name={offer.read.name}
         description={offer.read.description}

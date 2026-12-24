@@ -9,6 +9,7 @@ import {
 } from "@/content/about";
 import { findProject, projectStatusLabel } from "@/content/projects";
 import { getSpecialist } from "@/content/specialists";
+import { Trail } from "@/components/Trail";
 import { Portrait } from "../Portrait";
 import { directory } from "../people/portfolio";
 import { ActionBar, Arrow } from "../people2/ActionBar";
@@ -40,6 +41,7 @@ export function AboutPage() {
     <div className={`bp-page ${page.page} ${s.about}`}>
       {/* ── First screen: what and where, with everyone in view ── */}
       <header className={`bp-shell ${s.hero}`}>
+        <Trail items={[{ name: "About" }]} />
         <div className={s.heroSay}>
           <h1 className={page.h1}>
             {restOfHeading.reverse().join(" ")} <em>{city}.</em>

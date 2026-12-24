@@ -26,6 +26,7 @@ export default function SecurityPage() {
       <ReadingHead
         label="Security"
         title="Data handling and disclosure routes."
+        trail={[{ name: "Security" }]}
         lede={pageFrame.security}
       />
 

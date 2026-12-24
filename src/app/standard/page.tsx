@@ -2,6 +2,7 @@ import "@/app/pulse-standard.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { metadataFor } from "@/content/seo-copy";
+import { Trail } from "@/components/Trail";
 import { InView } from "@/components/pulse/InView";
 import { Portrait } from "@/components/pulse/Portrait";
 import { PathFigure, type PathStep } from "@/components/pulse/standard/PathFigure";
@@ -57,6 +58,7 @@ export default function StandardPage() {
       <TrackOnMount event="standard.opened" props={{ surface: "standard" }} />
 
       <header className="bp-shell bpg-top">
+        <Trail items={[{ name: "Standard" }]} />
         <div className="bpg-top-main">
           <p className="bp-label">Admission</p>
           <h1 className="bp-page-title bpg-title">

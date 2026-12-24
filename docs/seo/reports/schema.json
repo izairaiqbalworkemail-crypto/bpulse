@@ -1,0 +1,61 @@
+{
+  "generated": "2026-12-24T22:25:05.069Z",
+  "base": "http://localhost:3211",
+  "results": [
+    {
+      "kind": "schema",
+      "total": 128,
+      "failures": [],
+      "types": [
+        [
+          "Organization",
+          128
+        ],
+        [
+          "WebSite",
+          128
+        ],
+        [
+          "CollectionPage",
+          7
+        ],
+        [
+          "BreadcrumbList",
+          127
+        ],
+        [
+          "FAQPage",
+          40
+        ],
+        [
+          "Service",
+          22
+        ],
+        [
+          "AboutPage",
+          1
+        ],
+        [
+          "ContactPage",
+          1
+        ],
+        [
+          "WebPage",
+          2
+        ],
+        [
+          "Article",
+          7
+        ],
+        [
+          "CreativeWork",
+          29
+        ],
+        [
+          "Person",
+          11
+        ]
+      ]
+    }
+  ]
+}

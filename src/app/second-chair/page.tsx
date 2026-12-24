@@ -50,7 +50,12 @@ export default function SecondChairPage() {
 
   return (
     <Page>
-      <BreadcrumbJsonLd items={[{ name: "Engineering support after launch", url: canonicalUrl("/second-chair") }]} />
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Pricing", url: canonicalUrl("/pricing") },
+          { name: "Engineering support after launch", url: canonicalUrl("/second-chair") },
+        ]}
+      />
       {/* The published band, both ends, not the lowest price alone. */}
       <ServiceJsonLd
         name={secondChair.name}

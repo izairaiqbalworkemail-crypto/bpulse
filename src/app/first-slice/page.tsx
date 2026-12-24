@@ -64,7 +64,12 @@ const routes: readonly RouteItem[] = [
 export default function FirstSlicePage() {
   return (
     <Page>
-      <BreadcrumbJsonLd items={[{ name: "First release", url: canonicalUrl("/first-slice") }]} />
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Pricing", url: canonicalUrl("/pricing") },
+          { name: "First release", url: canonicalUrl("/first-slice") },
+        ]}
+      />
       <ServiceJsonLd
         name={offer.slice.name}
         description={offer.slice.description}

@@ -35,9 +35,9 @@ export const navItems: NavItem[] = [
   {
     id: "services",
     label: "Services",
-    href: "/missions",
+    href: "/services",
     panel: "services",
-    owns: [...discovery.map((l) => l.href), "/match"],
+    owns: ["/missions", ...discovery.map((l) => l.href), "/match"],
   },
   { id: "people", label: "People", href: "/team", owns: ["/direct"] },
   {
@@ -118,6 +118,7 @@ export const footerLinks: NavLink[] = [
   { label: "Careers", href: "/careers" },
   { label: "Contact", href: "/contact" },
   { label: "MVP cost calculator", href: "/tools/mvp-cost" },
+  { label: "Build vs buy", href: "/tools/build-vs-buy" },
   { label: "Guides", href: "/guides" },
   ...discovery,
 ];

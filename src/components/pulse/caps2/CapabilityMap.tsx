@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { capabilities } from "@/content/capabilities";
 import { getProject } from "@/content/projects";
+import { Trail } from "@/components/Trail";
 import { Explorer } from "../Explorer";
 import { ProjectCover } from "../Poster";
 import { Arrow, MobileBar, capabilityHref } from "../work2/bits";
@@ -29,6 +30,7 @@ export function CapabilityMap() {
   return (
     <div className={`bp-page ${s.page}`}>
       <header className={`bp-shell ${s.catHero}`}>
+        <Trail items={[{ name: "Services" }, { name: "Capabilities" }]} />
         <div className={s.heroText}>
           <h1 className={s.catTitle}>
             What do you need <em>built?</em>
@@ -40,6 +42,9 @@ export function CapabilityMap() {
           <div className={s.actions}>
             <Link href="/start" className={`bp-btn bp-btn-pulse ${s.btn}`}>
               {ACTION} <Arrow />
+            </Link>
+            <Link href="/services" className={s.quietLink}>
+              See what we build
             </Link>
           </div>
         </div>

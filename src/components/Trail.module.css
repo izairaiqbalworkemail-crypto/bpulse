@@ -1,0 +1,61 @@
+.trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 0 0;
+  /* Inside a hero grid the trail takes its own full-width row. */
+  grid-column: 1 / -1;
+  width: 100%;
+  font-family: var(--bp-sans, system-ui, sans-serif);
+  font-size: 0.78rem;
+  color: var(--bp-mute, #767c92);
+}
+
+.trail ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trail li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trail li + li::before {
+  content: "/";
+  color: var(--bp-line, #e1e5f0);
+}
+
+.trail a {
+  color: var(--bp-mute, #767c92);
+  text-decoration: none;
+  transition: color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.trail a:hover {
+  color: var(--bp-ink, #171923);
+}
+
+.trail span[aria-current="page"] {
+  color: var(--bp-ink, #171923);
+  font-weight: 600;
+}
+
+.label {
+  margin-left: 6px;
+  padding-left: 12px;
+  border-left: 1px solid var(--bp-line, #e1e5f0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trail a {
+    transition: none;
+  }
+}

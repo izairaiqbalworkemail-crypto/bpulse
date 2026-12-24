@@ -19,6 +19,7 @@ import {
 } from "@/content/products";
 import { getProject } from "@/content/projects";
 import { metadataFor } from "@/content/seo-copy";
+import { Trail } from "@/components/Trail";
 
 export const metadata: Metadata = metadataFor("/products");
 
@@ -34,6 +35,7 @@ export default function ProductsPage() {
       <section className={s.howHero} aria-labelledby="products-heading">
         <div className={cx("bp-shell", s.howGrid)}>
           <div className={s.howSay}>
+            <Trail items={[{ name: "Products" }]} />
             <h1 id="products-heading" className={p.h1}>
               Products the studio <em>builds and runs.</em>
             </h1>

@@ -1,13 +1,12 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { brand } from "@/config/brand";
 import {
   type Industry,
   publishedIndustries,
   technologyHref,
 } from "@/content/knowledge";
 import { seoCopy } from "@/content/seo-copy";
-import { BreadcrumbJsonLd } from "@/lib/JsonLd";
+import { Trail } from "@/components/Trail";
 import { Arrow, Closing, count, Cta, delay, Head, MobileBar } from "./bits";
 import { FieldGlyph } from "./glyphs";
 import { Live } from "./Live";
@@ -39,10 +38,8 @@ export function IndustryIndex({ now }: { now: Date }) {
   return (
     <div className={`bp-page ${s.page}`} data-dsc="">
       <Live id="industries" />
-      <BreadcrumbJsonLd
-        items={[{ name: "Industries", url: brand.url + "/industries" }]}
-      />
       <header className={`bp-shell ${s.hero}`}>
+        <Trail items={[{ name: "Industries" }]} />
         <div className={s.heroText}>
           <h1 className={s.h1}>
             Software engineering <em>by industry.</em>

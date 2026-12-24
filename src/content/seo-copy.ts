@@ -220,6 +220,32 @@ export const seoCopy: Record<StaticPublicRoute, SeoCopy> = {
     ],
   },
 
+  "/services": {
+    title: "Software development services, priced in the open",
+    description: `AI applications and automation, custom web and mobile apps, SaaS platforms, first releases and code audits. Fixed scope, published prices, one written scope.`,
+    h1: "Software development services",
+    intro: `What the studio builds, in the words a buyer uses. Each line links to the discipline that carries it, the studies that share the pattern and the published price it starts at.`,
+    faq: [
+      {
+        question: "What software development services does bpulse offer?",
+        answer: `AI application development and AI workflow automation, custom web applications, mobile apps, SaaS platforms, MVP and first-release development, and software rescue, audits and modernization. ${stats.capabilities} engineering disciplines sit behind them.`,
+      },
+      {
+        question: "How much do the services cost?",
+        answer: `Every engagement starts on a published price: ${read.name} is free, ${session.name} is ${price.session}, ${check.name} is ${price.check} and ${slice.name} is ${price.slice}. A full project is a fixed scope between ${price.closeMin} and ${price.closeMax}.`,
+      },
+      {
+        question: "Do you build AI features into an existing product?",
+        answer:
+          "Yes. The work is the model's job, the retrieval over your data, an evaluation set of real inputs, and a fallback for the cases it gets wrong. It starts with a session or a first slice, not a rebuild.",
+      },
+      {
+        question: "Can you take over an unfinished project?",
+        answer: `Yes, and it starts with ${check.name}: a read of the repository and a written verdict of keep, repair or rebuild, with what each would take. We do not quote a repair for code we have not read.`,
+      },
+    ],
+  },
+
   "/pricing": {
     title: "Software development pricing, published in full",
     description: `Every price is on the page: a free written review, a ${price.session} consultation, a ${price.check} code audit, a ${price.slice} first release and fixed-scope projects from ${price.closeMin}.`,
@@ -534,6 +560,37 @@ export const seoCopy: Record<StaticPublicRoute, SeoCopy> = {
         question: "Why is the full-build range wide?",
         answer:
           "Because scope, integrations and deadlines move the price. The studio publishes a band rather than a single number, so the range is honest about what it does not yet know.",
+      },
+    ],
+  },
+
+  "/tools/build-vs-buy": {
+    title: "Build versus buy: hiring, a studio or a product",
+    description:
+      "Compare the three ways to get the same software scope: hire a team, commission a studio or buy a product. Enter your own numbers; see cost per unit of scope.",
+    h1: "Build versus buy, with your own numbers",
+    intro:
+      "Three ways to get the same scope. Enter your own costs and compare them per unit of scope, not by sticker price.",
+    faq: [
+      {
+        question: "Should I build in-house or hire a studio?",
+        answer:
+          "It depends on how long you need the capability and how fast you need it. Hiring costs less in cash below the point where the running cost passes a fixed price, and more above it. The calculator shows that month from your own numbers.",
+      },
+      {
+        question: "Is buying a product cheaper than building?",
+        answer:
+          "Only if it covers most of the scope. A product that covers 60% of what you need costs 1.67 times its license to cover the same ground, because the rest still has to be built or worked around.",
+      },
+      {
+        question: "What does the calculator leave out?",
+        answer:
+          "Recruiting fees, benefits, equipment, attrition, maintenance beyond the period, and the value of the scope you do not get. It compares cash cost and time, not suitability.",
+      },
+      {
+        question: "Are the default numbers real benchmarks?",
+        answer:
+          "No. They are examples so the model runs immediately. Every field is editable and the assumptions are listed beside the result.",
       },
     ],
   },

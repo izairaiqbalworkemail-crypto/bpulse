@@ -2,6 +2,7 @@ import Link from "next/link";
 import { capabilities } from "@/content/capabilities";
 import { industries, industryForProject, stats } from "@/content/knowledge";
 import { projects, type ProjectEntry } from "@/content/projects";
+import { Trail } from "@/components/Trail";
 import { ProjectCover } from "../Poster";
 import { Arrow, CoverCard, MobileBar, STUDY_LINE, workHref } from "./bits";
 import { ScrollFlag } from "./ScrollFlag";
@@ -131,6 +132,7 @@ export function WorkCatalog({ filters }: { filters: Filters }) {
   return (
     <div className={`bp-page ${s.page}`}>
       <header className={`bp-shell ${s.catHero}`}>
+        <Trail items={[{ name: "Work" }]} />
         <div className={s.heroText}>
           <h1 className={s.catTitle}>
             Engineering you can <em>inspect.</em>

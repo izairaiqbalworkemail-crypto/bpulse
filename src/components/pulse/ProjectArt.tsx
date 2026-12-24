@@ -1,4 +1,5 @@
 import type { ProjectEntry } from "@/content/projects";
+import { projectImage } from "@/lib/project-image";
 
 /**
  * A project's cover.
@@ -52,7 +53,7 @@ export function ProjectArt({
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={project.image}
+      src={projectImage(project.image)}
       alt={alt}
       className={`${cls} bp-project-img`}
       style={{ objectFit: project.imageFit ?? "cover" }}

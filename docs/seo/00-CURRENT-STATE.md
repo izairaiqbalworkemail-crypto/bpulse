@@ -1,5 +1,9 @@
 # 00 · Current state
 
+> **Superseded by `BASELINE.md`, `EXECUTION.md`, `DECISIONS.md`,
+> `CURRENT_STATE.md` and `RESULTS.md` (25 Dec 2026).** This file is kept as the
+> original audit; the running record is the new set.
+
 **Last updated:** 24 Dec 2026
 **Owner:** founder (Aneeb) · **Author of this set:** the SEO engagement
 **Purpose:** a fresh agent must be able to resume from this file alone.

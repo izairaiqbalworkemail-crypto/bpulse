@@ -33,7 +33,7 @@ export function GET() {
 - Business type: independent engineering studio
 
 ## What we do
-We build web applications, mobile apps and AI features; we review codebases that will not ship; and we support products after launch. We do not do brand or product design, and we say so when a project needs a designer.
+We build AI applications and AI workflow automation, custom web applications, mobile apps and SaaS platforms; we build first releases at a fixed price; we review codebases that will not ship; and we support products after launch. We do not do brand or product design, and we say so when a project needs a designer.
 
 Engineering disciplines: ${capabilities.map((c) => c.need).join("; ")}.
 
@@ -48,13 +48,19 @@ ${offers}
 
 ## Key pages
 - Home: ${brand.url}/
-- Services: ${brand.url}/missions
+- Services: ${brand.url}/services
+- Services by product need: ${brand.url}/missions
 - Work library: ${brand.url}/work
 - Pricing: ${brand.url}/pricing
 - Process: ${brand.url}/how-it-works
 - Team: ${brand.url}/team
+- Guides: ${brand.url}/guides
 - Start a project: ${brand.url}/start
 - Free written review: ${brand.url}/read
+
+## Free tools
+- MVP cost calculator: ${brand.url}/tools/mvp-cost
+- Build versus buy: ${brand.url}/tools/build-vs-buy
 
 ## What this site does not claim
 - Most entries in the work library are engineering studies. A study describes how a kind of product is engineered; it is not a statement that the studio built that product for the named company.

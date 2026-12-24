@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { brand } from "@/config/brand";
 import { stats, technologies, type Technology } from "@/content/knowledge";
 import { seoCopy } from "@/content/seo-copy";
-import { BreadcrumbJsonLd } from "@/lib/JsonLd";
+import { Trail } from "@/components/Trail";
 import { Closing, count, Cta, Head, MobileBar } from "./bits";
 import { IsoStack, layerName, layerOrder, Swatch } from "./glyphs";
 import { Live } from "./Live";
@@ -125,10 +124,8 @@ export function TechnologyIndex({ now }: { now: Date }) {
   return (
     <div className={`bp-page ${s.page}`} data-dsc="">
       <Live id="technologies" />
-      <BreadcrumbJsonLd
-        items={[{ name: "Technologies", url: brand.url + "/technologies" }]}
-      />
       <header className={`bp-shell ${s.hero}`}>
+        <Trail items={[{ name: "Technologies" }]} />
         <div className={s.heroText}>
           <h1 className={s.h1}>
             The technology <em>behind the work.</em>
