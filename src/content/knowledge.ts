@@ -15,6 +15,7 @@
  * from a literal.
  */
 import { capabilities, type Capability } from "./capabilities";
+import { guides } from "./guides";
 import { projects, type ProjectEntry } from "./projects";
 import { specialists } from "./specialists";
 
@@ -348,6 +349,13 @@ const pages: [title: string, sub: string, href: string, keywords: string][] = [
   ["Contact", "Write to the studio directly", "/contact", "email phone"],
   ["Careers", "Work with us", "/careers", "jobs hiring"],
   ["Security", "How we handle your code and data", "/security", "privacy data"],
+  [
+    "MVP cost calculator",
+    "Estimate a first release from the published prices",
+    "/tools/mvp-cost",
+    "mvp cost calculator estimate budget price",
+  ],
+  ["Guides", "Engineering notes on shipping software", "/guides", "guides articles notes"],
 ];
 
 export function buildSearchIndex(): SearchEntry[] {
@@ -407,6 +415,14 @@ export function buildSearchIndex(): SearchEntry[] {
       sub,
       href,
       keywords,
+    })),
+    ...guides.map((guide) => ({
+      kind: "page" as const,
+      id: `/guides/${guide.slug}`,
+      title: guide.title,
+      sub: guide.description,
+      href: `/guides/${guide.slug}`,
+      keywords: `guide ${guide.h1} ${guide.related.label}`.toLowerCase(),
     })),
   ];
   return DISCOVERY_PAGES_LIVE

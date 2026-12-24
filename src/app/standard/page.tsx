@@ -1,7 +1,7 @@
 import "@/app/pulse-standard.css";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buildMetadata } from "@/lib/seo";
+import { metadataFor } from "@/content/seo-copy";
 import { InView } from "@/components/pulse/InView";
 import { Portrait } from "@/components/pulse/Portrait";
 import { PathFigure, type PathStep } from "@/components/pulse/standard/PathFigure";
@@ -18,11 +18,7 @@ import { specialists } from "@/content/specialists";
 import { diagnosticRubric } from "@/lib/careers/store";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Admission",
-  description: pageFrame.standard,
-  path: "/standard",
-});
+export const metadata: Metadata = metadataFor("/standard");
 
 /** The path in order: the five gates, then the review that never ends. */
 const steps: PathStep[] = [

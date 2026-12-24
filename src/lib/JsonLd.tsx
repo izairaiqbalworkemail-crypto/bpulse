@@ -307,6 +307,44 @@ export function WebPageJsonLd(props: {
  * product. `creator` is set only for the studio's own projects. People appear
  * only when the project entry carries a written contribution for them.
  */
+export function ArticleJsonLd(props: {
+  name: string;
+  description: string;
+  path: string;
+  datePublished: string;
+  dateModified: string;
+  authorName: string;
+  authorUrl: string;
+  image?: string;
+  section?: string;
+}) {
+  const url = absolute(props.path);
+  return (
+    <JsonLdScript
+      data={{
+        "@context": "https://schema.org",
+        "@type": "Article",
+        headline: props.name,
+        description: props.description,
+        url,
+        mainEntityOfPage: { "@type": "WebPage", "@id": url },
+        inLanguage: "en",
+        datePublished: props.datePublished,
+        dateModified: props.dateModified,
+        author: {
+          "@type": "Person",
+          name: props.authorName,
+          url: props.authorUrl,
+        },
+        publisher: { "@id": ORGANIZATION_ID },
+        isPartOf: { "@id": WEBSITE_ID },
+        ...(props.image ? { image: absolute(props.image) } : {}),
+        ...(props.section ? { articleSection: props.section } : {}),
+      }}
+    />
+  );
+}
+
 export function ProjectStudyJsonLd(props: {
   name: string;
   description: string;

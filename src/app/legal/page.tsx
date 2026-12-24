@@ -1,7 +1,7 @@
 import "@/app/pulse-studio.css";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buildMetadata } from "@/lib/seo";
+import { metadataFor } from "@/content/seo-copy";
 import {
   ReadingBody,
   ReadingHead,
@@ -25,11 +25,7 @@ import type { LegalStatus } from "@/content/documents/types";
 import { pageFrame } from "@/content/platform";
 import { DRAFT_NOTICE } from "@/lib/legal/status";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Legal & Compliance",
-  description: pageFrame.legal,
-  path: "/legal",
-});
+export const metadata: Metadata = metadataFor("/legal");
 
 const registerOrder = ["public"] as const;
 

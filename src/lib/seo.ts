@@ -94,6 +94,8 @@ export const staticPublicRoutes = [
   "/start",
   "/industries",
   "/technologies",
+  "/guides",
+  "/tools/mvp-cost",
 ] as const;
 
 export type StaticPublicRoute = (typeof staticPublicRoutes)[number];
@@ -127,7 +129,7 @@ export const noIndex = {
 } satisfies Metadata["robots"];
 
 /** Sections whose pages each have a generated share image of their own. */
-const imageSections = ["work", "team", "missions", "industries", "technologies"];
+const imageSections = ["work", "team", "missions", "industries", "technologies", "guides"];
 
 /**
  * The address of a public page's own share image: the `opengraph-image`

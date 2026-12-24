@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
-import { buildMetadata } from "@/lib/seo";
+import { metadataFor } from "@/content/seo-copy";
 import { StageRail } from "@/components/StageRail";
 import { LetterLedger } from "@/components/letter/LetterLedger";
 import { getDemoOverview } from "@/content/demo";
-import { pageFrame } from "@/content/platform";
 import type { RailStage } from "@/content/types";
 
-export const metadata: Metadata = buildMetadata({
-  title: "The platform",
-  description: pageFrame.demo,
-  path: "/demo",
-});
+export const metadata: Metadata = metadataFor("/demo");
 
 export default function DemoOverviewPage() {
   const overview = getDemoOverview();

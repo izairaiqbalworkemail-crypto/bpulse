@@ -117,6 +117,8 @@ export const footerLinks: NavLink[] = [
   { label: "Products", href: "/products" },
   { label: "Careers", href: "/careers" },
   { label: "Contact", href: "/contact" },
+  { label: "MVP cost calculator", href: "/tools/mvp-cost" },
+  { label: "Guides", href: "/guides" },
   ...discovery,
 ];
 

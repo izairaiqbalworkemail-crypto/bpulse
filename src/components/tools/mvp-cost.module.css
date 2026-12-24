@@ -1,0 +1,235 @@
+.wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 28px;
+  align-items: start;
+}
+
+/* Double-bezel: an outer shell around an inner core. */
+.form,
+.result {
+  background: color-mix(in oklab, var(--bp-white) 72%, var(--bp-mist));
+  border: 1px solid var(--bp-line);
+  border-radius: var(--bp-r-l, 28px);
+  padding: 10px;
+  box-shadow: var(--bp-shadow, 0 24px 60px -32px rgb(23 25 35 / 0.35));
+}
+
+.form > fieldset,
+.result > * {
+  background: var(--bp-white);
+  border-radius: calc(var(--bp-r-l, 28px) - 8px);
+}
+
+.form > fieldset {
+  border: 0;
+  margin: 0 0 8px;
+  padding: 22px;
+}
+
+.form > fieldset:last-of-type {
+  margin-bottom: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bp-mute);
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 1px solid var(--bp-line);
+  border-radius: var(--bp-r, 18px);
+  cursor: pointer;
+  transition:
+    border-color 260ms var(--bp-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color 260ms var(--bp-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 260ms var(--bp-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.option:hover {
+  transform: translateY(-1px);
+  border-color: var(--bp-blue-soft, color-mix(in oklab, var(--bp-blue) 35%, var(--bp-line)));
+}
+
+.option.on {
+  border-color: var(--bp-blue);
+  background: color-mix(in oklab, var(--bp-mist) 70%, var(--bp-white));
+}
+
+.option input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.option input:focus-visible + .optionLabel {
+  outline: 2px solid var(--bp-blue);
+  outline-offset: 4px;
+}
+
+.optionLabel {
+  font-weight: 600;
+  color: var(--bp-ink);
+}
+
+.optionNote {
+  font-size: 0.82rem;
+  color: var(--bp-mute);
+}
+
+.result {
+  position: sticky;
+  top: calc(var(--bp-nav-h, 72px) + 16px);
+  padding: 10px;
+}
+
+.result > * {
+  padding: 22px;
+}
+
+.resultLabel {
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bp-mute);
+  margin-bottom: 6px;
+}
+
+.stepName {
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--bp-ink);
+}
+
+.stepPrice {
+  font-size: clamp(1.4rem, 3.4vw, 2rem);
+  font-weight: 700;
+  color: var(--bp-blue);
+  margin-top: 2px;
+}
+
+.stepWhy {
+  color: var(--bp-sub, var(--bp-mute));
+  margin-top: 10px;
+  line-height: 1.5;
+}
+
+.range {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 2px dashed var(--bp-line);
+}
+
+.rangeLabel {
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bp-mute);
+}
+
+.rangeValue {
+  font-size: clamp(1.3rem, 3vw, 1.8rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--bp-ink);
+  margin-top: 4px;
+}
+
+.rangeNote {
+  font-size: 0.9rem;
+  color: var(--bp-mute);
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-weight: 600;
+  transition:
+    transform 260ms var(--bp-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color 260ms var(--bp-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.primary {
+  background: var(--bp-ink);
+  color: var(--bp-white);
+}
+
+.secondary {
+  background: var(--bp-mist);
+  color: var(--bp-blue-deep, var(--bp-blue));
+}
+
+.primary:hover,
+.secondary:hover {
+  transform: translateY(-1px);
+}
+
+.assumptions {
+  margin-top: 18px;
+  border-top: 2px dashed var(--bp-line);
+  padding-top: 16px;
+}
+
+.assumptions summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--bp-ink);
+}
+
+.assumptions ul {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  color: var(--bp-mute);
+  line-height: 1.6;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 900px) {
+  .wrap {
+    grid-template-columns: 1fr;
+  }
+
+  .result {
+    position: static;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .option,
+  .primary,
+  .secondary {
+    transition: none;
+  }
+}

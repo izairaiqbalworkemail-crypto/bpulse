@@ -1,7 +1,7 @@
 import "@/app/pulse-engage.css";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buildMetadata } from "@/lib/seo";
+import { metadataFor } from "@/content/seo-copy";
 import { MatchDesk } from "@/components/match/MatchDesk";
 import { InView } from "@/components/pulse/InView";
 import { Arrow, Head, Price, Run } from "@/components/pulse/engage/parts";
@@ -14,11 +14,7 @@ import { money } from "@/content/ladder";
 const caseCount = getCatalogue().length;
 const checkPrice = money(offer.check.price);
 
-export const metadata: Metadata = buildMetadata({
-  title: "Describe what is stuck.",
-  description: pageFrame.match,
-  path: "/match",
-});
+export const metadata: Metadata = metadataFor("/match");
 
 const PASSES = [
   {

@@ -1,7 +1,7 @@
 import "@/app/pulse-studio.css";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buildMetadata } from "@/lib/seo";
+import { metadataFor } from "@/content/seo-copy";
 import {
   ReadingBody,
   ReadingHead,
@@ -14,13 +14,8 @@ import {
 } from "@/components/legal/legal-ui";
 import { transferPage } from "@/content/legal/data";
 import { legalOwner } from "@/content/documents";
-import { pageFrame } from "@/content/platform";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Where data goes",
-  description: pageFrame.legalData,
-  path: "/legal/data",
-});
+export const metadata: Metadata = metadataFor("/legal/data");
 
 const index = [
   { id: "pakistan", href: "#pakistan", label: transferPage.pakistan.heading },

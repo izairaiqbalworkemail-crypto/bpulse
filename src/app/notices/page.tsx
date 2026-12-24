@@ -1,7 +1,7 @@
 import "@/app/pulse-studio.css";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buildMetadata } from "@/lib/seo";
+import { metadataFor } from "@/content/seo-copy";
 import { FAQPageJsonLd } from "@/lib/JsonLd";
 import {
   ReadingBody,
@@ -12,11 +12,7 @@ import {
 import { notices } from "@/content/notices";
 import { pageFrame } from "@/content/platform";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Notices",
-  description: pageFrame.notices,
-  path: "/notices",
-});
+export const metadata: Metadata = metadataFor("/notices");
 
 export default function NoticesPage() {
   const index = notices.map((notice) => ({

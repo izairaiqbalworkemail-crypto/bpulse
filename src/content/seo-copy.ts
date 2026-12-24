@@ -31,6 +31,7 @@ import {
 } from "@/lib/seo";
 import { capabilities, type Capability } from "./capabilities";
 import { industryCopy, technologyCopy } from "./discover";
+import { guides, type Guide } from "./guides";
 import { publicDocuments } from "./documents";
 import {
   publishedIndustries,
@@ -501,6 +502,41 @@ export const seoCopy: Record<StaticPublicRoute, SeoCopy> = {
     h1: "The technology behind the work",
     intro: `${stats.technologies} technologies with a page each, showing the projects that use it and the specialists who list it in their own stack.`,
   },
+
+  "/guides": {
+    title: "Engineering guides on shipping software",
+    description:
+      "Long-form engineering notes on stalled projects, MVP cost, LLM evaluation and working with an overseas studio, written by the people who do the work.",
+    h1: "Engineering guides",
+    intro:
+      "Long-form notes on the problems we solve, written by the engineers who solve them.",
+  },
+
+  "/tools/mvp-cost": {
+    title: "MVP cost calculator: estimate your first release",
+    description:
+      "Estimate what an MVP costs using the studio's published prices. Answer four questions about scope and see the engagement your build starts with.",
+    h1: "MVP cost calculator",
+    intro:
+      "Four questions about scope, the published prices, and the engagement a first release starts with.",
+    faq: [
+      {
+        question: "What does the calculator estimate?",
+        answer:
+          "It maps your answers to one of the published engagements and shows its published price, or a position inside the published full-project band. It does not quote a project: the number for a matter is written before any code.",
+      },
+      {
+        question: "Is the estimate free?",
+        answer:
+          "Yes. The calculator runs in your browser and sends nothing. The written review it links to is also free, and nothing on it asks for a meeting.",
+      },
+      {
+        question: "Why is the full-build range wide?",
+        answer:
+          "Because scope, integrations and deadlines move the price. The studio publishes a band rather than a single number, so the range is honest about what it does not yet know.",
+      },
+    ],
+  },
 };
 
 /* ── Projects ───────────────────────────────────────────────────────────── */
@@ -785,6 +821,18 @@ export function documentSeo(document: { name: string }): SeoCopy {
   };
 }
 
+/* ── Guides (/guides/[slug]) ────────────────────────────────────────────── */
+
+export function guideSeo(guide: Guide): SeoCopy {
+  return {
+    title: guide.title,
+    description: guide.description,
+    h1: guide.h1,
+    intro: guide.intro,
+    faq: guide.faq,
+  };
+}
+
 /* ── Lookup ─────────────────────────────────────────────────────────────── */
 
 const clean = (path: string) => path.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
@@ -814,6 +862,10 @@ export function seoFor(path: string): SeoCopy | null {
   if (section === "technologies") {
     const technology = publishedTechnologies.find((t) => t.id === id);
     return technology ? technologySeo(technology) : null;
+  }
+  if (section === "guides") {
+    const guide = guides.find((g) => g.slug === id);
+    return guide ? guideSeo(guide) : null;
   }
   if (section === "team" || section === "direct") {
     const person = specialists.find((p) => p.id === id);

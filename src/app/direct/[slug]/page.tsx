@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import "@/app/pulse-people.css";
 import { buildMetadata } from "@/lib/seo";
+import { directSeo } from "@/content/seo-copy";
 import { PageHero } from "@/components/PageHero";
 import { BreadcrumbJsonLd } from "@/lib/JsonLd";
 import { InView } from "@/components/pulse/InView";
@@ -50,10 +51,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const person = specialists.find((item) => item.id === slug);
   if (!person) return {};
-  const first = firstName(person.name);
+  const copy = directSeo(person);
   return buildMetadata({
-    title: `Enquiry · ${first}`,
-    description: `Share a brief about ${person.name}’s area of expertise for studio review.`,
+    title: copy.title,
+    description: copy.description,
     path: `/direct/${person.id}`,
   });
 }
@@ -96,6 +97,29 @@ export default async function DirectConversationPage({ params }: PageProps) {
             </p>
           ) : null}
         </div>
+      </section>
+
+      <section
+        className="bp-shell bpp-sec bpp-sec-tight"
+        aria-labelledby="bpp-focus-title"
+      >
+        <InView className="bp-head">
+          <h2 id="bpp-focus-title" className="bpp-h2">
+            What {first} works on
+          </h2>
+        </InView>
+        <ul className="bpp-how">
+          {specialist.focus.map((item) => (
+            <li key={item} className="bpp-how-step">
+              <p className="bpp-how-text">{item}</p>
+            </li>
+          ))}
+        </ul>
+        {specialist.stack.length ? (
+          <p className="bpp-direct-address">
+            Tools in their own stack: {specialist.stack.join(", ")}.
+          </p>
+        ) : null}
       </section>
 
       <section

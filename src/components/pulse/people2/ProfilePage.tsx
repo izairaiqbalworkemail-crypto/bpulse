@@ -58,6 +58,12 @@ export function ProfilePage({ person }: { person: Specialist }) {
             <Link href={start} className={page.go}>
               {ACTION} <Arrow />
             </Link>
+            <Link
+              href={`/direct/${person.id}`}
+              className={`${page.go} ${page.goLight}`}
+            >
+              Write {first} directly
+            </Link>
             <span>{affiliationOf(person)}</span>
           </div>
         </div>

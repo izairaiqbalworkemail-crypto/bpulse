@@ -23,6 +23,7 @@ import {
   type Technology,
 } from "@/content/knowledge";
 import { capabilities } from "@/content/capabilities";
+import { guides, type Guide } from "@/content/guides";
 import { ladder, type LadderRung } from "@/content/ladder";
 import { activeOffer, offerEndLabel, offerPrice } from "@/content/launch-offer";
 import type { Mission } from "@/content/missions";
@@ -38,6 +39,7 @@ import {
 import { affiliationOf } from "@/content/specialists";
 import type { Specialist } from "@/content/types";
 import type { StaticPublicRoute } from "@/lib/seo";
+import { MARK_BOWL, MARK_DOT, MARK_TILE } from "@/lib/mark";
 
 export const cardSize = { width: 1200, height: 630 };
 
@@ -90,20 +92,12 @@ type Card = {
 /** The mark, from the same drawing as src/components/Logo.tsx. */
 function Mark({ size, tile = true }: { size: number; tile?: boolean }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32">
-      {tile ? <rect width="32" height="32" rx="7.5" fill="#3B2BFF" /> : null}
-      <g transform="translate(16 16) scale(.0448) translate(-150 35)">
-        <g
-          fill="none"
-          stroke="#fff"
-          strokeWidth="60"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M0 -230V160" />
-          <path d="M0 -60L190 50L0 160Z" />
-        </g>
-        <rect x="254" y="130" width="76" height="60" rx="8" fill="#C8FF3D" />
+    <svg width={size} height={size} viewBox="0 0 100 100">
+      {tile ? <rect width="100" height="100" rx="24" fill={MARK_TILE} /> : null}
+      <g transform="translate(50 50) scale(3.125) translate(-17.75 -16)">
+        <rect x="10.6" y="6.7" width="3.3" height="18.6" rx="1.65" fill="#fff" />
+        <path d={MARK_BOWL} fill="#fff" />
+        <circle cx="17.9" cy="12.2" r="2.5" fill={MARK_DOT} />
       </g>
     </svg>
   );
@@ -644,6 +638,15 @@ export function industryCard(industry: Industry) {
   });
 }
 
+export function guideCard(guide: Guide) {
+  return socialCard({
+    label: "Engineering guide",
+    title: guide.h1,
+    subtitle: guide.description,
+    panel: { kind: "brand" },
+  });
+}
+
 export function technologyCard(technology: Technology) {
   const counts: Stat[] = [
     {
@@ -708,6 +711,7 @@ const accents: Partial<Record<StaticPublicRoute, string>> = {
   "/how-it-works": "fixed-scope",
   "/start": "six questions",
   "/contact": "your project",
+  "/guides": "shipping software",
 };
 
 const lastWords = (title: string) => title.split(" ").slice(-2).join(" ");
@@ -747,6 +751,11 @@ const pagePanels: Partial<Record<StaticPublicRoute, () => Panel>> = {
     stats: [{ value: stats.technologies, label: "technologies" }],
     chips: publishedTechnologies.slice(0, 5).map((technology) => technology.name),
   }),
+  "/guides": () => ({
+    kind: "stats",
+    stats: [{ value: guides.length, label: "guides" }],
+    chips: ["Stalled projects", "MVP cost", "LLM evaluation"],
+  }),
 };
 
 const pageLabels: Partial<Record<StaticPublicRoute, string>> = {
@@ -762,6 +771,7 @@ const pageLabels: Partial<Record<StaticPublicRoute, string>> = {
   "/contact": "Contact",
   "/how-it-works": "How it works",
   "/products": "Studio products",
+  "/guides": "Guides",
 };
 
 /** The share image for any fixed public page. */

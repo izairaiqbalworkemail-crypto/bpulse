@@ -1,7 +1,7 @@
 import "@/app/pulse-studio.css";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buildMetadata } from "@/lib/seo";
+import { metadataFor } from "@/content/seo-copy";
 import {
   ReadingBody,
   ReadingHead,
@@ -11,11 +11,7 @@ import {
 import { pageFrame } from "@/content/platform";
 import { subProcessors } from "@/content/legal/vendors";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Security",
-  description: pageFrame.security,
-  path: "/security",
-});
+export const metadata: Metadata = metadataFor("/security");
 
 const index = [
   { id: "data-handling", href: "#data-handling", label: "Data handling" },

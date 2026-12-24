@@ -5,6 +5,7 @@ import { missions } from "@/content/missions";
 import { specialists } from "@/content/specialists";
 import { publicDocuments } from "@/content/documents";
 import { publishedIndustries, publishedTechnologies } from "@/content/knowledge";
+import { guides } from "@/content/guides";
 import {
   CONTENT_UPDATED,
   canonicalUrl,
@@ -48,6 +49,9 @@ function weight(path: string): { priority: number; changeFrequency: Frequency } 
     return { priority: 0.8, changeFrequency: "monthly" };
   if (path.startsWith("/industries") || path.startsWith("/technologies"))
     return { priority: 0.7, changeFrequency: "monthly" };
+  if (path === "/guides") return { priority: 0.8, changeFrequency: "monthly" };
+  if (path.startsWith("/guides/"))
+    return { priority: 0.8, changeFrequency: "monthly" };
   if (path.startsWith("/work/")) return { priority: 0.6, changeFrequency: "monthly" };
   if (path.startsWith("/team/")) return { priority: 0.5, changeFrequency: "monthly" };
   if (path.startsWith("/direct/")) return { priority: 0.3, changeFrequency: "yearly" };
@@ -61,6 +65,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...staticPublicRoutes,
     ...publishedIndustries.map((industry) => industry.href),
     ...publishedTechnologies.map((technology) => technology.href),
+    ...guides.map((guide) => `/guides/${guide.slug}`),
     ...projects.map((p) => "/work/" + p.id),
     ...capabilities.map((c) => c.href),
     ...missions.map((mission) => `/missions/${mission.slug}`),

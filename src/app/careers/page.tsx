@@ -1,7 +1,7 @@
 import "@/app/pulse-studio.css";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buildMetadata } from "@/lib/seo";
+import { metadataFor } from "@/content/seo-copy";
 import { JobsBoard } from "@/components/careers/JobsBoard";
 import { Gates } from "@/components/pulse/studio/Gates";
 import { pageFrame } from "@/content/platform";
@@ -9,11 +9,7 @@ import { crewCommitments } from "@/content/process";
 import { listRolesData } from "@/lib/careers/repo";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Applying to the standard",
-  description: pageFrame.careers,
-  path: "/careers",
-});
+export const metadata: Metadata = metadataFor("/careers");
 
 // Reads the roles table. Every other DB page already opts out of prerender;
 // without this the production build queries Postgres at build time.
