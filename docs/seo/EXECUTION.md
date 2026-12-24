@@ -79,3 +79,64 @@ verification. Nothing is marked done on the strength of a build alone.
 | # | Finding | Action | Evidence |
 |---|---|---|---|
 | 10.1 | — | Committed and deployed `2812cd0`, `6b88e90`, `1310ba0`; aliased to `https://www.bpulse.dev`. | Live audit 129/129, 0 failures; new routes 200; canonical correct. |
+
+## Workstream 11 — production verification (activation)
+
+| # | Finding | Action | Evidence |
+|---|---|---|---|
+| 11.1 | The production SHA could not be read from the Vercel CLI output. | Verified by content: the deployed chunks contain `tool.completed`, the event added in `9ff29bb`; `HEAD` and `origin/main` are `9ff29bb`. | live chunk fetch; `git rev-parse` |
+| 11.2 | Live audit | All 129 sitemap URLs return 200, one `<h1>`, canonical = URL, 0 failures. | `seo.mjs audit --base=https://www.bpulse.dev` |
+
+## Workstream 12 — document reconciliation
+
+| # | Finding | Action | Evidence |
+|---|---|---|---|
+| 12.1 | Two document sets with conflicting counts (122/128/129, 242/253/254, 50/59 questions, stale deploy state). | Moved the old numbered set to `archive/` with a snapshot banner; wrote `README.md` as the index; updated `CURRENT_STATE.md`. | `docs/seo/README.md`, `docs/seo/archive/` |
+| 12.2 | Competitor and pricing claims read as market-wide ("cheapest", "no competitor", "nobody"). | Bounded every claim to the firms and dates checked, or removed it; the "cheapest" recommendation became "publish the fixed price plainly". | `COMPETITOR_RESEARCH.md`, `COMMERCIAL_OPPORTUNITIES.md`, `CONTENT_GAPS.md`, `keyword-map.csv` |
+| 12.3 | Benchmark text said 50 questions; the CSV has 59. | Corrected to 59 (49 non-branded + 10 branded). | `AI_VISIBILITY.md` |
+
+## Workstream 13 — crawler policy and stale URLs
+
+| # | Finding | Action | Evidence |
+|---|---|---|---|
+| 13.1 | `robots.txt` labelled `ClaudeBot` a search agent and omitted `Claude-SearchBot`. | Renamed the list, added `Claude-SearchBot`, documented which agents are search, user-fetch and training. **No permission changed**: `*` still allows `/`, training crawlers are still unnamed. | `src/app/robots.ts` |
+| 13.2 | Search results showed `/how-we-work`, `/rescue`, `/work/project-logistics`, `/work/project-third-app` and `/team/ahmad`; all returned 404. | Added permanent redirects to `/how-it-works`, `/missions/ship-the-last-twenty`, `/work/olx-mall`, `/work/third-app` and `/team`. | `next.config.ts`; live `curl` before and after deploy |
+
+## Workstream 14 — case studies
+
+| # | Finding | Action | Evidence |
+|---|---|---|---|
+| 14.1 | The strongest evidence-bearing studies were thin: Relay and Clipdesk had no walkthrough, Clipdesk had no written contribution, and the studio site's outcome was a single sentence. | Added a four-step walkthrough and two architecture decisions to each; added Aneeb's written contribution to Clipdesk; added the audited outcome to the studio site. No metric was invented. | `src/content/projects.ts` |
+| 14.2 | The practice studies (DeepIDV, Sully and the rest) have no written contributions or verified outcomes. | Left them labelled as studies. They are not presented as delivered client work. | `STUDY_LINE` in `bits.tsx` |
+
+## Workstream 15 — conversion journey and intake
+
+| # | Finding | Action | Evidence |
+|---|---|---|---|
+| 15.1 | Enquiry paths end in five forms; each posts to `/api/contact` with a stable `requestId`. | Verified the dedupe chain: unique DB constraint, `onConflictDoNothing`, existing-row read, 5-minute cache. | `src/app/api/contact/route.ts`, `src/lib/idempotency.ts` |
+| 15.1a | `/api/read` used `requestId` for the row but did not check the cache, so a retry could write a second read and email twice. | Added a cache read before generating the read, and a cache write of the token at the end. A retry returns the original token with `duplicate: true`. | `src/app/api/read/route.ts` |
+| 15.2 | Admin APIs and token routes. | Verified 404 without a session; `/studio`, `/admin`, `/portal` are behind the proxy. | live `curl` |
+| 15.3 | A missing Resend key logged the full submission, including name and email. | Log the type and field count only. | `src/lib/email.ts` |
+
+## Workstream 16 — performance
+
+| # | Finding | Action | Evidence |
+|---|---|---|---|
+| 16.1 | `/work` LCP was the first hero cover, `loading="lazy"`, no priority hint; live perf 0.73, LCP 4.8 s. | `ProjectArt` takes a `priority` prop; the first fan cover and the project hero use it (`eager` + `fetchpriority="high"`). | `src/components/pulse/ProjectArt.tsx`, `Poster.tsx`, `WorkCatalog.tsx`, `ProjectDetail.tsx` |
+| 16.2 | Remaining `/work` cost is unused CSS (52 KiB, 87% of one file). | Not taken: splitting it is a structural change and would risk the design. Recorded as the remaining limit. | Lighthouse `unused-css-rules` |
+
+## Workstream 17 — AI visibility
+
+| # | Finding | Action | Evidence |
+|---|---|---|---|
+| 17.1 | No answer engine was authorised; no run existed. | Ran 11 of 59 questions through the authorised web-search tool, recorded the results as search presence, and labelled the limitation. | `ai-benchmark.csv`, `AI_VISIBILITY.md` §6 |
+| 17.2 | The bare name "bpulse" collides with three unrelated companies. | Recorded the collision; the full name "Breakthrough Pulse" is used beside the short form. | `brand-02`, `brand-03` rows |
+
+## Workstream 18 — operations
+
+| # | Finding | Action | Evidence |
+|---|---|---|---|
+| 18.1 | No single weekly operating document for the person running growth. | `GROWTH-OPS.md`: a 30-minute weekly checklist, monthly review, distribution rules and a weekly log format. | `docs/seo/GROWTH-OPS.md` |
+| 18.2 | The keyword map proposed ten new guides that duplicate live pages. | `PUBLISHING-BACKLOG.md` merges them into the page that already wins; only expansions are queued. | `docs/seo/PUBLISHING-BACKLOG.md` |
+| 18.3 | Directory facts were scattered and partly invented. | `DIRECTORY-PREP.md` lists only verified facts and names what does not exist. | `docs/seo/DIRECTORY-PREP.md` |
+| 18.4 | Owner-only steps were spread across four documents. | One `OWNER-BLOCKERS.md` with the exact step and what it unblocks. | `docs/seo/OWNER-BLOCKERS.md` |

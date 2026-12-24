@@ -1,3 +1,6 @@
+> **Archived 25 Dec 2026.** A dated snapshot, kept for history. Do not use its
+> counts, prices or roadmap items; read `../CURRENT_STATE.md` and `../README.md`.
+
 # 04 · Search architecture
 
 **Date:** 24 Dec 2026

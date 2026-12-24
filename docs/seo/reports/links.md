@@ -5,7 +5,7 @@ These are technical checks. They are not ranking, traffic or conversion data.
 
 ## links
 
-- URLs checked: **141**
+- URLs checked: **143**
 - Failures: **0**
 - Broken links: **0**
 - Broken assets: **0**

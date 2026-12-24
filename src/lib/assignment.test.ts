@@ -33,6 +33,6 @@ describe("assignment", () => {
     expect(assignmentHistory(getSpecialist("fizza"))).toEqual([]);
     expect(
       assignmentHistory(getSpecialist("aneeb")).map((c) => c.lot.slug)
-    ).toEqual(["relay", "breakthrough-pulse"]);
+    ).toEqual(["relay", "clipdesk", "breakthrough-pulse"]);
   });
 });

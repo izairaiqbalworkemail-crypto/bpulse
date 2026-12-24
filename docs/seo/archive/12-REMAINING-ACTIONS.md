@@ -1,3 +1,6 @@
+> **Archived 25 Dec 2026.** A dated snapshot, kept for history. Do not use its
+> counts, prices or roadmap items; read `../CURRENT_STATE.md` and `../README.md`.
+
 # 12 · Remaining actions
 
 **Date:** 24 Dec 2026
@@ -45,7 +48,7 @@ here has been done without authorization.**
 - PageSpeed Insights on `/`, `/pricing`, `/check`, `/work`, `/tools/mvp-cost`.
 - Mobile screenshots of the same pages.
 - Fill the analytics baseline in `08-ANALYTICS.md`.
-- Run the 50-question AI benchmark once.
+- Run the 59-question AI benchmark once.
 
 ## 5. Prioritised next build work (no external access needed)
 

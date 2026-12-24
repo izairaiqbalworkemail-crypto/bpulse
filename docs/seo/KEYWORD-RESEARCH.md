@@ -59,7 +59,7 @@ Two consequences worth stating plainly:
 | `/guides/technical-due-diligence` | Cluster G | A different buyer (investor or acquirer) from the founder rescue buyer. Observed market pricing is $5,000–$150,000 with no fixed-price offer. |
 | `/guides/legacy-modernization` | Cluster G | bpulse has no legacy page and the cluster is real, but the competitors are enterprise-scale. A guide is the honest first move; a service page is not yet justified. |
 
-Also proposed, and already present in `docs/seo/06-CONTENT-STRATEGY.md`:
+Also proposed, and already present in `docs/seo/archive/06-CONTENT-STRATEGY.md`:
 `/guides/keep-repair-rebuild` (live), `/guides/mvp-cost` (live), `/guides/llm-evaluation` (live),
 `/guides/fixed-price-vs-hourly`, `/guides/recover-a-failed-project`,
 `/guides/tenant-isolation-checklist`, `/guides/evaluate-code-quality`,
@@ -329,7 +329,7 @@ what to do: **differentiate**, **merge**, **canonical** or **leave**.
 Every proposed guide sits next to a service page.
 
 - **Verdict: one link each, not a link block.** A guide answers the question and links to the one
-  service it supports (`docs/seo/04-SEARCH-ARCHITECTURE.md` section 5 already sets this rule).
+  service it supports (`docs/seo/archive/04-SEARCH-ARCHITECTURE.md` section 5 already sets this rule).
 - **Risk:** a guide and its service page can compete if the guide repeats the service copy.
 - **Action:** the guide carries the method, the checklist and the sources; the service page carries
   the price, the scope and the enquiry. Different jobs, no shared sentences.

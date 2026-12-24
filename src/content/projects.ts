@@ -817,12 +817,24 @@ export const projects: ProjectEntry[] = [
         "A workspace that brings profiles, people, channels and opportunities into one place, so every lead has context, an owner and a next move.",
       challenge:
         "Client acquisition runs across inboxes, marketplaces, spreadsheets and chats. Each tool holds a fragment, so a reply goes cold or two people message the same prospect.",
+      walkthrough: {
+        title: "From a found lead to a sent message",
+        steps: [
+          "Import a lead from a marketplace, an inbox or a spreadsheet.",
+          "Score it against the organisation's own rubric, not a generic model.",
+          "Draft the message from the facts on file, in the sender's calibrated voice.",
+          "A person reviews, edits and sends; the reply returns to the same record.",
+        ],
+        note: "The workspace holds the context; a person still decides what to send.",
+      },
       flow: ["Find", "Qualify", "Reach", "Follow through"],
       work: [
         "Eight workspaces share the same leads, profiles and history, from the daily queue to team oversight.",
         "Prospect Check scores each lead against the organisation’s own rubric and returns a verdict: send, research more or skip.",
         "Drafts are written in each person’s calibrated voice from facts on file. A person reviews, edits and sends.",
         "Each organisation’s data is isolated at the database level, scoped in PostgreSQL with row-level security.",
+        "One lead record drives every screen, so a reply cannot diverge between the queue, the inbox and the team view.",
+        "Access rules live in the database policies rather than in application code, where a careless query could skip them.",
       ],
       outcome:
         "Live at relay.bpulse.dev with a free plan and no card required. Pro and Team plans are listed as coming soon.",
@@ -857,17 +869,35 @@ export const projects: ProjectEntry[] = [
         "Open-source creator intelligence that researches an audience, invents video ideas and writes scripts with AI models running on your own Mac.",
       challenge:
         "The hardest part of creating is knowing what to create. Research piles up across tabs and half-ideas, and no script gets written.",
+      walkthrough: {
+        title: "From a niche to a script",
+        steps: [
+          "Point the app at a niche and let it read public sources.",
+          "Keep the evidence link beside every claim it collects.",
+          "Rank the private premises and choose one idea to make.",
+          "Write the scene-by-scene script, check its claims and open the teleprompter.",
+        ],
+        note: "The models run on the creator's own Mac, so the research and the transcripts stay there.",
+      },
       flow: ["Research", "Invent", "Write", "Produce"],
       work: [
         "Research public sources for what a niche is asking and watching, and keep links to the evidence behind every idea.",
         "Rank eight to ten private premises and select one original video idea.",
         "Write a scene-by-scene script with a claim check, then export a production PDF and open a teleprompter.",
         "Run model inference on the creator’s own Apple Silicon Mac through Ollama. Recordings and transcripts stay there.",
+        "The repository is public under the MIT licence, so a creator can read exactly what the model was given and change it.",
+        "The macOS preview is built from the same repository; signed installers and a Windows build are the remaining release work.",
       ],
       outcome:
         "An early engineering beta under the MIT licence: run it from source, or download the macOS 0.4.0 developer preview. Shorts are in preview. Signed installers and a Windows build are still ahead.",
     },
-    "ongoing"
+    "ongoing",
+    [
+      {
+        personId: "aneeb",
+        line: "Author of Clipdesk; the source, the release history and the macOS preview come from the same public repository.",
+      },
+    ]
   ),
   studio(
     {
@@ -884,13 +914,26 @@ export const projects: ProjectEntry[] = [
         "The engineering directory, work library and project intake you are using now.",
       challenge:
         "Visitors can arrive with a technology, a person or a business problem in mind. Each route should lead to relevant work and a useful next conversation.",
+      walkthrough: {
+        title: "From one content record to every surface",
+        steps: [
+          "Write a project, capability or person once in a typed content module.",
+          "Build the page, its search metadata and its share image from that record.",
+          "Give the sitemap the page's own update date, not the build date.",
+          "Carry the page's starting point into the enquiry when a visitor asks to begin.",
+        ],
+        note: "One source of truth keeps the page, the metadata and the sitemap from drifting apart.",
+      },
       flow: ["Explore work", "Find expertise", "Choose scope", "Send brief"],
       work: [
         "Use the same project and capability records for search, navigation and page metadata.",
         "Keep offer prices in a shared schedule and carry the enquiry’s starting point into intake.",
+        "Every public route is generated at build time, so the site has no runtime content dependency.",
+        "Project covers are served as 1200px WebP; the PNG originals are kept only for share cards.",
+        "A CI job crawls the production build for status, canonical, metadata, structured data and broken links.",
       ],
       outcome:
-        "Connected project, capability and profile pages with a shared path into a project brief.",
+        "Connected project, capability and profile pages with a shared path into a project brief. The last audit crawled 129 public URLs with no broken internal links and no schema failures.",
     },
     "ongoing",
     [

@@ -148,9 +148,9 @@ export function WorkCatalog({ filters }: { filters: Filters }) {
           </div>
         </div>
         <div className={s.fan}>
-          {fan.map((p) => (
+          {fan.map((p, index) => (
             <Link key={p.id} href={workHref(p.id)} aria-label={p.name}>
-              <ProjectCover project={p} />
+              <ProjectCover project={p} priority={index === 0} />
             </Link>
           ))}
         </div>

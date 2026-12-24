@@ -44,6 +44,7 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   async redirects() {
     // Keep interim study links working at the original project addresses.
+    // These slugs are gone and the new ones are stable, so they are permanent.
     const legacy: Record<string, string> = {
       "verification-workflows": "deepidv",
       "clinical-workspace": "sully",
@@ -55,12 +56,26 @@ const nextConfig: NextConfig = {
       "vehicle-marketplace": "dubizzle-motors",
       "wholesale-commerce": "magaloop",
       "recruiter-search": "boolerize",
+      "project-logistics": "olx-mall",
+      "project-third-app": "third-app",
     };
-    return Object.entries(legacy).map(([slug, to]) => ({
-      source: "/work/" + slug,
-      destination: to ? "/work/" + to : "/work",
-      permanent: false,
-    }));
+    const pages: Array<[string, string]> = [
+      ["/how-we-work", "/how-it-works"],
+      ["/rescue", "/missions/ship-the-last-twenty"],
+      ["/team/ahmad", "/team"],
+    ];
+    return [
+      ...Object.entries(legacy).map(([slug, to]) => ({
+        source: "/work/" + slug,
+        destination: to ? "/work/" + to : "/work",
+        permanent: true,
+      })),
+      ...pages.map(([source, destination]) => ({
+        source,
+        destination,
+        permanent: true,
+      })),
+    ];
   },
   outputFileTracingIncludes: {
     "/*": [

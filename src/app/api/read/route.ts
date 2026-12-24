@@ -5,6 +5,7 @@ import { generateRead } from "@/lib/read/generate";
 import { saveRead } from "@/lib/read/store";
 import { sendReadEmails } from "@/lib/email";
 import { saveLocalSubmission } from "@/lib/intake/local-store";
+import { cacheSubmission, getCachedSubmission } from "@/lib/idempotency";
 import { submissions } from "@/lib/db/schema";
 import { getDb } from "@/lib/db";
 import { isRateLimited } from "@/lib/rate-limit";
@@ -63,6 +64,18 @@ export async function POST(request: Request) {
       ? body.requestId
       : token;
   const source = body.source === "read" ? "read" : "check-intake";
+
+  // A retry after a lost response must not write a second read or email twice.
+  const cached = await getCachedSubmission(requestId);
+  if (cached) {
+    return NextResponse.json({
+      ok: true,
+      token: cached,
+      url: `/read/${cached}`,
+      duplicate: true,
+    });
+  }
+
   const read = generateRead(answers, token, undefined, source);
   const intake = { ...answers };
   delete intake.origin;
@@ -140,5 +153,6 @@ export async function POST(request: Request) {
     }
   }
 
+  await cacheSubmission(requestId, token);
   return NextResponse.json({ ok: true, token, url: `/read/${token}` });
 }

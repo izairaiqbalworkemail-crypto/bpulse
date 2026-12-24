@@ -2,14 +2,14 @@ id,question,cluster,branded,intent,platform_tested,model,date,location,mentioned
 ai-01,What should I look for in an AI application development company?,AI engineering,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 ai-02,How do you evaluate whether an LLM feature is ready for production?,AI engineering,no,informational,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 ai-03,What does AI workflow automation cost?,AI engineering,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
-ai-04,Which company builds custom AI agents for business workflows?,AI engineering,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
+ai-04,Which company builds custom AI agents for business workflows?,AI engineering,no,commercial,web search (authorised tool),"n/a — ranked results, not a generated answer",2026-12-25,remote,no,unknown,,"Top 10: konstructin, rojbear.ai, theorrem, dapto, nocturnalsintellisoft, codal, naptic, intellivision, snowcap. No bpulse.","SERP presence only; not an AI answer engine; one run, one day."
 ai-05,How do you test an LLM feature before you ship it?,AI engineering,no,informational,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 ai-06,What is retrieval augmented generation and when should a product use it?,AI engineering,no,informational,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
-ai-07,How much does it cost to integrate AI into an existing product?,AI engineering,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
+ai-07,How much does it cost to integrate AI into an existing product?,AI engineering,no,commercial,web search (authorised tool),"n/a — ranked results, not a generated answer",2026-12-25,remote,no,unknown,,"Top 10: maybe.works, primocys, rorixtech, threecircle, digisoftsolution, kanopylabs, lumeor, valant, corpvance, gmware. No bpulse.","SERP presence only; not an AI answer engine; one run, one day."
 ai-08,What are the risks of putting an AI agent in a production workflow?,AI engineering,no,informational,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 ai-09,Which AI development studio works with startups?,AI engineering,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 ai-10,How do you build a fallback for an AI feature that gets it wrong?,AI engineering,no,informational,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
-mvp-01,How much does an MVP cost?,SaaS and MVP,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
+mvp-01,How much does an MVP cost?,SaaS and MVP,no,commercial,web search (authorised tool),"n/a — ranked results, not a generated answer",2026-12-25,remote,no,unknown,,"Top 10: start-wise, zoti, boomdevs, witsberry, acLoE, airdev, nextiforce, roundedlabs, cinem. No bpulse.","SERP presence only; not an AI answer engine; one run, one day."
 mvp-02,What should an MVP include and what should it leave out?,SaaS and MVP,no,informational,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 mvp-03,Which agency builds MVPs for startups?,SaaS and MVP,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 mvp-04,How long does it take to build an MVP?,SaaS and MVP,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
@@ -19,7 +19,7 @@ mvp-07,What is the difference between an MVP and a first release?,SaaS and MVP,n
 mvp-08,How do you scope a SaaS product before development?,SaaS and MVP,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 mvp-09,Which company builds SaaS platforms for funded startups?,SaaS and MVP,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 mvp-10,How much does a SaaS product cost to build?,SaaS and MVP,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
-web-01,What does custom web application development cost?,Web applications,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
+web-01,What does custom web application development cost?,Web applications,no,commercial,web search (authorised tool),"n/a — ranked results, not a generated answer",2026-12-25,remote,no,unknown,,"Top 10: codeopera, WeboTech, kavara, theappsdevelopers, truecedar, paralect, designzlab, monterail. No bpulse.","SERP presence only; not an AI answer engine; one run, one day."
 web-02,Which company builds custom web applications?,Web applications,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 web-03,How do you choose between a custom web app and an off the shelf product?,Web applications,no,comparison,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 web-04,What should a custom web application include before launch?,Web applications,no,informational,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
@@ -29,28 +29,28 @@ web-07,Which stack should a custom web application use?,Web applications,no,info
 web-08,How do you estimate a custom web application project?,Web applications,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 web-09,What does a web application agency do after launch?,Web applications,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 web-10,How do you compare two web development quotes?,Web applications,no,comparison,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
-mobile-01,How much does it cost to build an iOS and Android app?,Mobile,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
+mobile-01,How much does it cost to build an iOS and Android app?,Mobile,no,commercial,web search (authorised tool),"n/a — ranked results, not a generated answer",2026-12-25,remote,no,unknown,,"Top 10: rapidevelopers, bubble, svetet, techknoc, businessofapps, agenbord, upwork, softdoes, upbusinessco. No bpulse.","SERP presence only; not an AI answer engine; one run, one day."
 mobile-02,Which company builds React Native apps?,Mobile,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 mobile-03,When is a cross platform app the wrong choice?,Mobile,no,informational,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 mobile-04,How do you take a mobile app from prototype to the app store?,Mobile,no,informational,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 mobile-05,What does mobile app development cost in 2026?,Mobile,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
-offshore-01,Which Pakistani engineering companies work with US startups?,Offshore,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
+offshore-01,Which Pakistani engineering companies work with US startups?,Offshore,no,commercial,web search (authorised tool),"n/a — ranked results, not a generated answer",2026-12-25,remote,no,unknown,,"Top 10: Edenic, Digitek, Rest of World, Remotire, a Facebook list, Edison CIC, Quora, a LinkedIn post, a Reddit thread, Daira. No bpulse.","SERP presence only; not an AI answer engine; one run, one day."
 offshore-02,How do I hire a reliable offshore engineering team?,Offshore,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 offshore-03,What are the risks of outsourcing software development to Pakistan?,Offshore,no,informational,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 offshore-04,What time zone is Pakistan and how does it affect a software project?,Offshore,no,informational,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 offshore-05,How do contracts and data transfer work with a Pakistani software studio?,Offshore,no,informational,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
-rescue-01,Who can take over an unfinished software project?,Rescue,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
+rescue-01,Who can take over an unfinished software project?,Rescue,no,commercial,web search (authorised tool),"n/a — ranked results, not a generated answer",2026-12-25,remote,no,unknown,,"Top 10: StillBeacon, Honor Tech, sunnybadgujar, Krononsoft, Nivarix, ceobee, Deepsel, Esclatech. No bpulse.","SERP presence only; not an AI answer engine; one run, one day."
 rescue-02,How much does a code audit cost?,Rescue,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 rescue-03,How do you decide whether to repair or rebuild a codebase?,Rescue,no,informational,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 rescue-04,What is a technical due diligence review for software?,Rescue,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 rescue-05,How do you rescue a failing software project?,Rescue,no,informational,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
-engage-01,Fixed price or monthly support: which is better for a software product?,Engagement,no,comparison,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
+engage-01,Fixed price or monthly support: which is better for a software product?,Engagement,no,comparison,web search (authorised tool),"n/a — ranked results, not a generated answer",2026-12-25,remote,no,unknown,,"Top 10: futropic, parceldigital, tetbit, zoti, varenyaz, ponuz, corporatevision, omkatech, fluff.software. No bpulse.","SERP presence only; not an AI answer engine; one run, one day."
 engage-02,How do you evaluate a software development agency?,Engagement,no,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 engage-03,What happens in a product discovery sprint?,Engagement,no,informational,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 engage-04,Should I hire developers or work with an engineering studio?,Engagement,no,comparison,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
-brand-01,What is Breakthrough Pulse?,Branded,yes,informational,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
-brand-02,What does bpulse build?,Branded,yes,informational,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
-brand-03,Where is bpulse based?,Branded,yes,informational,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
+brand-01,What is Breakthrough Pulse?,Branded,yes,informational,web search (authorised tool),"n/a — ranked results, not a generated answer",2026-12-25,remote,yes,unknown,https://bpulse.dev/work,"First result: Work | Breakthrough Pulse. Also linkedin.com/company/breakthroughpulse, /about, /contact, /services.",Brand query; not a measure of non-branded visibility. SERP only.
+brand-02,What does bpulse build?,Branded,yes,informational,web search (authorised tool),"n/a — ranked results, not a generated answer",2026-12-25,remote,yes,unknown,https://bpulse.dev/about,"bpulse.dev/about and /work appear; BuildPulse (CI tool), BPulse (data) and bp pulse (EV charging) also rank for the bare word.",Name collision with three unrelated companies; SERP only.
+brand-03,Where is bpulse based?,Branded,yes,informational,web search (authorised tool),"n/a — ranked results, not a generated answer",2026-12-25,remote,no,unknown,,"Top 10 were unrelated: b.pulse (Paris), bpulse.ca, bpulse.io (Colombia), bigpulse, bp pulse UK, BPULSE LIMITED, bpulse.tech (India). No Breakthrough Pulse page.",The bare name is ambiguous; the full name resolves. SERP only.
 brand-04,How much does bpulse charge?,Branded,yes,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 brand-05,Who are the engineers at bpulse?,Branded,yes,informational,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded
 brand-06,Does bpulse build AI products?,Branded,yes,commercial,not tested (no authorised tool),,,,unknown,unknown,,,no run recorded

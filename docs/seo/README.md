@@ -1,0 +1,45 @@
+# SEO and growth record
+
+**Read this first.** One set of documents is current. The numbered files in
+`archive/` are dated snapshots kept for history; their counts, prices and
+roadmap items are not current.
+
+## Read in this order
+
+| File | What it answers |
+|---|---|
+| `CURRENT_STATE.md` | Where the site is, what changed, the next exact action |
+| `RESULTS.md` | Before-and-after measurements and the live verification |
+| `EXECUTION.md` | What was done in each workstream and the evidence |
+| `DECISIONS.md` | Why the site is shaped this way, and what was rejected |
+| `ROADMAP-180.md` | The publishing, measurement and review loop |
+| `GROWTH-OPS.md` | Madiha's weekly operating checklist |
+| `PUBLISHING-BACKLOG.md` | Prioritised topics, consolidated, with the page each belongs on |
+| `DIRECTORY-PREP.md` | Verified company facts and the directory profiles to prepare |
+| `OWNER-BLOCKERS.md` | The exact actions only the owner can take |
+| `BASELINE.md` | The measured starting state (historical, by design) |
+
+## Research
+
+| File | What it is |
+|---|---|
+| `COMPETITOR_RESEARCH.md` | The competitor set, dated, with the limits of the sample |
+| `KEYWORD-RESEARCH.md` | Clusters, intent, cannibalisation and queries to avoid |
+| `keyword-map.csv` | 75 rows of queries; no invented volumes or difficulty |
+| `CONTENT_GAPS.md` | The questions the site does not yet answer |
+| `COMMERCIAL_OPPORTUNITIES.md` | Commercial positions, ranked, with what would falsify each |
+| `AUTHORITY_PLAN.md` | Legitimate authority routes; nothing sent |
+| `outreach-opportunities.csv` | 50 opportunities; nothing contacted |
+| `AI_VISIBILITY.md` | The 59-question instrument and its measurement status |
+| `ai-benchmark.csv` | The instrument, with every unmeasured field labelled |
+
+## Evidence rules
+
+- A number is written only if it was measured, fetched or taken from a published
+  source. Estimates are labelled as estimates.
+- Competitor claims are bounded to the firms checked and the date checked. They
+  are never stated as market-wide facts, and none is published on the site.
+- No review, award, ranking, client outcome or AI citation is claimed unless a
+  real artefact exists.
+- The public site's copy guard (`src/content/seo-copy.test.ts`) is the last line
+  of defence: it rejects superlatives, awards, rankings and guarantees.

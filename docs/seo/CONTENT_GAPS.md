@@ -30,13 +30,13 @@ Second Chair $2,400/mo · Capability Audit $4,000.
   ($5,000–$50,000+). innovation-insight.com publishes $25–$49/hr and $4,000–$6,600/month.
   zeebrains.com publishes $15–$35/hr. sysvoy.com publishes $20–$45/hr. algovortex.co
   publishes $22–$70/hr by seniority. **Not one publishes a fixed end-to-end price.**
-- **Why bpulse:** bpulse publishes the only fixed band in this category — $18,000–$95,000
-  for a full project, with $7,500 for a first slice. The page can show the arithmetic:
+- **Why bpulse:** bpulse publishes a fixed band — $18,000–$95,000 for a full project,
+  with $7,500 for a first slice — which few of the firms checked publish. The page can show the arithmetic:
   what $18,000 buys in Lahore versus what the same $18,000 buys at $100/hr in London or
-  New York, and what it does *not* buy. That is a page no Pakistani studio can write,
-  because none of them has a fixed band to publish.
-- **Priority:** High. **Impact estimate:** this is the only page in this set where bpulse
-  holds a fact that no competitor can state.
+  New York, and what it does *not* buy. That is a page few of the Pakistani firms checked
+  can write, because most publish hourly bands, not a fixed project price.
+- **Priority:** High. **Impact estimate:** one of the few pages where bpulse holds a
+  first-party fact the firms checked do not publish.
 
 ---
 
@@ -104,13 +104,13 @@ Second Chair $2,400/mo · Capability Audit $4,000.
   Softjourn publish no price and give a duration instead (Softjourn: "1 to 4 weeks
   depending on the size of the codebase"). `gun.io/blog/resources/code-audit/` is a pure
   thought-leadership article with no product. **bpulse's The Check at $1,500 fixed for
-  five business days is the cheapest published fixed audit found in this research.**
+  five business days is the lowest fixed audit price among the firms checked in this research.**
 - **Why bpulse:** bpulse can publish the verdict format itself — a sample report, the three
   possible verdicts, and what each one triggers. `/check-reports.ts` already exists in the
   codebase, so there is likely real material to draw on. The page should show the actual
   shape of a report, not describe it.
-- **Priority:** High. **Impact estimate:** the clearest price advantage in the whole set —
-  a third to a tenth of the nearest published competitor.
+- **Priority:** High. **Impact estimate:** a lower published fixed price than the firms
+  checked, with a shorter commitment.
 
 ---
 
@@ -124,7 +124,7 @@ Second Chair $2,400/mo · Capability Audit $4,000.
   `digitalheroesco.com`, `uniqueside.io`, `solvspot.com`, `aytechsol.com`, `perimattic.com`
   — **ten calculator pages in one search**, all returning ranges. The productised tier
   publishes tiers but not definitions: HouseofMVPs sells Validate $3,999 / Launch $7,499 /
-  Scale from $14,999; Shipkit sells from $14,900 / from $24,900. Nobody found defines
+  Scale from $14,999; Shipkit sells from $14,900 / from $24,900. None of the pages checked defines
   *what is in a first release* well enough that a buyer can scope their own.
 - **Why bpulse:** bpulse sells exactly one working thing in two weeks for $7,500, which is
   *inside* the incumbent band (HouseofMVPs $7,499/14 days; above Gigabit's $3,990 floor;
@@ -155,7 +155,7 @@ Second Chair $2,400/mo · Capability Audit $4,000.
   fallback. If the model is unsure, say so and offer the human path. A feature that guesses
   is worse than a form."* That sentence is more useful than most competitor pages.
 - **Priority:** High. **Impact estimate:** low search volume, very high buyer quality and
-  almost no competition.
+  few dedicated pages found.
 
 ---
 
@@ -210,7 +210,7 @@ Second Chair $2,400/mo · Capability Audit $4,000.
   Dec 2026 blog has "Risk of AI Sycophancy in Agentic AI" and "Technical Debt Security
   Risks: Why AI Raises the Stakes" — both about risk in the abstract. tkxel sells "AI
   Workflow Automation" and "AI Agents" with outcome metrics (60% response-time cut) but no
-  remediation path. Nobody found sells "your shipped AI feature is wrong; come and fix it".
+  remediation path. None of the pages checked sells "your shipped AI feature is wrong; come and fix it".
 - **Why bpulse:** `/missions/model-in-the-product` and `/missions/prove-the-model` already
   exist. The gap is a service page that names the failure mode and the price of fixing it
   ($400 Session, or $1,500 Check). This is a high-intent query with almost no competition
@@ -249,7 +249,7 @@ Second Chair $2,400/mo · Capability Audit $4,000.
   explicitly ("50% on signed SOW, 50% on delivery via Stripe, ACH, or wire") and a
   guarantee ("overruns are our cost"). VentureDive publishes an engagement-model *name*
   ("Fixed Cost Project") with no terms. Intellectsoft says an estimate arrives in 3–5 days.
-  **Nobody found publishes the shape of the fixed-price SOW itself.**
+  **None of the pages checked publishes the shape of the fixed-price SOW itself.**
 - **Why bpulse:** bpulse's entire positioning is "fixed scope, agreed in writing before any
   code". Showing what that writing contains — acceptance criteria, an explicit out-of-scope
   list, how a change becomes a written quote, who carries overruns — is the single most
@@ -288,7 +288,7 @@ Second Chair $2,400/mo · Capability Audit $4,000.
 | 3 | `/guides/working-with-a-pakistan-studio` [new] | offshore software development pakistan risks | High | High | No — requires being in Pakistan |
 | 4 | `/guides/keep-repair-rebuild` [expand] | code audit cost | High | High | Yes, but not at $1,500 |
 | 5 | `/guides/first-release-not-mvp` [new] | mvp vs prototype vs poc | High | Medium | Yes — definition, not price |
-| 6 | `/guides/llm-evaluation` [expand] | how to evaluate an llm feature | High | Medium | Yes — but nobody has |
+| 6 | `/guides/llm-evaluation` [expand] | how to evaluate an llm feature | High | Medium | Yes — but few pages do |
 | 7 | `/guides/taking-over-an-inherited-codebase` [new] | take over a project from another vendor | Med-High | Medium | Yes |
 | 8 | `/guides/hire-options` [new] | agency vs freelancer vs in-house | Med-High | Medium | Yes |
 | 9 | `/missions/model-in-the-product` [expand] | our ai feature is inaccurate | Med-High | Medium | Yes |

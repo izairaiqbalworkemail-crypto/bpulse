@@ -1,10 +1,10 @@
 {
-  "generated": "2026-12-24T22:30:10.861Z",
+  "generated": "2026-12-24T22:57:32.091Z",
   "base": "http://localhost:3211",
   "results": [
     {
       "kind": "links",
-      "pages": 141,
+      "pages": 143,
       "failures": [],
       "broken": [],
       "brokenAssets": [],
@@ -43,6 +43,14 @@
         ],
         [
           "/guides/product-discovery-sprint",
+          1
+        ],
+        [
+          "/guides/technical-due-diligence",
+          1
+        ],
+        [
+          "/resources/ai-evaluation-set-template.jsonl",
           1
         ],
         [
@@ -190,10 +198,6 @@
           7
         ],
         [
-          "/work/clipdesk",
-          7
-        ],
-        [
           "/missions/agents",
           7
         ],
@@ -290,6 +294,10 @@
           11
         ],
         [
+          "/work/clipdesk",
+          11
+        ],
+        [
           "/team/madiha",
           11
         ],
@@ -306,6 +314,10 @@
           12
         ],
         [
+          "/work/myusta",
+          13
+        ],
+        [
           "/missions/security",
           13
         ],
@@ -315,10 +327,6 @@
         ],
         [
           "/work/dubizzle-motors",
-          14
-        ],
-        [
-          "/work/myusta",
           14
         ],
         [
@@ -362,12 +370,12 @@
           17
         ],
         [
-          "/check",
+          "/missions/architecture",
           19
         ],
         [
-          "/missions/architecture",
-          19
+          "/check",
+          20
         ],
         [
           "/work/fullscript",
@@ -426,12 +434,12 @@
           31
         ],
         [
-          "/read",
+          "/technologies/react",
           33
         ],
         [
-          "/technologies/react",
-          33
+          "/read",
+          34
         ],
         [
           "/technologies/node-js",
@@ -455,7 +463,7 @@
         ],
         [
           "/team/aneeb",
-          45
+          46
         ],
         [
           "/direct",
@@ -463,123 +471,123 @@
         ],
         [
           "/",
-          135
+          136
         ],
         [
           "/missions",
-          135
+          136
         ],
         [
           "/services",
-          135
+          136
         ],
         [
           "/pricing",
-          135
+          136
         ],
         [
           "/products",
-          135
+          136
         ],
         [
           "/lab",
-          135
+          136
         ],
         [
           "/work",
-          135
+          136
         ],
         [
           "/team",
-          135
+          136
         ],
         [
           "/careers",
-          135
+          136
         ],
         [
           "/about",
-          135
+          136
         ],
         [
           "/notices",
-          135
+          136
         ],
         [
           "/contact",
-          135
+          136
         ],
         [
           "/security",
-          135
+          136
         ],
         [
           "/match",
-          135
+          136
         ],
         [
           "/legal",
-          135
+          136
         ],
         [
           "/start",
-          135
+          136
         ],
         [
           "/industries",
-          135
+          136
         ],
         [
           "/technologies",
-          135
+          136
         ],
         [
           "/guides",
-          135
+          136
         ],
         [
           "/tools/mvp-cost",
-          135
+          136
         ],
         [
           "/tools/build-vs-buy",
-          135
+          136
         ],
         [
           "/work/deepidv",
-          135
+          136
         ],
         [
           "/work/sully",
-          135
+          136
         ],
         [
           "/work/olx-mall",
-          135
+          136
         ],
         [
           "/missions/ai",
-          135
+          136
         ],
         [
           "/missions/web",
-          135
+          136
         ],
         [
           "/missions/mobile",
-          135
+          136
         ],
         [
           "/missions/cloud",
-          135
+          136
         ],
         [
           "/legal/privacy-policy",
-          135
+          136
         ],
         [
           "/legal/terms",
-          135
+          136
         ]
       ]
     }

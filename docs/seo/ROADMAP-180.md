@@ -16,9 +16,9 @@ one honest resource → it answers a real question → it ranks (weeks, not days
 → the brief becomes a case study (with permission) → the case study earns the next link
 ```
 
-The technical work in this run makes each loop cheaper. The loop itself is the
-growth. The only durable asset is the evidence, and the only durable metric is a
-qualified enquiry.
+The loop only becomes measurable when two things are live: **Search Console**
+(queries and impressions) and **Umami** (sessions and enquiries). Until then the
+work is still useful, but it is not measured, and no result is claimed.
 
 ---
 
@@ -27,25 +27,32 @@ qualified enquiry.
 | Action | Role | Evidence | Deliverable | Measure | Stop if |
 |---|---|---|---|---|---|
 | Verify the deployment and the canonical host | Engineer | Live HTML | A verified URL list | All public URLs 200, one `<h1>`, canonical = URL | Any mismatch |
-| Submit the sitemap and verify the property | Owner | Search Console | Property verified | Index coverage report exists | No access — record the blocker |
-| Run the technical audit weekly | Engineer | `docs/seo/reports/` | A dated report | Failures = 0 | A new failure appears |
-| Establish the analytics baseline | Analyst | Umami events | A baseline table | Organic sessions, enquiries, tool completions | No events — fix tracking first |
-| Record the first AI-visibility run | Analyst | `ai-benchmark.csv` | 59 rows with dates | Mentions and citations, per question | No authorised tool — record the blocker |
+| Verify Search Console and submit the sitemap | Owner | Search Console | Property verified | Index coverage report exists | No access — record the blocker |
+| Set the Umami env vars and rebuild | Owner | Umami | A baseline table | Organic sessions, enquiries, tool completions | No events — fix tracking first |
+| Verify Bing Webmaster | Owner | Bing | Property verified | Index coverage | No access — record the blocker |
+| Record the first AI-visibility run | Analyst | `ai-benchmark.csv` | Rows with dates | Mentions and citations, per question | No authorised tool — record the blocker |
+
+**Status at 25 Dec 2026:** deployment and canonical verified (129/129). Search
+Console, Bing and Umami are **owner blockers**. One partial search-results pass
+is recorded in `ai-benchmark.csv`; answer-engine runs remain unmeasured.
 
 **Decision criteria:** the loop starts only when the sitemap, the canonical and
 the enquiry events are all verified. Without those, publishing is unmeasured.
 
 ---
 
-## Days 8–30 · Commercial pages and original resources
+## Days 8–30 · Expand the pages that already win
+
+The commercial hub, both tools and eight guides are published. This period is
+**consolidation, not page count**.
 
 | Action | Role | Evidence | Deliverable | Measure | Stop if |
 |---|---|---|---|---|---|
-| Improve the pages between position 4 and 20 | Content + engineer | GSC queries | Rewritten page | Impressions and CTR | No GSC data — use the audit's thin-page list |
-| Publish the cost guide | Content | Published ladder | `/guides/custom-software-development-cost` | Impressions, citations | The claims are not grounded |
-| Publish the hiring-in-Pakistan guide | Content | Published prices, contracts | `/guides/hire-developers-in-pakistan` | Impressions, citations | A claim cannot be evidenced |
-| Publish the agency-evaluation checklist | Content | The studio's own process | `/guides/evaluate-a-development-agency` | Impressions, enquiries | It reads as self-promotion |
-| Wire every guide to one service and one tool | Engineer | Link graph | Internal links | In-degree of commercial pages | A link is decorative |
+| Expand the cost guide with fixed-vs-hourly, mobile and AI cost | Content | Published ladder | One stronger guide | Impressions, citations | A claim cannot be evidenced |
+| Publish a redacted sample verdict on `/check` | Engineer | `check-reports.ts` | A sample report | `/check` → `/start` rate | The sample exposes a client |
+| Add the recovery section to `keep-repair-rebuild` | Content | The audit's verdicts | One section | Enquiries naming the query | It reads as a rescue guarantee |
+| Add the studio/time-zone/contract section to the hiring guide | Content | `/legal/data`, UTC+5 | One section | Impressions, US/UK enquiries | It duplicates the legal page |
+| Add "what we build with it" to the Next.js and React pages | Engineer | `/work` records | Two paragraphs | Impressions, in-degree | It becomes a framework advert |
 | One authority action | Founder | `outreach-opportunities.csv` | One pitched article | Replies, published pieces | It requires a claim we cannot evidence |
 
 **Decision criteria:** a page is kept if it answers a question a buyer actually
@@ -53,27 +60,13 @@ asks and links to a service. A page is cut if it exists only to rank.
 
 ---
 
-## Days 31–60 · Expand what works
+## Days 31–60 · Improve what is close
 
 | Action | Role | Evidence | Deliverable | Measure | Stop if |
 |---|---|---|---|---|---|
-| Publish the next two guides from the keyword map | Content | Cluster data | Two guides | Impressions, citations | The cluster has no commercial intent |
-| Add a second original resource (the evaluation set template) | Engineer | The studio's method | A downloadable template | Downloads, links | It cannot be used without us |
-| Improve the weakest commercial page | Content + designer | GSC + enquiry rate | A rewritten page | Enquiry rate | The change is cosmetic |
-| Refresh the studies with architecture and trade-offs | Engineer | Project records | 3 deepened studies | Time on page, citations | The record cannot support the detail |
-| One talk or one publication pitch | Founder | `AUTHORITY_PLAN.md` | One submission | Published or declined | It requires a fabricated claim |
-
-**Decision criteria:** expand a cluster only when its first page is earning
-impressions. Do not publish into silence.
-
----
-
-## Days 61–90 · Improve what is close
-
-| Action | Role | Evidence | Deliverable | Measure | Stop if |
-|---|---|---|---|---|---|
-| Improve pages at position 4–10 | Content | GSC | Rewritten page | Position, CTR | No data — skip |
+| Improve pages at position 4–10 | Content | GSC queries | Rewritten page | Position, CTR | No data — skip |
 | Add original evidence to the top three pages | Engineer | Studies, tools | A diagram or a worked example | CTR, citations | The evidence is not first-party |
+| Absorb the remaining merged topics | Content | `PUBLISHING-BACKLOG.md` | Sections, not pages | Impressions | It duplicates a winner |
 | Acquire one relevant mention | Founder | `outreach-opportunities.csv` | One placed mention | Referring domains | It is a paid link |
 | Review conversion on the top five pages | Analyst + designer | Event data | A changed next step | Enquiry rate | The change adds friction |
 | Re-run the AI benchmark | Analyst | `ai-benchmark.csv` | Month-two rows | Mentions, citations | No tool — record the blocker |
@@ -83,7 +76,7 @@ gets more words. A page that is not close gets cut or merged.
 
 ---
 
-## Days 91–180 · Strengthen the clusters that work
+## Days 61–90 · Deepen the clusters that convert
 
 | Action | Role | Evidence | Deliverable | Measure | Stop if |
 |---|---|---|---|---|---|
@@ -98,7 +91,21 @@ If a cluster is not earning enquiries after 90 days, it is cut.
 
 ---
 
+## Days 91–180 · Keep only what earns attention
+
+| Action | Role | Evidence | Deliverable | Measure | Stop if |
+|---|---|---|---|---|---|
+| Cut or merge pages with no impressions after two cycles | Content | GSC | Fewer, stronger pages | Impressions per page | The cut removes a converting page |
+| Refresh the top five pages with new evidence | Engineer | Studies, tools | Updated pages | CTR, enquiries | The update is cosmetic |
+| Add one original resource the category lacks | Engineer | The studio's method | A template or a worked example | Downloads, links | It cannot be used without us |
+| Review pricing and the ladder against real enquiries | Founder | Enquiry data | A written decision | Enquiry-to-scope rate | The change is guesswork |
+| Re-run the full audit and the AI benchmark | Engineer + analyst | Reports | A dated comparison | Failures, mentions | Either regresses |
+
+---
+
 ## Weekly review (30 minutes)
+
+Use `GROWTH-OPS.md`. In short:
 
 1. Search Console: new queries, pages with impressions but no clicks.
 2. Umami: organic sessions, enquiries, tool completions.
@@ -109,7 +116,7 @@ If a cluster is not earning enquiries after 90 days, it is cut.
 
 1. Compare the 28-day and 90-day windows. Seasonality is noted, not explained away.
 2. Re-rank the backlog by impressions × CTR × commercial intent.
-3. One guide or tool improved; one authority action; one conversion change.
+3. One guide or page improved; one authority action; one conversion change.
 4. Re-run the AI benchmark on the same day.
 5. Update `CONTENT_UPDATED` only if public content actually changed.
 

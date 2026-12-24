@@ -38,8 +38,8 @@ competitor already occupies the position, the priority drops even if the gap is 
 - **Why it converts:** an hourly band invites "what is your rate?" and then a comparison
   against the cheapest bidder. A published fixed band invites "what is in it?" — which is
   the comparison bpulse wants.
-- **Expected impact:** *estimate — high.* This is the only position in the whole set that
-  no competitor can copy, because copying it would require them to stop selling hours.
+- **Expected impact:** *estimate — high.* It is hard to copy without changing the
+  business model, because matching it would mean publishing a fixed price.
 - **Effort:** low. Copy and structure only; the numbers already exist in `ladder.ts`.
 - **Measure:** track enquiry source on `/start` and `/direct/*`; compare
   enquiry-to-scoped-project rate for visitors who saw `/pricing` first versus not
@@ -47,7 +47,7 @@ competitor already occupies the position, the priority drops even if the gap is 
 
 ---
 
-## P2 — Make The Check the cheapest published fixed audit, and say so
+## P2 — Publish The Check's fixed price plainly
 
 - **What:** a page or section that names the comparison: fixed-price code audits in the
   market are $5,000 (BolderApps), from $2,500 (Yarvixo), or unpublished (Aivora, ace8,
@@ -58,12 +58,12 @@ competitor already occupies the position, the priority drops even if the gap is 
   `/services/software-code-audit` — fixed price, no figure. AZ Consulting `/code-audit/` —
   "priced per codebase, not by the hour: one fixed price". ValueCoders — no price.
   Softjourn — no price, "1 to 4 weeks". gun.io — article only, no product.
-  **bpulse at $1,500 is the cheapest published fixed audit found.**
+  **bpulse publishes $1,500 fixed, the lowest fixed audit price in this sample.**
 - **Why it converts:** a $1,500 five-day verdict is a low-risk first purchase for a buyer
   who has already been burned once. The audit also produces the material for the next sale
   (a rewrite or repair scope).
-- **Expected impact:** *estimate — high.* Lowest price, shortest commitment, and it is
-  already a product with a defined deliverable.
+- **Expected impact:** *estimate — high.* A low fixed price, a short commitment, and an
+  existing product with a defined deliverable.
 - **Effort:** low-medium. Needs a real sample report published, not just described.
   `src/content/check-reports.ts` exists — check whether a redacted report can be shown.
 - **Measure:** `/check` → `/start` conversion; how many Checks convert to a Close within
@@ -103,8 +103,7 @@ competitor already occupies the position, the priority drops even if the gap is 
   via Stripe, ACH, or wire") and a guarantee ("overruns are our cost"). Arbisoft offers an
   NDA before the discovery call but publishes no terms. VentureDive lists "Fixed Cost
   Project" as an engagement-model name with no terms. Intellectsoft says an estimate
-  arrives in 3–5 days and stops. **No competitor found publishes the shape of the
-  fixed-price SOW itself.** bpulse's positioning is already "fixed scope, agreed in writing
+  arrives in 3–5 days and stops. **None of the firms checked publishes the shape of the fixed-price SOW itself.** bpulse's positioning is already "fixed scope, agreed in writing
   before any code".
 - **Why it converts:** it answers the question that stops a fixed-price buyer — "what
   happens when the scope moves?" — with a procedure rather than a promise.
@@ -121,7 +120,7 @@ competitor already occupies the position, the priority drops even if the gap is 
   first release is not a finished product.
 - **Evidence:** The productised tier sells tiers without definitions — HouseofMVPs
   Validate $3,999 / Launch $7,499 / Scale from $14,999; Shipkit from $14,900 / from
-  $24,900. Ten MVP-cost calculators rank and all return **ranges**. Nobody found defines
+  $24,900. Ten MVP-cost calculators appeared in the results and all return **ranges**. None of the pages checked defines
   what is *in* a first release well enough for a buyer to scope their own. bpulse's First
   Slice at **$7,500 for two weeks** sits **inside** the incumbent band (HouseofMVPs
   $7,499/14 days; below Shipkit's $14,900), so price is not the wedge — definition is.
@@ -145,8 +144,8 @@ competitor already occupies the position, the priority drops even if the gap is 
   single-skill augmentation $8K–20K/mo). Appinventiv publishes `/blog/ai-development-cost/`.
   HouseofMVPs publishes AI tiers (agents from $1,500; AI MVP from $7,499; AI integration
   from $4,999). bpulse's AI work starts at **$400** (Session) and **$7,500** (First Slice).
-- **Why it converts:** bpulse can occupy the low end of a range nobody else is willing to
-  quote at the bottom of.
+- **Why it converts:** bpulse can occupy the low end of a range few of the pages checked quote at
+  the bottom of.
 - **Expected impact:** *estimate — medium.* **Risk:** the page can make the offer look
   trivial. It must be explicit about what the cheap end does not include (scale, compliance,
   a 40-person delivery team).
@@ -264,19 +263,19 @@ the correct substitute.
 
 | Rank | Opportunity | Priority | Expected impact (estimate) | Effort | Copyable by competitors? |
 |---|---|---|---|---|---|
-| P1 | Publish the fixed full-project band as the Pakistan answer | High | High | Low | **No** |
-| P2 | The Check as the cheapest published fixed audit | High | High | Low–Med | Price only |
-| P3 | Own "working with a Pakistan studio" honestly | High | High trust / Med direct | Medium | **No** |
+| P1 | Publish the fixed full-project band as the Pakistan answer | High | High | Low | Hard |
+| P2 | The Check at a plainly published fixed price | High | High | Low–Med | Price only |
+| P3 | Own "working with a Pakistan studio" honestly | High | High trust / Med direct | Medium | Hard |
 | P4 | Publish the fixed-price SOW shape | Med–High | Med–High | Medium | Yes, but it is process |
 | P5 | Define "first release" better than the MVP tier | High | Medium | Medium | Yes |
 | P6 | Publish AI cost at the honest low end | Medium | Medium | Medium | Yes |
-| P7 | How to read an agency listing | High | Low direct / high trust | Low | **No** |
+| P7 | How to read an agency listing | High | Low direct / high trust | Low | Hard |
 | P8 | Sell the handover, not just the audit | Med–High | Low vol / high intent | Medium | Yes |
 | P9 | Remediation for a shipped AI feature | Med–High | Low vol / high intent | Medium | Yes |
-| P10 | Pakistan IT-export credibility page | Medium | Low / high trust | Low–Med | **No** |
+| P10 | Pakistan IT-export credibility page | Medium | Low / high trust | Low–Med | Hard |
 
 **Suggested order of work:** P1 → P2 → P3 → P4 → P7 (all low-to-medium effort, and P1–P3
-are the three positions no competitor can copy). P5, P6, P8, P9, P10 follow.
+are the three positions that are hardest to copy without changing the model). P5, P6, P8, P9, P10 follow.
 
 **Measurement caveat:** nothing in this document has been measured. Before any of it is
 called a success, instrument `/start` and `/direct/*` with a source field, and compare

@@ -79,7 +79,51 @@ None of these is claimed. The instruments are in place to collect them.
 | Project cover `/projects/sully.webp` | 200, `image/webp` |
 | Apex redirect | one hop to `www` |
 
-## 6. Verification commands
+## 6. Activation run (25 Dec 2026)
+
+**Production verified against source.** `HEAD` is `9ff29bb`. The deployed
+JavaScript chunks for `/tools/build-vs-buy` and `/tools/mvp-cost` contain the
+`tool.completed` event added in that commit, and the live audit returns
+**129/129 URLs, 0 failures**. The deployment is the commit on `main`.
+
+| Check | Before | After | Method |
+|---|---|---|---|
+| Production SHA | unknown from the outside | **`9ff29bb`** | deployed chunk contains the commit's event |
+| Live audit | 129/129 (previous run) | **129/129, 0 failures** | `seo.mjs audit --base=https://www.bpulse.dev` |
+| `/work` LCP element | lazy fan cover, `fetchpriority` absent | **eager, `fetchpriority="high"`** | `lcp-discovery-insight` |
+| `/work` LCP | **4.8 s** live, perf 0.73 | **2.4 s** local production build, perf **0.95** | Lighthouse, mobile throttling, lab |
+| `/work` LCP resource load delay | 2,695 ms | **49 ms** | same run |
+| Stale indexed URLs | `/how-we-work`, `/rescue`, `/work/project-*`, `/team/ahmad` → 404 | **301 to live equivalents** | live `curl` + search results |
+| AI benchmark | 0 rows measured | **11 / 59** measured, labelled | `ai-benchmark.csv` §Run 1 |
+| Non-branded mentions in that sample | — | **0 of 9** | ranked search results, not AI answers |
+| Branded mentions in that sample | — | **2 of 3** | brand-01, brand-02 |
+
+The `/work` after-number is a **local production build**, not the live host; the
+live number is re-measured after deploy and recorded in the deploy log. The
+mechanism is the part that matters: the LCP request is discovered in the
+initial document, is no longer lazy, and carries the priority hint.
+
+**Intake certification (code path, not a production post):**
+
+- Every commercial path ends in one form: `/start`, `/contact`, `/read`,
+  `/match`, `/direct/{person}`.
+- Duplicate posts are deduplicated by `requestId`: a unique database constraint,
+  `.onConflictDoNothing`, an existing-row read and a 5-minute cache. A retry
+  returns the first submission id and does not send a second email. The read
+  endpoint returns the original read token on a retry instead of writing a
+  second read.
+- Admin and token routes return 404 without a session (`/api/admin/*`,
+  `/api/careers/admin/*`, `/studio`, `/admin`, `/portal`).
+- A missing Resend key no longer logs the whole submission; the log now prints
+  the type and the field count only.
+
+**Docs reconciled.** The old numbered files moved to `docs/seo/archive/` with a
+snapshot banner; `docs/seo/README.md` is the index. Competitor, pricing and
+exclusivity claims are now bounded to the firms and dates checked, or removed.
+The benchmark count was corrected from 50 to the actual **59** (49 non-branded,
+10 branded).
+
+## 7. Verification commands
 
 ```bash
 pnpm typecheck

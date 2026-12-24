@@ -175,7 +175,7 @@ search-result composition, and are marked as inferences.
    not have to admit a budget. bpulse's free Read is the equivalent, and it is stronger
    because it returns a written answer rather than a call.
 5. **A calculator.** Ten MVP-cost calculators rank. If the buyer's first step is a number,
-   a calculator is the cheapest way to be in the result set.
+   a calculator is a low-cost way to be in the result set.
 
 ---
 
@@ -217,10 +217,10 @@ devprovider.com. These are the pages that actually publish Pakistan rate bands.
 
 ### 3.3 Where this set is weak
 
-1. **Everyone publishes an hourly band; almost nobody publishes a fixed price.** Of the
+1. **The firms checked publish hourly bands; few publish a fixed price.** Of the
    Pakistani firms checked, only innovation-insight publishes a rate at all, and it is
-   hourly. **No Pakistani competitor found publishes a fixed project band.** bpulse's
-   $18,000–$95,000 Close band is genuinely unusual in this category.
+   hourly. **None of the Pakistani firms checked publishes a fixed project band.** bpulse's
+   $18,000–$95,000 Close band is unusual within that sample.
 2. **The category pages are interchangeable.** Read three "software development company
    Pakistan" pages and they say the same things: English-speaking, PSEB-registered,
    US/EU/Gulf clients, web + mobile + AI. There is no page that answers the question a
@@ -229,11 +229,11 @@ devprovider.com. These are the pages that actually publish Pakistan rate bands.
    hours" or "overlap available". Only islamabadwebdeveloper.com states plainly that
    Pakistan shares **no overlap with any US time zone**, and quantifies 4–5h with the UK
    and 5–6h with Central Europe. That is the honest version and it is rare.
-4. **No competitor addresses the IP/data-transfer/Pakistan-jurisdiction question head-on**
+4. **None of the firms checked addresses the IP/data-transfer/Pakistan-jurisdiction question head-on**
    as a *product page*. It appears as a bullet in blog risk articles (odesa.co,
    talentdock.co.uk, decode.agency) and as a checkbox on Pakistani studio pages ("full IP
    transfer", "NDA"). bpulse has `/legal/data` and `/security`.
-5. **No competitor publishes a "what we are bad at" page.** bpulse has `/notices`.
+5. **None of the firms checked publishes a "what we are bad at" page.** bpulse has `/notices`.
    Searches for the Pakistani set returned nothing comparable.
 6. **The directory layer is conflicted and the studios know it.** abark.tech states
    plainly that Clutch may earn a fee and DesignRush places sponsored listings above
@@ -259,10 +259,10 @@ written by someone *inside* the risk.
 
 | Gap | Evidence it exists | bpulse asset that fills it |
 |---|---|---|
-| **Fixed price published for a full project, by a Pakistani studio** | No Pakistani competitor found publishes a fixed band. Clutch bands are hourly; minimums are $5k–$50k+ | `/pricing`, `/how-it-works` — $18,000–$95,000 |
-| **A fixed-verdict audit at a low price** | BolderApps $5,000; Yarvixo from $2,500; Aivora/Brocoders/ace8/AZ publish no figure; ValueCoders/Softjourn publish no figure. **bpulse's The Check at $1,500 is the cheapest published fixed audit found.** | `/check` |
+| **Fixed price published for a full project, by a Pakistani studio** | None of the Pakistani firms checked publishes a fixed band. Clutch bands are hourly; minimums are $5k–$50k+ | `/pricing`, `/how-it-works` — $18,000–$95,000 |
+| **A fixed-verdict audit at a low price** | BolderApps $5,000; Yarvixo from $2,500; Aivora/Brocoders/ace8/AZ publish no figure; ValueCoders/Softjourn publish no figure. **bpulse publishes $1,500 fixed: the lowest fixed audit price among the firms checked, not a market-wide claim.** | `/check` |
 | **Honest Pakistan-timezone / jurisdiction guidance written from inside Pakistan** | Only islamabadwebdeveloper.com states the US overlap is zero. Risk articles are written by non-Pakistani vendors | `/legal/data`, `/security`, `/about` |
-| **A "what we are bad at" page** | No competitor found has one | `/notices` |
+| **A "what we are bad at" page** | None of the firms checked has one | `/notices` |
 | **A published rate/price for AI work specifically** | Appinventiv, Simform, tkxel, 10Pearls all sell AI with no price; HouseofMVPs publishes AI tiers but is a general MVP studio | `/pricing`, `/missions/ai` |
 | **Named-client outcome case studies** | Every large competitor has them; bpulse's work pages are engineering studies | `/work/*` — this is the gap bpulse *cannot* close with content alone. It needs client permission. |
 | **A calculator that ends in a fixed price, not a range** | All ten calculators found return ranges | `/tools/mvp-cost` |
@@ -291,7 +291,7 @@ written by someone *inside* the risk.
   be read as a search-volume or position claim.
 - **EPAM, BairesDev, ScienceSoft, Clutch Pakistan pages were not fetched** (403/timeout).
   Details on those are from third-party snippets and are weaker.
-- **No competitor's actual conversion rates, contract values or client counts were
+- **None of the firms checked disclosed actual conversion rates, contract values or client counts;
   verified** beyond what the competitor's own page states.
 - **Pakistani studios' pricing is almost entirely unpublished.** The rate bands above are
   third-party, self-reported to directories.

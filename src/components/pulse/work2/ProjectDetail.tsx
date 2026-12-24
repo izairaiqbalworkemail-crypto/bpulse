@@ -105,7 +105,7 @@ export function ProjectDetail({ project: p }: { project: ProjectEntry }) {
             <i className={s.heroPlate} aria-hidden="true" />
             <i className={s.heroPlateDots} aria-hidden="true" />
             <div className={s.heroCover}>
-              <ProjectCover project={p} />
+              <ProjectCover project={p} priority />
             </div>
             {p.featured &&
               p.platforms.slice(0, 3).map((platform) => (

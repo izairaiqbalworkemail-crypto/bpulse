@@ -1,3 +1,6 @@
+> **Archived 25 Dec 2026.** A dated snapshot, kept for history. Do not use its
+> counts, prices or roadmap items; read `../CURRENT_STATE.md` and `../README.md`.
+
 # 13 · The next level: page-by-page, patterns, and the growth model
 
 **Date:** 24 Dec 2026

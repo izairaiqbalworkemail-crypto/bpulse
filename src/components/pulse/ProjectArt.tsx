@@ -34,10 +34,13 @@ export function ProjectArt({
   project,
   className,
   alt = "",
+  priority = false,
 }: {
   project: ProjectEntry;
   className?: string;
   alt?: string;
+  /** The cover that paints first on a page: load it now, not on scroll. */
+  priority?: boolean;
 }) {
   const cls = className ? `bp-project-art ${className}` : "bp-project-art";
   if (!project.image) {
@@ -57,7 +60,8 @@ export function ProjectArt({
       alt={alt}
       className={`${cls} bp-project-img`}
       style={{ objectFit: project.imageFit ?? "cover" }}
-      loading="lazy"
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
     />
   );
 }

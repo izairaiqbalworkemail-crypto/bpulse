@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-24T22:37:03.174Z",
+  "generated": "2026-12-24T22:57:28.331Z",
   "base": "http://localhost:3211",
   "results": [
     {
@@ -294,7 +294,7 @@
           "imagesNoAlt": 0,
           "assets": {},
           "internal": {},
-          "words": 760
+          "words": 837
         },
         {
           "path": "/lab",
@@ -552,7 +552,7 @@
           "imagesNoAlt": 0,
           "assets": {},
           "internal": {},
-          "words": 336
+          "words": 337
         },
         {
           "path": "/legal",
@@ -2120,7 +2120,7 @@
           "imagesNoAlt": 0,
           "assets": {},
           "internal": {},
-          "words": 395
+          "words": 488
         },
         {
           "path": "/work/clipdesk",
@@ -2138,13 +2138,13 @@
             "{\"@context\":\"https://schema.org\",\"@type\":\"Organization\",\"@id\":\"https://www.bpulse.dev/#organization\",\"name\":\"Breakthrough Pulse\",\"alternateName\":\"bpulse\",\"url\":\"https://www.bpulse.dev\",\"logo\":\"https://www.bpulse.dev/logo.png\",\"image\":\"https://www.bpulse.dev/bpulse-brand/identity/bpulse-social-card-1200x630.png\",\"description\":\"Independent engineering studio in Lahore for AI, web and mobile products. Explore work, specialist profiles and project options.\",\"email\":\"contact@bpulse.dev\",\"address\":{\"@type\":\"PostalAddress\",\"addressLocality\":\"Lahore\",\"addressRegion\":\"Punjab\",\"addressCountry\":\"PK\"},\"contactPoint\":{\"@type\":\"ContactPoint\",\"email\":\"contact@bpulse.dev\",\"contactType\":\"customer service\",\"availableLanguage\":\"English\",\"url\":\"https://www.bpulse.dev/contact\"},\"knowsAbout\":[\"Applied AI\",\"Agentic systems\",\"SaaS platforms\",\"Web applications\",\"Mobile engineering\",\"Cloud infrastructure\",\"DevOps & reliability\",\"Application security\",\"Technical SEO\",\"APIs & integrations\",\"Product architecture\"]}",
             "{\"@context\":\"https://schema.org\",\"@type\":\"WebSite\",\"@id\":\"https://www.bpulse.dev/#website\",\"name\":\"bpulse\",\"alternateName\":\"Breakthrough Pulse\",\"url\":\"https://www.bpulse.dev\",\"description\":\"Independent engineering studio in Lahore for AI, web and mobile products. Explore work, specialist profiles and project options.\",\"inLanguage\":\"en\",\"publisher\":{\"@id\":\"https://www.bpulse.dev/#organization\"}}",
             "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://www.bpulse.dev\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Work\",\"item\":\"https://www.bpulse.dev/work\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Clipdesk\",\"item\":\"https://www.bpulse.dev/work/clipdesk\"}]}",
-            "{\"@context\":\"https://schema.org\",\"@type\":\"CreativeWork\",\"name\":\"Clipdesk\",\"description\":\"Open-source creator intelligence that researches an audience, invents video ideas and writes scripts with AI models running on your own Mac.\",\"url\":\"https://www.bpulse.dev/work/clipdesk\",\"genre\":\"Studio product\",\"inLanguage\":\"en\",\"isPartOf\":{\"@id\":\"https://www.bpulse.dev/#website\"},\"publisher\":{\"@id\":\"https://www.bpulse.dev/#organization\"},\"creator\":{\"@id\":\"https://www.bpulse.dev/#organization\"},\"about\":\"Publishing and content\",\"keywords\":\"macOS, Ollama\",\"image\":\"https://www.bpulse.dev/work/clipdesk/opengraph-image\"}"
+            "{\"@context\":\"https://schema.org\",\"@type\":\"CreativeWork\",\"name\":\"Clipdesk\",\"description\":\"Open-source creator intelligence that researches an audience, invents video ideas and writes scripts with AI models running on your own Mac.\",\"url\":\"https://www.bpulse.dev/work/clipdesk\",\"genre\":\"Studio product\",\"inLanguage\":\"en\",\"isPartOf\":{\"@id\":\"https://www.bpulse.dev/#website\"},\"publisher\":{\"@id\":\"https://www.bpulse.dev/#organization\"},\"creator\":{\"@id\":\"https://www.bpulse.dev/#organization\"},\"about\":\"Publishing and content\",\"keywords\":\"macOS, Ollama\",\"image\":\"https://www.bpulse.dev/work/clipdesk/opengraph-image\",\"contributor\":[{\"@type\":\"Person\",\"url\":\"https://www.bpulse.dev/team/aneeb\"}]}"
           ],
           "images": 9,
           "imagesNoAlt": 0,
           "assets": {},
           "internal": {},
-          "words": 373
+          "words": 489
         },
         {
           "path": "/work/breakthrough-pulse",
@@ -2168,7 +2168,7 @@
           "imagesNoAlt": 0,
           "assets": {},
           "internal": {},
-          "words": 335
+          "words": 463
         },
         {
           "path": "/missions/ai",
@@ -2596,11 +2596,11 @@
             "{\"@context\":\"https://schema.org\",\"@type\":\"Person\",\"name\":\"Aneeb Iqbal\",\"jobTitle\":\"Founder · Principal Engineer\",\"url\":\"https://www.bpulse.dev/team/aneeb\",\"sameAs\":[\"https://www.linkedin.com/in/aneebiqbal\"],\"knowsAbout\":[\"Agentic systems\",\"Product architecture\",\"Local language models\",\"Scoping\"]}",
             "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://www.bpulse.dev\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"People\",\"item\":\"https://www.bpulse.dev/team\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Aneeb Iqbal\",\"item\":\"https://www.bpulse.dev/team/aneeb\"}]}"
           ],
-          "images": 7,
+          "images": 8,
           "imagesNoAlt": 0,
           "assets": {},
           "internal": {},
-          "words": 379
+          "words": 402
         },
         {
           "path": "/team/zaira",
@@ -2863,7 +2863,7 @@
           "imagesNoAlt": 0,
           "assets": {},
           "internal": {},
-          "words": 290
+          "words": 291
         },
         {
           "path": "/direct/zaira",

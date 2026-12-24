@@ -76,9 +76,10 @@ export type SubmissionEmailInput = {
 
 export async function sendSubmissionEmail(input: SubmissionEmailInput): Promise<void> {
   if (!resend) {
+    // Never log the payload: it holds names, emails and project detail.
     console.warn(
-      "[email] RESEND_API_KEY not set — logging submission to console instead of emailing.",
-      input
+      "[email] RESEND_API_KEY not set — submission saved but not emailed",
+      { type: input.type, fields: Object.keys(input.payload).length }
     );
     return;
   }
