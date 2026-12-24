@@ -16,6 +16,14 @@ test("content hash changes when the visible page changes", () => {
   assert.notEqual(contentHash(page("Relay")), contentHash(page("Clipdesk")));
 });
 
+test("content hash ignores Cloudflare email obfuscation", () => {
+  const mail = (key) =>
+    page(
+      `Write to <a href="/cdn-cgi/l/email-protection#${key}"><span data-cfemail="${key}">mail</span></a>`,
+    );
+  assert.equal(contentHash(mail("abc123")), contentHash(mail("def456")));
+});
+
 test("private, token, preview and API routes are excluded", () => {
   for (const path of [
     "/admin",
@@ -37,7 +45,15 @@ test("private, token, preview and API routes are excluded", () => {
 });
 
 test("public routes are included", () => {
-  for (const path of ["/", "/services", "/work/relay", "/careers", "/guides/mvp-cost"]) {
+  for (const path of [
+    "/",
+    "/services",
+    "/read",
+    "/match",
+    "/work/relay",
+    "/careers",
+    "/guides/mvp-cost",
+  ]) {
     assert.equal(isPrivate(path), false, path);
   }
 });

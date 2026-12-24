@@ -9,7 +9,7 @@
 
 | Area | State |
 |---|---|
-| Production | `3ea7009` (last served-code commit), deployed and aliased to `https://www.bpulse.dev` |
+| Production | `064d60c` (last served-code commit), deployed and aliased to `https://www.bpulse.dev` |
 | Live audit | **129/129 URLs → 200, 0 failures** (25 Dec 2026) |
 | Repository | clean, level with `origin/main` |
 | Tests | **257 passing**, typecheck clean, lint clean, build succeeds |
@@ -43,7 +43,8 @@
 - **IndexNow integrated.** The key file is public, `scripts/indexnow.mjs`
   submits new/changed/deleted public URLs by content hash, and `pnpm deploy:prod`
   runs it after a successful deploy. State and logs are committed; a daily
-  workflow is the safety net. See `INDEXNOW.md`.
+  workflow is the safety net. First run submitted 129 unique URLs, the second
+  run submitted **0**. See `INDEXNOW.md`.
 
 ## 3. The plan, in order
 
@@ -78,7 +79,7 @@
 git add -A
 git commit -m "..."
 git push origin main
-vercel deploy --prod --yes
+pnpm deploy:prod          # deploy, then submit IndexNow changes
 node scripts/seo.mjs audit --base=https://www.bpulse.dev --write=false
 ```
 

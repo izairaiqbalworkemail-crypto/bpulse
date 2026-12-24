@@ -96,12 +96,33 @@ curl -i https://www.bpulse.dev/85bd477491524d66a083964971548acd.txt
 
 node scripts/indexnow.mjs --dry-run
 node scripts/indexnow.mjs
-node scripts/indexnow.mjs        # second run: "No changes to submit."
+node scripts/indexnow.mjs        # a later run: "No changes to submit."
 ```
 
-The second run is the proof that unchanged URLs are not resubmitted.
+A later run with **0 submitted** is the proof that unchanged URLs are not
+resubmitted.
 
 ## 9. Run evidence
 
-Filled after the first production run; see `docs/seo/reports/indexnow.jsonl`
-and `docs/seo/RESULTS.md`.
+**Deployment:** `064d60c` · **Date:** 25 Dec 2026
+
+| Check | Result |
+|---|---|
+| `GET /85bd477491524d66a083964971548acd.txt` | **200**, `text/plain; charset=utf-8`, 32 bytes, body is exactly the key |
+| First run | 127 submitted (100 → **202**, 27 → **200**), 0 failed |
+| Corrected run | 14 submitted (**200**), 0 failed — `/read`, `/match` and 12 rehashed pages |
+| Second run | **129 unchanged, 0 submitted** |
+| Deletion detection | A fixture URL absent from the sitemap was reported as **1 deleted** in a dry run; nothing was submitted |
+| State | `docs/seo/indexnow-state.json`, 129 URLs |
+| Log | `docs/seo/reports/indexnow.jsonl` |
+
+Two implementation details were found in the first run and fixed:
+
+1. `/read` and `/match` are public pages, not token routes. The filter now
+   excludes only `/read/` and `/match/`.
+2. Cloudflare rewrites email links with a new key on every request
+   (`/cdn-cgi/l/email-protection#…`, `data-cfemail`). The content hash normalizes
+   both, so a page with an email address is not resubmitted on every run.
+
+The first run's 127 and the corrected run's 14 are both in the log; the state
+now holds all 129 public URLs.

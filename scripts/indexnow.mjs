@@ -35,7 +35,9 @@ const MAX_ATTEMPTS = 4;
 
 /** Never submitted: private, authenticated, preview, token and machine routes. */
 const PRIVATE = [
-  /^\/(?:report|read|match|brief|studio|admin|access|portal|preview|design|api)(?:\/|$)/,
+  /^\/(?:report|brief|studio|admin|access|portal|preview|design|api)(?:\/|$)/,
+  /^\/read\//,
+  /^\/match\//,
   /^\/careers\/(?:diagnostic|status)(?:\/|$)/,
   /^\/search-index\.json$/,
 ];
@@ -97,6 +99,9 @@ export function contentHash(html) {
   const clean = main
     .replace(/<script[\s\S]*?<\/script>/gi, "")
     .replace(/\/_next\/static\/[^"'\s<>]+/g, "")
+    // Cloudflare re-encodes email links with a new key on every request.
+    .replace(/\/cdn-cgi\/l\/email-protection#[0-9a-f]+/gi, "/cdn-cgi/l/email-protection#redacted")
+    .replace(/data-cfemail=(["'])[0-9a-f]+\1/gi, 'data-cfemail="redacted"')
     .replace(/\s+/g, " ")
     .trim();
   return createHash("sha256").update(clean).digest("hex");

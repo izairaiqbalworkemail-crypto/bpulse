@@ -140,3 +140,12 @@ verification. Nothing is marked done on the strength of a build alone.
 | 18.2 | The keyword map proposed ten new guides that duplicate live pages. | `PUBLISHING-BACKLOG.md` merges them into the page that already wins; only expansions are queued. | `docs/seo/PUBLISHING-BACKLOG.md` |
 | 18.3 | Directory facts were scattered and partly invented. | `DIRECTORY-PREP.md` lists only verified facts and names what does not exist. | `docs/seo/DIRECTORY-PREP.md` |
 | 18.4 | Owner-only steps were spread across four documents. | One `OWNER-BLOCKERS.md` with the exact step and what it unblocks. | `docs/seo/OWNER-BLOCKERS.md` |
+
+## Workstream 19 — IndexNow
+
+| # | Finding | Action | Evidence |
+|---|---|---|---|
+| 19.1 | No IndexNow key, submission or deletion path. | Added the public key file, `scripts/indexnow.mjs`, a content-hash state file, a JSONL log and a deploy wrapper. | `public/85bd477491524d66a083964971548acd.txt`, `scripts/indexnow.mjs`, `scripts/deploy.mjs` |
+| 19.2 | The first filter treated the public `/read` and `/match` pages as token routes. | The rule now excludes only `/read/` and `/match/`; a unit check covers both. | `scripts/indexnow.mjs`, `scripts/indexnow.test.mjs` |
+| 19.3 | Cloudflare rewrites email links per request, so pages with an email looked changed every run. | The hash normalizes `/cdn-cgi/l/email-protection#…` and `data-cfemail`; a unit check covers it. | `scripts/indexnow.mjs`, `scripts/indexnow.test.mjs` |
+| 19.4 | No proof that unchanged URLs are not resubmitted. | Ran the script three times: 127, then 14 corrected, then **0**; state holds 129 URLs. | `docs/seo/reports/indexnow.jsonl`, `docs/seo/INDEXNOW.md` §9 |

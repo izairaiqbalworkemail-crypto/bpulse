@@ -133,15 +133,41 @@ exclusivity claims are now bounded to the firms and dates checked, or removed.
 The benchmark count was corrected from 50 to the actual **59** (49 non-branded,
 10 branded).
 
-## 7. Verification commands
+## 7. IndexNow (25 Dec 2026)
+
+**Deployment:** `064d60c` (the commit that added the key file and the submission
+script). The key file is served from that deployment.
+
+| Check | Result |
+|---|---|
+| Key file | **HTTP 200**, `text/plain; charset=utf-8`, **32 bytes**, body is exactly the key |
+| First submission | **127 URLs** — 100 in batch 1 (**202**), 27 in batch 2 (**200**), 0 failed |
+| Filter fix | The first filter wrongly excluded the public `/read` and `/match` pages; corrected |
+| Hash fix | Cloudflare re-encodes email links per request; the hash now ignores `data-cfemail` and `/cdn-cgi/l/email-protection#…` |
+| Corrected submission | **14 URLs** (12 rehashed, plus `/read` and `/match`), batch **200**, 0 failed |
+| State | **129 URLs** with stable hashes |
+| Second run | **129 unchanged, 0 changed, 0 submitted** — the deduplication proof |
+| Deletion detection | A fixture URL absent from the sitemap was reported as **1 deleted** in a dry run; nothing submitted |
+| Excluded | private, token, preview, authenticated, API and non-`www` URLs |
+| Log | `docs/seo/reports/indexnow.jsonl`; state `docs/seo/indexnow-state.json` |
+
+The first run submitted 127 because two public pages were filtered out by an
+over-broad private-route rule. The rule now distinguishes `/read` and `/match`
+(the public pages) from `/read/` and `/match/` (token routes). The second run
+submitted the two missing pages and the 12 pages whose hashes changed after the
+Cloudflare normalization. The third run submitted nothing.
+
+## 8. Verification commands
 
 ```bash
 pnpm typecheck
 pnpm lint
 pnpm test                 # 257 tests
+pnpm test:indexnow        # 4 IndexNow checks
 pnpm build
 pnpm seo:audit            # 129 URLs, 0 failures
-pnpm seo:links            # 141 pages, 0 broken links, 0 broken assets
+pnpm seo:links            # 143 pages, 0 broken links, 0 broken assets
 pnpm seo:schema           # 0 failures
 pnpm seo:sitemap          # 0 failures, 2 distinct lastmod dates
+pnpm indexnow:dry         # what would change, nothing submitted
 ```
