@@ -5,7 +5,7 @@ These are technical checks. They are not ranking, traffic or conversion data.
 
 ## sitemap
 
-- URLs checked: **128**
+- URLs checked: **129**
 - Failures: **0**
 - Distinct lastmod dates: **2**
 

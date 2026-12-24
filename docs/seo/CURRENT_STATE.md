@@ -9,10 +9,10 @@
 
 | Area | State |
 |---|---|
-| Production | `9ff29bb` on `main`, deployed and aliased to `https://www.bpulse.dev` |
+| Production | `99ac9ad` (last served-code commit), deployed and aliased to `https://www.bpulse.dev` |
 | Live audit | **129/129 URLs → 200, 0 failures** (25 Dec 2026) |
 | Repository | clean, level with `origin/main` |
-| Tests | **254 passing**, typecheck clean, lint clean, build succeeds |
+| Tests | **257 passing**, typecheck clean, lint clean, build succeeds |
 | Canonical host | `https://www.bpulse.dev`; apex redirects in one hop |
 | Research | competitor, keyword and authority passes complete; claims reconciled |
 | Measurement | **not live** — Umami env is not set in production, so no sessions or events are recorded |

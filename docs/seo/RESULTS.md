@@ -78,17 +78,25 @@ None of these is claimed. The instruments are in place to collect them.
 | `BreadcrumbList` on `/services` | present |
 | Project cover `/projects/sully.webp` | 200, `image/webp` |
 | Apex redirect | one hop to `www` |
+| `robots.txt` | `*` allows `/`; 11 named search/user agents incl. `Claude-SearchBot` |
+| Public author profiles | 11 `Person` blocks, each with `url` and `sameAs` |
+| Private routes without a session | `/studio`, `/admin`, `/portal`, `/api/admin/*` → 404 |
+| Stale indexed URLs | `/how-we-work`, `/rescue`, `/work/project-*`, `/team/ahmad` → 308 to live pages |
+| Umami script in production HTML | **absent** — env vars not set; no sessions are recorded |
+| Case studies | Relay, Clipdesk and the studio site render at 390 / 768 / 1440 |
 
 ## 6. Activation run (25 Dec 2026)
 
-**Production verified against source.** `HEAD` is `9ff29bb`. The deployed
-JavaScript chunks for `/tools/build-vs-buy` and `/tools/mvp-cost` contain the
-`tool.completed` event added in that commit, and the live audit returns
-**129/129 URLs, 0 failures**. The deployment is the commit on `main`.
+**Production verified against source.** The served-code commit is `99ac9ad`
+(the last commit that changes the build). The deployed JavaScript chunks for
+`/tools/build-vs-buy` and `/tools/mvp-cost` contain the `tool.completed` event
+added in `9ff29bb`, the long-title fix is live on `/work/breakthrough-pulse`,
+and the live audit returns **129/129 URLs, 0 failures**. Later commits are
+documentation only and are not served.
 
 | Check | Before | After | Method |
 |---|---|---|---|
-| Production SHA | unknown from the outside | **`9ff29bb`** | deployed chunk contains the commit's event |
+| Production SHA | unknown from the outside | **`99ac9ad`** (served-code commit) | deployed chunk contains the commit's event; title fix live |
 | Live audit | 129/129 (previous run) | **129/129, 0 failures** | `seo.mjs audit --base=https://www.bpulse.dev` |
 | `/work` LCP element | lazy fan cover, `fetchpriority` absent | **eager, `fetchpriority="high"`** | `lcp-discovery-insight` |
 | `/work` LCP | **4.8 s** live, perf 0.73 | **3.8 s** live, perf **0.80**; **2.4 s** local, perf **0.95** | Lighthouse, mobile throttling, lab |
@@ -130,7 +138,7 @@ The benchmark count was corrected from 50 to the actual **59** (49 non-branded,
 ```bash
 pnpm typecheck
 pnpm lint
-pnpm test                 # 254 tests
+pnpm test                 # 257 tests
 pnpm build
 pnpm seo:audit            # 129 URLs, 0 failures
 pnpm seo:links            # 141 pages, 0 broken links, 0 broken assets

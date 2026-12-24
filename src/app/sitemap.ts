@@ -44,8 +44,19 @@ const documentUpdated = new Map(
   publicDocuments.map((d) => [`/legal/${d.slug}`, d.updatedAt]),
 );
 
+/** Studies whose entry was rewritten; the rest use the site-wide content date. */
+const projectUpdated: Record<string, string> = {
+  "/work/relay": "2026-12-25",
+  "/work/clipdesk": "2026-12-25",
+  "/work/breakthrough-pulse": "2026-12-25",
+};
+
 const dateFor = (path: string) =>
-  pageUpdated[path] ?? guideUpdated.get(path) ?? documentUpdated.get(path) ?? CONTENT_UPDATED;
+  pageUpdated[path] ??
+  projectUpdated[path] ??
+  guideUpdated.get(path) ??
+  documentUpdated.get(path) ??
+  CONTENT_UPDATED;
 
 type Entry = MetadataRoute.Sitemap[number];
 type Frequency = NonNullable<Entry["changeFrequency"]>;

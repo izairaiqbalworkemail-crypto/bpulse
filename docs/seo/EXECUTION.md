@@ -84,7 +84,7 @@ verification. Nothing is marked done on the strength of a build alone.
 
 | # | Finding | Action | Evidence |
 |---|---|---|---|
-| 11.1 | The production SHA could not be read from the Vercel CLI output. | Verified by content: the deployed chunks contain `tool.completed`, the event added in `9ff29bb`; `HEAD` and `origin/main` are `9ff29bb`. | live chunk fetch; `git rev-parse` |
+| 11.1 | The production SHA could not be read from the Vercel CLI output. | Verified by content: the deployed chunks contain `tool.completed`, the event added in `9ff29bb`, and the long-title fix from `99ac9ad` is live. The served-code commit is `99ac9ad`; later commits are docs only. | live chunk fetch; live HTML; `git rev-parse` |
 | 11.2 | Live audit | All 129 sitemap URLs return 200, one `<h1>`, canonical = URL, 0 failures. | `seo.mjs audit --base=https://www.bpulse.dev` |
 
 ## Workstream 12 — document reconciliation

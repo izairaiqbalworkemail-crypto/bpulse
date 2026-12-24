@@ -1,10 +1,10 @@
 {
-  "generated": "2026-12-24T22:25:05.182Z",
+  "generated": "2026-12-24T23:06:57.425Z",
   "base": "http://localhost:3211",
   "results": [
     {
       "kind": "sitemap",
-      "total": 128,
+      "total": 129,
       "uniqueDates": 2,
       "failures": [],
       "paths": [
@@ -68,6 +68,7 @@
         "/guides/hire-developers-in-pakistan",
         "/guides/evaluate-a-development-agency",
         "/guides/product-discovery-sprint",
+        "/guides/technical-due-diligence",
         "/work/deepidv",
         "/work/sully",
         "/work/olx-mall",
