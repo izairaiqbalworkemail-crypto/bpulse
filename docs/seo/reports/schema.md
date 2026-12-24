@@ -5,9 +5,9 @@ These are technical checks. They are not ranking, traffic or conversion data.
 
 ## schema
 
-- URLs checked: **128**
+- URLs checked: **129**
 - Failures: **0**
-- Types: Organization ×128, WebSite ×128, CollectionPage ×7, BreadcrumbList ×127, FAQPage ×40, Service ×22, AboutPage ×1, ContactPage ×1, WebPage ×2, Article ×7, CreativeWork ×29, Person ×11
+- Types: Organization ×129, WebSite ×129, CollectionPage ×7, BreadcrumbList ×128, FAQPage ×41, Service ×22, AboutPage ×1, ContactPage ×1, WebPage ×2, Article ×8, CreativeWork ×29, Person ×11
 
 ## Result
 

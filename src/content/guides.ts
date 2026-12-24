@@ -657,6 +657,90 @@ export const guides: Guide[] = [
       },
     ],
   },
+
+  {
+    slug: "technical-due-diligence",
+    title: "Technical due diligence for a software acquisition",
+    description:
+      "What a technical review covers before an acquisition: architecture, security, data, tests and the risks that change the price.",
+    h1: "Technical due diligence for software",
+    intro:
+      "The technical half of an acquisition, in the order that changes the price.",
+    authorId: "aneeb",
+    published: "2026-12-25",
+    updated: "2026-12-25",
+    readingMinutes: 7,
+    takeaways: [
+      "Technical due diligence answers one question: what would it cost to keep this running?",
+      "The findings that move a price are access, data, tests and the release path, in that order.",
+      "A review that cannot read the repository cannot produce a number, only an opinion.",
+    ],
+    related: { label: "The Check: a five-day code audit", href: "/check" },
+    sections: [
+      {
+        heading: "What technical due diligence is for",
+        paragraphs: [
+          "A commercial review asks whether the product sells. A technical review asks whether it can keep running, and what that costs. The two answers are different, and a buyer needs both.",
+          "The output is a written list of findings, ranked by what would block the acquisition or change its price, with a range for closing each one. It is not a score and it is not a verdict on the team.",
+        ],
+      },
+      {
+        heading: "The four areas that move a price",
+        paragraphs: ["Most of the value is in four areas."],
+        list: [
+          "Access and ownership: who holds the repository, the credentials, the domains and the third-party accounts, and whether the seller can hand them over.",
+          "Data: what personal data is held, where it lives, what the retention rules are, and whether the transfer is lawful.",
+          "Tests and release: whether the release path is repeatable, whether a second engineer can roll back, and whether the tests prove the rules that matter.",
+          "Architecture: the boundaries between customers, roles and records, and the decisions that would be expensive to change later.",
+        ],
+      },
+      {
+        heading: "What the review produces",
+        paragraphs: [
+          "A written report with three lists: what works, what is broken and why, and what the review could not determine. The third list is the one that protects the buyer, because it names the questions that need a different kind of diligence.",
+          "Each finding carries a range for closing it, not a single number. A fixed number for a codebase the reviewer has not read is a number that will move.",
+        ],
+      },
+      {
+        heading: "What the buyer should ask for",
+        paragraphs: [
+          "Ask for the report before the price is agreed, not after. A review that arrives with the offer is a review that has already been priced.",
+          "Then ask the reviewer to name the three findings that would change the number most, and to say what each one would cost to close. That is the conversation that actually moves a deal, and it is the only part of the report a buyer needs to read twice.",
+        ],
+      },
+      {
+        heading: "How long it takes",
+        paragraphs: [
+          "The studio's audit is five business days inside the repository, ending with a written verdict and a fixed quote for the repair if the buyer wants one. For an acquisition, the same five days are spent on the four areas above, with the findings written for a buyer rather than a builder.",
+          "The audit is $1,500 and is credited in full against a build within 30 days. A larger review, with a data-room read and a management interview, is scoped in writing before it starts.",
+        ],
+      },
+      {
+        heading: "What a review cannot tell you",
+        paragraphs: [
+          "It cannot tell you whether the product will sell, whether the team will stay, or whether a market will hold. Those are commercial questions, and they need a different kind of work.",
+          "It can tell you whether the code is owned, whether the data is lawful, whether the release is repeatable and whether the architecture will carry the next two years. Those are the questions that change the price, and they are the ones a buyer can act on before signing.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "What is technical due diligence?",
+        answer:
+          "A read of the repository, the data, the access model and the release path before an acquisition, ending with a written list of findings ranked by what would change the price.",
+      },
+      {
+        question: "How long does technical due diligence take?",
+        answer:
+          "The studio's standard review is five business days inside the repository. A larger review with a data-room read is scoped in writing before it starts.",
+      },
+      {
+        question: "What does it cost?",
+        answer:
+          "The five-day audit is $1,500 and is credited in full against a build within 30 days. An acquisition review is scoped in writing, because the data room and the interviews change the work.",
+      },
+    ],
+  },
 ];
 
 export const getGuide = (slug: string) => guides.find((guide) => guide.slug === slug);

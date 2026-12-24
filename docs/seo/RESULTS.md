@@ -12,13 +12,13 @@ available.
 
 | Check | Before | After |
 |---|---|---|
-| Sitemap URLs | 122 | **128** |
-| URLs returning 200 | 122 / 122 | **128 / 128** |
-| Exactly one `<h1>` | 122 / 122 | **128 / 128** |
-| Canonical = sitemap URL | 122 / 122 | **128 / 128** |
-| Description 120–158 chars | 122 / 122 | **128 / 128** |
+| Sitemap URLs | 122 | **129** |
+| URLs returning 200 | 122 / 122 | **129 / 129** |
+| Exactly one `<h1>` | 122 / 122 | **129 / 129** |
+| Canonical = sitemap URL | 122 / 122 | **129 / 129** |
+| Description 120–158 chars | 122 / 122 | **129 / 129** |
 | Duplicate titles | 0 | **0** |
-| Pages with `BreadcrumbList` | 107 | **127** (home exempt) |
+| Pages with `BreadcrumbList` | 107 | **128** (home exempt) |
 | Breadcrumb lists with one item | 10 | **0** |
 | Pages with no JSON-LD | 0 | **0** |
 | Internal links checked | — | **141 pages, 0 broken** |
@@ -31,7 +31,7 @@ available.
 
 | Item | Before | After |
 |---|---|---|
-| Guides | 3 | **7** |
+| Guides | 3 | **8** |
 | Free tools | 1 | **2** |
 | Downloadable engineering resource | none | **AI evaluation set template (40 cases, JSONL)** |
 | Plain-language services hub | none | **`/services`** (7 service lines) |
@@ -71,9 +71,9 @@ None of these is claimed. The instruments are in place to collect them.
 
 | Check | Result |
 |---|---|
-| Live audit, all 128 sitemap URLs | **128/128 → 200, 0 failures** |
+| Live audit, all 129 sitemap URLs | **129/129 → 200, 0 failures** |
 | Canonical host | `https://www.bpulse.dev` |
-| Sitemap | 128 `<loc>` |
+| Sitemap | 129 `<loc>` |
 | `/services`, `/tools/build-vs-buy`, four new guides | all 200 |
 | `BreadcrumbList` on `/services` | present |
 | Project cover `/projects/sully.webp` | 200, `image/webp` |
@@ -84,9 +84,9 @@ None of these is claimed. The instruments are in place to collect them.
 ```bash
 pnpm typecheck
 pnpm lint
-pnpm test                 # 253 tests
+pnpm test                 # 254 tests
 pnpm build
-pnpm seo:audit            # 128 URLs, 0 failures
+pnpm seo:audit            # 129 URLs, 0 failures
 pnpm seo:links            # 141 pages, 0 broken links, 0 broken assets
 pnpm seo:schema           # 0 failures
 pnpm seo:sitemap          # 0 failures, 2 distinct lastmod dates

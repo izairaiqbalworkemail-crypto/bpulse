@@ -1,19 +1,19 @@
 {
-  "generated": "2026-12-24T22:25:05.069Z",
+  "generated": "2026-12-24T22:33:03.557Z",
   "base": "http://localhost:3211",
   "results": [
     {
       "kind": "schema",
-      "total": 128,
+      "total": 129,
       "failures": [],
       "types": [
         [
           "Organization",
-          128
+          129
         ],
         [
           "WebSite",
-          128
+          129
         ],
         [
           "CollectionPage",
@@ -21,11 +21,11 @@
         ],
         [
           "BreadcrumbList",
-          127
+          128
         ],
         [
           "FAQPage",
-          40
+          41
         ],
         [
           "Service",
@@ -45,7 +45,7 @@
         ],
         [
           "Article",
-          7
+          8
         ],
         [
           "CreativeWork",
