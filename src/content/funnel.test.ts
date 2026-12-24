@@ -54,8 +54,6 @@ describe("wave 1 funnel locks", () => {
       "/second-chair",
     ]);
     expect(whereCopy.rows.every((row) => row.href.startsWith("/"))).toBe(true);
-    const whereSource = readFileSync(resolve(root, "src/components/home/Where.tsx"), "utf8");
-    expect(whereSource).not.toMatch(/text-(stuck|diag|build|ship|gold)|bg-(stuck|diag|build|ship|gold)/);
   });
 
   it("shows a working sample without asking for anything", () => {

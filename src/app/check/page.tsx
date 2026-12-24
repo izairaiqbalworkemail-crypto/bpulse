@@ -1,253 +1,196 @@
 import "@/app/pulse-engage.css";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buildMetadata } from "@/lib/seo";
-import { ServiceJsonLd } from "@/lib/JsonLd";
+import { BreadcrumbJsonLd, FAQPageJsonLd, ServiceJsonLd } from "@/lib/JsonLd";
+import { canonicalUrl } from "@/lib/seo";
+import { metadataFor } from "@/content/seo-copy";
 import { PulseCheckIntake } from "@/components/intake/PulseCheckIntake";
-import { InView } from "@/components/pulse/InView";
-import { CheckReports } from "@/components/pulse/engage/CheckReports";
-import { VerdictFigure } from "@/components/pulse/engage/figures";
+import { Room } from "@/components/pulse/engage/parts";
+import { offerRow } from "@/components/pulse/engage/offers";
 import {
-  Arrow,
-  Head,
-  Named,
-  OfferTop,
-  Questions,
-  Room,
-  Run,
-  Sits,
-} from "@/components/pulse/engage/parts";
-import {
-  checkDays,
-  checkGenericStarts,
-  checkNext,
-  checkNoHandoff,
-  checkOffer,
-  checkQuestions,
-  checkRunner,
-} from "@/content/check";
-import { ladder } from "@/content/ladder";
+  Deliverable,
+  EngageHero,
+  Outcomes,
+  StepsDiagram,
+  Trio,
+  type Outcome,
+  type SampleDoc,
+} from "@/components/pulse/pricing2/engagement";
+import { NoScriptLayout, Questions, Split, cx } from "@/components/pulse/pricing2/parts";
+import styles from "@/components/pulse/pricing2/p2.module.css";
+import { checkDays, checkNext, checkOffer, checkQuestions } from "@/content/check";
+import { buildKeepReport, buildRepairReport } from "@/content/check-reports";
 import { caseNumber } from "@/content/lots";
 import { offer } from "@/content/offer";
-import { pageFrame } from "@/content/platform";
-
-import { getSpecialist } from "@/content/specialists";
-import { admission, assignmentHistory } from "@/lib/assignment";
 import { parseCheckCase } from "@/lib/check-case";
 
-export const metadata: Metadata = buildMetadata({
-  title: "The Check",
-  description: pageFrame.check,
-  path: "/check",
-});
+export const metadata: Metadata = metadataFor("/check");
 
 type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-const row = ladder.find((item) => item.id === "check")!;
+const row = offerRow("check");
+const slice = offerRow("slice");
+const close = offerRow("close");
+const repair = buildRepairReport();
+const keep = buildKeepReport();
+
+const sample: SampleDoc = {
+  kind: "Condition report",
+  prepared: repair.prepared,
+  verdictLabel: "Verdict",
+  verdict: repair.verdict,
+  source: repair.clientLine,
+  sections: [
+    { title: "The read", body: repair.read },
+    { title: "What it takes", body: repair.takes },
+  ],
+  findings: repair.findings,
+  limits: repair.limits,
+  sourceNote: repair.sourceNote,
+};
+
+const rebuildAnswer = checkQuestions.find((item) => /rebuild/i.test(item.q));
+const delivery = checkDays[checkDays.length - 1];
+
+const outcomes: readonly Outcome[] = [
+  {
+    id: "keep",
+    label: "Keep",
+    title: "You do not need us.",
+    body: `${keep.takes} ${keep.limits[keep.limits.length - 1] ?? ""}`,
+    tone: "mint",
+    note: "Nothing to buy.",
+  },
+  {
+    id: "repair",
+    label: "Repair",
+    title: "A fixed quote for the repair.",
+    body: `${delivery.body} ${checkOffer.credit}`,
+    tone: "mist",
+    next: {
+      label: "A next step, if you want one",
+      name: slice.name,
+      price: slice.price,
+      meter: slice.meter,
+      href: slice.href,
+    },
+  },
+  {
+    id: "rebuild",
+    label: "Rebuild",
+    title: "A rebuild, priced in writing.",
+    body: `${rebuildAnswer?.a ?? ""} ${checkOffer.credit}`,
+    tone: "blue",
+    next: {
+      label: "A next step, if you want one",
+      name: close.name,
+      price: close.price,
+      meter: close.meter,
+      href: close.href,
+    },
+  },
+];
+
+/* Four questions at most. The rebuild question is answered in the verdicts above. */
+const questions = checkQuestions.filter((item) => !/rebuild|Lahore/i.test(item.q)).slice(0, 4);
 
 export default async function CheckPage({ searchParams }: Readonly<PageProps>) {
-  const params = await searchParams;
-  const view = parseCheckCase(params);
+  /* A visitor sent here from a match arrives with what they told us in the address. */
+  const view = parseCheckCase(await searchParams);
   const personal = view.kind === "personal";
 
-  const person = getSpecialist(checkRunner.id);
-  const line = admission(person);
-  const led = assignmentHistory(person);
-  const fixed = person.focus;
-
   return (
-    <div className="bp-page bpe">
+    <div className={cx("bp-page", styles.page)}>
+      <BreadcrumbJsonLd items={[{ name: "Code audit", url: canonicalUrl("/check") }]} />
       <ServiceJsonLd
         name={offer.check.name}
         description={offer.check.description}
         price={offer.check.price}
+        path="/check"
+        serviceType="Code audit"
       />
-
-      <OfferTop
+      {/* Only the questions shown on the page are marked up. */}
+      <FAQPageJsonLd items={questions.map((item) => ({ question: item.q, answer: item.a }))} />
+      <NoScriptLayout />
+      <EngageHero
         name={row.name}
-        tone="ink"
+        backHref="/pricing"
         title={
           <>
             A written <em>verdict.</em>
           </>
         }
-        lede={pageFrame.check}
+        line={row.body}
         price={row.price}
         meter={row.meter}
         credit={checkOffer.credit}
-        facts={checkOffer.facts}
+        action={{ href: "#start", label: "Reserve my Check" }}
       >
-        <Link href="#start" className="bp-btn bp-btn-pulse">
-          Reserve my Check
-          <Arrow />
-        </Link>
-        <Link href="#deliverable" className="bp-link">
-          See a real report
-        </Link>
-      </OfferTop>
+        <Trio labels={["Keep", "Repair", "Rebuild"]} />
+      </EngageHero>
 
-      <section id="sits" className="bpe-sec bpe-tight" aria-labelledby="sits-heading">
-        <div className="bp-shell bpe-ck-verdict">
-          <div className="bpe-ck-verdict-fig">
-            <VerdictFigure labels={["Keep", "Repair", "Rebuild"]} />
-          </div>
-          <div className="bpe-ck-verdict-say">
-            <h2 className="bpe-h2">{checkOffer.verdict}</h2>
-            <h3 id="sits-heading" className="bpe-h3">
-              Where this sits
-            </h3>
-            <Sits here="check" only={["session", "check", "slice"]} rule={false} />
-          </div>
-        </div>
-      </section>
+      <Deliverable
+        id="p2-deliverable"
+        title="The report is yours."
+        line="A sample, so you can see the shape before you pay."
+        doc={sample}
+      />
 
-      <div className="bp-under-cloud">
-        <section
-          id="deliverable"
-          className="bpe-sec bp-sheet bp-sheet-mist"
-          aria-labelledby="deliverable-heading"
-        >
-          <div className="bp-shell">
-            <Head
-              id="deliverable-heading"
-              title="A real report, in full"
-              lede="Compare example recommendations for repair and maintenance."
-            />
-            <CheckReports />
-          </div>
-        </section>
-      </div>
+      <StepsDiagram
+        id="p2-steps"
+        title="From booking to verdict."
+        line="Reserve without paying. Then five days, one written answer."
+        before={checkNext.steps.slice(0, 3)}
+        days={checkDays}
+        finish="Verdict"
+      />
 
-      <div className="bp-under-mist">
-        <section id="days" className="bpe-sec bp-sheet bp-sheet-white" aria-labelledby="days-heading">
-          <div className="bp-shell">
-            <Head
-              id="days-heading"
-              title="The five days"
-              lede="Day 1 you receive nothing. That is the line that makes the rest believable."
-            />
-            <Run steps={checkDays.map((day) => ({ n: day.day, title: day.title, body: day.body }))} />
-          </div>
-        </section>
-      </div>
+      <Outcomes
+        id="p2-next"
+        title="Then what happens?"
+        line="Three possible verdicts. Pick one to see what follows."
+        items={outcomes}
+        start={1}
+      />
 
-      <section id="runner" className="bpe-sec bpe-white bpe-flush" aria-labelledby="runner-heading">
-        <div className="bp-shell">
-          <h2 id="runner-heading" className="bp-sr">
-            Who runs it: {person.name}
-          </h2>
-          <Named
-            person={person}
-            label="Who runs it"
-            note={
+      <Split id="p2-questions" title="The uncomfortable questions">
+        <Questions items={questions} />
+      </Split>
+
+      {/* The booking form: the target of every "Reserve my Check" link (#start). */}
+      <div className="bpe">
+        <Room
+          title="Reserve a slot. No payment yet."
+          dek={checkNext.pay}
+          aside={
+            personal ? (
               <>
-                <b>{checkNoHandoff}</b>
-                <p>
-                  {line.review} {line.dateNote}
-                </p>
-              </>
-            }
-          >
-            {led.length>0 && <div>
-              <h3 className="bpe-hw-k">Project credits</h3>
-              <ul>
-                {led.map((item) => (
-                  <li key={item.lot.slug}>
-                    <Link href={`/work/${item.lot.slug}`}>{item.lot.client}</Link>
-                    {item.status ? <span> · {item.status}</span> : null}
-                  </li>
-                ))}
-              </ul>
-            </div>}
-            <div>
-              <h3 className="bpe-hw-k">Areas of focus</h3>
-              <ul>
-                {fixed.map((id) => (
-                  <li key={id}>{id}</li>
-                ))}
-              </ul>
-            </div>
-          </Named>
-        </div>
-      </section>
-
-      <div className="bp-under-white">
-        <section id="case" className="bpe-sec bp-sheet bpe-cloud" aria-labelledby="case-heading">
-          <div className="bp-shell">
-            <Head
-              id="case-heading"
-              title={personal ? "Based on what you told us, we'd start here" : "Where every Check starts"}
-              lede={
-                personal
-                  ? "Your words, quoted. The closest published case, if two of what we found match."
-                  : "Nothing was passed in. These four are generic. The same opening on every Check."
-              }
-            />
-            <ol className="bpe-ck-case">
-              {personal
-                ? view.lines.map((item, index) => (
-                    <InView as="li" key={item.id} delay={index * 50}>
-                      <span className="bpe-run-n">{index + 1}</span>
-                      <span className="bpe-ck-case-look">{item.look}</span>
-                      {item.said ? (
-                        <span className="bpe-ck-case-why">you said: “{item.said}”</span>
-                      ) : null}
-                    </InView>
-                  ))
-                : checkGenericStarts.map((item, index) => (
-                    <InView as="li" key={item.look} delay={index * 50}>
-                      <span className="bpe-run-n">{index + 1}</span>
-                      <span className="bpe-ck-case-look">{item.look}</span>
-                      <span className="bpe-ck-case-why">Generic. {item.why}</span>
-                    </InView>
+                <h3 className="bpe-room-k">Where we would start, from what you told us</h3>
+                <ol>
+                  {view.lines.map((item, index) => (
+                    <li key={item.id}>
+                      <span>{index + 1}</span>
+                      {item.look}
+                    </li>
                   ))}
-            </ol>
-            {view.closest ? (
-              <div className="bpe-ck-closest">
-                <p className="bp-label">Closest engagement we&apos;ve run</p>
-                <p className="bpe-ck-closest-t">
-                  {caseNumber(view.closest.lot)} · {view.closest.lot.client}.{" "}
-                  {view.closest.shared} of {view.closest.selected} things we have seen.
-                </p>
-                <p className="bp-lede">{view.closest.lot.summary}</p>
-                <Link href={`/work/${view.closest.lot.slug}`} className="bp-link">
-                  See the work
-                </Link>
-              </div>
-            ) : null}
-          </div>
-        </section>
+                </ol>
+                {view.closest ? (
+                  <p>
+                    Closest study on file:{" "}
+                    <Link href={`/work/${view.closest.lot.slug}`}>
+                      {caseNumber(view.closest.lot)} · {view.closest.lot.client}
+                    </Link>
+                  </p>
+                ) : null}
+              </>
+            ) : undefined
+          }
+        >
+          <PulseCheckIntake source="check" />
+        </Room>
       </div>
-
-      <section id="questions" className="bpe-sec bpe-flush" aria-labelledby="questions-heading">
-        <div className="bp-shell">
-          <Head id="questions-heading" title="The questions, including the uncomfortable ones" />
-          <Questions items={checkQuestions} />
-        </div>
-      </section>
-
-      <Room
-        title="Reserve a slot. No payment yet."
-        dek="The money path first. Then the brief."
-        aside={
-          <>
-            <h3 className="bpe-room-k">{checkNext.heading}</h3>
-            <ol>
-              {checkNext.steps.map((step, index) => (
-                <li key={step}>
-                  <span>{index + 1}</span>
-                  {step}
-                </li>
-              ))}
-            </ol>
-            <p>{checkNext.pay}</p>
-          </>
-        }
-      >
-        <PulseCheckIntake source="check" />
-      </Room>
     </div>
   );
 }

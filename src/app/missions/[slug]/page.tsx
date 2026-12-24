@@ -2,7 +2,6 @@ import "@/app/pulse-mission.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { buildMetadata } from "@/lib/seo";
 import { BreadcrumbJsonLd, ServiceJsonLd } from "@/lib/JsonLd";
 import {
   allMissionsWithPrice,
@@ -10,8 +9,13 @@ import {
   missionWithPrice,
   missions,
 } from "@/content/missions";
-import { CapabilityPage } from "@/components/pulse/caps/CapabilityPage";
-import { capabilities, findCapability } from "@/content/capabilities";
+import { CapabilityDetail } from "@/components/pulse/caps2/CapabilityDetail";
+import {
+  capabilities,
+  findCapability,
+  offerForCapability,
+} from "@/content/capabilities";
+import { capabilitySeo, metadataFor, missionSeo } from "@/content/seo-copy";
 import { creditsFor } from "@/content/credits";
 import { getLot } from "@/content/lots";
 import { pageFrame } from "@/content/platform";
@@ -28,6 +32,8 @@ import { MissionArt } from "@/components/pulse/mission/MissionArt";
 
 type Props = { params: Promise<{ slug: string }> };
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return [
     ...missions.map((m) => ({ slug: m.slug })),
@@ -38,20 +44,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const cap = findCapability(slug);
-  if (cap)
-    return buildMetadata({
-      title: cap.need,
-      description: cap.involves,
-      path: cap.href,
-      image: cap.href + "/opengraph-image",
-    });
+  if (cap) return metadataFor(cap.href);
   const mission = missionBySlug(slug);
   if (!mission) return notFound();
-  return buildMetadata({
-    title: mission.name,
-    image: `/missions/${slug}/opengraph-image`,
-    description: mission.problem,
-    path: `/missions/${mission.slug}`,
+  return metadataFor(`/missions/${mission.slug}`, {
+    image: `/missions/${mission.slug}/opengraph-image`,
   });
 }
 
@@ -77,7 +74,26 @@ function names(list: readonly string[]) {
 export default async function MissionPage({ params }: Props) {
   const { slug } = await params;
   const cap = findCapability(slug);
-  if (cap) return <CapabilityPage cap={cap} />;
+  // A capability id takes the capability page. An engagement slug keeps the page below.
+  if (cap)
+    return (
+      <>
+        <BreadcrumbJsonLd
+          items={[
+            { name: "Capabilities", url: `${brand.url}/missions` },
+            { name: cap.need, url: brand.url + cap.href },
+          ]}
+        />
+        <ServiceJsonLd
+          name={cap.need}
+          description={cap.involves}
+          price={offerForCapability(cap.id).price.replace(/[$,]/g, "")}
+          path={cap.href}
+          serviceType={capabilitySeo(cap).title}
+        />
+        <CapabilityDetail cap={cap} />
+      </>
+    );
   const mission = missionWithPrice(slug);
   if (!mission) notFound();
 
@@ -106,6 +122,8 @@ export default async function MissionPage({ params }: Props) {
         name={mission.name}
         description={mission.problem}
         price={mission.ladder.price}
+        path={`/missions/${mission.slug}`}
+        serviceType={missionSeo(mission).title}
       />
 
       {/* ── The offer in one glance ── */}

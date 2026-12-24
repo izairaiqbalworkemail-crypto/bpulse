@@ -2,69 +2,59 @@ import Link from "next/link";
 import { brand } from "@/config/brand";
 import { Logo } from "@/components/Logo";
 import { addressLine, edition } from "@/config/site";
+import { ArrowIcon } from "@/components/pulse/nav/icons";
+import { footerLegal, footerLinks } from "@/components/pulse/nav/model";
 
 const copyrightYear = edition.date.split(" ").pop() ?? "";
 
-const primary = [
-  { label: "Work", href: "/work" },
-  { label: "People", href: "/team" },
-  { label: "Capabilities", href: "/missions" },
-  { label: "Products", href: "/products" },
-  { label: "Start a project", href: "/start" },
-] as const;
-
-const secondary = [
-  { label: "Pricing", href: "/pricing" },
-  { label: "How it works", href: "/how-it-works" },
-  { label: "About", href: "/about" },
-  { label: "The standard", href: "/standard" },
-  { label: "Careers", href: "/careers" },
-  { label: "Contact", href: "/contact" },
-  { label: "Security", href: "/security" },
-  { label: "Legal", href: "/legal" },
-  { label: "Privacy", href: "/legal/privacy-policy" },
-  { label: "Terms", href: "/legal/terms" },
-] as const;
-
 /**
- * The footer. It ends the page instead of indexing the site: the name, five
- * places to go, one address to write to. Everything else is in the menu.
+ * The footer. One closing component: the name and what the studio is, the
+ * way to begin, one row of the pages that matter and the legal line.
+ * Projects, people and technologies are reached through their own pages.
  */
 export function Footer() {
   return (
     <footer className="bp-footer">
       <div className="bp-shell">
-        <div className="bp-footer-top">
-          <div className="bp-footer-brand">
-            <p className="bp-footer-word">
+        <div className="bp-ft-top">
+          <div>
+            <p className="bp-ft-word">
               <Logo />
               {brand.name}
             </p>
-            <p>An independent engineering studio building AI, web and mobile products.</p>
+            <p className="bp-ft-line">
+              An independent engineering studio building <em>AI, web and mobile products.</em>
+            </p>
           </div>
-          <nav aria-label="Footer" className="bp-footer-primary">
-            {primary.map((item) => (
-              <Link key={item.href} href={item.href}>
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="bp-footer-contact">
-            <a href={`mailto:${brand.contact.email}`} className="bp-footer-mail">
+          <div className="bp-ft-act">
+            <Link href="/start" className="bp-ft-cta">
+              Start a project
+              <i aria-hidden="true">
+                <ArrowIcon />
+              </i>
+            </Link>
+            <a href={`mailto:${brand.contact.email}`} className="bp-ft-mail">
               {brand.contact.email}
             </a>
-            <p>{addressLine}</p>
           </div>
         </div>
 
-        <div className="bp-footer-base">
+        <nav aria-label="Footer" className="bp-ft-links">
+          {footerLinks.map((link) => (
+            <Link key={link.href} href={link.href}>
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="bp-ft-base">
           <p>
-            © {copyrightYear} {brand.legalName}
+            © {copyrightYear} {brand.legalName} · {addressLine}
           </p>
-          <nav aria-label="More" className="bp-footer-secondary">
-            {secondary.map((item) => (
-              <Link key={item.href} href={item.href}>
-                {item.label}
+          <nav aria-label="Legal" className="bp-ft-legal">
+            {footerLegal.map((link) => (
+              <Link key={link.href} href={link.href}>
+                {link.label}
               </Link>
             ))}
           </nav>

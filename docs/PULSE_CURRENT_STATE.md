@@ -4,6 +4,49 @@
 
 ---
 
+## 0. Mission 010 — site rebuilt on the new homepage (24 Dec 2026)
+
+Read this section first; where it conflicts with sections 3 and 4 below, this section is current. Nothing is committed. Earlier abandoned work from the same day is in `git stash` ("mission-010 work in progress") and is not needed.
+
+**Owner direction.** Few words, rich components: data shown as tiles, covers, portraits, tickets, rails and coded diagrams, never rows of text. The owner rejected a dense version ("bombarded with data", 5.5/10) and a stripped one ("very basic, boring"). The approved reference is the homepage. Palette, type and logo in section 1 still hold.
+
+| Area | Routes | Code |
+|---|---|---|
+| Homepage | `/` | `components/pulse/landing2/` |
+| Header, footer, search | all | `primitives/Masthead.tsx`, `Footer.tsx`, `pulse/nav/`, `app/pulse-nav.css`, `app/search-index.json/` |
+| Work | `/work`, `/work/[slug]` | `pulse/work2/` |
+| Services | `/missions`, `/missions/[slug]` (capability ids new; mission slugs keep the old rendering) | `pulse/caps2/` |
+| People | `/team`, `/team/[slug]` incl. profile guide chat | `pulse/people2/` |
+| Company and intake | `/about`, `/start` | `pulse/about2/`, `pulse/start2/` |
+| Pricing | `/pricing`, `/check` | `pulse/pricing2/` |
+| Engagements and company | `/read`, `/session`, `/first-slice`, `/second-chair`, `/how-it-works`, `/contact`, `/products` | `pulse/engage2/` (imports `pricing2` parts) |
+| Discovery | `/industries`, `/industries/[slug]`, `/technologies`, `/technologies/[slug]` | `pulse/discover/` |
+| Pulse Brief | `/brief/[token]`, `/studio/briefs` | `app/pulse-brief.css`, `lib/briefs/token.ts` (`briefIssues`) |
+
+Not redesigned: `/standard`, `/careers`, `/security`, `/legal*`, `/notices`, `/lab`, `/match`, `/direct*`, `/demo*`, workspace routes. Unused old components and the `/preview` routes were deleted (54 files); what remains in `pulse/work`, `people`, `caps` and `engage` is still imported. Agents must follow `.claude/skills/ui-guard/SKILL.md`.
+
+**Content model.**
+- `src/content/knowledge.ts` is the canonical public model: six industries, technologies drawn from project records and from each specialist's own `stack`, `creditsFor`, derived `stats`, the search index and `validateKnowledge()`. A technology has a page with 3+ projects, 2+ specialists, or one of each. Counts on pages come from here.
+- `src/content/launch-offer.ts`: owner-approved 30% launch offer on every paid engagement. Dates `2026-12-24` to `2027-01-24` are placeholders; the owner must set the real launch date. Offer prices are computed from `ladder.ts` (`offerPrice`, `offerText`) and disappear when the offer ends. The old "We do not discount" sentence in `ladder.ts` was reworded with the owner's approval.
+- `src/content/seo-copy.ts` and `docs/SEO-PLAN.md`: keyword-to-page map and per-route titles, descriptions, h1s and FAQs. Wired into the redesigned routes. `robots.ts` blocks `/preview`, `/api` and token routes; `sitemap.ts` has dates and priorities.
+- `src/content/products.ts` and the `relay` and `clipdesk` records in `projects.ts` were rewritten from the live product sites (relay.bpulse.dev, clipdesk.bpulse.dev) on 24 Dec 2026: Relay is live with a free plan, Clipdesk is an open-source early beta. `/products` shows real captures from `public/products/` in `engage2/stage.tsx`; recapture them when the product sites change.
+- `src/content/discover.ts`: editorial for industry and technology pages, tied to project ids.
+
+**Rules that held.** Studies stay labelled as studies with one line per page saying a study is not a delivery. No reviews exist, so no reviews section, ratings or testimonials. Credits only from `project.contributions`; others are "relevant specialists". No fact was added to any person's record.
+
+**Verified on 24 Dec 2026.** `tsc --noEmit` clean, `eslint src` clean, `vitest run` 224 tests in 28 files pass. 29 key routes return 200 on the dev server. Agents captured full-page screenshots at 1440 and 390 under `docs/screenshots/mission-010/` (`landing2`, `final/nav`, `final/promoted`, `final/discover`, `final/engage`, `pricing2`, `brief`) and reported no horizontal overflow and no console errors. Forms were tested with intercepted requests only.
+
+**Not verified / open.**
+- `next build` was not run locally (it would overwrite `.next` under the running dev server); rely on the pull request build.
+- The legacy redirect `/work/verification-workflows` returns 404 on the dev server; the server started before `next.config.ts` was written, so it probably needs a restart.
+- Safari, Firefox, real touch devices, screen readers and frame rate were not tested. No real enquiry was sent.
+- Every specialist's `record` (career history) is empty, so profiles show none.
+- AI and DevOps technologies (LLMs, RAG, Docker, Kubernetes) have specialists but no project record.
+- Owner decisions pending: one primary button wording site-wide ("Start a project" or "Get a free project review"), real launch-offer dates, a larger founder photo, 10 or 11 public profiles, whether `/check` regains its "who runs it" block.
+- Legal documents are still unpublished drafts. Section 5 infrastructure blockers are unchanged.
+
+---
+
 ## 1. The system — "The Open Product Studio"
 
 The owner **provisionally accepted** this visual foundation (rated the whole 5.5/10 before

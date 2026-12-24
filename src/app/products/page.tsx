@@ -1,115 +1,225 @@
-import "@/app/pulse-products.css";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buildMetadata } from "@/lib/seo";
-import { getProject } from "@/content/projects";
-import { productStatusLabel, products } from "@/content/products";
 import { ClipdeskMark, RelayMark } from "@/components/pulse/products/identity";
-import { Claims } from "@/components/pulse/products/Claims";
-import { Workflow } from "@/components/pulse/products/Workflow";
+import { Closing, cx } from "@/components/pulse/pricing2/parts";
+import p from "@/components/pulse/pricing2/p2.module.css";
+import { Cross, Tick } from "@/components/pulse/engage2/art";
+import { StickyBar } from "@/components/pulse/engage2/client";
+import { Go, Page } from "@/components/pulse/engage2/parts";
+import s from "@/components/pulse/engage2/e2.module.css";
+import { FeatureTiles, ProductStage } from "@/components/pulse/engage2/stage";
+import c from "@/components/pulse/engage2/stage.module.css";
+import { technologyHref } from "@/content/knowledge";
+import {
+  productStatusLabel,
+  products,
+  productsAhead,
+  productsCheckedOn,
+  productsIntro,
+} from "@/content/products";
+import { getProject } from "@/content/projects";
+import { metadataFor } from "@/content/seo-copy";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Products",
-  description:
-    "Explore Relay and Clipdesk through interactive examples of how the studio handles enquiries and produces original work.",
-  path: "/products",
-});
+export const metadata: Metadata = metadataFor("/products");
+
+const action = { href: "/read", label: "Get a free project review" };
+
+function Mark({ slug }: Readonly<{ slug: string }>) {
+  return slug === "relay" ? <RelayMark /> : <ClipdeskMark />;
+}
 
 export default function ProductsPage() {
   return (
-    <div className="bp-page bprod">
-      <header className="bp-shell bprod-intro">
-        <div>
-          <p className="bp-label">Studio products</p>
-          <h1 className="bp-page-title">
-            Tools we <em>use ourselves.</em>
-          </h1>
-          <p>
-            Two internal products, from the first client conversation to the
-            final take. Try a sample workflow in each.
-          </p>
+    <Page>
+      <section className={s.howHero} aria-labelledby="products-heading">
+        <div className={cx("bp-shell", s.howGrid)}>
+          <div className={s.howSay}>
+            <h1 id="products-heading" className={p.h1}>
+              Products the studio <em>builds and runs.</em>
+            </h1>
+            <p className={s.lead}>{productsIntro}</p>
+            <Link href={action.href} className={cx("bp-btn bp-btn-pulse", p.big)}>
+              {action.label}
+              <span className="bp-btn-arrow" aria-hidden="true">
+                →
+              </span>
+            </Link>
+            <p className={c.heroVisits}>
+              {products.map((product) => (
+                <a
+                  key={product.slug}
+                  href={product.site.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={s.textLink}
+                >
+                  Visit {product.name}
+                  <i aria-hidden="true">↗</i>
+                </a>
+              ))}
+            </p>
+          </div>
+
+          <nav className={s.pair} aria-label="Jump to a product">
+            {products.map((product) => (
+              <a key={product.slug} href={`#${product.slug}`} className={s.pairTile}>
+                <Mark slug={product.slug} />
+                <span>
+                  <b>{product.name}</b>
+                  <span>{productStatusLabel[product.status]}</span>
+                </span>
+              </a>
+            ))}
+          </nav>
         </div>
-        <nav aria-label="Jump to a product">
-          {products.map((p) => (
-            <a href={"#" + p.slug} key={p.slug}>
-              {p.slug === "relay" ? <RelayMark /> : <ClipdeskMark />}
-              {p.name} ↓
-            </a>
-          ))}
-        </nav>
-      </header>
-      <div className="bp-shell">
-        {products.map((p) => {
-          const project = getProject(p.slug);
-          return (
-            <article
-              key={p.slug}
-              className={"bprod-product bprod-" + p.slug}
-              id={p.slug}
-            >
-              <div className="bprod-head">
-                <div>
-                  <h2>
-                    {p.slug === "relay" ? (
-                      <RelayMark tone="blue" />
-                    ) : (
-                      <ClipdeskMark />
-                    )}
-                    {p.name}
+      </section>
+
+      {products.map((product) => {
+        const project = getProject(product.slug);
+        return (
+          <article
+            key={product.slug}
+            id={product.slug}
+            className={s.product}
+            data-tone={product.slug}
+            aria-labelledby={`${product.slug}-heading`}
+          >
+            <div className="bp-shell">
+              <div className={s.productGrid}>
+                <div className={s.productSay}>
+                  <p className={s.status}>{productStatusLabel[product.status]}</p>
+                  <h2 id={`${product.slug}-heading`} className={s.productName}>
+                    <Mark slug={product.slug} />
+                    {product.name}
                   </h2>
-                  <p>{p.line}</p>
+                  <p className={s.productLine}>{product.line}</p>
+                  <p className={s.productWhy}>{product.purpose}</p>
+                  <ul className={c.chips}>
+                    {product.chips.map((chip) => (
+                      <li key={chip}>{chip}</li>
+                    ))}
+                  </ul>
+                  <ol className={c.flow} aria-label={`How ${product.name} works`}>
+                    {project.flow.map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
+                  </ol>
+                  <p className={c.actions}>
+                    <a
+                      href={product.site.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={s.productLink}
+                    >
+                      Visit {product.name}
+                      <i aria-hidden="true">↗</i>
+                    </a>
+                    <Link href={`/work/${product.slug}`} className={c.ghost}>
+                      How we built it
+                    </Link>
+                  </p>
                 </div>
-                <div className="bprod-info">
-                  <p>{productStatusLabel[p.status]}</p>
-                  <Link href={"/work/" + p.slug}>Explore {p.name} ↗</Link>
-                </div>
+                <ProductStage
+                  host={product.site.host}
+                  href={product.site.href}
+                  views={product.views}
+                  mobile={product.mobile}
+                  checkedOn={productsCheckedOn}
+                />
               </div>
-              <Workflow slug={p.slug} flow={project.flow} />
-              <details>
-                <summary>
-                  How {p.name} works <span aria-hidden>+</span>
-                </summary>
-                <p>{p.purpose}</p>
-                <Claims verified={p.verified} notClaimed={p.notClaimed} />
-                <p>{p.role}</p>
-              </details>
-            </article>
-          );
-        })}
-        <section className="bprod-research">
-          <div>
-            <p className="bp-label">In development</p>
-            <h2>Research &amp; publishing.</h2>
-          </div>
-          <div>
-            <p>
-              We’re exploring how to research topics, test audience interest and
-              prepare scripts before recording in Clipdesk.
-            </p>
-            <p>
-              The <Link href="/work/breakthrough-pulse">studio website ↗</Link>{" "}
-              already brings projects, portfolios and enquiries together.
-            </p>
-            <div>
-              <Link className="bp-link" href="/work">
-                Project library
-              </Link>{" "}
-              <Link className="bp-link" href="/lab">
-                Proof lab
-              </Link>
+
+              <FeatureTiles title={product.featuresTitle} features={product.features} />
+
+              <div className={s.facts}>
+                <section className={s.fact}>
+                  <h3>What it does</h3>
+                  <ul>
+                    {product.verified.map((line) => (
+                      <li key={line}>
+                        <span className={s.token}>
+                          <Tick />
+                        </span>
+                        {line}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+                <section className={s.fact} data-kind="not">
+                  <h3>What it does not do</h3>
+                  <ul>
+                    {product.notClaimed.map((line) => (
+                      <li key={line}>
+                        <span className={s.token}>
+                          <Cross />
+                        </span>
+                        {line}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+                <section className={s.fact}>
+                  <h3>Built with</h3>
+                  <div className={s.techs}>
+                    {project.technologies.map((name) => {
+                      const href = technologyHref(name);
+                      return href ? (
+                        <Link key={name} href={href}>
+                          {name}
+                        </Link>
+                      ) : (
+                        <span key={name}>{name}</span>
+                      );
+                    })}
+                  </div>
+                  <p style={{ color: "var(--fg-soft)" }}>{product.role}</p>
+                </section>
+              </div>
             </div>
+          </article>
+        );
+      })}
+
+      <section className={p.sec} aria-labelledby="lab-heading">
+        <div className="bp-shell">
+          <div className={s.lab}>
+            <div>
+              <p className={s.status} style={{ background: "#fff", marginBottom: 16 }}>
+                Still ahead
+              </p>
+              <h2 id="lab-heading">
+                What is <em style={{ color: "var(--bp-blue)" }}>not finished.</em>
+              </h2>
+              <p className={s.labLinks}>
+                <Link href="/work" className={s.textLink}>
+                  Project library
+                  <Go />
+                </Link>
+                <Link href="/lab" className={s.textLink}>
+                  Proof lab
+                  <Go />
+                </Link>
+              </p>
+            </div>
+            <ul className={c.ahead}>
+              {productsAhead.map((item) => (
+                <li key={item.line}>
+                  <b>{item.product}</b>
+                  <em>{item.label}</em>
+                  <span>{item.line}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-        </section>
-        <section className="bprod-end">
-          <h2>What could we build for your team?</h2>
-          <Link href="/team" className="bp-link">
-            Meet the team
-          </Link>
-          <Link href="/start" className="bp-btn bp-btn-pulse">
-            Start a project →
-          </Link>
-        </section>
-      </div>
-    </div>
+        </div>
+      </section>
+
+      <Closing
+        id="products-close"
+        title="What could we build for you?"
+        href={action.href}
+        label={action.label}
+      />
+      <StickyBar href={action.href} label="Start" note="Free written review" />
+    </Page>
   );
 }

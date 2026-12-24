@@ -1,0 +1,34 @@
+.band { background: var(--bp-mist); overflow: clip; }
+.orbit {
+  position: absolute;
+  right: -180px;
+  top: -210px;
+  width: 620px;
+  height: 620px;
+  fill: none;
+  stroke: var(--bp-blue);
+  stroke-opacity: 0.22;
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+.head {
+  position: relative;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: end;
+  gap: 24px 48px;
+  margin-bottom: clamp(36px, 4vw, 60px);
+}
+.aside { display: grid; gap: 14px; justify-items: start; }
+.board {
+  position: relative;
+  padding: clamp(14px, 2.6vw, 40px);
+  border-radius: clamp(20px, 2.4vw, 32px);
+  background: var(--bp-white);
+  box-shadow: 0 50px 90px -60px rgba(38, 50, 201, 0.55);
+  transform-origin: 50% 0;
+}
+@media (max-width: 900px) {
+  .head { grid-template-columns: minmax(0, 1fr); }
+  .orbit { width: 380px; height: 380px; right: -150px; top: -140px; }
+  .board { margin-inline: calc(var(--bp-gutter) * -0.5); }
+}

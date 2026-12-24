@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Portrait } from "@/components/pulse/Portrait";
 import { ladder, noDiscount, type LadderRung } from "@/content/ladder";
+import { activeOffer, offerEndLabel, offerText } from "@/content/launch-offer";
 import type { Specialist } from "@/content/types";
 
 /**
@@ -15,12 +16,21 @@ import type { Specialist } from "@/content/types";
  */
 export function Price({ value, className }: Readonly<{ value: string; className?: string }>) {
   const cls = className ? `bpe-price ${className}` : "bpe-price";
-  const per = value.match(/\s+(per month|a month)$/);
-  const core = per ? value.slice(0, per.index) : value;
+  const reduced = offerText(value);
+  const shown = reduced ?? value;
+  const per = shown.match(/\s+(per month|a month)$/);
+  const core = per ? shown.slice(0, per.index) : shown;
   const parts = core.split(/\s+to\s+/);
 
   return (
     <span className={cls}>
+      {reduced ? (
+        <s className="bpe-price-was">
+          <span className="bp-sr">Published price </span>
+          {value}
+        </s>
+      ) : null}
+      {reduced ? <span className="bp-sr">Launch offer price </span> : null}
       {parts.map((part, index) => (
         <span key={part} className="bpe-price-n">
           {index > 0 ? <span className="bpe-price-sm">to </span> : null}
@@ -29,6 +39,18 @@ export function Price({ value, className }: Readonly<{ value: string; className?
       ))}
       {per ? <span className="bpe-price-sm">{per[1]}</span> : null}
     </span>
+  );
+}
+
+/** One calm line saying the launch offer is running, and until when. */
+export function OfferLine({ className }: Readonly<{ className?: string }>) {
+  const offer = activeOffer();
+  if (!offer) return null;
+  return (
+    <p className={className ? `bpe-offerline ${className}` : "bpe-offerline"}>
+      <b>{offer.percent}% off for launch.</b> Every paid engagement agreed before{" "}
+      {offerEndLabel(offer)}. The same for every client.
+    </p>
   );
 }
 
@@ -115,7 +137,7 @@ export function OfferTop({
         <aside className={`bpe-ticket bpe-ticket-${tone}`} aria-label={`${name}: price and duration`}>
           <dl className="bpe-ticket-main">
             <div>
-              <dt>Published price</dt>
+              <dt>{activeOffer() ? "Launch offer price" : "Published price"}</dt>
               <dd className="bpe-ticket-price">
                 <Price value={price} />
               </dd>
@@ -125,6 +147,7 @@ export function OfferTop({
               <dd className="bpe-ticket-meter">{meter}</dd>
             </div>
           </dl>
+          <OfferLine />
           {credit ? <p className="bpe-ticket-credit">{credit}</p> : null}
           {facts && facts.length > 0 ? (
             <ul className="bp-chips bpe-ticket-facts">
@@ -135,7 +158,7 @@ export function OfferTop({
               ))}
             </ul>
           ) : null}
-          <p className="bpe-ticket-rule">The same price for everyone. We do not discount.</p>
+          <p className="bpe-ticket-rule">The same price for everyone. Any offer is published and applies to all.</p>
         </aside>
       </div>
     </section>
@@ -242,7 +265,7 @@ export function Sits({
               <span className="bpe-sits-note">
                 {row.meter}. {row.credit}
               </span>
-              <span className="bpe-sits-price">{row.price}</span>
+              <span className="bpe-sits-price">{offerText(row.price) ?? row.price}</span>
             </>
           );
           return (
