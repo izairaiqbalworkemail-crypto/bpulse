@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { track } from "@/lib/analytics/public";
 import {
   compareBuildBuy,
   usd,
@@ -120,9 +121,16 @@ const fields: Field[] = [
 export function BuildBuyCalculator() {
   const [input, setInput] = useState<BuildBuyInput>(defaults);
   const result = useMemo(() => compareBuildBuy(input), [input]);
+  const marked = useRef(false);
 
-  const set = (key: keyof BuildBuyInput, value: number) =>
+  const set = (key: keyof BuildBuyInput, value: number) => {
+    // One completion per visit, on the first change: the tool has no submit.
+    if (!marked.current) {
+      marked.current = true;
+      track("tool.completed", { tool: "build-vs-buy", result: result.cheapest.id });
+    }
     setInput((current) => ({ ...current, [key]: value }));
+  };
 
   return (
     <div className={styles.wrap}>

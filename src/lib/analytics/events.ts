@@ -25,6 +25,7 @@ export const analyticsEvents = [
   "intake.step.abandoned",
   "intake.resumed",
   "intake.error",
+  "tool.completed",
 ] as const;
 
 export type AnalyticsEvent = (typeof analyticsEvents)[number];
@@ -60,6 +61,7 @@ const allowedEventProps: Record<AnalyticsEvent, readonly string[]> = {
   "intake.step.abandoned": ["surface", "step"],
   "intake.resumed": ["surface"],
   "intake.error": ["surface", "field"],
+  "tool.completed": ["tool", "result"],
 };
 
 export function cleanAnalyticsProps(

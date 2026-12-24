@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { money } from "@/content/ladder";
+import { track } from "@/lib/analytics/public";
 import { estimateMvpCost, type Existing, type Features } from "./mvp-cost-logic";
 import styles from "./mvp-cost.module.css";
 
@@ -35,13 +36,26 @@ export function MvpCostEstimator() {
     () => estimateMvpCost({ existing, features, integrations, deadline }),
     [existing, features, integrations, deadline],
   );
+  const marked = useRef(false);
 
-  const toggle = (value: string) =>
+  // One completion per visit, on the first change: the tool has no submit.
+  const mark = () => {
+    if (marked.current) return;
+    marked.current = true;
+    track("tool.completed", {
+      tool: "mvp-cost",
+      result: estimate.firstStep.name,
+    });
+  };
+
+  const toggle = (value: string) => {
+    mark();
     setIntegrations((current) =>
       current.includes(value)
         ? current.filter((item) => item !== value)
         : [...current, value],
     );
+  };
 
   return (
     <div className={styles.wrap}>
@@ -59,7 +73,7 @@ export function MvpCostEstimator() {
                   name="existing"
                   value={option.value}
                   checked={existing === option.value}
-                  onChange={() => setExisting(option.value)}
+                  onChange={() => { mark(); setExisting(option.value); }}
                 />
                 <span className={styles.optionLabel}>{option.label}</span>
                 <span className={styles.optionNote}>{option.note}</span>
@@ -81,7 +95,7 @@ export function MvpCostEstimator() {
                   name="features"
                   value={option.value}
                   checked={features === option.value}
-                  onChange={() => setFeatures(option.value)}
+                  onChange={() => { mark(); setFeatures(option.value); }}
                 />
                 <span className={styles.optionLabel}>{option.label}</span>
                 <span className={styles.optionNote}>{option.note}</span>
@@ -129,7 +143,7 @@ export function MvpCostEstimator() {
                   name="deadline"
                   value={option.value}
                   checked={option.on}
-                  onChange={() => setDeadline(option.value === "fixed")}
+                  onChange={() => { mark(); setDeadline(option.value === "fixed"); }}
                 />
                 <span className={styles.optionLabel}>{option.label}</span>
               </label>

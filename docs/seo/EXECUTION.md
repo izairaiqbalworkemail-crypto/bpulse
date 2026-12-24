@@ -78,4 +78,4 @@ verification. Nothing is marked done on the strength of a build alone.
 
 | # | Finding | Action | Evidence |
 |---|---|---|---|
-| 10.1 | — | pending | — |
+| 10.1 | — | Committed and deployed `2812cd0`, `6b88e90`, `1310ba0`; aliased to `https://www.bpulse.dev`. | Live audit 129/129, 0 failures; new routes 200; canonical correct. |
