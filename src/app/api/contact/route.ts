@@ -125,8 +125,11 @@ export async function POST(request: Request) {
         });
       }
     } catch (err) {
-      console.error("[intake] database write failed", err, {
-        cause: err instanceof Error ? err.cause : undefined,
+      // Drizzle attaches the full parameter list (name, email, brief) to the
+      // error, so log only the reason and never the error object itself.
+      console.error("[intake] database write failed", {
+        message: err instanceof Error ? err.message : "unknown",
+        cause: err instanceof Error && err.cause ? String(err.cause) : undefined,
       });
       // A serverless disk is wiped between instances, so a local copy is a
       // dev-only convenience. In production the email below is the fallback.
@@ -160,7 +163,9 @@ export async function POST(request: Request) {
       await sendSubmissionEmail({ type, payload, email, requestId });
       emailed = true;
     } catch (err) {
-      console.error("[intake] email send failed", err);
+      console.error("[intake] email send failed", {
+        message: err instanceof Error ? err.message : "unknown",
+      });
     }
   } else {
     console.info("[intake] saved without Resend", { id: submissionId, type, stored });
