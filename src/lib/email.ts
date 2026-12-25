@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 
 import { env } from "@/lib/env";
+import { noteEmailOutcome } from "@/lib/ops/email-status";
 
 const resend = env.RESEND_API_KEY ? new Resend(env.RESEND_API_KEY) : null;
 
@@ -74,6 +75,55 @@ export type SubmissionEmailInput = {
   requestId: string;
 };
 
+type Delivery = {
+  from: string;
+  to: string;
+  replyTo?: string;
+  subject: string;
+  html: string;
+  text?: string;
+};
+
+/**
+ * Retry a send that reports `{ error }`, up to `attempts` times.
+ *
+ * Transient failures (rate limit, a timeout, a 5xx) are retried with a short
+ * backoff. A rejected recipient or an unverified sending domain fails the same
+ * way every time, so it is thrown immediately instead of burning every attempt
+ * on a permanent answer.
+ */
+const TRANSIENT = /rate limit|timed? out|timeout|temporar|unavailable|internal|\b429\b|\b5\d\d\b/i;
+
+type SendResult = { error?: { message: string } | null };
+
+export async function sendWithRetry(
+  send: () => Promise<SendResult>,
+  options: { attempts?: number; sleep?: (ms: number) => Promise<void> } = {},
+): Promise<void> {
+  const attempts = options.attempts ?? 3;
+  const sleep = options.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  let last: Error | null = null;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const { error } = await send();
+    if (!error) return;
+    last = new Error(`Resend send failed: ${error.message}`);
+    if (!TRANSIENT.test(error.message) || attempt === attempts - 1) throw last;
+    await sleep(400 * 2 ** attempt);
+  }
+  throw last ?? new Error("Email send failed");
+}
+
+async function deliver(input: Delivery): Promise<void> {
+  if (!resend) throw new Error("Email is not configured.");
+  try {
+    await sendWithRetry(() => resend.emails.send(input));
+  } catch (error) {
+    await noteEmailOutcome("failed", error instanceof Error ? error.message : "unknown");
+    throw error;
+  }
+  await noteEmailOutcome("delivered");
+}
+
 export async function sendSubmissionEmail(input: SubmissionEmailInput): Promise<void> {
   if (!resend) {
     // Never log the payload: it holds names, emails and project detail.
@@ -97,17 +147,13 @@ export async function sendSubmissionEmail(input: SubmissionEmailInput): Promise<
     </div>
   `;
 
-  const { error } = await resend.emails.send({
+  await deliver({
     from: env.RESEND_FROM,
     to: env.FOUNDER_EMAIL,
     replyTo: input.email || undefined,
     subject,
     html,
   });
-
-  if (error) {
-    throw new Error(`Resend send failed: ${error.message}`);
-  }
 }
 
 export async function sendReadEmails(input: {
@@ -122,7 +168,7 @@ export async function sendReadEmails(input: {
     throw new Error("Email is not configured.");
   }
 
-  const visitor = await resend.emails.send({
+  await deliver({
     from: env.RESEND_FROM,
     to: input.visitorEmail,
     subject: `Your preliminary read from bpulse · ${input.title}`,
@@ -134,12 +180,9 @@ export async function sendReadEmails(input: {
       </div>
     `,
   });
-  if (visitor.error) {
-    throw new Error(`Resend send failed: ${visitor.error.message}`);
-  }
 
   const kind = input.source === "read" ? "Read" : "Check intake";
-  const studio = await resend.emails.send({
+  await deliver({
     from: env.RESEND_FROM,
     to: env.FOUNDER_EMAIL,
     replyTo: input.visitorEmail,
@@ -154,9 +197,6 @@ export async function sendReadEmails(input: {
       </div>
     `,
   });
-  if (studio.error) {
-    throw new Error(`Resend send failed: ${studio.error.message}`);
-  }
 }
 
 export async function sendMatchEmails(input: {
@@ -172,7 +212,7 @@ export async function sendMatchEmails(input: {
 
   const brief = escapeHtml(input.brief.slice(0, 600));
 
-  const visitor = await resend.emails.send({
+  await deliver({
     from: env.RESEND_FROM,
     to: input.visitorEmail,
     subject: `Your match read from bpulse`,
@@ -184,11 +224,8 @@ export async function sendMatchEmails(input: {
       </div>
     `,
   });
-  if (visitor.error) {
-    throw new Error(`Resend send failed: ${visitor.error.message}`);
-  }
 
-  const studio = await resend.emails.send({
+  await deliver({
     from: env.RESEND_FROM,
     to: env.FOUNDER_EMAIL,
     replyTo: input.visitorEmail,
@@ -206,9 +243,6 @@ export async function sendMatchEmails(input: {
       </div>
     `,
   });
-  if (studio.error) {
-    throw new Error(`Resend send failed: ${studio.error.message}`);
-  }
 }
 
 export async function sendStudioMagicLinkEmail(input: {
@@ -220,7 +254,7 @@ export async function sendStudioMagicLinkEmail(input: {
   }
 
   const safeLink = escapeHtml(input.link);
-  const result = await resend.emails.send({
+  await deliver({
     from: env.RESEND_FROM,
     to: input.email,
     subject: "bpulse studio sign in",
@@ -233,10 +267,6 @@ export async function sendStudioMagicLinkEmail(input: {
     `,
     text: `Use this sign in link to access the studio:\n${input.link}\n\nThis link expires in 10 minutes.`,
   });
-
-  if (result.error) {
-    throw new Error(`Resend send failed: ${result.error.message}`);
-  }
 }
 
 export async function sendAdminReplyEmail(input: {
@@ -254,7 +284,7 @@ export async function sendAdminReplyEmail(input: {
   }
 
   const bodyHtml = escapeHtml(input.body).replace(/\n/g, "<br />");
-  const result = await resend.emails.send({
+  await deliver({
     from: env.RESEND_FROM,
     to: input.to,
     replyTo: env.FOUNDER_EMAIL,
@@ -267,8 +297,4 @@ export async function sendAdminReplyEmail(input: {
     `,
     text: `${input.body}\n\nSent by ${input.fromActor} from the bpulse operations desk.`,
   });
-
-  if (result.error) {
-    throw new Error(`Resend send failed: ${result.error.message}`);
-  }
 }

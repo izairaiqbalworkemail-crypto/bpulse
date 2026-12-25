@@ -25,7 +25,9 @@
     "db:migrate": "node scripts/db-migrate.mjs",
     "db:migrate:drizzle": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "report:new": "node scripts/report-new.mjs"
+    "report:new": "node scripts/report-new.mjs",
+    "db:backup": "node scripts/db-backup.mjs",
+    "db:restore": "node scripts/db-restore.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",

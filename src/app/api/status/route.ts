@@ -4,6 +4,7 @@ import { sql } from "drizzle-orm";
 import { env } from "@/lib/env";
 import { getDb } from "@/lib/db";
 import { getRedis } from "@/lib/redis";
+import { readEmailStatus } from "@/lib/ops/email-status";
 import { safeDbError } from "@/lib/intake/log-error";
 
 export const runtime = "nodejs";
@@ -12,13 +13,20 @@ export const dynamic = "force-dynamic";
 /**
  * Operational readiness, privacy-preserving.
  *
- * Reports booleans only: no hostnames, no error text, no record counts, no
- * personal data. It exists so the owner can answer "can a customer enquiry
- * reach the studio?" with one request instead of reading the log drain.
+ * Reports booleans and one short reason class: no hostnames, no error text, no
+ * record counts, no personal data. It exists so the owner can answer "can a
+ * customer enquiry reach the studio?" with one request instead of reading the
+ * log drain.
  *
- * `emailConfigured` is configuration, not delivery: proving that mail leaves
- * the system needs a real send, which this endpoint never does. `intake` is
- * true when the brief has somewhere durable to land.
+ * Every field means what its name says:
+ * - `database` is probed.
+ * - `redis` is probed.
+ * - `emailConfigured` only proves a sending key exists.
+ * - `emailDelivered` is true only when a message is recorded as delivered.
+ * - `intake` is true when a brief has somewhere durable to land: the database,
+ *   or email that has actually been proven to leave the system. A configured
+ *   but unproven email key does not count, because that is exactly the state
+ *   that lost enquiries before.
  *
  * Probes are cached for 30 seconds so a public caller cannot turn this into a
  * database load.
@@ -30,6 +38,8 @@ type Status = {
   database: boolean;
   redis: boolean;
   emailConfigured: boolean;
+  emailDelivered: boolean;
+  emailReason: string | null;
   intake: boolean;
   checkedAt: string;
 };
@@ -58,13 +68,16 @@ async function probe(): Promise<Status> {
   });
 
   const emailConfigured = Boolean(env.RESEND_API_KEY);
+  const email = await readEmailStatus();
 
   return {
-    ok: database && redis && emailConfigured,
+    ok: database && redis && emailConfigured && email.delivered,
     database,
     redis,
     emailConfigured,
-    intake: database || emailConfigured,
+    emailDelivered: email.delivered,
+    emailReason: email.reason,
+    intake: database || email.delivered,
     checkedAt: new Date().toISOString(),
   };
 }

@@ -38,3 +38,6 @@ next-env.d.ts
 # design review captures, kept locally
 /docs/screenshots/
 /polish-checkpoints/audit-*/
+
+# Database dumps contain customer briefs. Never commit them.
+.backups/

@@ -1,0 +1,69 @@
+import { desc, like } from "drizzle-orm";
+
+import { getDb } from "@/lib/db";
+import { auditLog } from "@/db/schema/ops";
+
+/**
+ * Email delivery, recorded in the append-only ops audit log.
+ *
+ * `emailConfigured` only proves a key exists. This proves a message actually
+ * left the system, which is what "the studio will be notified" means. The
+ * reason is stored as a short class, never the recipient or the brief.
+ */
+export type EmailOutcome = "delivered" | "failed";
+
+export async function noteEmailOutcome(
+  outcome: EmailOutcome,
+  reason?: string,
+): Promise<void> {
+  try {
+    await getDb()
+      .insert(auditLog)
+      .values({
+        actor: "system",
+        action: `email.${outcome}`,
+        target: "intake",
+        metadata: reason ? { reason: reason.slice(0, 200) } : null,
+      });
+  } catch (err) {
+    // A status record must never cost the visitor their enquiry.
+    console.warn("[email-status] could not record the outcome", {
+      message: err instanceof Error ? err.message : "unknown",
+    });
+  }
+}
+
+export type EmailStatus = {
+  delivered: boolean;
+  reason: string | null;
+  at: string | null;
+};
+
+export async function readEmailStatus(): Promise<EmailStatus> {
+  try {
+    const [row] = await getDb()
+      .select({
+        action: auditLog.action,
+        createdAt: auditLog.createdAt,
+        metadata: auditLog.metadata,
+      })
+      .from(auditLog)
+      .where(like(auditLog.action, "email.%"))
+      .orderBy(desc(auditLog.createdAt))
+      .limit(1);
+
+    if (!row) return { delivered: false, reason: null, at: null };
+
+    const metadata =
+      row.metadata && typeof row.metadata === "object"
+        ? (row.metadata as Record<string, unknown>)
+        : {};
+    return {
+      delivered: row.action === "email.delivered",
+      reason: typeof metadata.reason === "string" ? metadata.reason : null,
+      at: row.createdAt?.toISOString() ?? null,
+    };
+  } catch {
+    return { delivered: false, reason: null, at: null };
+  }
+}
