@@ -64,10 +64,24 @@ async function ensureServer() {
 const one = (html, re) => html.match(re)?.[1] ?? "";
 const all = (html, re) => [...html.matchAll(re)].map((m) => m[1]);
 
+/**
+ * A search engine reads the decoded text, but the raw attribute carries HTML
+ * entities: one apostrophe is `&#x27;`, six characters. Measuring the raw value
+ * reported a 157-character description as 167 and failed a page that was fine.
+ */
+function decode(value) {
+  return value
+    .replace(/&#x27;|&#39;|&apos;/gi, "'")
+    .replace(/&quot;/gi, '"')
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&amp;/gi, "&");
+}
+
 function parse(html) {
   return {
-    title: one(html, /<title>([^<]*)<\/title>/),
-    description: one(html, /<meta name="description" content="([^"]*)"/),
+    title: decode(one(html, /<title>([^<]*)<\/title>/)),
+    description: decode(one(html, /<meta name="description" content="([^"]*)"/)),
     canonical: one(html, /<link rel="canonical" href="([^"]*)"/),
     h1: (html.match(/<h1[\s>]/g) ?? []).length,
     h2: (html.match(/<h2[\s>]/g) ?? []).length,
