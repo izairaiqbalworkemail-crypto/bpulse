@@ -106,7 +106,12 @@ export async function saveMatchEvent(row: StoredMatchEvent): Promise<void> {
       });
       return;
     } catch (error) {
-      console.error("[match] database write failed, saving locally", { message: safeDbError(error) });
+      console.error("[match] database write failed", {
+        message: safeDbError(error),
+        stored: process.env.NODE_ENV === "production" ? "none" : "local",
+      });
+      // A serverless disk is read-only, so a local copy is a dev-only fallback.
+      if (process.env.NODE_ENV === "production") return;
     }
   }
   await appendJsonl("match-events.jsonl", row);

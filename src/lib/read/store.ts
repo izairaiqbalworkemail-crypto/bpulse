@@ -46,7 +46,13 @@ export async function saveRead(row: PreliminaryRead): Promise<void> {
       });
       return;
     } catch (error) {
-      console.error("[read] database write failed, saving locally", { message: safeDbError(error) });
+      console.error("[read] database write failed", {
+        message: safeDbError(error),
+        stored: process.env.NODE_ENV === "production" ? "none" : "local",
+      });
+      // A read is only useful as a durable link, so production fails loudly
+      // instead of handing back a token that will not resolve.
+      if (process.env.NODE_ENV === "production") throw error;
     }
   }
   await appendLocal(row);
