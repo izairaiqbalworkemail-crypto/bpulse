@@ -29,3 +29,9 @@ E-27,No paid acquisition is permitted,"PKR 0 budget; no ads, bought links or pur
 E-28,Directory profiles are unconfirmed,"Clutch under review, GoodFirms submitted, TechBehemoths in progress, GBP unresolved",prior report,unknown,2026-12-25,medium
 E-29,The /work page still carries unused CSS and TTFB cost,"52 KiB unused CSS, ~774 ms TTFB; structural, not taken",docs/seo/RESULTS.md,observed_behavior,2026-12-25,high
 E-30,No production test enquiry was sent before the fix,"the database was down and the form would have emailed the studio with nothing stored",decision record,verified_fact,2026-12-25,high
+E-31,/match returned 500 to every visitor in production,"[match] database write failed then Error: EROFS: read-only file system, open '/var/task/.data/match-events.jsonl'",vercel logs www.bpulse.dev,verified_fact,2026-12-25,high
+E-32,Drizzle embeds the full parameter list in the error message,"message: 'Failed query: insert into ... params: <name>,<email>,<brief>'",local production build log,verified_fact,2026-12-25,high
+E-33,All database error logs now strip the parameter list,"canary run: brief text, params list and email address all absent from the log",local + production canary,verified_fact,2026-12-25,high
+E-34,/match returns the computed result with the database down,"production POST /api/match returns 200 with results",live request,verified_fact,2026-12-25,high
+E-35,/read fails loudly with the database down,"production POST /api/read returns 500 {ok:false,error:'The read did not save.'}",live request,verified_fact,2026-12-25,high
+E-36,saveLocalSubmission refuses to run outside development,"local-store.ts throws 'saveLocalSubmission is dev-only'",src/lib/intake/local-store.ts,verified_fact,2026-12-25,high

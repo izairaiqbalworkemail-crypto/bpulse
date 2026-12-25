@@ -16,10 +16,10 @@
 
 | Area | State |
 |---|---|
-| Production | `dc1475e` (last served-code commit), deployed and aliased to `https://www.bpulse.dev` |
+| Production | `5d547e0` (last served-code commit), deployed and aliased to `https://www.bpulse.dev` |
 | Live audit | **129/129 URLs → 200, 0 failures** (25 Dec 2026) |
 | Repository | clean, level with `origin/main` |
-| Tests | **265 passing**, typecheck clean, lint clean, build succeeds |
+| Tests | **269 passing**, typecheck clean, lint clean, build succeeds |
 | Canonical host | `https://www.bpulse.dev`; apex redirects in one hop |
 | Research | competitor, keyword and authority passes complete; claims reconciled |
 | Measurement | **not live** — `NEXT_PUBLIC_ANALYTICS_DISABLED=1` in production, so no sessions or events are recorded |

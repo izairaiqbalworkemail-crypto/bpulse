@@ -38,6 +38,18 @@ Now the route returns **503** with the studio address, so the form shows an
 error and never a receipt. That is honest, but it is not the same as receiving
 enquiries. The owner fix is in `OWNER-BLOCKERS.md` §0.
 
+Two further defects were found and fixed in the same pass:
+
+- **`/match` returned 500 to every visitor.** The match store fell back to a
+  JSONL file when the database write failed, and Vercel's filesystem is
+  read-only, so the fallback threw `EROFS`. The free tool has been broken since
+  the database was deleted. It now returns the result it computed; only the
+  studio's record is missing, and it is logged.
+- **Every intake path wrote briefs into the log drain.** Drizzle appends the full
+  parameter list to a failed-query message, so logging the error wrote the
+  visitor's name, email and brief to Vercel logs. `safeDbError` strips it, and
+  every database error log now uses it.
+
 ---
 
 ## 2. Production
@@ -45,13 +57,13 @@ enquiries. The owner fix is in `OWNER-BLOCKERS.md` §0.
 | Item | Verified value |
 |---|---|
 | Live site | `https://www.bpulse.dev` (apex redirects to `www`) |
-| Served-code release | **`dc1475e`** |
+| Served-code release | **`5d547e0`** |
 | Deployment | `bpulse-fuc6gyxhm-zairaiqbals-projects.vercel.app`, Ready, Production |
 | Docs HEAD | `dc1475e` + uncommitted growth-doc work |
 | Sitemap | **129** public URLs |
 | Live audit | **129/129, 0 failures** |
 | Internal links | **143 pages, 0 broken, 0 orphans** |
-| Tests | **262 passing**, typecheck clean, lint clean, build succeeds |
+| Tests | **269 passing**, typecheck clean, lint clean, build succeeds |
 | IndexNow | key live, state 129 URLs, last run submitted 0 |
 | `/thank-you` | 200, `noindex, nofollow, nocache`, not in sitemap, `Disallow` in robots |
 | Ads claim | **503** `{ ok:false, reason:"unavailable" }` — Redis and DB both gone |

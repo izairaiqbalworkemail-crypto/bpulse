@@ -50,6 +50,49 @@ site cannot receive an enquiry.
 
 ---
 
+## 2026-12-25 · Workstream Zero — the second pass
+
+**Objective.** Check the other database-dependent flows for the same silent-loss
+defect.
+
+**Found.**
+
+- `/match` returned **500 to every visitor**. The match store fell back to a
+  JSONL file on the serverless disk, which is read-only on Vercel, so the
+  fallback threw `EROFS`. The free tool has been broken since the database was
+  deleted.
+- The contact fix was incomplete: drizzle appends the full parameter list to the
+  failed-query **message**, so logging `err.message` still wrote the brief to the
+  log drain. The earlier canary check had missed it because the request hit the
+  previous deployment.
+- `/read` fails loudly, which is correct: a read is only useful as a durable
+  link.
+
+**Changed.**
+
+- `src/lib/intake/log-error.ts` — `safeDbError` strips everything from
+  `params:` onward.
+- Every database error log now uses it: contact, read, match, the match and read
+  stores, the report rollup, the conversion claim and the studio magic link.
+- `src/lib/match/store.ts` — the local fallback is dev-only; production returns
+  the computed result.
+- `src/lib/read/store.ts` — production throws, so the route fails loudly.
+- `src/lib/intake/local-store.ts` — `saveLocalSubmission` refuses to run outside
+  development.
+
+**Evidence.**
+
+- Local production build with a dead database: `/api/match` 200 with results,
+  `/api/read` 500, `/api/contact` 503.
+- Canary run: the brief text, the params list and the email address are all
+  absent from the log.
+- Production: `/api/match` 200, `/api/read` 500, `/api/contact` 503, no leaks.
+- 269 tests, typecheck, lint, build.
+
+**Release.** `ae612fb` (log hygiene everywhere) and `5d547e0` (the match fix).
+
+---
+
 ## 2026-12-25 · Documentation consolidation
 
 **Objective.** One source of truth for growth research.
