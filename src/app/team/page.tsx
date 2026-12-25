@@ -2,11 +2,19 @@ import type { Metadata } from "next";
 import { CollectionPageJsonLd } from "@/lib/JsonLd";
 import { metadataFor, seoCopy } from "@/content/seo-copy";
 import { directory, discipline } from "@/components/pulse/people/portfolio";
-import { TeamPage } from "@/components/pulse/people2/TeamPage";
+import { TeamPage } from "@/components/pulse/team4/TeamPage";
 
 export const metadata: Metadata = metadataFor("/team");
 
-export default function TeamRoute() {
+type Query = Promise<{ [key: string]: string | string[] | undefined }>;
+
+export default async function TeamRoute({ searchParams }: { searchParams: Query }) {
+  const query = await searchParams;
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query))
+    if (typeof value === "string") params.set(key, value);
+  const search = params.size ? "?" + params.toString() : "";
+
   return (
     <>
       <CollectionPageJsonLd
@@ -19,7 +27,7 @@ export default function TeamRoute() {
           description: discipline(person),
         }))}
       />
-      <TeamPage />
+      <TeamPage search={search} />
     </>
   );
 }

@@ -5,7 +5,7 @@ import { industryForProject } from "@/content/knowledge";
 import { metadataFor, projectSeo } from "@/content/seo-copy";
 import { brand } from "@/config/brand";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
-import { ProjectDetail } from "@/components/pulse/work2/ProjectDetail";
+import { ProjectPage as ProjectView } from "@/components/pulse/work4/ProjectPage";
 import { studyType } from "@/components/pulse/work/data";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -45,7 +45,7 @@ export default async function ProjectPage({ params }: Props) {
         contributorIds={p.contributions.map((c) => c.personId)}
       />
       <TrackOnMount event="lot.opened" props={{ slug: p.id }} />
-      <ProjectDetail project={p} />
+      <ProjectView project={p} />
     </>
   );
 }

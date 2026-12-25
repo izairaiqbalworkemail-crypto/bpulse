@@ -1,43 +1,45 @@
 import type { Metadata } from "next";
-import { FAQPageJsonLd } from "@/lib/JsonLd";
 import { metadataFor } from "@/content/seo-copy";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
-import { Included, LadderPath, PaySequence, PricingHero, StartPicker } from "@/components/pulse/pricing2/pricing";
-import { Closing, NoScriptLayout, Questions, Split, cx } from "@/components/pulse/pricing2/parts";
-import styles from "@/components/pulse/pricing2/p2.module.css";
-import { pricingIncluded, pricingQuestions, pricingStart } from "@/content/pricing";
+import { StickyBook } from "@/components/pulse/pricing3/client";
+import { book } from "@/components/pulse/pricing3/data";
+import {
+  CLOSE_ACTION,
+  ChairSection,
+  CloseSection,
+  HERO_ACTION,
+  Hero,
+  IncludedSection,
+  PathSection,
+  PaySection,
+} from "@/components/pulse/pricing3/sections";
+import s from "@/components/pulse/pricing3/p3.module.css";
 
 export const metadata: Metadata = metadataFor("/pricing");
 
-/* Four questions at most: credit, scope changes, currency and region, and why the price is what it is. */
-const questions = [0, 1, 2, 4].flatMap((index) => {
-  const item = pricingQuestions[index];
-  return item ? [item] : [];
-});
+/*
+  Without JavaScript nothing can switch or open, so the controls are hidden
+  and every ticket, step detail and reveal is laid out in full.
+*/
+const withoutScripts = `[data-p3-js]{display:none!important}[data-p3-ticket]{grid-area:auto!important;opacity:1!important;visibility:visible!important;transform:none!important}[data-p3-more]{display:grid!important}[data-reveal] *{opacity:1!important;transform:none!important}`;
+
+const watch = [HERO_ACTION, CLOSE_ACTION] as const;
+const END = "p3-end";
 
 export default function PricingPage() {
   return (
-    <div className={cx("bp-page", styles.page)}>
+    <div className={`bp-page ${s.page}`}>
       <TrackOnMount event="pricing.viewed" props={{ surface: "pricing" }} />
-      {/* Only the questions shown on the page are marked up. */}
-      <FAQPageJsonLd items={questions.map((item) => ({ question: item.q, answer: item.a }))} />
-      <NoScriptLayout />
-      <PricingHero />
-      <StartPicker />
-      <LadderPath />
-      <Split id="p2-included" title="Inside every price." line={pricingIncluded.note}>
-        <Included />
-      </Split>
-      <PaySequence />
-      <Split id="p2-questions" title="Questions about the money">
-        <Questions items={questions} />
-      </Split>
-      <Closing
-        id="p2-close"
-        title="Not sure which? Start free."
-        href={pricingStart.href}
-        label={pricingStart.label}
-      />
+      <noscript>
+        <style>{withoutScripts}</style>
+      </noscript>
+      <Hero />
+      <PathSection />
+      <IncludedSection />
+      <PaySection />
+      <ChairSection />
+      <CloseSection end={<span id={END} className={s.end} aria-hidden="true" />} />
+      <StickyBook {...book} watch={watch} end={END} />
     </div>
   );
 }

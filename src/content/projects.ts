@@ -797,8 +797,6 @@ export const projects: ProjectEntry[] = [
   studio(
     {
       id: "relay",
-      image: "/products/relay/home.webp",
-      imageFit: "cover",
       name: "Relay",
       art: "relay",
       industry: "Operations",
@@ -850,8 +848,6 @@ export const projects: ProjectEntry[] = [
   studio(
     {
       id: "clipdesk",
-      image: "/products/clipdesk/home.webp",
-      imageFit: "cover",
       name: "Clipdesk",
       art: "clipdesk",
       industry: "Publishing",

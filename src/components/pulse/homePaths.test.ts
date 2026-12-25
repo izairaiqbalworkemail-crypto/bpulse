@@ -23,7 +23,8 @@ describe("homepage project routes", () => {
       expect(path.example.image).not.toContain("/editorial/");
       expect(new Set(path.stories.map((s) => s.project.id)).size).toBe(4);
       for (const { project } of path.stories)
-        expect(project.image).toBeTruthy();
+        // The studio's own products use their designed cover: the owner removed their screenshots.
+        expect(project.image || project.art).toBeTruthy();
       for (const id of path.need.people)
         expect(findSpecialist(id)).toBeDefined();
       expect(nextStepFor(path.id)).toBe(path);
