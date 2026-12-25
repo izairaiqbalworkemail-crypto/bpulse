@@ -5,12 +5,37 @@ This is the resume point. Everything here was measured from this environment on
 
 ---
 
-## 1. The one fact that matters
+## 0. Infrastructure recovered (25 Dec 2026, later)
 
-**Breakthrough Pulse currently receives no enquiries at all.**
+The database is restored and the enquiry workflow is certified. See
+`EXECUTION-LOG.md` for the full entry. Current state:
 
-Both durable channels are dead, and until 11 Dec 2026 the site told visitors the
-opposite. Verified from production logs and a live request:
+| Check | Result |
+|---|---|
+| Database | **live** — Supabase project `ntglvmqykbbpwfabhkin`, ap-southeast-1 |
+| Migrations | all 7 applied; idempotent on re-run |
+| `/api/contact` | **200, `stored: "database"`**; row verified in the table |
+| Duplicate prevention | same `requestId` returns the same id; **1 row** |
+| `/match` | **200**; event stored |
+| `/read` | stored, then **503** because email cannot send |
+| Analytics | **certified** — Umami and PostHog execute; `POST gateway.umami.is/api/send` |
+| `/api/status` | live readiness probe, booleans only |
+| Email delivery | **blocked** — Resend domain `bpulse.dev` is not verified |
+| Redis | **blocked** — owner is creating Upstash |
+
+**The pooler host is `aws-1-ap-southeast-1.pooler.supabase.com`, not `aws-0`.**
+The old project was on `aws-0`; the new one is on `aws-1`. Using `aws-0` gives
+`tenant/user ... not found`, which looks like a deleted project but is only the
+wrong host. Migrations must use the **session** pooler (port 5432); the app uses
+the **transaction** pooler (port 6543) with `prepare: false`.
+
+---
+
+## 1. The fact that mattered
+
+**Breakthrough Pulse received no enquiries at all** until the database was
+restored. Both durable channels were dead, and until 11 Dec 2026 the site told
+visitors the opposite. Verified from production logs and a live request:
 
 ```
 [intake] database write failed
@@ -20,9 +45,9 @@ opposite. Verified from production logs and a live request:
   Error: Resend send failed: The bpulse.dev domain is not verified.
 ```
 
-- The database host does not exist. The Supabase project `wrroomyrbcghcqzundvz`
-  is deleted, so `NEXT_PUBLIC_SUPABASE_URL`, the anon key and the service role
-  key in production all point at nothing.
+- The database host did not exist. The Supabase project `wrroomyrbcghcqzundvz`
+  is deleted, and **no backup exists in the account** — the only other project,
+  `scout`, is Relay's growth CRM and has none of our tables.
 - The Resend account accepts the key but refuses to send because `bpulse.dev` is
   not verified in Resend. No email leaves the system.
 - Redis is also gone (`innocent-buzzard-135322.upstash.io`, NXDOMAIN), so the
@@ -35,8 +60,8 @@ is wiped when the instance is recycled. **Every enquiry since the database was
 deleted was reported as received and then lost.** Nobody could see it.
 
 Now the route returns **503** with the studio address, so the form shows an
-error and never a receipt. That is honest, but it is not the same as receiving
-enquiries. The owner fix is in `OWNER-BLOCKERS.md` §0.
+error and never a receipt. The database is back, so enquiries are stored again.
+The owner fix for email is in `OWNER-BLOCKERS.md` §0.
 
 Two further defects were found and fixed in the same pass:
 
@@ -57,7 +82,7 @@ Two further defects were found and fixed in the same pass:
 | Item | Verified value |
 |---|---|
 | Live site | `https://www.bpulse.dev` (apex redirects to `www`) |
-| Served-code release | **`5d547e0`** |
+| Served-code release | **`ecdecca`** |
 | Deployment | `bpulse-fuc6gyxhm-zairaiqbals-projects.vercel.app`, Ready, Production |
 | Docs HEAD | `dc1475e` + uncommitted growth-doc work |
 | Sitemap | **129** public URLs |

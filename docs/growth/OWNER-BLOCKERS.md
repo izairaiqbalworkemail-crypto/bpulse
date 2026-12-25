@@ -7,11 +7,22 @@ being lost.
 
 ---
 
-## §0 — Restore intake (urgent)
+## §0 — Intake (mostly recovered)
 
-The studio currently receives **nothing**. Three separate systems are gone.
+The database is restored and the enquiry workflow is certified. Two owner
+actions remain.
 
-### 0.1 Verify the sending domain in Resend
+### 0.1 Done — no action
+
+- Supabase project `ntglvmqykbbpwfabhkin` created (free tier, ap-southeast-1).
+- All 7 migrations applied; the ledger is idempotent.
+- `DATABASE_URL` set in Vercel production to the **transaction** pooler
+  (`aws-1-ap-southeast-1.pooler.supabase.com:6543`).
+- `/api/contact` returns `stored: "database"` and the row is in the table.
+- A repeated `requestId` returns the same id and writes one row.
+- `/api/status` reports readiness with booleans only.
+
+### 0.2 Verify the sending domain in Resend — owner
 
 The API key is valid but send-only, and Resend refuses to send because
 `bpulse.dev` is not verified:
@@ -35,30 +46,7 @@ records. Use a sending subdomain instead:
 
 This environment has no Cloudflare token, so step 2 is owner-only.
 
-### 0.2 Restore the database
-
-`DATABASE_URL` points at Supabase project `wrroomyrbcghcqzundvz`, which is
-deleted. The same dead reference is in `NEXT_PUBLIC_SUPABASE_URL`, so the anon
-and service-role keys are useless too.
-
-1. Create a Supabase project (free tier is enough) in the nearest region
-   (`ap-southeast-1` matches the previous setup).
-2. Copy the **pooled** connection string (port 6543, pooler host
-   `aws-0-ap-southeast-1.pooler.supabase.com`).
-3. Set it as `DATABASE_URL` in Vercel → Production.
-4. Create the tables:
-
-   ```bash
-   DATABASE_URL="postgres://…" pnpm db:migrate
-   ```
-
-5. Redeploy, then confirm `stored: "database"` on a test enquiry.
-
-`SUPABASE_PROJECT_REF`, `SUPABASE_SERVICE_ROLE_KEY`,
-`NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are **not read by
-any code** (verified by grep) and can be deleted once the URL above is set.
-
-### 0.3 Restore Redis
+### 0.3 Restore Redis — owner
 
 `UPSTASH_REDIS_REST_URL` points at a deleted Upstash instance. Redis is used for
 the single-use conversion claim and the rate limiter. Without it the claim fails
@@ -72,8 +60,8 @@ window.
 
 ### 0.4 Prove it end to end
 
-After 0.1–0.3 and a redeploy, send **one clearly labelled test enquiry** through
-`https://www.bpulse.dev/contact` and confirm:
+After 0.2 and 0.3 and a redeploy, send **one clearly labelled test enquiry**
+through `https://www.bpulse.dev/contact` and confirm:
 
 | Check | Expected |
 |---|---|
@@ -82,8 +70,10 @@ After 0.1–0.3 and a redeploy, send **one clearly labelled test enquiry** throu
 | Admin inbox | the submission appears with its payload |
 | `/thank-you` | 200, `noindex`, no Google tag until §1.4 |
 | Second enquiry with the same request id | same id, no duplicate row |
+| `/api/status` | `ok: true` |
 
-Until this passes, treat every enquiry as lost.
+Until 0.2 is done, a stored enquiry is not emailed. The record exists and the
+admin inbox can show it, but the studio gets no notification.
 
 ---
 

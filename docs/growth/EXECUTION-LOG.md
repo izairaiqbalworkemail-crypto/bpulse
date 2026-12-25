@@ -105,3 +105,62 @@ was rewritten or invented.
 **Remains.** `COMPETITOR-INTELLIGENCE.csv`, `BUYER-PROBLEMS.csv` and the market
 research are thinner than the mission asks for. They are marked as partial
 rather than padded.
+---
+
+## 2026-12-25 · Revenue infrastructure certification
+
+**Objective.** Make the studio commercially operational: restore the database,
+certify the enquiry workflow, enable analytics, and prove it in production.
+
+**Found.**
+
+- The old Supabase project `wrroomyrbcghcqzundvz` is **deleted**, and no backup
+  exists in the account. The only other project, `scout`, is Relay's growth CRM
+  and has none of our tables. The data is unrecoverable.
+- The replacement project's pooler is on **`aws-1`**, not `aws-0`. The `aws-0`
+  host answers `tenant/user ... not found`, which reads like a deleted project
+  but is only the wrong host. This cost about an hour.
+- Migrations must use the **session** pooler (5432); the app uses the
+  **transaction** pooler (6543) with `prepare: false`.
+- Analytics was enabled but recorded nothing, for two reasons: the CSP allowed
+  only `'self'`, so both scripts were requested and then blocked; and the page
+  event fired before Umami defined `window.umami`, so it was dropped.
+- Umami Cloud serves the script from `cloud.umami.is` but posts to
+  `gateway.umami.is`. PostHog needs its `<region>-assets` host in both
+  `script-src` and `connect-src`.
+- `public/team/moiz.jpeg` became unreadable (`Operation not permitted`, a macOS
+  ACL). The build failed on it. Restored from git.
+
+**Changed.**
+
+- Supabase project `ntglvmqykbbpwfabhkin` created; all 7 migrations applied.
+- `DATABASE_URL` set in Vercel production to the transaction pooler.
+- `NEXT_PUBLIC_ANALYTICS_DISABLED=0`.
+- `next.config.ts` — analytics origins added to the CSP at build time, only when
+  analytics is enabled and the key is set.
+- `src/lib/analytics/public.ts` — queue events until Umami is ready.
+- `src/app/api/status/route.ts` — readiness probe, booleans only, 30 s cache.
+- `scripts/seo.mjs` — crawler exclusion narrowed to the known Cloudflare path.
+
+**Evidence.**
+
+| Check | Result |
+|---|---|
+| `/api/status` | `database: true` |
+| `/api/contact` | 200, `stored: "database"`, row in the table |
+| Duplicate `requestId` | same id, **1 row** |
+| `/match` | 200, event stored |
+| `/read` | stored, then 503 (email cannot send) |
+| Admin routes without a session | 404 |
+| Claim with Redis down | `first: false` (fails closed) |
+| Briefs in the log drain | 0 occurrences |
+| Ads tag | absent on `/` and `/thank-you` |
+| Analytics | `window.umami` and `window.posthog` initialised, `POST gateway.umami.is/api/send`, zero CSP violations |
+
+**Remains.**
+
+- Resend domain verification (owner, needs Cloudflare DNS).
+- Upstash Redis (owner).
+- Search Console and Bing evidence (owner).
+
+**Release.** `ecdecca`.

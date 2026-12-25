@@ -35,3 +35,17 @@ E-33,All database error logs now strip the parameter list,"canary run: brief tex
 E-34,/match returns the computed result with the database down,"production POST /api/match returns 200 with results",live request,verified_fact,2026-12-25,high
 E-35,/read fails loudly with the database down,"production POST /api/read returns 500 {ok:false,error:'The read did not save.'}",live request,verified_fact,2026-12-25,high
 E-36,saveLocalSubmission refuses to run outside development,"local-store.ts throws 'saveLocalSubmission is dev-only'",src/lib/intake/local-store.ts,verified_fact,2026-12-25,high
+E-37,The old Supabase project is deleted with no backup in the account,"supabase projects list shows only 'scout' (Relay growth CRM, no submissions/reads/match_events tables); wrroomyrbcghcqzundvz absent",supabase CLI,verified_fact,2026-12-25,high
+E-38,The replacement pooler host is aws-1 not aws-0,"aws-1-ap-southeast-1.pooler.supabase.com:5432 and :6543 both connect; aws-0 returns tenant/user not found",psql,verified_fact,2026-12-25,high
+E-39,All seven migrations apply and are idempotent,"fresh Postgres 17: 7 applied; re-run skips all 7",pnpm db:migrate,verified_fact,2026-12-25,high
+E-40,The contact workflow stores and deduplicates,"POST /api/contact returns stored:database; repeated requestId returns the same id; count(*) = 1",live request + psql,verified_fact,2026-12-25,high
+E-41,The match workflow stores its event,"POST /api/match returns 200 and match_events has the row",live request + psql,verified_fact,2026-12-25,high
+E-42,The read workflow stores then fails on email,"POST /api/read returns 503 'The bpulse.dev domain is not verified'; the reads row exists",live request + psql,verified_fact,2026-12-25,high
+E-43,Analytics was CSP-blocked,"console: Connecting to gateway.umami.is/api/send violates connect-src; Refused to connect",Playwright console capture,verified_fact,2026-12-25,high
+E-44,The page event was dropped before Umami loaded,"window.umami undefined at hydration; track() ran before the script defined it",code read + browser,verified_fact,2026-12-25,high
+E-45,Analytics is certified after the fix,"window.umami and window.posthog initialised; POST https://gateway.umami.is/api/send; zero CSP violations",Playwright,verified_fact,2026-12-25,high
+E-46,/api/status reports readiness with booleans only,"live: {ok,database,redis,emailConfigured,intake,checkedAt}; no hostnames or error text",live request,verified_fact,2026-12-25,high
+E-47,Email delivery is blocked only by the unverified domain,"non-example recipient returns the same 'bpulse.dev domain is not verified'",live request + vercel logs,verified_fact,2026-12-25,high
+E-48,The conversion claim fails closed with Redis down,"POST /api/conversion/claim returns 200 {ok:true,first:false}",live request,verified_fact,2026-12-25,high
+E-49,No brief text appears in the production log drain,"canary text, certify@ and 'params:' all absent",vercel logs,verified_fact,2026-12-25,high
+E-50,Admin routes stay closed without a session,"status, reply, triage and outcome all return 404",live request,verified_fact,2026-12-25,high

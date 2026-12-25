@@ -1,7 +1,7 @@
 {
   "version": 1,
   "host": "www.bpulse.dev",
-  "updated": "2026-12-25T02:46:04.126Z",
+  "updated": "2026-12-25T02:54:11.087Z",
   "urls": {
     "/": {
       "hash": "4d81975984c49296f4a17028bf023c55fedda9b3b38d7e903d5e162059a9366a",
@@ -12,8 +12,8 @@
       "submittedAt": "2026-12-24T23:18:19.096Z"
     },
     "/careers": {
-      "hash": "218e1cd43da8303420c4fb1d86b193421f854d4d3d67828a844c67f8a6d654f6",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "25664ba9ac5e74ec093bb52edbc4c97bfd8b2e2dd1b9187f2f02b1b4dd1c644a",
+      "submittedAt": "2026-12-25T02:54:11.087Z"
     },
     "/check": {
       "hash": "e143e23d59896c236e1a18af06d5fee3ba09c5442a24b4b8335f703006a6b70a",
@@ -512,8 +512,8 @@
       "submittedAt": "2026-12-24T23:18:19.096Z"
     },
     "/match": {
-      "hash": "0321d644fd367cb1b909bd446da5360d51b70af1a46233ffc44d1d98ee98fe2a",
-      "submittedAt": "2026-12-25T02:46:04.126Z"
+      "hash": "f9208e31abd297e9f3951768f9b9cefdebb1050b815c815fc57ea56565ea79ab",
+      "submittedAt": "2026-12-25T02:54:11.087Z"
     },
     "/read": {
       "hash": "8e7ecc72ac5c57b0ded2755c656b836f109fd2144b30ba5ae4f00749f49dceca",
