@@ -167,6 +167,9 @@ async function links() {
     if (row.status >= 400) broken.push(`${row.status} ${path}`);
     for (const href of row.internal) {
       if (href.startsWith("/api/") || href.startsWith("/_next")) continue;
+      // Cloudflare rewrites every email address to this endpoint. It only
+      // resolves with Cloudflare's own script, so it is not a link on our pages.
+      if (href.startsWith("/cdn-cgi/")) continue;
       if (!seen.has(href) && !queue.includes(href)) queue.push(href);
     }
   }

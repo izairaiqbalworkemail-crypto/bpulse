@@ -87,6 +87,9 @@ holds the IndexNow mechanics. `docs/seo/ADS-TRACKING.md` holds the Ads flow.
 - The intake route now fails loudly instead of silently.
 - The Ads claim is single-use per submission and fails closed.
 - Admin and token routes return 404 without a session.
+- The link checker ignores `/cdn-cgi/` links. Cloudflare rewrites every email
+  address to that endpoint; it resolves only with Cloudflare's own script, so it
+  is not a link on our pages. Excluding it is not hiding a real break.
 
 ---
 
