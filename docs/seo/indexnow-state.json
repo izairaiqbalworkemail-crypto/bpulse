@@ -1,7 +1,7 @@
 {
   "version": 1,
   "host": "www.bpulse.dev",
-  "updated": "2026-12-25T03:05:46.946Z",
+  "updated": "2026-12-25T03:09:30.895Z",
   "urls": {
     "/": {
       "hash": "6fecdcf4c7179b28b24d7f404791fdb4ac8b3855475ace44744bd64bd40a6662",
@@ -512,8 +512,8 @@
       "submittedAt": "2026-12-24T23:18:19.096Z"
     },
     "/match": {
-      "hash": "4129cb827b7fd8099feb408766d29a4d7dd47dce14701492a7c4b545686cd548",
-      "submittedAt": "2026-12-25T03:05:46.946Z"
+      "hash": "617c7c427ea3f6f4113828b8e3f72e109b6b135fd2a3e8e90c04407d401c814d",
+      "submittedAt": "2026-12-25T03:09:30.895Z"
     },
     "/read": {
       "hash": "8e7ecc72ac5c57b0ded2755c656b836f109fd2144b30ba5ae4f00749f49dceca",
