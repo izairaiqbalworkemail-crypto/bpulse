@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db";
 import { submissions } from "@/lib/db/schema";
 import { sendSubmissionEmail } from "@/lib/email";
 import { saveLocalSubmission } from "@/lib/intake/local-store";
+import { resolveIntakeOutcome } from "@/lib/intake/outcome";
 import { isRateLimited } from "@/lib/rate-limit";
 import { cacheSubmission, getCachedSubmission } from "@/lib/idempotency";
 
@@ -124,18 +125,22 @@ export async function POST(request: Request) {
         });
       }
     } catch (err) {
-      console.error("[intake] database write failed, saving locally", err, {
-        cause: err instanceof Error ? err.cause : null,
+      console.error("[intake] database write failed", err, {
+        cause: err instanceof Error ? err.cause : undefined,
       });
-      submissionId = await saveLocalSubmission({
-        id: requestId,
-        type,
-        source: typeof body.source === "string" ? body.source : null,
-        email: email ?? null,
-        payload,
-        requestId,
-      });
-      stored = "local";
+      // A serverless disk is wiped between instances, so a local copy is a
+      // dev-only convenience. In production the email below is the fallback.
+      if (process.env.NODE_ENV !== "production") {
+        submissionId = await saveLocalSubmission({
+          id: requestId,
+          type,
+          source: typeof body.source === "string" ? body.source : null,
+          email: email ?? null,
+          payload,
+          requestId,
+        });
+        stored = "local";
+      }
     }
   } else {
     submissionId = await saveLocalSubmission({
@@ -155,12 +160,21 @@ export async function POST(request: Request) {
       await sendSubmissionEmail({ type, payload, email, requestId });
       emailed = true;
     } catch (err) {
-      console.error("[intake] email send failed — brief is still saved", err);
+      console.error("[intake] email send failed", err);
     }
   } else {
     console.info("[intake] saved without Resend", { id: submissionId, type, stored });
   }
 
+  const outcome = resolveIntakeOutcome({ stored, emailed });
+  if (!outcome.ok) {
+    console.error("[intake] brief not stored anywhere", { id: submissionId, type });
+    return fail(
+      `The note could not be filed. Please email ${env.FOUNDER_EMAIL} directly.`,
+      503,
+    );
+  }
+
   await cacheSubmission(requestId, submissionId);
-  return NextResponse.json({ ok: true, id: submissionId, stored, emailed });
+  return NextResponse.json({ ok: true, id: submissionId, stored: outcome.stored, emailed });
 }

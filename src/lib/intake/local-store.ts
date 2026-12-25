@@ -13,7 +13,8 @@ export type LocalSubmission = {
 
 /**
  * Local-dev desk. Writes one JSONL row so the Check works before
- * Neon and Resend are connected. Not used in production if DATABASE_URL is set.
+ * Neon and Resend are connected. Never used in production: a serverless disk
+ * is wiped between instances, so production falls back to email instead.
  */
 export async function saveLocalSubmission(
   row: Omit<LocalSubmission, "savedAt">,
