@@ -50,6 +50,16 @@ number.
 | Revenue by source | attribution of closed work | Relay | unknown |
 | Delivery capacity | billable hours available | owner | unknown |
 
+### Recovery category (the current priority)
+
+| Metric | Definition | Source | This week |
+|---|---|---|---|
+| Recovery impressions | non-branded impressions on the recovery queries | Search Console | unknown |
+| `/check` visits | sessions on `/check` | Umami | unknown |
+| Study visits | sessions on `/work/enquiry-path` and `/work/measurement-path` | Umami | unknown |
+| Recovery enquiries | enquiries whose source is `/check` | database | unknown |
+| Recovery revenue | signed work traced to `/check` | Relay | unknown |
+
 ---
 
 ## 4. Quality (the numbers that actually predict growth)

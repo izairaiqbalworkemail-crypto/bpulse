@@ -439,3 +439,18 @@ export const signalCategoryLabel: Record<SignalCategory, string> = {
   Intelligence: "Intelligence",
   Ownership: "Ownership",
 };
+
+/**
+ * The taxonomy grouped into its four lanes, in the order the report reads
+ * them. Published on /check so a buyer can see what the audit looks for
+ * before paying for it.
+ */
+export const signalLanes: readonly {
+  category: SignalCategory;
+  signals: readonly Signal[];
+}[] = (["Delivery", "Integration", "Intelligence", "Ownership"] as const).map(
+  (category) => ({
+    category,
+    signals: signalTaxonomy.filter((item) => item.category === category),
+  }),
+);

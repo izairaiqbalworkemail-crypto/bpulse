@@ -943,6 +943,49 @@ export const projects: ProjectEntry[] = [
       },
     ]
   ),
+  study({
+    id: "enquiry-path",
+    name: "The Enquiry Path",
+    art: "relay",
+    industry: "Operations",
+    platforms: ["Web", "API"],
+    technologies: ["Next.js", "Postgres", "Resend"],
+    capabilities: ["web", "integrations"],
+    scope:
+      "The path a customer's brief takes from a form to the studio's inbox, and the receipt that confirms it was stored.",
+    challenge:
+      "A brief can be reported as received and still exist nowhere. The form said thank you while the database was gone, the sending domain was unverified, and the fallback wrote to a disk that is wiped between instances.",
+    flow: ["Form", "Validate", "Store", "Notify", "Receipt"],
+    work: [
+      "Made the intake report where the brief actually lives, not where it was attempted.",
+      "Refused success when neither the database nor a delivered email held the brief.",
+      "Removed the ephemeral disk fallback that made a loss look like a save.",
+      "Kept the brief out of the log drain, where a failed query had been writing it.",
+    ],
+    outcome:
+      "A stored brief with a verified row, a duplicate-safe retry, and a receipt that confirms the row exists. A labelled test enquiry returned stored:database and the row was read back from the table.",
+  }),
+  study({
+    id: "measurement-path",
+    name: "The Measurement Path",
+    art: "seo",
+    industry: "Operations",
+    platforms: ["Web"],
+    technologies: ["Umami", "PostHog", "Content-Security-Policy"],
+    capabilities: ["web"],
+    scope:
+      "The analytics that decides whether any of the publishing and the tools are working.",
+    challenge:
+      "Analytics was switched on and recorded nothing. The policy allowed only the site's own origin, so the browser requested both trackers and then refused to run them, and the page event fired before the tracker had defined itself.",
+    flow: ["Flag", "Policy", "Script", "Event", "Record"],
+    work: [
+      "Allowed the analytics origins at build time, only when the flag and the key are set.",
+      "Queued the page event until the tracker was ready, instead of dropping it.",
+      "Proved the send in a browser rather than trusting the flag.",
+    ],
+    outcome:
+      "A page event that reaches the gateway with zero policy violations, and a readiness probe that reports the state in booleans.",
+  }),
 ];
 
 const byId = new Map(projects.map((p) => [p.id, p]));

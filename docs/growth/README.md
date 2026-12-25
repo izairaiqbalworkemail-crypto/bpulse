@@ -43,6 +43,7 @@ in `docs/seo/`; this folder links to it rather than duplicating it.
 | `ORIGINAL-RESEARCH.md` | the three strongest research opportunities |
 | `FREE-TOOLS-STRATEGY.md` | the tool audit and the candidate scores |
 | `CONTENT-BACKLOG.md` | the publishing queue and the 12-month shape |
+| `RECOVERY-DISTRIBUTION.md` | the ethical distribution plan for the recovery category |
 | `CONVERSION-EXPERIMENTS.md` | the experiments, all unrun |
 | `DIRECTORY-STATUS.md` | the profile shortlist and the canonical record |
 | `RELAY-INTEGRATION.md` | the minimal, idempotent integration |

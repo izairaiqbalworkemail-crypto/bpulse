@@ -19,6 +19,7 @@ import {
 import { NoScriptLayout, Questions, Split, cx } from "@/components/pulse/pricing2/parts";
 import styles from "@/components/pulse/pricing2/p2.module.css";
 import { checkDays, checkNext, checkOffer, checkQuestions } from "@/content/check";
+import { signalLanes } from "@/content/signals";
 import { buildKeepReport, buildRepairReport } from "@/content/check-reports";
 import { caseNumber } from "@/content/lots";
 import { offer } from "@/content/offer";
@@ -151,6 +152,29 @@ export default async function CheckPage({ searchParams }: Readonly<PageProps>) {
         days={checkDays}
         finish="Verdict"
       />
+
+      {/* The published rubric: what the audit looks for, before anyone pays. */}
+      <Split
+        id="p2-look-for"
+        title="What the five days look for"
+        line="Twenty-one conditions we recognise, in four lanes. This is the vocabulary, not a diagnosis: a verdict needs the repository."
+      >
+        <div className={styles.lanes}>
+          {signalLanes.map((lane) => (
+            <section key={lane.category}>
+              <h3 className={styles.laneTitle}>{lane.category}</h3>
+              <ol className={styles.findings}>
+                {lane.signals.map((signal, index) => (
+                  <li key={signal.id}>
+                    <span>{String(index + 1).padStart(2, "0")}</span>
+                    {signal.says}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))}
+        </div>
+      </Split>
 
       <Outcomes
         id="p2-next"
