@@ -1,0 +1,48 @@
+/* Landing 3: shared ground. One type scale, one spacing rhythm. */
+.page {
+  --pad: clamp(64px, 8vw, 116px);
+  --on-ink: #f8f9fc;
+  --on-ink-2: #c9cde0;
+  background: var(--bp-cloud);
+}
+.sec { position: relative; padding-block: var(--pad); }
+.shell { width: 100%; max-width: 1360px; margin-inline: auto; padding-inline: var(--bp-gutter); }
+/* Sections reused from the live homepage, pulled into this page's rhythm. */
+.tight > section { padding-block: var(--pad); }
+
+.head { display: grid; gap: 16px; margin-bottom: clamp(32px, 4vw, 56px); }
+.split { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); column-gap: 48px; align-items: end; }
+.split > div { display: grid; gap: 14px; justify-items: start; }
+.h2 {
+  max-width: 17ch;
+  font-size: clamp(2.2rem, 4.3vw, 3.9rem);
+  font-weight: 620;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.h2 em { font-style: normal; color: var(--bp-blue); }
+.lede { max-width: 46ch; color: var(--bp-soft); font-size: clamp(1.0625rem, 1.3vw, 1.25rem); line-height: 1.5; text-wrap: pretty; }
+.onInk { background: var(--bp-graphite); color: var(--on-ink); }
+.onInk .h2 em { color: #8f9bff; }
+.onInk .lede { color: var(--on-ink-2); }
+.onInk :global(a[class*="link"]) { color: #fff; }
+
+/* The action repeated at a decision point, with the review in one line. */
+.ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 40px;
+  margin-top: clamp(40px, 5vw, 72px);
+  padding: clamp(24px, 3vw, 36px) clamp(24px, 3.4vw, 44px);
+  border-radius: 24px;
+  background: var(--bp-mist);
+}
+.ask strong { display: block; font-size: clamp(1.5rem, 2.4vw, 2.125rem); font-weight: 620; letter-spacing: -0.035em; line-height: 1.1; }
+.ask p { margin-top: 8px; color: var(--bp-ink-2); font-size: 1.0625rem; }
+
+@media (max-width: 900px) {
+  .split { grid-template-columns: 1fr; row-gap: 16px; }
+}

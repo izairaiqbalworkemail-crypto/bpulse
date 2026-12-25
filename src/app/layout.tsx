@@ -4,6 +4,7 @@ import { rootMetadata } from "@/lib/seo";
 import { OrganizationJsonLd, WebSiteJsonLd } from "@/lib/JsonLd";
 import { SiteChrome } from "@/components/SiteChrome";
 import { PublicAnalytics } from "@/components/analytics/PublicAnalytics";
+import { Attribution } from "@/components/analytics/Attribution";
 import "./globals.css";
 import "./pulse.css";
 import "./pulse-nav.css";
@@ -45,6 +46,7 @@ export default function RootLayout({
         <OrganizationJsonLd />
         <WebSiteJsonLd />
         <PublicAnalytics />
+        <Attribution />
         <SiteChrome>{children}</SiteChrome>
       </body>
     </html>

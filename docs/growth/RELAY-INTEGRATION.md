@@ -7,6 +7,31 @@ storage, email delivery and the studio admin inbox.
 
 ---
 
+## 0. Implemented (26 Dec 2026)
+
+Attribution is live. Migration `0007_submission_attribution.sql` added three
+additive columns to `submissions`, and intake now records them.
+
+| Column | Source |
+|---|---|
+| `landing_path` | a first-party cookie written once per visit, e.g. `/check` |
+| `referrer_host` | the external host, e.g. `news.ycombinator.com` |
+| `campaign` | `utm_campaign` when the client sends one |
+
+The cookie is written by one client component in the root layout, so **no form
+changed**. Only a path and a host are stored: no query string, no IP, no user
+agent. A malformed cookie is ignored, never trusted.
+
+Verified in production: a labelled enquiry with a cookie stored
+`/check` + `news.ycombinator.com` + `recovery-launch`, and older rows kept null
+because the migration is additive.
+
+Still open: `owner`, `next_action`, `proposal_status`, and first-response time.
+Those are studio-side fields written as an enquiry moves, and they need the
+admin workflow before they can be populated.
+
+---
+
 ## 1. What already exists
 
 | Asset | State |

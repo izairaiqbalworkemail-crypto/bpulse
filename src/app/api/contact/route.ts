@@ -8,6 +8,7 @@ import { sendSubmissionEmail } from "@/lib/email";
 import { saveLocalSubmission } from "@/lib/intake/local-store";
 import { resolveIntakeOutcome } from "@/lib/intake/outcome";
 import { safeDbError } from "@/lib/intake/log-error";
+import { readAttribution } from "@/lib/intake/attribution";
 import { isRateLimited } from "@/lib/rate-limit";
 import { cacheSubmission, getCachedSubmission } from "@/lib/idempotency";
 
@@ -53,6 +54,8 @@ export async function POST(request: Request) {
         ? body.clientId
         : crypto.randomUUID();
 
+  const attribution = readAttribution(request, body.utm_campaign ?? body.campaign);
+
   const cached = await getCachedSubmission(requestId);
   if (cached) {
     return NextResponse.json({ ok: true, id: cached, stored: "cache", emailed: false });
@@ -94,6 +97,9 @@ export async function POST(request: Request) {
           timeline: timeline ?? null,
           state: state ?? null,
           requestId,
+          landingPath: attribution.landing,
+          referrerHost: attribution.host,
+          campaign: attribution.campaign,
         })
         .onConflictDoNothing({ target: submissions.requestId })
         .returning({ id: submissions.id });

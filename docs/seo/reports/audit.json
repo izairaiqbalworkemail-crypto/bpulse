@@ -1,10 +1,10 @@
 {
-  "generated": "2026-12-24T23:57:51.559Z",
-  "base": "http://localhost:3211",
+  "generated": "2026-12-25T21:16:03.169Z",
+  "base": "https://www.bpulse.dev",
   "results": [
     {
       "kind": "audit",
-      "total": 129,
+      "total": 131,
       "failures": [],
       "rows": [
         {
@@ -87,7 +87,7 @@
           "description": "A five-day code audit of your repository for $1,500. A written verdict of keep, repair or rebuild, with what each would take. Credited against a build.",
           "canonical": "https://www.bpulse.dev/check",
           "h1": 1,
-          "h2": 6,
+          "h2": 7,
           "robots": "index, follow",
           "breadcrumbs": true,
           "jsonLd": [
@@ -101,7 +101,7 @@
           "imagesNoAlt": 0,
           "assets": {},
           "internal": {},
-          "words": 691
+          "words": 868
         },
         {
           "path": "/read",
@@ -278,7 +278,7 @@
           "abs": "https://www.bpulse.dev/products",
           "status": 200,
           "location": "",
-          "title": "Relay and Clipdesk, the studio&#x27;s own products · bpulse",
+          "title": "Relay and Clipdesk, the studio's own products · bpulse",
           "description": "Relay, a live workspace for enquiries and follow-up with a free plan, and Clipdesk, an open-source desktop app for video scripts on local models.",
           "canonical": "https://www.bpulse.dev/products",
           "h1": 1,
@@ -348,7 +348,7 @@
           "status": 200,
           "location": "",
           "title": "Software engineering studies and studio projects · bpulse",
-          "description": "29 project pages on AI search, healthcare data, marketplaces, identity checks and mobile apps. Filter by technology, industry, platform and capability.",
+          "description": "31 project pages on AI search, healthcare data, marketplaces, identity checks and mobile apps. Filter by technology, industry, platform and capability.",
           "canonical": "https://www.bpulse.dev/work",
           "h1": 1,
           "h2": 2,
@@ -357,14 +357,14 @@
           "jsonLd": [
             "{\"@context\":\"https://schema.org\",\"@type\":\"Organization\",\"@id\":\"https://www.bpulse.dev/#organization\",\"name\":\"Breakthrough Pulse\",\"alternateName\":\"bpulse\",\"url\":\"https://www.bpulse.dev\",\"logo\":\"https://www.bpulse.dev/logo.png\",\"image\":\"https://www.bpulse.dev/bpulse-brand/identity/bpulse-social-card-1200x630.png\",\"description\":\"Independent engineering studio in Lahore for AI, web and mobile products. Explore work, specialist profiles and project options.\",\"email\":\"contact@bpulse.dev\",\"address\":{\"@type\":\"PostalAddress\",\"addressLocality\":\"Lahore\",\"addressRegion\":\"Punjab\",\"addressCountry\":\"PK\"},\"contactPoint\":{\"@type\":\"ContactPoint\",\"email\":\"contact@bpulse.dev\",\"contactType\":\"customer service\",\"availableLanguage\":\"English\",\"url\":\"https://www.bpulse.dev/contact\"},\"knowsAbout\":[\"Applied AI\",\"Agentic systems\",\"SaaS platforms\",\"Web applications\",\"Mobile engineering\",\"Cloud infrastructure\",\"DevOps & reliability\",\"Application security\",\"Technical SEO\",\"APIs & integrations\",\"Product architecture\"]}",
             "{\"@context\":\"https://schema.org\",\"@type\":\"WebSite\",\"@id\":\"https://www.bpulse.dev/#website\",\"name\":\"bpulse\",\"alternateName\":\"Breakthrough Pulse\",\"url\":\"https://www.bpulse.dev\",\"description\":\"Independent engineering studio in Lahore for AI, web and mobile products. Explore work, specialist profiles and project options.\",\"inLanguage\":\"en\",\"publisher\":{\"@id\":\"https://www.bpulse.dev/#organization\"}}",
-            "{\"@context\":\"https://schema.org\",\"@type\":\"CollectionPage\",\"name\":\"Engineering studies and studio projects\",\"description\":\"29 project pages on AI search, healthcare data, marketplaces, identity checks and mobile apps. Filter by technology, industry, platform and capability.\",\"url\":\"https://www.bpulse.dev/work\",\"inLanguage\":\"en\",\"isPartOf\":{\"@id\":\"https://www.bpulse.dev/#website\"},\"mainEntity\":{\"@type\":\"ItemList\",\"numberOfItems\":29,\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"DeepIDV\",\"url\":\"https://www.bpulse.dev/work/deepidv\",\"description\":\"A visual workflow builder and an embeddable React SDK for identity checks.\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Sully.ai\",\"url\":\"https://www.bpulse.dev/work/sully\",\"description\":\"Moving the data layer behind patient dashboards and electronic health record integrations.\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"OLX Mall · Unimog\",\"url\":\"https://www.bpulse.dev/work/olx-mall\",\"description\":\"One package lifecycle across multiple delivery providers, sellers and operations teams.\"},{\"@type\":\"ListItem\",\"position\":4,\"name\":\"Dubizzle Motors\",\"url\":\"https://www.bpulse.dev/work/dubizzle-motors\",\"description\":\"Migrating vehicle listings, search and dealer tools to a shared mobile component system.\"},{\"@type\":\"ListItem\",\"position\":5,\"name\":\"Fullscript\",\"url\":\"https://www.bpulse.dev/work/fullscript\",\"description\":\"Live inventory and regression coverage for a practitioner ordering from a healthcare catalog.\"},{\"@type\":\"ListItem\",\"position\":6,\"name\":\"Magaloop\",\"url\":\"https://www.bpulse.dev/work/magaloop\",\"description\":\"A multi-vendor cart with dynamic pricing, inventory sync and order fulfilment.\"},{\"@type\":\"ListItem\",\"position\":7,\"name\":\"myUsta\",\"url\":\"https://www.bpulse.dev/work/myusta\",\"description\":\"Natural-language search and professional matching for a home services marketplace.\"},{\"@type\":\"ListItem\",\"position\":8,\"name\":\"WearMeOut.ai\",\"url\":\"https://www.bpulse.dev/work/wearmeout\",\"description\":\"Connecting a bilingual storefront to image generation, moderation, payments and print approval.\"},{\"@type\":\"ListItem\",\"position\":9,\"name\":\"Boolerize\",\"url\":\"https://www.bpulse.dev/work/boolerize\",\"description\":\"Boolean query tools, saved searches and notifications in a browser extension.\"},{\"@type\":\"ListItem\",\"position\":10,\"name\":\"Compliance workspace\",\"url\":\"https://www.bpulse.dev/work/tenant-isolation\",\"description\":\"Tenant isolation and administrative controls for a compliance product.\"},{\"@type\":\"ListItem\",\"position\":11,\"name\":\"Knowledge architecture\",\"url\":\"https://www.bpulse.dev/work/knowledge-architecture\",\"description\":\"A discovery sprint for a reference platform with AI-assisted queries.\"},{\"@type\":\"ListItem\",\"position\":12,\"name\":\"Editorial agents\",\"url\":\"https://www.bpulse.dev/work/editorial-agents\",\"description\":\"Connecting research agents and image services in an editorial workflow.\"},{\"@type\":\"ListItem\",\"position\":13,\"name\":\"SBA 504 Loan Hub\",\"url\":\"https://www.bpulse.dev/work/sba504\",\"description\":\"A static-first publishing system for commercial lending pages and lead capture.\"},{\"@type\":\"ListItem\",\"position\":14,\"name\":\"Indoor navigation\",\"url\":\"https://www.bpulse.dev/work/indoor-navigation\",\"description\":\"Testing indoor movement estimates from a phone’s motion sensors.\"},{\"@type\":\"ListItem\",\"position\":15,\"name\":\"Product reviews\",\"url\":\"https://www.bpulse.dev/work/review-integration\",\"description\":\"A product-specific review widget inside an existing store.\"},{\"@type\":\"ListItem\",\"position\":16,\"name\":\"Sign-in and sessions\",\"url\":\"https://www.bpulse.dev/work/sign-in\",\"description\":\"Introducing OpenID Connect into a Next.js application with existing session behaviour.\"},{\"@type\":\"ListItem\",\"position\":17,\"name\":\"Background workers\",\"url\":\"https://www.bpulse.dev/work/background-workers\",\"description\":\"Deploying a Python service with a web dashboard and a long-running worker.\"},{\"@type\":\"ListItem\",\"position\":18,\"name\":\"Partner media library\",\"url\":\"https://www.bpulse.dev/work/asset-library\",\"description\":\"A bilingual media library that gives partners access to their own brand assets.\"},{\"@type\":\"ListItem\",\"position\":19,\"name\":\"Visual software search\",\"url\":\"https://www.bpulse.dev/work/visual-discovery\",\"description\":\"Joining a visual search prototype and an existing website into one product.\"},{\"@type\":\"ListItem\",\"position\":20,\"name\":\"Mythos Archive\",\"url\":\"https://www.bpulse.dev/work/mythos-archive\",\"description\":\"A mobile library for exploring mythology and managing subscriptions.\"},{\"@type\":\"ListItem\",\"position\":21,\"name\":\"Clearance AI\",\"url\":\"https://www.bpulse.dev/work/clearance\",\"description\":\"An engineering study of clearance workflows and decision support.\"},{\"@type\":\"ListItem\",\"position\":22,\"name\":\"Evidero\",\"url\":\"https://www.bpulse.dev/work/evidero\",\"description\":\"How people discover B2B compliance software through search.\"},{\"@type\":\"ListItem\",\"position\":23,\"name\":\"ThirdApp\",\"url\":\"https://www.bpulse.dev/work/third-app\",\"description\":\"A privacy-focused mobile safety product with secure records and export.\"},{\"@type\":\"ListItem\",\"position\":24,\"name\":\"Noti\",\"url\":\"https://www.bpulse.dev/work/noti\",\"description\":\"A Telegram interface for following blockchain activity.\"},{\"@type\":\"ListItem\",\"position\":25,\"name\":\"MinIO\",\"url\":\"https://www.bpulse.dev/work/minio\",\"description\":\"An engineering study of object storage with an S3-compatible API.\"},{\"@type\":\"ListItem\",\"position\":26,\"name\":\"NexaCare Tech\",\"url\":\"https://www.bpulse.dev/work/nexacare\",\"description\":\"Healthcare data services and AI assistants on an AWS backend.\"},{\"@type\":\"ListItem\",\"position\":27,\"name\":\"Relay\",\"url\":\"https://www.bpulse.dev/work/relay\",\"description\":\"A workspace that brings profiles, people, channels and opportunities into one place, so every lead has context, an owner and a next move.\"},{\"@type\":\"ListItem\",\"position\":28,\"name\":\"Clipdesk\",\"url\":\"https://www.bpulse.dev/work/clipdesk\",\"description\":\"Open-source creator intelligence that researches an audience, invents video ideas and writes scripts with AI models running on your own Mac.\"},{\"@type\":\"ListItem\",\"position\":29,\"name\":\"Breakthrough Pulse\",\"url\":\"https://www.bpulse.dev/work/breakthrough-pulse\",\"description\":\"The engineering directory, work library and project intake you are using now.\"}]}}",
+            "{\"@context\":\"https://schema.org\",\"@type\":\"CollectionPage\",\"name\":\"Engineering studies and studio projects\",\"description\":\"31 project pages on AI search, healthcare data, marketplaces, identity checks and mobile apps. Filter by technology, industry, platform and capability.\",\"url\":\"https://www.bpulse.dev/work\",\"inLanguage\":\"en\",\"isPartOf\":{\"@id\":\"https://www.bpulse.dev/#website\"},\"mainEntity\":{\"@type\":\"ItemList\",\"numberOfItems\":31,\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"DeepIDV\",\"url\":\"https://www.bpulse.dev/work/deepidv\",\"description\":\"A visual workflow builder and an embeddable React SDK for identity checks.\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Sully.ai\",\"url\":\"https://www.bpulse.dev/work/sully\",\"description\":\"Moving the data layer behind patient dashboards and electronic health record integrations.\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"OLX Mall · Unimog\",\"url\":\"https://www.bpulse.dev/work/olx-mall\",\"description\":\"One package lifecycle across multiple delivery providers, sellers and operations teams.\"},{\"@type\":\"ListItem\",\"position\":4,\"name\":\"Dubizzle Motors\",\"url\":\"https://www.bpulse.dev/work/dubizzle-motors\",\"description\":\"Migrating vehicle listings, search and dealer tools to a shared mobile component system.\"},{\"@type\":\"ListItem\",\"position\":5,\"name\":\"Fullscript\",\"url\":\"https://www.bpulse.dev/work/fullscript\",\"description\":\"Live inventory and regression coverage for a practitioner ordering from a healthcare catalog.\"},{\"@type\":\"ListItem\",\"position\":6,\"name\":\"Magaloop\",\"url\":\"https://www.bpulse.dev/work/magaloop\",\"description\":\"A multi-vendor cart with dynamic pricing, inventory sync and order fulfilment.\"},{\"@type\":\"ListItem\",\"position\":7,\"name\":\"myUsta\",\"url\":\"https://www.bpulse.dev/work/myusta\",\"description\":\"Natural-language search and professional matching for a home services marketplace.\"},{\"@type\":\"ListItem\",\"position\":8,\"name\":\"WearMeOut.ai\",\"url\":\"https://www.bpulse.dev/work/wearmeout\",\"description\":\"Connecting a bilingual storefront to image generation, moderation, payments and print approval.\"},{\"@type\":\"ListItem\",\"position\":9,\"name\":\"Boolerize\",\"url\":\"https://www.bpulse.dev/work/boolerize\",\"description\":\"Boolean query tools, saved searches and notifications in a browser extension.\"},{\"@type\":\"ListItem\",\"position\":10,\"name\":\"Compliance workspace\",\"url\":\"https://www.bpulse.dev/work/tenant-isolation\",\"description\":\"Tenant isolation and administrative controls for a compliance product.\"},{\"@type\":\"ListItem\",\"position\":11,\"name\":\"Knowledge architecture\",\"url\":\"https://www.bpulse.dev/work/knowledge-architecture\",\"description\":\"A discovery sprint for a reference platform with AI-assisted queries.\"},{\"@type\":\"ListItem\",\"position\":12,\"name\":\"Editorial agents\",\"url\":\"https://www.bpulse.dev/work/editorial-agents\",\"description\":\"Connecting research agents and image services in an editorial workflow.\"},{\"@type\":\"ListItem\",\"position\":13,\"name\":\"SBA 504 Loan Hub\",\"url\":\"https://www.bpulse.dev/work/sba504\",\"description\":\"A static-first publishing system for commercial lending pages and lead capture.\"},{\"@type\":\"ListItem\",\"position\":14,\"name\":\"Indoor navigation\",\"url\":\"https://www.bpulse.dev/work/indoor-navigation\",\"description\":\"Testing indoor movement estimates from a phone’s motion sensors.\"},{\"@type\":\"ListItem\",\"position\":15,\"name\":\"Product reviews\",\"url\":\"https://www.bpulse.dev/work/review-integration\",\"description\":\"A product-specific review widget inside an existing store.\"},{\"@type\":\"ListItem\",\"position\":16,\"name\":\"Sign-in and sessions\",\"url\":\"https://www.bpulse.dev/work/sign-in\",\"description\":\"Introducing OpenID Connect into a Next.js application with existing session behaviour.\"},{\"@type\":\"ListItem\",\"position\":17,\"name\":\"Background workers\",\"url\":\"https://www.bpulse.dev/work/background-workers\",\"description\":\"Deploying a Python service with a web dashboard and a long-running worker.\"},{\"@type\":\"ListItem\",\"position\":18,\"name\":\"Partner media library\",\"url\":\"https://www.bpulse.dev/work/asset-library\",\"description\":\"A bilingual media library that gives partners access to their own brand assets.\"},{\"@type\":\"ListItem\",\"position\":19,\"name\":\"Visual software search\",\"url\":\"https://www.bpulse.dev/work/visual-discovery\",\"description\":\"Joining a visual search prototype and an existing website into one product.\"},{\"@type\":\"ListItem\",\"position\":20,\"name\":\"Mythos Archive\",\"url\":\"https://www.bpulse.dev/work/mythos-archive\",\"description\":\"A mobile library for exploring mythology and managing subscriptions.\"},{\"@type\":\"ListItem\",\"position\":21,\"name\":\"Clearance AI\",\"url\":\"https://www.bpulse.dev/work/clearance\",\"description\":\"An engineering study of clearance workflows and decision support.\"},{\"@type\":\"ListItem\",\"position\":22,\"name\":\"Evidero\",\"url\":\"https://www.bpulse.dev/work/evidero\",\"description\":\"How people discover B2B compliance software through search.\"},{\"@type\":\"ListItem\",\"position\":23,\"name\":\"ThirdApp\",\"url\":\"https://www.bpulse.dev/work/third-app\",\"description\":\"A privacy-focused mobile safety product with secure records and export.\"},{\"@type\":\"ListItem\",\"position\":24,\"name\":\"Noti\",\"url\":\"https://www.bpulse.dev/work/noti\",\"description\":\"A Telegram interface for following blockchain activity.\"},{\"@type\":\"ListItem\",\"position\":25,\"name\":\"MinIO\",\"url\":\"https://www.bpulse.dev/work/minio\",\"description\":\"An engineering study of object storage with an S3-compatible API.\"},{\"@type\":\"ListItem\",\"position\":26,\"name\":\"NexaCare Tech\",\"url\":\"https://www.bpulse.dev/work/nexacare\",\"description\":\"Healthcare data services and AI assistants on an AWS backend.\"},{\"@type\":\"ListItem\",\"position\":27,\"name\":\"Relay\",\"url\":\"https://www.bpulse.dev/work/relay\",\"description\":\"A workspace that brings profiles, people, channels and opportunities into one place, so every lead has context, an owner and a next move.\"},{\"@type\":\"ListItem\",\"position\":28,\"name\":\"Clipdesk\",\"url\":\"https://www.bpulse.dev/work/clipdesk\",\"description\":\"Open-source creator intelligence that researches an audience, invents video ideas and writes scripts with AI models running on your own Mac.\"},{\"@type\":\"ListItem\",\"position\":29,\"name\":\"Breakthrough Pulse\",\"url\":\"https://www.bpulse.dev/work/breakthrough-pulse\",\"description\":\"The engineering directory, work library and project intake you are using now.\"},{\"@type\":\"ListItem\",\"position\":30,\"name\":\"The Enquiry Path\",\"url\":\"https://www.bpulse.dev/work/enquiry-path\",\"description\":\"The path a customer's brief takes from a form to the studio's inbox, and the receipt that confirms it was stored.\"},{\"@type\":\"ListItem\",\"position\":31,\"name\":\"The Measurement Path\",\"url\":\"https://www.bpulse.dev/work/measurement-path\",\"description\":\"The analytics that decides whether any of the publishing and the tools are working.\"}]}}",
             "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://www.bpulse.dev\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Work\",\"item\":\"https://www.bpulse.dev/#1\"}]}"
           ],
           "images": 21,
           "imagesNoAlt": 0,
           "assets": {},
           "internal": {},
-          "words": 652
+          "words": 695
         },
         {
           "path": "/team",
@@ -411,7 +411,7 @@
           "imagesNoAlt": 0,
           "assets": {},
           "internal": {},
-          "words": 523
+          "words": 551
         },
         {
           "path": "/about",
@@ -670,7 +670,7 @@
           "imagesNoAlt": 0,
           "assets": {},
           "internal": {},
-          "words": 347
+          "words": 352
         },
         {
           "path": "/guides",
@@ -702,7 +702,7 @@
           "status": 200,
           "location": "",
           "title": "MVP cost calculator: estimate your first release · bpulse",
-          "description": "Estimate what an MVP costs using the studio&#x27;s published prices. Answer four questions about scope and see the engagement your build starts with.",
+          "description": "Estimate what an MVP costs using the studio's published prices. Answer four questions about scope and see the engagement your build starts with.",
           "canonical": "https://www.bpulse.dev/tools/mvp-cost",
           "h1": 1,
           "h2": 3,
@@ -752,7 +752,7 @@
           "status": 200,
           "location": "",
           "title": "Fintech and lending software development · bpulse",
-          "description": "Engineering patterns in fintech and lending, drawn from 4 project pages. Covers web applications, APIs &amp; integrations and cloud infrastructure.",
+          "description": "Engineering patterns in fintech and lending, drawn from 4 project pages. Covers web applications, APIs & integrations and cloud infrastructure.",
           "canonical": "https://www.bpulse.dev/industries/fintech",
           "h1": 1,
           "h2": 5,
@@ -776,7 +776,7 @@
           "status": 200,
           "location": "",
           "title": "Healthcare software development and EHR data · bpulse",
-          "description": "Engineering patterns in healthcare, drawn from 3 project pages. Covers web applications, APIs &amp; integrations and product architecture.",
+          "description": "Engineering patterns in healthcare, drawn from 3 project pages. Covers web applications, APIs & integrations and product architecture.",
           "canonical": "https://www.bpulse.dev/industries/healthcare",
           "h1": 1,
           "h2": 5,
@@ -800,7 +800,7 @@
           "status": 200,
           "location": "",
           "title": "Marketplace and ecommerce platform development · bpulse",
-          "description": "Engineering patterns in commerce and marketplaces, drawn from 6 project pages. Covers APIs &amp; integrations, cloud infrastructure and web applications.",
+          "description": "Engineering patterns in commerce and marketplaces, drawn from 6 project pages. Covers APIs & integrations, cloud infrastructure and web applications.",
           "canonical": "https://www.bpulse.dev/industries/commerce",
           "h1": 1,
           "h2": 5,
@@ -848,7 +848,7 @@
           "status": 200,
           "location": "",
           "title": "Publishing platforms and content systems · bpulse",
-          "description": "Engineering patterns in publishing and content, drawn from 5 project pages. Covers product architecture, APIs &amp; integrations and applied AI.",
+          "description": "Engineering patterns in publishing and content, drawn from 5 project pages. Covers product architecture, APIs & integrations and applied AI.",
           "canonical": "https://www.bpulse.dev/industries/publishing",
           "h1": 1,
           "h2": 5,
@@ -872,7 +872,7 @@
           "status": 200,
           "location": "",
           "title": "Developer tools, internal tools and infrastructure · bpulse",
-          "description": "Engineering patterns in software and infrastructure, drawn from 7 project pages. Covers web applications, APIs &amp; integrations and product architecture.",
+          "description": "Engineering patterns in software and infrastructure, drawn from 9 project pages. Covers web applications, APIs & integrations and product architecture.",
           "canonical": "https://www.bpulse.dev/industries/software",
           "h1": 1,
           "h2": 5,
@@ -882,13 +882,13 @@
             "{\"@context\":\"https://schema.org\",\"@type\":\"Organization\",\"@id\":\"https://www.bpulse.dev/#organization\",\"name\":\"Breakthrough Pulse\",\"alternateName\":\"bpulse\",\"url\":\"https://www.bpulse.dev\",\"logo\":\"https://www.bpulse.dev/logo.png\",\"image\":\"https://www.bpulse.dev/bpulse-brand/identity/bpulse-social-card-1200x630.png\",\"description\":\"Independent engineering studio in Lahore for AI, web and mobile products. Explore work, specialist profiles and project options.\",\"email\":\"contact@bpulse.dev\",\"address\":{\"@type\":\"PostalAddress\",\"addressLocality\":\"Lahore\",\"addressRegion\":\"Punjab\",\"addressCountry\":\"PK\"},\"contactPoint\":{\"@type\":\"ContactPoint\",\"email\":\"contact@bpulse.dev\",\"contactType\":\"customer service\",\"availableLanguage\":\"English\",\"url\":\"https://www.bpulse.dev/contact\"},\"knowsAbout\":[\"Applied AI\",\"Agentic systems\",\"SaaS platforms\",\"Web applications\",\"Mobile engineering\",\"Cloud infrastructure\",\"DevOps & reliability\",\"Application security\",\"Technical SEO\",\"APIs & integrations\",\"Product architecture\"]}",
             "{\"@context\":\"https://schema.org\",\"@type\":\"WebSite\",\"@id\":\"https://www.bpulse.dev/#website\",\"name\":\"bpulse\",\"alternateName\":\"Breakthrough Pulse\",\"url\":\"https://www.bpulse.dev\",\"description\":\"Independent engineering studio in Lahore for AI, web and mobile products. Explore work, specialist profiles and project options.\",\"inLanguage\":\"en\",\"publisher\":{\"@id\":\"https://www.bpulse.dev/#organization\"}}",
             "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://www.bpulse.dev\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Industries\",\"item\":\"https://www.bpulse.dev/industries\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Software and infrastructure\",\"item\":\"https://www.bpulse.dev/industries/software\"}]}",
-            "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Which of these are the studio’s own products?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Relay, the studio's business development workspace, and the Breakthrough Pulse website are studio projects and are marked with their own status. The other entries are engineering studies.\"}},{\"@type\":\"Question\",\"name\":\"Are the software projects here client work?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"5 entries of the 7 are engineering studies. A study describes an engineering pattern. It does not establish that bpulse delivered work for the company named. Relay and Breakthrough Pulse are studio projects, built by the studio for its own use.\"}},{\"@type\":\"Question\",\"name\":\"Who would work on a project like this?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"The specialists shown are matched by discipline or by the stack they list. They are not credited on any project here, and this page says nothing about who is available. Scope is agreed in writing before any code.\"}},{\"@type\":\"Question\",\"name\":\"How does a software project start?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"A suggested starting point is The First Slice: $7,500, two weeks. One thing that works, in production, that you can show someone. Fixed price, fixed scope.\"}}]}"
+            "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Which of these are the studio’s own products?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Relay, the studio's business development workspace, and the Breakthrough Pulse website are studio projects and are marked with their own status. The other entries are engineering studies.\"}},{\"@type\":\"Question\",\"name\":\"Are the software projects here client work?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"7 entries of the 9 are engineering studies. A study describes an engineering pattern. It does not establish that bpulse delivered work for the company named. Relay and Breakthrough Pulse are studio projects, built by the studio for its own use.\"}},{\"@type\":\"Question\",\"name\":\"Who would work on a project like this?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"The specialists shown are matched by discipline or by the stack they list. They are not credited on any project here, and this page says nothing about who is available. Scope is agreed in writing before any code.\"}},{\"@type\":\"Question\",\"name\":\"How does a software project start?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"A suggested starting point is The First Slice: $7,500, two weeks. One thing that works, in production, that you can show someone. Fixed price, fixed scope.\"}}]}"
           ],
           "images": 7,
           "imagesNoAlt": 0,
           "assets": {},
           "internal": {},
-          "words": 829
+          "words": 844
         },
         {
           "path": "/technologies/node-js",
@@ -944,7 +944,7 @@
           "status": 200,
           "location": "",
           "title": "Next.js development: projects and engineers · bpulse",
-          "description": "Next.js appears on 8 project pages and in the stack of 4 specialists. Most often used with React, Node.js and TypeScript. See the people and how to start.",
+          "description": "Next.js appears on 9 project pages and in the stack of 4 specialists. Most often used with React, Node.js and TypeScript. See the people and how to start.",
           "canonical": "https://www.bpulse.dev/technologies/next-js",
           "h1": 1,
           "h2": 5,
@@ -954,13 +954,13 @@
             "{\"@context\":\"https://schema.org\",\"@type\":\"Organization\",\"@id\":\"https://www.bpulse.dev/#organization\",\"name\":\"Breakthrough Pulse\",\"alternateName\":\"bpulse\",\"url\":\"https://www.bpulse.dev\",\"logo\":\"https://www.bpulse.dev/logo.png\",\"image\":\"https://www.bpulse.dev/bpulse-brand/identity/bpulse-social-card-1200x630.png\",\"description\":\"Independent engineering studio in Lahore for AI, web and mobile products. Explore work, specialist profiles and project options.\",\"email\":\"contact@bpulse.dev\",\"address\":{\"@type\":\"PostalAddress\",\"addressLocality\":\"Lahore\",\"addressRegion\":\"Punjab\",\"addressCountry\":\"PK\"},\"contactPoint\":{\"@type\":\"ContactPoint\",\"email\":\"contact@bpulse.dev\",\"contactType\":\"customer service\",\"availableLanguage\":\"English\",\"url\":\"https://www.bpulse.dev/contact\"},\"knowsAbout\":[\"Applied AI\",\"Agentic systems\",\"SaaS platforms\",\"Web applications\",\"Mobile engineering\",\"Cloud infrastructure\",\"DevOps & reliability\",\"Application security\",\"Technical SEO\",\"APIs & integrations\",\"Product architecture\"]}",
             "{\"@context\":\"https://schema.org\",\"@type\":\"WebSite\",\"@id\":\"https://www.bpulse.dev/#website\",\"name\":\"bpulse\",\"alternateName\":\"Breakthrough Pulse\",\"url\":\"https://www.bpulse.dev\",\"description\":\"Independent engineering studio in Lahore for AI, web and mobile products. Explore work, specialist profiles and project options.\",\"inLanguage\":\"en\",\"publisher\":{\"@id\":\"https://www.bpulse.dev/#organization\"}}",
             "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://www.bpulse.dev\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Technologies\",\"item\":\"https://www.bpulse.dev/technologies\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Next.js\",\"item\":\"https://www.bpulse.dev/technologies/next-js\"}]}",
-            "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Is this website built with Next.js?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. The Breakthrough Pulse website is a studio project in the catalog, and its record lists Next.js, React and TypeScript.\"}},{\"@type\":\"Question\",\"name\":\"Are the Next.js projects here client work?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"6 entries of the 8 are engineering studies. A study describes an engineering pattern. It does not establish that bpulse delivered work for the company named. Relay and Breakthrough Pulse are studio projects, built by the studio for its own use.\"}},{\"@type\":\"Question\",\"name\":\"Who would work on a project like this?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"The specialists shown are matched by discipline or by the stack they list. They are not credited on any project here, and this page says nothing about who is available. Scope is agreed in writing before any code.\"}},{\"@type\":\"Question\",\"name\":\"How does a Next.js project start?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"A suggested starting point is The Session: $400, ninety minutes. Ninety minutes with a senior engineer, on your actual problem. You leave with a written scope and a range.\"}}]}"
+            "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":[{\"@type\":\"Question\",\"name\":\"Is this website built with Next.js?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"Yes. The Breakthrough Pulse website is a studio project in the catalog, and its record lists Next.js, React and TypeScript.\"}},{\"@type\":\"Question\",\"name\":\"Are the Next.js projects here client work?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"7 entries of the 9 are engineering studies. A study describes an engineering pattern. It does not establish that bpulse delivered work for the company named. Relay and Breakthrough Pulse are studio projects, built by the studio for its own use.\"}},{\"@type\":\"Question\",\"name\":\"Who would work on a project like this?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"The specialists shown are matched by discipline or by the stack they list. They are not credited on any project here, and this page says nothing about who is available. Scope is agreed in writing before any code.\"}},{\"@type\":\"Question\",\"name\":\"How does a Next.js project start?\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"A suggested starting point is The First Slice: $7,500, two weeks. One thing that works, in production, that you can show someone. Fixed price, fixed scope.\"}}]}"
           ],
           "images": 7,
           "imagesNoAlt": 0,
           "assets": {},
           "internal": {},
-          "words": 651
+          "words": 659
         },
         {
           "path": "/technologies/postgresql",
@@ -1492,11 +1492,11 @@
             "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://www.bpulse.dev\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Work\",\"item\":\"https://www.bpulse.dev/work\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"DeepIDV\",\"item\":\"https://www.bpulse.dev/work/deepidv\"}]}",
             "{\"@context\":\"https://schema.org\",\"@type\":\"CreativeWork\",\"name\":\"DeepIDV\",\"description\":\"A visual workflow builder and an embeddable React SDK for identity checks. An engineering study of the pattern, not a client engagement. Read the approach.\",\"url\":\"https://www.bpulse.dev/work/deepidv\",\"genre\":\"Engineering study\",\"inLanguage\":\"en\",\"isPartOf\":{\"@id\":\"https://www.bpulse.dev/#website\"},\"publisher\":{\"@id\":\"https://www.bpulse.dev/#organization\"},\"about\":\"Fintech and lending\",\"keywords\":\"React, Next.js, Node.js, REST\",\"image\":\"https://www.bpulse.dev/work/deepidv/opengraph-image\"}"
           ],
-          "images": 9,
+          "images": 8,
           "imagesNoAlt": 0,
           "assets": {},
           "internal": {},
-          "words": 421
+          "words": 422
         },
         {
           "path": "/work/sully",
@@ -2152,7 +2152,7 @@
           "status": 200,
           "location": "",
           "title": "Breakthrough Pulse: studio project · bpulse",
-          "description": "The engineering directory, work library and project intake you are using now. A project of the studio&#x27;s own, in development. Read the approach.",
+          "description": "The engineering directory, work library and project intake you are using now. A project of the studio's own, in development. Read the approach.",
           "canonical": "https://www.bpulse.dev/work/breakthrough-pulse",
           "h1": 1,
           "h2": 5,
@@ -2164,11 +2164,59 @@
             "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://www.bpulse.dev\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Work\",\"item\":\"https://www.bpulse.dev/work\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Breakthrough Pulse\",\"item\":\"https://www.bpulse.dev/work/breakthrough-pulse\"}]}",
             "{\"@context\":\"https://schema.org\",\"@type\":\"CreativeWork\",\"name\":\"Breakthrough Pulse\",\"description\":\"The engineering directory, work library and project intake you are using now. A project of the studio's own, in development. Read the approach.\",\"url\":\"https://www.bpulse.dev/work/breakthrough-pulse\",\"genre\":\"Studio product\",\"inLanguage\":\"en\",\"isPartOf\":{\"@id\":\"https://www.bpulse.dev/#website\"},\"publisher\":{\"@id\":\"https://www.bpulse.dev/#organization\"},\"creator\":{\"@id\":\"https://www.bpulse.dev/#organization\"},\"about\":\"Software and infrastructure\",\"keywords\":\"Next.js, React, TypeScript, JSON-LD\",\"image\":\"https://www.bpulse.dev/work/breakthrough-pulse/opengraph-image\",\"contributor\":[{\"@type\":\"Person\",\"url\":\"https://www.bpulse.dev/team/aneeb\"}]}"
           ],
-          "images": 10,
+          "images": 9,
           "imagesNoAlt": 0,
           "assets": {},
           "internal": {},
-          "words": 463
+          "words": 465
+        },
+        {
+          "path": "/work/enquiry-path",
+          "abs": "https://www.bpulse.dev/work/enquiry-path",
+          "status": 200,
+          "location": "",
+          "title": "The Enquiry Path: software engineering study · bpulse",
+          "description": "The path a customer's brief takes from a form to the studio's inbox, and the receipt that confirms it was stored. Technologies: Next.js, Postgres and Resend.",
+          "canonical": "https://www.bpulse.dev/work/enquiry-path",
+          "h1": 1,
+          "h2": 5,
+          "robots": "index, follow",
+          "breadcrumbs": true,
+          "jsonLd": [
+            "{\"@context\":\"https://schema.org\",\"@type\":\"Organization\",\"@id\":\"https://www.bpulse.dev/#organization\",\"name\":\"Breakthrough Pulse\",\"alternateName\":\"bpulse\",\"url\":\"https://www.bpulse.dev\",\"logo\":\"https://www.bpulse.dev/logo.png\",\"image\":\"https://www.bpulse.dev/bpulse-brand/identity/bpulse-social-card-1200x630.png\",\"description\":\"Independent engineering studio in Lahore for AI, web and mobile products. Explore work, specialist profiles and project options.\",\"email\":\"contact@bpulse.dev\",\"address\":{\"@type\":\"PostalAddress\",\"addressLocality\":\"Lahore\",\"addressRegion\":\"Punjab\",\"addressCountry\":\"PK\"},\"contactPoint\":{\"@type\":\"ContactPoint\",\"email\":\"contact@bpulse.dev\",\"contactType\":\"customer service\",\"availableLanguage\":\"English\",\"url\":\"https://www.bpulse.dev/contact\"},\"knowsAbout\":[\"Applied AI\",\"Agentic systems\",\"SaaS platforms\",\"Web applications\",\"Mobile engineering\",\"Cloud infrastructure\",\"DevOps & reliability\",\"Application security\",\"Technical SEO\",\"APIs & integrations\",\"Product architecture\"]}",
+            "{\"@context\":\"https://schema.org\",\"@type\":\"WebSite\",\"@id\":\"https://www.bpulse.dev/#website\",\"name\":\"bpulse\",\"alternateName\":\"Breakthrough Pulse\",\"url\":\"https://www.bpulse.dev\",\"description\":\"Independent engineering studio in Lahore for AI, web and mobile products. Explore work, specialist profiles and project options.\",\"inLanguage\":\"en\",\"publisher\":{\"@id\":\"https://www.bpulse.dev/#organization\"}}",
+            "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://www.bpulse.dev\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Work\",\"item\":\"https://www.bpulse.dev/work\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"The Enquiry Path\",\"item\":\"https://www.bpulse.dev/work/enquiry-path\"}]}",
+            "{\"@context\":\"https://schema.org\",\"@type\":\"CreativeWork\",\"name\":\"The Enquiry Path\",\"description\":\"The path a customer's brief takes from a form to the studio's inbox, and the receipt that confirms it was stored. Technologies: Next.js, Postgres and Resend.\",\"url\":\"https://www.bpulse.dev/work/enquiry-path\",\"genre\":\"Engineering study\",\"inLanguage\":\"en\",\"isPartOf\":{\"@id\":\"https://www.bpulse.dev/#website\"},\"publisher\":{\"@id\":\"https://www.bpulse.dev/#organization\"},\"about\":\"Software and infrastructure\",\"keywords\":\"Next.js, Postgres, Resend\",\"image\":\"https://www.bpulse.dev/work/enquiry-path/opengraph-image\"}"
+          ],
+          "images": 6,
+          "imagesNoAlt": 0,
+          "assets": {},
+          "internal": {},
+          "words": 408
+        },
+        {
+          "path": "/work/measurement-path",
+          "abs": "https://www.bpulse.dev/work/measurement-path",
+          "status": 200,
+          "location": "",
+          "title": "The Measurement Path: software engineering study · bpulse",
+          "description": "The analytics that decides whether any of the publishing and the tools are working. An engineering study of the pattern, not a client engagement.",
+          "canonical": "https://www.bpulse.dev/work/measurement-path",
+          "h1": 1,
+          "h2": 5,
+          "robots": "index, follow",
+          "breadcrumbs": true,
+          "jsonLd": [
+            "{\"@context\":\"https://schema.org\",\"@type\":\"Organization\",\"@id\":\"https://www.bpulse.dev/#organization\",\"name\":\"Breakthrough Pulse\",\"alternateName\":\"bpulse\",\"url\":\"https://www.bpulse.dev\",\"logo\":\"https://www.bpulse.dev/logo.png\",\"image\":\"https://www.bpulse.dev/bpulse-brand/identity/bpulse-social-card-1200x630.png\",\"description\":\"Independent engineering studio in Lahore for AI, web and mobile products. Explore work, specialist profiles and project options.\",\"email\":\"contact@bpulse.dev\",\"address\":{\"@type\":\"PostalAddress\",\"addressLocality\":\"Lahore\",\"addressRegion\":\"Punjab\",\"addressCountry\":\"PK\"},\"contactPoint\":{\"@type\":\"ContactPoint\",\"email\":\"contact@bpulse.dev\",\"contactType\":\"customer service\",\"availableLanguage\":\"English\",\"url\":\"https://www.bpulse.dev/contact\"},\"knowsAbout\":[\"Applied AI\",\"Agentic systems\",\"SaaS platforms\",\"Web applications\",\"Mobile engineering\",\"Cloud infrastructure\",\"DevOps & reliability\",\"Application security\",\"Technical SEO\",\"APIs & integrations\",\"Product architecture\"]}",
+            "{\"@context\":\"https://schema.org\",\"@type\":\"WebSite\",\"@id\":\"https://www.bpulse.dev/#website\",\"name\":\"bpulse\",\"alternateName\":\"Breakthrough Pulse\",\"url\":\"https://www.bpulse.dev\",\"description\":\"Independent engineering studio in Lahore for AI, web and mobile products. Explore work, specialist profiles and project options.\",\"inLanguage\":\"en\",\"publisher\":{\"@id\":\"https://www.bpulse.dev/#organization\"}}",
+            "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://www.bpulse.dev\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Work\",\"item\":\"https://www.bpulse.dev/work\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"The Measurement Path\",\"item\":\"https://www.bpulse.dev/work/measurement-path\"}]}",
+            "{\"@context\":\"https://schema.org\",\"@type\":\"CreativeWork\",\"name\":\"The Measurement Path\",\"description\":\"The analytics that decides whether any of the publishing and the tools are working. An engineering study of the pattern, not a client engagement.\",\"url\":\"https://www.bpulse.dev/work/measurement-path\",\"genre\":\"Engineering study\",\"inLanguage\":\"en\",\"isPartOf\":{\"@id\":\"https://www.bpulse.dev/#website\"},\"publisher\":{\"@id\":\"https://www.bpulse.dev/#organization\"},\"about\":\"Software and infrastructure\",\"keywords\":\"Umami, PostHog, Content-Security-Policy\",\"image\":\"https://www.bpulse.dev/work/measurement-path/opengraph-image\"}"
+          ],
+          "images": 7,
+          "imagesNoAlt": 0,
+          "assets": {},
+          "internal": {},
+          "words": 394
         },
         {
           "path": "/missions/ai",

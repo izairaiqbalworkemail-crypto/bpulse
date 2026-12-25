@@ -17,6 +17,12 @@ export const submissions = pgTable("submissions", {
   outcomeAt: timestamp("outcome_at", { withTimezone: true }),
   valueUsd: numeric("value_usd", { precision: 12, scale: 2 }),
   requestId: text("request_id").notNull().unique(),
+  /** The page that produced the enquiry, e.g. /check. */
+  landingPath: text("landing_path"),
+  /** The external host the visitor came from, when there was one. */
+  referrerHost: text("referrer_host"),
+  /** utm_campaign or an equivalent, when the client sends one. */
+  campaign: text("campaign"),
 });
 
 export type Submission = typeof submissions.$inferSelect;

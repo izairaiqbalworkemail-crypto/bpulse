@@ -1,11 +1,11 @@
 # Technical SEO report
 
-Generated 2026-12-24 against `http://localhost:3211`.
+Generated 2026-12-25 against `https://www.bpulse.dev`.
 These are technical checks. They are not ranking, traffic or conversion data.
 
 ## audit
 
-- URLs checked: **129**
+- URLs checked: **131**
 - Failures: **0**
 
 ## Result
