@@ -5,6 +5,7 @@ import {
   isAllowedStudioEmail,
   normalizeEmail,
 } from "@/lib/security/studio-auth";
+import { safeDbError } from "@/lib/intake/log-error";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -50,7 +51,7 @@ export async function POST(request: Request) {
       console.info("[studio-auth] magic link", url.toString());
       return NextResponse.json({ ok: true });
     }
-    console.error("[studio-auth] failed to send magic link", error);
+    console.error("[studio-auth] failed to send magic link", { message: safeDbError(error) });
     return NextResponse.json({ ok: false, error: "Email failed to send." }, { status: 500 });
   }
 

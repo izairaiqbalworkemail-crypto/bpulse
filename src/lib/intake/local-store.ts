@@ -13,12 +13,18 @@ export type LocalSubmission = {
 
 /**
  * Local-dev desk. Writes one JSONL row so the Check works before
- * Neon and Resend are connected. Never used in production: a serverless disk
- * is wiped between instances, so production falls back to email instead.
+ * Neon and Resend are connected.
+ *
+ * Dev-only by design: a serverless disk is wiped between instances, so a write
+ * here is not storage. Production falls back to email instead, and refuses to
+ * report success when nothing durable holds the brief.
  */
 export async function saveLocalSubmission(
   row: Omit<LocalSubmission, "savedAt">,
 ): Promise<string> {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("saveLocalSubmission is dev-only; production has no local disk");
+  }
   const dir = path.join(process.cwd(), ".data");
   await mkdir(dir, { recursive: true });
   const record: LocalSubmission = {

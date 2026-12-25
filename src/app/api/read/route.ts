@@ -5,6 +5,7 @@ import { generateRead } from "@/lib/read/generate";
 import { saveRead } from "@/lib/read/store";
 import { sendReadEmails } from "@/lib/email";
 import { saveLocalSubmission } from "@/lib/intake/local-store";
+import { safeDbError } from "@/lib/intake/log-error";
 import { cacheSubmission, getCachedSubmission } from "@/lib/idempotency";
 import { submissions } from "@/lib/db/schema";
 import { getDb } from "@/lib/db";
@@ -101,15 +102,20 @@ export async function POST(request: Request) {
           requestId,
         })
         .onConflictDoNothing({ target: submissions.requestId });
-    } catch {
-      await saveLocalSubmission({
-        id: requestId,
-        type: source,
-        source,
-        email,
-        payload: { ...payload, readToken: token },
-        requestId,
+    } catch (err) {
+      console.error("[read] submission record failed", {
+        message: safeDbError(err),
       });
+      if (process.env.NODE_ENV !== "production") {
+        await saveLocalSubmission({
+          id: requestId,
+          type: source,
+          source,
+          email,
+          payload: { ...payload, readToken: token },
+          requestId,
+        });
+      }
     }
   } else {
     await saveLocalSubmission({

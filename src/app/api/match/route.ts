@@ -8,6 +8,7 @@ import { env } from "@/lib/env";
 import { getDb } from "@/lib/db";
 import { submissions } from "@/lib/db/schema";
 import { saveLocalSubmission } from "@/lib/intake/local-store";
+import { safeDbError } from "@/lib/intake/log-error";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -79,15 +80,21 @@ export async function POST(request: Request) {
           requestId,
         })
         .onConflictDoNothing({ target: submissions.requestId });
-    } catch {
-      await saveLocalSubmission({
-        id: requestId,
-        type: "match",
-        source: "match",
-        email: null,
-        payload,
-        requestId,
+    } catch (err) {
+      // The visitor still gets the result; only the studio's record is missing.
+      console.error("[match] submission record failed", {
+        message: safeDbError(err),
       });
+      if (process.env.NODE_ENV !== "production") {
+        await saveLocalSubmission({
+          id: requestId,
+          type: "match",
+          source: "match",
+          email: null,
+          payload,
+          requestId,
+        });
+      }
     }
   } else {
     await saveLocalSubmission({

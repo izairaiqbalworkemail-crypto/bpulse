@@ -3,6 +3,7 @@ import { appendFile, mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { matchEvents, matchOutcomes } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
+import { safeDbError } from "@/lib/intake/log-error";
 import type {
   MatchConfidence,
   MatchInput,
@@ -105,7 +106,7 @@ export async function saveMatchEvent(row: StoredMatchEvent): Promise<void> {
       });
       return;
     } catch (error) {
-      console.error("[match] database write failed, saving locally", error);
+      console.error("[match] database write failed, saving locally", { message: safeDbError(error) });
     }
   }
   await appendJsonl("match-events.jsonl", row);

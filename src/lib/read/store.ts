@@ -3,6 +3,7 @@ import path from "node:path";
 import { reads } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import type { PreliminaryRead } from "./types";
+import { safeDbError } from "@/lib/intake/log-error";
 
 function file() {
   return path.join(process.cwd(), ".data", "reads.jsonl");
@@ -45,7 +46,7 @@ export async function saveRead(row: PreliminaryRead): Promise<void> {
       });
       return;
     } catch (error) {
-      console.error("[read] database write failed, saving locally", error);
+      console.error("[read] database write failed, saving locally", { message: safeDbError(error) });
     }
   }
   await appendLocal(row);

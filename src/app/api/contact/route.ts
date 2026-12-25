@@ -7,6 +7,7 @@ import { submissions } from "@/lib/db/schema";
 import { sendSubmissionEmail } from "@/lib/email";
 import { saveLocalSubmission } from "@/lib/intake/local-store";
 import { resolveIntakeOutcome } from "@/lib/intake/outcome";
+import { safeDbError } from "@/lib/intake/log-error";
 import { isRateLimited } from "@/lib/rate-limit";
 import { cacheSubmission, getCachedSubmission } from "@/lib/idempotency";
 
@@ -128,7 +129,7 @@ export async function POST(request: Request) {
       // Drizzle attaches the full parameter list (name, email, brief) to the
       // error, so log only the reason and never the error object itself.
       console.error("[intake] database write failed", {
-        message: err instanceof Error ? err.message : "unknown",
+        message: safeDbError(err),
         cause: err instanceof Error && err.cause ? String(err.cause) : undefined,
       });
       // A serverless disk is wiped between instances, so a local copy is a

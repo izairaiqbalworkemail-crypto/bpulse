@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { getRedis } from "@/lib/redis";
 import { getDb } from "@/lib/db";
 import { reportMeta } from "@/db/schema/ops";
+import { safeDbError } from "@/lib/intake/log-error";
 
 /**
  * Server-side report view log. Timestamp and slug only.
@@ -36,6 +37,6 @@ export async function logReportView(slug: string): Promise<void> {
         },
       });
   } catch (err) {
-    console.error("[report-view] postgres rollup failed", err);
+    console.error("[report-view] postgres rollup failed", { message: safeDbError(err) });
   }
 }

@@ -4,6 +4,7 @@ import { env } from "@/lib/env";
 import { getDb } from "@/lib/db";
 import { findLocalSubmission } from "@/lib/intake/local-store";
 import { claimConversion } from "@/lib/conversion";
+import { safeDbError } from "@/lib/intake/log-error";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,7 +44,8 @@ export async function POST(request: Request) {
       exists = Boolean(row);
     } catch (error) {
       console.error("[conversion] submission lookup failed", {
-        cause: error instanceof Error ? error.cause : null,
+        message: safeDbError(error),
+        cause: error instanceof Error && error.cause ? String(error.cause) : null,
       });
       return NextResponse.json(
         { ok: false, reason: "unavailable" },
