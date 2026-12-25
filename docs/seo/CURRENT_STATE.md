@@ -16,7 +16,7 @@
 
 | Area | State |
 |---|---|
-| Production | `ecdecca` (last served-code commit), deployed and aliased to `https://www.bpulse.dev` |
+| Production | `50e61cd` (last served-code commit), deployed and aliased to `https://www.bpulse.dev` |
 | Live audit | **129/129 URLs → 200, 0 failures** (25 Dec 2026) |
 | Repository | clean, level with `origin/main` |
 | Tests | **269 passing**, typecheck clean, lint clean, build succeeds |

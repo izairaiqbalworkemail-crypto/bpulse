@@ -82,10 +82,10 @@ Two further defects were found and fixed in the same pass:
 | Item | Verified value |
 |---|---|
 | Live site | `https://www.bpulse.dev` (apex redirects to `www`) |
-| Served-code release | **`ecdecca`** |
+| Served-code release | **`50e61cd`** |
 | Deployment | `bpulse-fuc6gyxhm-zairaiqbals-projects.vercel.app`, Ready, Production |
 | Docs HEAD | `dc1475e` + uncommitted growth-doc work |
-| Sitemap | **129** public URLs |
+| Sitemap | **131** public URLs |
 | Live audit | **129/129, 0 failures** |
 | Internal links | **143 pages, 0 broken, 0 orphans** |
 | Tests | **269 passing**, typecheck clean, lint clean, build succeeds |

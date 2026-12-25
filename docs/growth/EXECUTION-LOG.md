@@ -164,3 +164,39 @@ certify the enquiry workflow, enable analytics, and prove it in production.
 - Search Console and Bing evidence (owner).
 
 **Release.** `ecdecca`.
+
+---
+
+## 2026-12-25 · Recovery category — publish the method
+
+**Objective.** Give the recovery category something a buyer can check before
+paying, and publish genuine evidence rather than another claim.
+
+**Changed.**
+
+- `/check` gains "What the five days look for": the twenty-one conditions the
+  audit recognises, grouped into the four lanes the report reads them in. It
+  reuses the existing findings list and split layout, so the page keeps its
+  shape. The copy says plainly that this is the vocabulary, not a diagnosis.
+- Two recovery studies join `/work`: **The Enquiry Path** and **The Measurement
+  Path**. Both are first-party, because the studio's genuine recovery evidence is
+  its own systems and a client recovery needs the client's permission. Each is
+  labelled an engineering study with the standing note.
+- `RECOVERY-DISTRIBUTION.md` — the ethical distribution plan.
+- The weekly scorecard gains the recovery metrics.
+
+**Evidence.**
+
+| Check | Result |
+|---|---|
+| `/check` rubric | live, four lanes, twenty-one conditions |
+| `/work/enquiry-path` | 200, labelled an engineering study |
+| `/work/measurement-path` | 200, labelled an engineering study |
+| Sitemap | 131 URLs (was 129) |
+| IndexNow | 14 submitted after the deploy, 0 failed |
+| Before/after screenshots | `docs/screenshots/check-recovery/`, 0px overflow at 1440 and 390 |
+
+**Remains.** Client recovery studies need a client's written permission. The
+distribution has not been run: no pitch has been sent.
+
+**Release.** `50e61cd`.

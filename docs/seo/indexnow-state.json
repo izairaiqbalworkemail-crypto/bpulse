@@ -1,11 +1,11 @@
 {
   "version": 1,
   "host": "www.bpulse.dev",
-  "updated": "2026-12-25T02:54:11.087Z",
+  "updated": "2026-12-25T03:05:46.946Z",
   "urls": {
     "/": {
-      "hash": "4d81975984c49296f4a17028bf023c55fedda9b3b38d7e903d5e162059a9366a",
-      "submittedAt": "2026-12-24T23:20:03.076Z"
+      "hash": "6fecdcf4c7179b28b24d7f404791fdb4ac8b3855475ace44744bd64bd40a6662",
+      "submittedAt": "2026-12-25T03:05:46.946Z"
     },
     "/about": {
       "hash": "59a606a24cb8fc4cb497993100a6da4e8f413f3d90370ec6d7892799584925ee",
@@ -16,8 +16,8 @@
       "submittedAt": "2026-12-25T02:54:11.087Z"
     },
     "/check": {
-      "hash": "e143e23d59896c236e1a18af06d5fee3ba09c5442a24b4b8335f703006a6b70a",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "bc4b3d568557293af7115b1b6c02a770f68a7af33cd576d5bde51125d9de7523",
+      "submittedAt": "2026-12-25T03:05:46.946Z"
     },
     "/contact": {
       "hash": "6774ef015fd2cb62500d3050c6f966cf6ab03dd53279827eb49b65ad229761bb",
@@ -120,8 +120,8 @@
       "submittedAt": "2026-12-24T23:18:19.096Z"
     },
     "/industries": {
-      "hash": "cd684f5db95376d6cfe73b2aec7abd72fa526ad8d23989c7c6b2033c298677c3",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "8e5ba0908e348a953d6a59602797780e2104ed74fac51067bb0377d760ce7862",
+      "submittedAt": "2026-12-25T03:05:46.946Z"
     },
     "/industries/commerce": {
       "hash": "b68db2f98f7a209f1953eb0ab4a2a582650fd3a3bbd2ad18d63126599d6c118b",
@@ -144,8 +144,8 @@
       "submittedAt": "2026-12-24T23:18:19.096Z"
     },
     "/industries/software": {
-      "hash": "633ec609e5d97af2d86fbeef56a6385584051c5cf423f63fb18f1d06b45dfc55",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "5ffa54472fae9d18ce09356d2dfc8c9cfc917a97beddd5f84ebaaecd072c459b",
+      "submittedAt": "2026-12-25T03:05:46.946Z"
     },
     "/lab": {
       "hash": "b097365237e99492a11d3f112b907f5077331745ed671f7ee29e7be2a9038267",
@@ -192,8 +192,8 @@
       "submittedAt": "2026-12-24T23:18:19.096Z"
     },
     "/missions/integrations": {
-      "hash": "c409c16967062f3ac2fbbfcd613c02d4987fedd9f9845ad81c390c71efb65539",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "7d86fecdbb35e04e7807e55e7fc53d900156288345e536e4ff904fc62887b56c",
+      "submittedAt": "2026-12-25T03:05:46.946Z"
     },
     "/missions/keep-the-capability": {
       "hash": "a2155a7f14d875b823c7c7ecfd8b1a87ee15840dfba92f28702f091df07a77d1",
@@ -228,8 +228,8 @@
       "submittedAt": "2026-12-24T23:18:19.096Z"
     },
     "/missions/web": {
-      "hash": "069e24333223fceedfd8aa2d209cfc597542df01c53c36d4b313c5db6f2390aa",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "133e809a092af3331e3928475b1c2e1b1c2f4cbff9927eb343755ef2b34de2e2",
+      "submittedAt": "2026-12-25T03:05:46.946Z"
     },
     "/notices": {
       "hash": "b7fa8980c524cf9f68a8c128fe29d0c3bdec6acb3d9dad27155f1a8ae7cb22b7",
@@ -316,8 +316,8 @@
       "submittedAt": "2026-12-24T23:18:19.096Z"
     },
     "/technologies": {
-      "hash": "957948c35f40c6bac8682eafac9a98f9087b36265f0cf7ef0b346644882d1623",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "aee01106b63a6fca0c3f604a1815957ab38302382b838343506d85c6c55f17f9",
+      "submittedAt": "2026-12-25T03:05:46.946Z"
     },
     "/technologies/astro": {
       "hash": "4bcd09c8b183c0d056d171825ad8f5d3e6da4d18595965064d8b3dc043cb45ef",
@@ -344,8 +344,8 @@
       "submittedAt": "2026-12-24T23:18:19.096Z"
     },
     "/technologies/next-js": {
-      "hash": "17f241905f114aa66f165827aa94117a4986e7ee84422d6ed296f0d1ad2f617e",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "010c6c82f1989fd9ec0c1a471da8644894a2e28efacc1e0e183aa66bbe830f5c",
+      "submittedAt": "2026-12-25T03:05:46.946Z"
     },
     "/technologies/node-js": {
       "hash": "5d8afeb7daad804ca5bd5bec8e633a6faa09dc08a66581d25151bb8af5fde3e9",
@@ -392,8 +392,8 @@
       "submittedAt": "2026-12-24T23:18:19.096Z"
     },
     "/work": {
-      "hash": "15104290383ac8c61bda579fb749e111ffd2a08e20c71ca79eb5749d68dc78e2",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "640663d1e5d1ba753386c2ba202bc260ccfc8bb172038b17f164c5939936fc48",
+      "submittedAt": "2026-12-25T03:05:46.946Z"
     },
     "/work/asset-library": {
       "hash": "d489af9264dfc96af8fab5e6c508a68f66a41677408a5b967217b985b283b430",
@@ -408,8 +408,8 @@
       "submittedAt": "2026-12-24T23:18:19.096Z"
     },
     "/work/breakthrough-pulse": {
-      "hash": "aa813fa5ba03ded164f1ec60ae8f8c592e3c10793ff260317774b14e836fb802",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "bec3202521e0596db988b98e3948554ca91c3e4bb96a8b061ba9248475bebb10",
+      "submittedAt": "2026-12-25T03:05:46.946Z"
     },
     "/work/clearance": {
       "hash": "4676608cf16ce176e1bd1af0477257fc3881e2c7cc298be979cfb3f012d55f1e",
@@ -420,8 +420,8 @@
       "submittedAt": "2026-12-24T23:18:19.096Z"
     },
     "/work/deepidv": {
-      "hash": "d47bd8e08cc4925f4cdce42aac7534f216a265559b293d931cf682f8bd4e9803",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "7e1ea31c108c83aad6f6aa4c74b79dea511d7266a3ec65aef11816a1ecb26cd5",
+      "submittedAt": "2026-12-25T03:05:46.946Z"
     },
     "/work/dubizzle-motors": {
       "hash": "e4d3136aa7ae04635926b6e572189f0fc72eb8662a5d24c1e114ebbf38513168",
@@ -512,12 +512,20 @@
       "submittedAt": "2026-12-24T23:18:19.096Z"
     },
     "/match": {
-      "hash": "f9208e31abd297e9f3951768f9b9cefdebb1050b815c815fc57ea56565ea79ab",
-      "submittedAt": "2026-12-25T02:54:11.087Z"
+      "hash": "4129cb827b7fd8099feb408766d29a4d7dd47dce14701492a7c4b545686cd548",
+      "submittedAt": "2026-12-25T03:05:46.946Z"
     },
     "/read": {
       "hash": "8e7ecc72ac5c57b0ded2755c656b836f109fd2144b30ba5ae4f00749f49dceca",
       "submittedAt": "2026-12-24T23:20:03.076Z"
+    },
+    "/work/enquiry-path": {
+      "hash": "fa64592a0726bb9b6d703fe8a33e5e230183d3c572e03f2699c2a1159a50f8db",
+      "submittedAt": "2026-12-25T03:05:46.946Z"
+    },
+    "/work/measurement-path": {
+      "hash": "9ab0b32ae9c4f7630135aec59baab35958a925153282337d3728a11e0e1a7191",
+      "submittedAt": "2026-12-25T03:05:46.946Z"
     }
   }
 }

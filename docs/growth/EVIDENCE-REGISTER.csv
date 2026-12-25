@@ -49,3 +49,9 @@ E-47,Email delivery is blocked only by the unverified domain,"non-example recipi
 E-48,The conversion claim fails closed with Redis down,"POST /api/conversion/claim returns 200 {ok:true,first:false}",live request,verified_fact,2026-12-25,high
 E-49,No brief text appears in the production log drain,"canary text, certify@ and 'params:' all absent",vercel logs,verified_fact,2026-12-25,high
 E-50,Admin routes stay closed without a session,"status, reply, triage and outcome all return 404",live request,verified_fact,2026-12-25,high
+E-51,The audit rubric is published,"/check shows twenty-one conditions in four lanes, with the note that it is the vocabulary not a diagnosis",live https://www.bpulse.dev/check,verified_fact,2026-12-25,high
+E-52,Two recovery studies are published,"/work/enquiry-path and /work/measurement-path both 200 and labelled engineering studies",live request,verified_fact,2026-12-25,high
+E-53,The sitemap grew to 131 URLs,"sitemap.xml loc count 131; IndexNow submitted 14 after the deploy",scripts/indexnow.mjs,verified_fact,2026-12-25,high
+E-54,Analytics is certified in production,"window.umami initialised and POST https://gateway.umami.is/api/send observed in a browser run against production",Playwright,verified_fact,2026-12-25,high
+E-55,Cloudflare injects its own analytics beacon,"console: static.cloudflareinsights.com/beacon.min.js violates script-src; blocked by our policy",Playwright console capture,verified_fact,2026-12-25,high
+E-56,The recovery distribution has not been run,"no pitch sent, no outreach performed",decision record,verified_fact,2026-12-25,high
