@@ -6,6 +6,24 @@ exact step and what it unblocks.
 
 ---
 
+## 0. Production infrastructure — do this first
+
+These two values are stale. They block conversion tracking and the database
+write; they also explain why the live claim returns 503.
+
+| Variable | Current host | Problem | Fix |
+|---|---|---|---|
+| `DATABASE_URL` | `postgres.wrroomyrbcghcqzundvz` | NXDOMAIN; the Neon project is gone | Use the current Supabase pooler (`aws-0-ap-southeast-1.pooler.supabase.com` in the local `.env.local`) |
+| `UPSTASH_REDIS_REST_URL` | `innocent-buzzard-135322.upstash.io` | NXDOMAIN; the Upstash instance is gone | Create or restore a live Upstash REST instance and set the URL + token |
+
+Evidence: `vercel logs www.bpulse.dev` shows
+`[conversion] submission lookup failed … ENOTFOUND` and
+`[rate-limit] check failed … ENOTFOUND`; both hosts fail DNS from outside
+Vercel. Until they are fixed, the contact form cannot write to the database and
+`/api/conversion/claim` fails closed (no Ads conversion).
+
+---
+
 ## 1. Measurement (do these first)
 
 ### 1.1 Google Search Console — domain property
@@ -51,6 +69,26 @@ contains **no Umami script**.
    `src/lib/analytics/events.ts`; no input value is sent.
 
 **Unblocks:** sessions, sources, enquiry counts, the weekly and monthly reviews.
+
+### 1.4 Google Ads conversion tracking
+
+The page and the single-use claim are live. The tag is not loaded because the
+two public variables are absent. After fixing §0:
+
+1. In Google Ads, open the conversion action and copy the **conversion id**
+   (`AW-…`) and the **conversion label**.
+2. In Vercel → project `bpulse` → Settings → Environment Variables, add for
+   Production:
+   - `NEXT_PUBLIC_GOOGLE_TAG_ID` = `AW-…`
+   - `NEXT_PUBLIC_GOOGLE_ADS_LABEL` = the label
+3. **Redeploy** — `NEXT_PUBLIC_*` is inlined at build time.
+4. Submit one real test enquiry, then check Google Ads for exactly one
+   conversion. Refresh the confirmation page and confirm no second conversion.
+5. Confirm `/thank-you` is `noindex`, absent from the sitemap, and that the
+   tag is not loaded on any other page.
+
+**Unblocks:** counting a paid click as a lead. Until then the tag is inert and
+no conversion is reported.
 
 ---
 
@@ -101,6 +139,9 @@ environment. Until a run is recorded, **do not quote an AI-visibility number**.
   request id; the submission log no longer prints personal data.
 - The read endpoint returns the original token on a retry instead of writing a
   second read and emailing twice.
+- `/thank-you` is live with `noindex`, excluded from robots and the sitemap.
+- The Ads claim is single-use per submission and fails closed; the Google tag
+  loads only on `/thank-you` when the id and label are set.
 
 ---
 

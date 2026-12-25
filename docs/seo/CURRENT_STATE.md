@@ -9,14 +9,15 @@
 
 | Area | State |
 |---|---|
-| Production | `064d60c` (last served-code commit), deployed and aliased to `https://www.bpulse.dev` |
+| Production | `977d715` (last served-code commit), deployed and aliased to `https://www.bpulse.dev` |
 | Live audit | **129/129 URLs → 200, 0 failures** (25 Dec 2026) |
 | Repository | clean, level with `origin/main` |
-| Tests | **257 passing**, typecheck clean, lint clean, build succeeds |
+| Tests | **259 passing**, typecheck clean, lint clean, build succeeds |
 | Canonical host | `https://www.bpulse.dev`; apex redirects in one hop |
 | Research | competitor, keyword and authority passes complete; claims reconciled |
 | Measurement | **not live** — Umami env is not set in production, so no sessions or events are recorded |
 | IndexNow | key live; submission script, committed state and log, deploy wrapper and daily workflow |
+| Google Ads | `/thank-you` live and excluded; single-use claim live; **tag inert and claim 503 until the DB/Redis env and Ads id are fixed** |
 | Search Console / Bing | **not verified** — owner action |
 | AI visibility | instrument complete; one partial search pass recorded, answer-engine runs still unmeasured |
 
@@ -45,16 +46,27 @@
   runs it after a successful deploy. State and logs are committed; a daily
   workflow is the safety net. First run submitted 129 unique URLs, the second
   run submitted **0**. See `INDEXNOW.md`.
+- **Google Ads conversion tracking added.** `/thank-you` confirms a successful
+  project enquiry; the claim is single-use per submission and fails closed.
+  The tag loads only on that page and only when the Ads id and label are set.
+  The page, exclusions and local flow are verified; the live conversion is
+  blocked by stale `DATABASE_URL` / `UPSTASH_REDIS_REST_URL` and the missing
+  Ads id. See `ADS-TRACKING.md`.
 
 ## 3. The plan, in order
 
-1. **Owner: verify Search Console** (domain property) and submit the sitemap.
-2. **Owner: set the Umami env vars** and rebuild, so the measurement loop has data.
-3. **Owner: verify Bing** and claim the directory profiles with the verified facts.
-4. **Run the publishing backlog** in `PUBLISHING-BACKLOG.md` — expand existing pages
+1. **Owner: fix the stale production env** — `DATABASE_URL` and
+   `UPSTASH_REDIS_REST_URL` point at deleted hosts. Until they resolve, the
+   contact form cannot write to the database and the Ads claim returns 503.
+2. **Owner: set the Google Ads id and label**, then redeploy, so `/thank-you`
+   can count a real conversion.
+3. **Owner: verify Search Console** (domain property) and submit the sitemap.
+4. **Owner: set the Umami env vars** and rebuild, so the measurement loop has data.
+5. **Owner: verify Bing** and claim the directory profiles with the verified facts.
+6. **Run the publishing backlog** in `PUBLISHING-BACKLOG.md` — expand existing pages
    before creating new ones.
-5. **Run the AI benchmark** monthly once an authorised answer engine is available.
-6. **Weekly:** `GROWTH-OPS.md`, 30 minutes.
+7. **Run the AI benchmark** monthly once an authorised answer engine is available.
+8. **Weekly:** `GROWTH-OPS.md`, 30 minutes.
 
 ## 4. Constraints that will bite
 

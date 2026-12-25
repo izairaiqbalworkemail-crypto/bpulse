@@ -17,6 +17,7 @@ roadmap items are not current.
 | `PUBLISHING-BACKLOG.md` | Prioritised topics, consolidated, with the page each belongs on |
 | `DIRECTORY-PREP.md` | Verified company facts and the directory profiles to prepare |
 | `INDEXNOW.md` | The IndexNow key, submission script, state, log and deploy automation |
+| `ADS-TRACKING.md` | The Google Ads conversion flow, the single-use claim, and its production blockers |
 | `OWNER-BLOCKERS.md` | The exact actions only the owner can take |
 | `BASELINE.md` | The measured starting state (historical, by design) |
 

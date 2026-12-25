@@ -8,3 +8,6 @@
 {"at":"2026-12-24T23:20:04.227Z","type":"run","dryRun":false,"base":"https://www.bpulse.dev","checked":129,"unchanged":115,"changed":14,"deleted":0,"submitted":14,"failed":0}
 {"at":"2026-12-24T23:20:13.391Z","type":"run","dryRun":false,"base":"https://www.bpulse.dev","checked":129,"unchanged":129,"changed":0,"deleted":0,"submitted":0,"failed":0}
 {"at":"2026-12-24T23:21:09.942Z","type":"run","dryRun":true,"base":"https://www.bpulse.dev","checked":129,"unchanged":129,"changed":0,"deleted":1}
+{"at":"2026-12-25T00:00:49.551Z","type":"batch","batch":1,"count":1,"urls":["https://www.bpulse.dev/match"],"status":200,"ok":true,"attempt":1,"response":""}
+{"at":"2026-12-25T00:00:49.557Z","type":"run","dryRun":false,"base":"https://www.bpulse.dev","checked":129,"unchanged":128,"changed":1,"deleted":0,"submitted":1,"failed":0}
+{"at":"2026-12-25T00:03:03.586Z","type":"run","dryRun":false,"base":"https://www.bpulse.dev","checked":129,"unchanged":129,"changed":0,"deleted":0,"submitted":0,"failed":0}

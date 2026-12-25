@@ -21,7 +21,7 @@ available.
 | Pages with `BreadcrumbList` | 107 | **128** (home exempt) |
 | Breadcrumb lists with one item | 10 | **0** |
 | Pages with no JSON-LD | 0 | **0** |
-| Internal links checked | — | **141 pages, 0 broken** |
+| Internal links checked | — | **143 pages, 0 broken** |
 | Broken assets (images, CSS, JS) | — | **0** |
 | Orphan pages | — | **0** |
 | Distinct sitemap `lastmod` dates | 1 | **2** (per-route dates) |
@@ -157,12 +157,53 @@ over-broad private-route rule. The rule now distinguishes `/read` and `/match`
 submitted the two missing pages and the 12 pages whose hashes changed after the
 Cloudflare normalization. The third run submitted nothing.
 
-## 8. Verification commands
+## 8. Google Ads conversion tracking (25 Dec 2026)
+
+**Deployment:** `977d715`
+
+| Check | Result |
+|---|---|
+| `/thank-you` | **200**, `noindex, nofollow, nocache`, no canonical |
+| Sitemap | 129 URLs, **no `/thank-you`** |
+| `robots.txt` | `Disallow: /thank-you` |
+| Google tag with no id | **absent** — no third-party request |
+| CSP with no id | strict; no Google origins |
+| Client redirect in production bundles | `thankYouPath` present on contact, start, direct and first-slice |
+| Local browser: enquiry → redirect | `/contact` → `/thank-you?id=<uuid>` |
+| Local browser: first claim, no Ads id | `data-conversion="first-unconfigured"` |
+| Local browser: refresh | `data-conversion="repeat"` |
+| Local browser: test Ads id | **exactly one** conversion event, `send_to: AW-123456789/TESTLABEL` |
+| Local browser: refresh with test Ads id | **0** conversion events |
+| Local claim twice | `first: true`, then `first: false` |
+| Unknown id | `{ ok: false, reason: "unknown" }` |
+| Invalid id | HTTP 400 `{ ok: false, reason: "invalid" }` |
+| **Production claim** | **503 `{ ok: false, reason: "unavailable" }`** — blocked by stale env, see below |
+
+The live claim is blocked by two stale production variables, not by the
+tracking code:
+
+- `DATABASE_URL` resolves to `postgres.wrroomyrbcghcqzundvz`, which is
+  **NXDOMAIN** (the Neon project is gone). `vercel logs` shows
+  `[conversion] submission lookup failed … ENOTFOUND`.
+- `UPSTASH_REDIS_REST_URL` resolves to
+  `innocent-buzzard-135322.upstash.io`, also **NXDOMAIN**. The rate limiter logs
+  `[rate-limit] check failed, failing open`.
+
+The claim fails closed, so **no conversion is counted** until the owner updates
+both values and sets `NEXT_PUBLIC_GOOGLE_TAG_ID` +
+`NEXT_PUBLIC_GOOGLE_ADS_LABEL`, then redeploys. The exact steps are in
+`OWNER-BLOCKERS.md` §0 and §1.4, and the flow is documented in
+`ADS-TRACKING.md`.
+
+No test enquiry was sent to production: with the database down it would not be
+stored, and it would email the studio.
+
+## 9. Verification commands
 
 ```bash
 pnpm typecheck
 pnpm lint
-pnpm test                 # 257 tests
+pnpm test                 # 259 tests
 pnpm test:indexnow        # 4 IndexNow checks
 pnpm build
 pnpm seo:audit            # 129 URLs, 0 failures
