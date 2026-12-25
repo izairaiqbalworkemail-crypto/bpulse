@@ -27,13 +27,72 @@ const googleFrameSrc = googleTagId
   ? " https://www.googleadservices.com https://googleads.g.doubleclick.net"
   : "";
 
+/**
+ * Analytics is allowed only when it is enabled and the matching key is set, so
+ * an unconfigured deployment keeps a strict, self-only policy.
+ *
+ * Without these origins the browser requests the scripts and then blocks them
+ * from executing, which is why analytics recorded nothing even when the flag
+ * was on. `NEXT_PUBLIC_*` is inlined at build time, so this is decided at build.
+ */
+function originOf(value: string | undefined): string {
+  if (!value) return "";
+  try {
+    return new URL(value).origin;
+  } catch {
+    return "";
+  }
+}
+
+/** PostHog serves its loader from `<region>-assets.i.posthog.com`. */
+function posthogAssetsOf(host: string | undefined): string {
+  const origin = originOf(host);
+  return origin ? origin.replace(".i.posthog.com", "-assets.i.posthog.com") : "";
+}
+
+/**
+ * Umami Cloud serves the script from cloud.umami.is but posts the payload to
+ * gateway.umami.is. A self-hosted Umami posts to its own origin.
+ */
+function umamiGatewayOf(scriptUrl: string | undefined): string {
+  const origin = originOf(scriptUrl);
+  return origin === "https://cloud.umami.is" ? "https://gateway.umami.is" : origin;
+}
+
+function allow(origins: string[]): string {
+  return origins.filter(Boolean).map((origin) => ` ${origin}`).join("");
+}
+
+const analyticsOn = process.env.NEXT_PUBLIC_ANALYTICS_DISABLED !== "1";
+const umamiOrigin = analyticsOn
+  ? originOf(process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL)
+  : "";
+const umamiGateway = analyticsOn
+  ? umamiGatewayOf(process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL)
+  : "";
+const posthogOrigin = analyticsOn
+  ? originOf(process.env.NEXT_PUBLIC_POSTHOG_HOST)
+  : "";
+const posthogAssets = analyticsOn
+  ? posthogAssetsOf(process.env.NEXT_PUBLIC_POSTHOG_HOST)
+  : "";
+
+const analyticsScriptSrc = allow([umamiOrigin, posthogOrigin, posthogAssets]);
+const analyticsConnectSrc = allow([
+  umamiOrigin,
+  umamiGateway,
+  posthogOrigin,
+  posthogAssets,
+]);
+const analyticsImgSrc = allow([umamiOrigin, posthogOrigin, posthogAssets]);
+
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${googleScriptSrc}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${googleScriptSrc}${analyticsScriptSrc}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob:${googleImgSrc}`,
+  `img-src 'self' data: blob:${googleImgSrc}${analyticsImgSrc}`,
   "font-src 'self'",
-  `connect-src 'self'${googleConnectSrc}`,
+  `connect-src 'self'${googleConnectSrc}${analyticsConnectSrc}`,
   `frame-src 'self'${googleFrameSrc}`,
   "object-src 'none'",
   "base-uri 'self'",
