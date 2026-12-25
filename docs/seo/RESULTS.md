@@ -102,7 +102,7 @@ documentation only and are not served.
 | `/work` LCP | **4.8 s** live, perf 0.73 | **3.8 s** live, perf **0.80**; **2.4 s** local, perf **0.95** | Lighthouse, mobile throttling, lab |
 | `/work` LCP resource load delay | 2,695 ms | **36 ms** live; **49 ms** local | same run |
 | Stale indexed URLs | `/how-we-work`, `/rescue`, `/work/project-*`, `/team/ahmad` → 404 | **308 to live equivalents** | live `curl` + search results |
-| AI benchmark | 0 rows measured | **11 / 59** measured, labelled | `ai-benchmark.csv` §Run 1 |
+| AI benchmark | 0 rows measured | **11 / 59** measured, labelled | `AI-SEARCH-BENCHMARK.csv` §Run 1 |
 | Non-branded mentions in that sample | — | **0 of 8** | ranked search results, not AI answers |
 | Branded mentions in that sample | — | **2 of 3** | brand-01, brand-02 |
 

@@ -1,0 +1,64 @@
+# EXECUTION LOG
+
+Append-only. One entry per bounded mission. Each entry names the objective, what
+changed, the evidence and what remains.
+
+---
+
+## 2026-12-25 · Workstream Zero — protect revenue
+
+**Objective.** Find out whether a production enquiry is stored, delivered and
+visible. Repair what can be repaired without destroying data.
+
+**Found.**
+
+- The production `DATABASE_URL` points at Supabase project
+  `wrroomyrbcghcqzundvz`, which is deleted (NXDOMAIN).
+- `UPSTASH_REDIS_REST_URL` points at a deleted Upstash instance (NXDOMAIN).
+- Resend accepts the key but refuses to send: `bpulse.dev` is not verified.
+- The intake route caught the database failure, wrote the brief to a JSONL file
+  on the serverless disk and returned `ok: true`. That file is wiped when the
+  instance is recycled. Every enquiry was reported as received and then lost.
+- The database error log included the full brief — name, email and message — in
+  the Vercel log drain.
+- Analytics is disabled in production by `NEXT_PUBLIC_ANALYTICS_DISABLED=1`.
+- The Ads tag is inert (no id) and the claim returns 503 (no Redis).
+
+**Changed.**
+
+- `src/lib/intake/outcome.ts` — the durable-storage decision, as a tested pure
+  function.
+- `src/app/api/contact/route.ts` — returns 503 when neither the database nor a
+  delivered email holds the brief; the local JSONL write is now dev-only; the
+  error log carries only the reason, never the brief.
+- `docs/growth/` — the master documentation set, consolidating the existing
+  research.
+
+**Evidence.**
+
+- Live production: `POST /api/contact` → `503` with the studio address.
+- Live production: the brief text is absent from the log drain after a failed
+  write.
+- Production build + browser run with a dead database and an invalid Resend key:
+  the error appears and the URL never becomes `/thank-you`.
+- 262 tests, typecheck, lint, build, 129/129 audit.
+
+**Release.** `73744de` (intake honesty) and `dc1475e` (log hygiene).
+
+**Remains.** The owner steps in `OWNER-BLOCKERS.md` §0. Until they are done, the
+site cannot receive an enquiry.
+
+---
+
+## 2026-12-25 · Documentation consolidation
+
+**Objective.** One source of truth for growth research.
+
+**Changed.** The research data moved into `docs/growth/` under the names the
+mission requires: `KEYWORD-INTELLIGENCE.csv`, `AI-SEARCH-BENCHMARK.csv`,
+`AUTHORITY-OPPORTUNITIES.csv`. References across `docs/` were updated. No data
+was rewritten or invented.
+
+**Remains.** `COMPETITOR-INTELLIGENCE.csv`, `BUYER-PROBLEMS.csv` and the market
+research are thinner than the mission asks for. They are marked as partial
+rather than padded.

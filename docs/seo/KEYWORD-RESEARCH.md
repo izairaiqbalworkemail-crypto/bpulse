@@ -2,7 +2,7 @@
 
 **Date:** 25 Dec 2026
 **Site:** bpulse.dev (Breakthrough Pulse), Lahore, Pakistan
-**Machine-readable companion:** `docs/seo/keyword-map.csv` (75 data rows, 10 clusters, ~800 recorded query variations)
+**Machine-readable companion:** `docs/seo/KEYWORD-INTELLIGENCE.csv` (75 data rows, 10 clusters, ~800 recorded query variations)
 **Status:** research only. Nothing under `src/` was changed.
 
 ---
@@ -452,7 +452,7 @@ commercial phrases in clusters A, B, C, D and G, and the CSV's `existing_url` po
    the page states one, the published price.
 4. Classified each cluster by intent, buying stage, market, existing URL, proposed URL, competition
    evidence, commercial importance, confidence and conversion opportunity.
-5. Wrote the machine-readable map (`keyword-map.csv`) and this summary.
+5. Wrote the machine-readable map (`KEYWORD-INTELLIGENCE.csv`) and this summary.
 
 **Limitations — read before acting**
 

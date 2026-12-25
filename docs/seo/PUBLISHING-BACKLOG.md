@@ -4,7 +4,7 @@
 page**, not creating a new one. A proposed URL that duplicates a live page is
 listed under "merged", not built.
 
-**Priority basis:** commercial importance from `keyword-map.csv`, then whether
+**Priority basis:** commercial importance from `KEYWORD-INTELLIGENCE.csv`, then whether
 the page already exists, then whether the claim can be evidenced. No volume or
 difficulty score is used, because none was measured.
 

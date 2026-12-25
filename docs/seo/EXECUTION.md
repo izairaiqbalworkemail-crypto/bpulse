@@ -71,8 +71,8 @@ verification. Nothing is marked done on the strength of a build alone.
 
 | # | Finding | Action | Evidence |
 |---|---|---|---|
-| 9.1 | No competitor, keyword or authority research in the repo for this run. | Three parallel research passes produced the competitor set, the keyword map and the authority plan. | `docs/seo/COMPETITOR_RESEARCH.md`, `CONTENT_GAPS.md`, `COMMERCIAL_OPPORTUNITIES.md`, `keyword-map.csv`, `KEYWORD-RESEARCH.md`, `AUTHORITY_PLAN.md`, `outreach-opportunities.csv` |
-| 9.2 | No AI-visibility instrument. | 59-question benchmark, marked unmeasured. | `docs/seo/AI_VISIBILITY.md`, `ai-benchmark.csv` |
+| 9.1 | No competitor, keyword or authority research in the repo for this run. | Three parallel research passes produced the competitor set, the keyword map and the authority plan. | `docs/seo/COMPETITOR_RESEARCH.md`, `CONTENT_GAPS.md`, `COMMERCIAL_OPPORTUNITIES.md`, `KEYWORD-INTELLIGENCE.csv`, `KEYWORD-RESEARCH.md`, `AUTHORITY_PLAN.md`, `AUTHORITY-OPPORTUNITIES.csv` |
+| 9.2 | No AI-visibility instrument. | 59-question benchmark, marked unmeasured. | `docs/seo/AI_VISIBILITY.md`, `AI-SEARCH-BENCHMARK.csv` |
 
 ## Workstream 10 — deploy
 
@@ -92,7 +92,7 @@ verification. Nothing is marked done on the strength of a build alone.
 | # | Finding | Action | Evidence |
 |---|---|---|---|
 | 12.1 | Two document sets with conflicting counts (122/128/129, 242/253/254, 50/59 questions, stale deploy state). | Moved the old numbered set to `archive/` with a snapshot banner; wrote `README.md` as the index; updated `CURRENT_STATE.md`. | `docs/seo/README.md`, `docs/seo/archive/` |
-| 12.2 | Competitor and pricing claims read as market-wide ("cheapest", "no competitor", "nobody"). | Bounded every claim to the firms and dates checked, or removed it; the "cheapest" recommendation became "publish the fixed price plainly". | `COMPETITOR_RESEARCH.md`, `COMMERCIAL_OPPORTUNITIES.md`, `CONTENT_GAPS.md`, `keyword-map.csv` |
+| 12.2 | Competitor and pricing claims read as market-wide ("cheapest", "no competitor", "nobody"). | Bounded every claim to the firms and dates checked, or removed it; the "cheapest" recommendation became "publish the fixed price plainly". | `COMPETITOR_RESEARCH.md`, `COMMERCIAL_OPPORTUNITIES.md`, `CONTENT_GAPS.md`, `KEYWORD-INTELLIGENCE.csv` |
 | 12.3 | Benchmark text said 50 questions; the CSV has 59. | Corrected to 59 (49 non-branded + 10 branded). | `AI_VISIBILITY.md` |
 
 ## Workstream 13 — crawler policy and stale URLs
@@ -129,7 +129,7 @@ verification. Nothing is marked done on the strength of a build alone.
 
 | # | Finding | Action | Evidence |
 |---|---|---|---|
-| 17.1 | No answer engine was authorised; no run existed. | Ran 11 of 59 questions through the authorised web-search tool, recorded the results as search presence, and labelled the limitation. | `ai-benchmark.csv`, `AI_VISIBILITY.md` §6 |
+| 17.1 | No answer engine was authorised; no run existed. | Ran 11 of 59 questions through the authorised web-search tool, recorded the results as search presence, and labelled the limitation. | `AI-SEARCH-BENCHMARK.csv`, `AI_VISIBILITY.md` §6 |
 | 17.2 | The bare name "bpulse" collides with three unrelated companies. | Recorded the collision; the full name "Breakthrough Pulse" is used beside the short form. | `brand-02`, `brand-03` rows |
 
 ## Workstream 18 — operations

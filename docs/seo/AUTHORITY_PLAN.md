@@ -3,7 +3,7 @@
 **Owner:** Breakthrough Pulse (bpulse), Lahore, Pakistan
 **Researched:** 25 Dec 2026
 **Status:** research only. Nothing here has been sent, submitted, registered or claimed.
-**Companion data:** `docs/seo/outreach-opportunities.csv` (50 rows, same columns as below).
+**Companion data:** `docs/seo/AUTHORITY-OPPORTUNITIES.csv` (50 rows, same columns as below).
 
 ---
 

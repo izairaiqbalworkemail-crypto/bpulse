@@ -1,0 +1,31 @@
+id,claim,evidence,source,type,date,confidence
+E-01,Production intake is broken and loses enquiries,"[intake] database write failed (ENOTFOUND postgres.wrroomyrbcghcqzundvz); [intake] email send failed (bpulse.dev domain is not verified); live POST /api/contact returns 503",vercel logs www.bpulse.dev + live request,verified_fact,2026-12-25,high
+E-02,The production database project is deleted,"postgres.wrroomyrbcghcqzundvz NXDOMAIN; wrroomyrbcghcqzundvz.supabase.co NXDOMAIN",dig/host from this machine,verified_fact,2026-12-25,high
+E-03,The production Redis instance is deleted,"innocent-buzzard-135322.upstash.io NXDOMAIN",dig/host from this machine,verified_fact,2026-12-25,high
+E-04,Resend refuses to send because the domain is unverified,"Resend send failed: The bpulse.dev domain is not verified.",vercel logs www.bpulse.dev,verified_fact,2026-12-25,high
+E-05,Analytics is disabled in production,"NEXT_PUBLIC_ANALYTICS_DISABLED=1; zero umami references in served HTML",vercel env ls + curl https://www.bpulse.dev/,verified_fact,2026-12-25,high
+E-06,The Google Ads tag is inert,"no NEXT_PUBLIC_GOOGLE_TAG_ID; no googletagmanager in served HTML; strict CSP with no Google origins",vercel env ls + curl,verified_fact,2026-12-25,high
+E-07,The Ads claim fails closed,"POST /api/conversion/claim returns 503 {ok:false,reason:unavailable}",live request,verified_fact,2026-12-25,high
+E-08,The site serves 129 public URLs,"sitemap.xml loc count 129; audit 129/129, 0 failures",scripts/seo.mjs audit,verified_fact,2026-12-25,high
+E-09,Internal linking is complete,"143 pages checked, 0 broken links, 0 broken assets, 0 orphans",scripts/seo.mjs links,verified_fact,2026-12-25,high
+E-10,The test suite is green,"262 tests passing, typecheck clean, lint clean, build succeeds",pnpm test / typecheck / lint / build,verified_fact,2026-12-25,high
+E-11,IndexNow is operational,"key file 200/32 bytes; state 129 URLs; last run submitted 0",scripts/indexnow.mjs,verified_fact,2026-12-25,high
+E-12,/thank-you is correctly excluded,"200, noindex nofollow nocache, no canonical, absent from sitemap, Disallow in robots.txt",live request,verified_fact,2026-12-25,high
+E-13,The intake no longer reports false success,"dead database + invalid Resend key returns 503 and writes no local file; browser run shows an error and never /thank-you",production build + Playwright,verified_fact,2026-12-25,high
+E-14,Briefs no longer leak into the log drain,"the full brief text is absent from vercel logs after a failed write",vercel logs,verified_fact,2026-12-25,high
+E-15,Search Console has never been confirmed,"no authenticated access from this environment",access check,unknown,2026-12-25,high
+E-16,Bing Webmaster was reported verified,"no authenticated access to confirm; no impression data available",prior report + access check,unknown,2026-12-25,medium
+E-17,AI visibility is near zero and barely measured,"0/8 non-branded mentions, 2/3 branded, 3 name collisions; 11 of 59 questions measured",docs/growth/AI-SEARCH-BENCHMARK.csv,observed_behavior,2026-12-25,medium
+E-18,The keyword corpus is a discovery tool not a page quota,"75 clusters / 807 variations mapped; one winner per phrase",docs/growth/KEYWORD-INTELLIGENCE.csv,verified_fact,2026-12-25,high
+E-19,Recovery intent is fragmented with no clear owner,"audit and recovery queries split across agencies and directories",docs/growth/KEYWORD-INTELLIGENCE.csv cluster B,observed_behavior,2026-12-25,medium
+E-20,The published ladder is the only price source,"read free, session 400, check 1500, slice 7500, close 18000-95000, standing 900-6000/mo",src/content/ladder.ts,verified_fact,2026-12-25,high
+E-21,The studio does not sell hourly developers,"content test bans dedicated developers / staff augmentation / hire developers hourly",src/content/seo-copy.test.ts,verified_fact,2026-12-25,high
+E-22,Engineering studies are labelled as studies,"practice studies are marked as studies, not client deliveries",docs/seo/CURRENT_STATE.md,verified_fact,2026-12-25,high
+E-23,The Supabase env vars are dead config,"SUPABASE_PROJECT_REF, SERVICE_ROLE_KEY, NEXT_PUBLIC_SUPABASE_URL and ANON_KEY are read by no code",grep across src/ scripts/ next.config.ts,verified_fact,2026-12-25,high
+E-24,Cloudflare holds the DNS and this environment cannot edit it,"nameservers adelaide/ryan.ns.cloudflare.com; vercel dns ls returns forbidden",dig + vercel dns ls,verified_fact,2026-12-25,high
+E-25,The 100-clients-per-day target is capacity-bound,"custom engineering revenue cannot reach that volume; only product-led revenue can",GROWTH-ECONOMICS.md,hypothesis,2026-12-25,medium
+E-26,"US, UK and UAE are the first three markets","commercial fit x demand x deliverability x accessibility x contract economics",MARKET-INTELLIGENCE.md,hypothesis,2026-12-25,medium
+E-27,No paid acquisition is permitted,"PKR 0 budget; no ads, bought links or purchased reviews",mission constraints,verified_fact,2026-12-25,high
+E-28,Directory profiles are unconfirmed,"Clutch under review, GoodFirms submitted, TechBehemoths in progress, GBP unresolved",prior report,unknown,2026-12-25,medium
+E-29,The /work page still carries unused CSS and TTFB cost,"52 KiB unused CSS, ~774 ms TTFB; structural, not taken",docs/seo/RESULTS.md,observed_behavior,2026-12-25,high
+E-30,No production test enquiry was sent before the fix,"the database was down and the form would have emailed the studio with nothing stored",decision record,verified_fact,2026-12-25,high

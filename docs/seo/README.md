@@ -4,10 +4,19 @@
 `archive/` are dated snapshots kept for history; their counts, prices and
 roadmap items are not current.
 
+**Growth strategy, market research, buyer problems and the master documentation
+set now live in [`docs/growth/`](../growth/).** This folder keeps the technical
+SEO evidence: the audit, the results, IndexNow, Ads tracking and the crawl
+reports. The research data files (`KEYWORD-INTELLIGENCE.csv`,
+`AI-SEARCH-BENCHMARK.csv`, `AUTHORITY-OPPORTUNITIES.csv`) moved to
+`docs/growth/` and are referenced from there.
+
 ## Read in this order
 
 | File | What it answers |
 |---|---|
+| `../growth/CURRENT-STATE.md` | Where the business is, what is verified, the next exact action |
+| `../growth/OWNER-BLOCKERS.md` | The exact actions only the owner can take |
 | `CURRENT_STATE.md` | Where the site is, what changed, the next exact action |
 | `RESULTS.md` | Before-and-after measurements and the live verification |
 | `EXECUTION.md` | What was done in each workstream and the evidence |
@@ -27,13 +36,13 @@ roadmap items are not current.
 |---|---|
 | `COMPETITOR_RESEARCH.md` | The competitor set, dated, with the limits of the sample |
 | `KEYWORD-RESEARCH.md` | Clusters, intent, cannibalisation and queries to avoid |
-| `keyword-map.csv` | 75 rows of queries; no invented volumes or difficulty |
+| `../growth/KEYWORD-INTELLIGENCE.csv` | 75 rows of queries; no invented volumes or difficulty |
 | `CONTENT_GAPS.md` | The questions the site does not yet answer |
 | `COMMERCIAL_OPPORTUNITIES.md` | Commercial positions, ranked, with what would falsify each |
 | `AUTHORITY_PLAN.md` | Legitimate authority routes; nothing sent |
-| `outreach-opportunities.csv` | 50 opportunities; nothing contacted |
+| `../growth/AUTHORITY-OPPORTUNITIES.csv` | 50 opportunities; nothing contacted |
 | `AI_VISIBILITY.md` | The 59-question instrument and its measurement status |
-| `ai-benchmark.csv` | The instrument, with every unmeasured field labelled |
+| `../growth/AI-SEARCH-BENCHMARK.csv` | The instrument, with every unmeasured field labelled |
 
 ## Evidence rules
 

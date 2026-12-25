@@ -122,7 +122,7 @@ only credibility asset that cannot be copied from a competitor.
 
 ## 4. AI visibility
 
-The instrument is `ai-benchmark.csv` (59 questions). It needs an authorised
+The instrument is `AI-SEARCH-BENCHMARK.csv` (59 questions). It needs an authorised
 answer engine (ChatGPT, Perplexity, Gemini, Claude) used by a person, on a fixed
 date, with the answer and citations pasted in. No such access exists from this
 environment. Until a run is recorded, **do not quote an AI-visibility number**.

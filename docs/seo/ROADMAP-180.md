@@ -30,11 +30,11 @@ work is still useful, but it is not measured, and no result is claimed.
 | Verify Search Console and submit the sitemap | Owner | Search Console | Property verified | Index coverage report exists | No access — record the blocker |
 | Set the Umami env vars and rebuild | Owner | Umami | A baseline table | Organic sessions, enquiries, tool completions | No events — fix tracking first |
 | Verify Bing Webmaster | Owner | Bing | Property verified | Index coverage | No access — record the blocker |
-| Record the first AI-visibility run | Analyst | `ai-benchmark.csv` | Rows with dates | Mentions and citations, per question | No authorised tool — record the blocker |
+| Record the first AI-visibility run | Analyst | `AI-SEARCH-BENCHMARK.csv` | Rows with dates | Mentions and citations, per question | No authorised tool — record the blocker |
 
 **Status at 25 Dec 2026:** deployment and canonical verified (129/129). Search
 Console, Bing and Umami are **owner blockers**. One partial search-results pass
-is recorded in `ai-benchmark.csv`; answer-engine runs remain unmeasured.
+is recorded in `AI-SEARCH-BENCHMARK.csv`; answer-engine runs remain unmeasured.
 
 **Decision criteria:** the loop starts only when the sitemap, the canonical and
 the enquiry events are all verified. Without those, publishing is unmeasured.
@@ -53,7 +53,7 @@ The commercial hub, both tools and eight guides are published. This period is
 | Add the recovery section to `keep-repair-rebuild` | Content | The audit's verdicts | One section | Enquiries naming the query | It reads as a rescue guarantee |
 | Add the studio/time-zone/contract section to the hiring guide | Content | `/legal/data`, UTC+5 | One section | Impressions, US/UK enquiries | It duplicates the legal page |
 | Add "what we build with it" to the Next.js and React pages | Engineer | `/work` records | Two paragraphs | Impressions, in-degree | It becomes a framework advert |
-| One authority action | Founder | `outreach-opportunities.csv` | One pitched article | Replies, published pieces | It requires a claim we cannot evidence |
+| One authority action | Founder | `AUTHORITY-OPPORTUNITIES.csv` | One pitched article | Replies, published pieces | It requires a claim we cannot evidence |
 
 **Decision criteria:** a page is kept if it answers a question a buyer actually
 asks and links to a service. A page is cut if it exists only to rank.
@@ -67,9 +67,9 @@ asks and links to a service. A page is cut if it exists only to rank.
 | Improve pages at position 4–10 | Content | GSC queries | Rewritten page | Position, CTR | No data — skip |
 | Add original evidence to the top three pages | Engineer | Studies, tools | A diagram or a worked example | CTR, citations | The evidence is not first-party |
 | Absorb the remaining merged topics | Content | `PUBLISHING-BACKLOG.md` | Sections, not pages | Impressions | It duplicates a winner |
-| Acquire one relevant mention | Founder | `outreach-opportunities.csv` | One placed mention | Referring domains | It is a paid link |
+| Acquire one relevant mention | Founder | `AUTHORITY-OPPORTUNITIES.csv` | One placed mention | Referring domains | It is a paid link |
 | Review conversion on the top five pages | Analyst + designer | Event data | A changed next step | Enquiry rate | The change adds friction |
-| Re-run the AI benchmark | Analyst | `ai-benchmark.csv` | Month-two rows | Mentions, citations | No tool — record the blocker |
+| Re-run the AI benchmark | Analyst | `AI-SEARCH-BENCHMARK.csv` | Month-two rows | Mentions, citations | No tool — record the blocker |
 
 **Decision criteria:** a page that is close to the top gets evidence before it
 gets more words. A page that is not close gets cut or merged.

@@ -18,7 +18,7 @@ Run once, it shows nothing.
 
 ## 2. The instrument
 
-`ai-benchmark.csv` holds 59 questions: 49 non-branded buyer questions across the
+`AI-SEARCH-BENCHMARK.csv` holds 59 questions: 49 non-branded buyer questions across the
 eight commercial clusters, and 10 branded questions. Each row records:
 
 | Column | Meaning |

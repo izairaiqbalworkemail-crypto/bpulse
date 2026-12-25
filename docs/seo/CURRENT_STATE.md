@@ -3,19 +3,26 @@
 **Last updated:** 25 Dec 2026
 **If context is lost, read this file first, then `README.md`.**
 
+> **The growth mission now lives in [`docs/growth/`](../growth/).** Read
+> `docs/growth/CURRENT-STATE.md` for the verified business state and
+> `docs/growth/OWNER-BLOCKERS.md` for the exact owner actions. The single most
+> important fact: **production intake is broken — the database project and the
+> Redis instance are deleted and the Resend domain is unverified, so enquiries
+> are not being received.** Served code is `dc1475e`.
+
 ---
 
 ## 1. Where things stand
 
 | Area | State |
 |---|---|
-| Production | `977d715` (last served-code commit), deployed and aliased to `https://www.bpulse.dev` |
+| Production | `dc1475e` (last served-code commit), deployed and aliased to `https://www.bpulse.dev` |
 | Live audit | **129/129 URLs → 200, 0 failures** (25 Dec 2026) |
 | Repository | clean, level with `origin/main` |
-| Tests | **259 passing**, typecheck clean, lint clean, build succeeds |
+| Tests | **265 passing**, typecheck clean, lint clean, build succeeds |
 | Canonical host | `https://www.bpulse.dev`; apex redirects in one hop |
 | Research | competitor, keyword and authority passes complete; claims reconciled |
-| Measurement | **not live** — Umami env is not set in production, so no sessions or events are recorded |
+| Measurement | **not live** — `NEXT_PUBLIC_ANALYTICS_DISABLED=1` in production, so no sessions or events are recorded |
 | IndexNow | key live; submission script, committed state and log, deploy wrapper and daily workflow |
 | Google Ads | `/thank-you` live and excluded; single-use claim live; **tag inert and claim 503 until the DB/Redis env and Ads id are fixed** |
 | Search Console / Bing | **not verified** — owner action |
