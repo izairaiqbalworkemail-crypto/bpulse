@@ -6,18 +6,28 @@ import { missions } from "@/content/missions";
 
 export const revalidate = 86400;
 
+function href(path: string): string {
+  return path.startsWith("http") ? path : `${brand.url}${path}`;
+}
+
+function item(name: string, path: string, note?: string): string {
+  const link = `- [${name}](${href(path)})`;
+  return note ? `${link}: ${note}` : link;
+}
+
 /**
- * A plain-text index for AI assistants and answer engines. This is an
+ * A Markdown index for AI assistants and answer engines. This is an
  * experimental resource, not a ranking mechanism: no search engine has
  * committed to reading it. It exists so a model can state what the studio
  * does and charges without guessing, and it says plainly what the site does
  * not claim.
  *
- * Every name, price and count is read from the content modules.
+ * Every name, price and count is read from the content modules. Links use
+ * Markdown `[name](url)` form so Lighthouse and other auditors count them.
  */
 export function GET() {
   const offers = ladder
-    .map((rung) => `- ${rung.name}: ${rung.price} (${rung.meter}). ${rung.body}`)
+    .map((rung) => item(rung.name, rung.href, `${rung.price} (${rung.meter}). ${rung.body}`))
     .join("\n");
 
   const body = `# ${brand.legalName} (${brand.name})
@@ -27,9 +37,9 @@ export function GET() {
 ## Company facts
 - Legal name: ${brand.legalName}
 - Short name: ${brand.name}
-- Website: ${brand.url}
+- Website: [${brand.name}](${brand.url})
 - Location: ${brand.address.street}, ${brand.address.region}, ${brand.address.countryName}
-- Contact: ${brand.contact.email}
+- Contact: [${brand.contact.email}](mailto:${brand.contact.email})
 - Business type: independent engineering studio
 
 ## What we do
@@ -47,23 +57,23 @@ Problem-focused services: ${missions.map((m) => m.name).join("; ")}.
 ${offers}
 
 ## Key pages
-- Home: ${brand.url}/
-- Services: ${brand.url}/services
-- Services by product need: ${brand.url}/missions
-- Work library: ${brand.url}/work
-- Pricing: ${brand.url}/pricing
-- Process: ${brand.url}/how-it-works
-- Team: ${brand.url}/team
-- Guides: ${brand.url}/guides
-- Start a project: ${brand.url}/start
-- Free written review: ${brand.url}/read
+${item("Home", "/", "studio homepage")}
+${item("Services", "/services", "engineering disciplines")}
+${item("Services by product need", "/missions", "problem-focused services")}
+${item("Work library", "/work", "engineering studies and studio products")}
+${item("Pricing", "/pricing", "published prices")}
+${item("Process", "/how-it-works", "how a project runs")}
+${item("Team", "/team", "specialist profiles")}
+${item("Guides", "/guides", "written notes")}
+${item("Start a project", "/start", "project enquiry")}
+${item("Free written review", "/read", "The Read")}
 
 ## Free tools
-- MVP cost calculator: ${brand.url}/tools/mvp-cost
-- Build versus buy: ${brand.url}/tools/build-vs-buy
+${item("MVP cost calculator", "/tools/mvp-cost", "first-release cost estimate")}
+${item("Build versus buy", "/tools/build-vs-buy", "compare building with buying")}
 
 ## Free resources
-- AI evaluation set template, 40 cases in JSONL: ${brand.url}/resources/ai-evaluation-set-template.jsonl
+${item("AI evaluation set template", "/resources/ai-evaluation-set-template.jsonl", "40 cases in JSONL")}
 
 ## What this site does not claim
 - Most entries in the work library are engineering studies. A study describes how a kind of product is engineered; it is not a statement that the studio built that product for the named company.
@@ -72,8 +82,8 @@ ${offers}
 - No project page states a percentage improvement or a client result.
 
 ## How to verify
-- Sitemap: ${brand.url}/sitemap.xml
-- Robots: ${brand.url}/robots.txt
+${item("Sitemap", "/sitemap.xml")}
+${item("Robots", "/robots.txt")}
 `;
 
   return new Response(body, {
