@@ -19,6 +19,7 @@ import {
 } from "@/content/products";
 import { getProject } from "@/content/projects";
 import { metadataFor, seoCopy } from "@/content/seo-copy";
+import { ProductLink } from "@/components/analytics/ProductLink";
 import { Trail } from "@/components/Trail";
 import { CollectionPageJsonLd, SoftwareApplicationJsonLd } from "@/lib/JsonLd";
 
@@ -92,16 +93,14 @@ export default function ProductsPage() {
             </Link>
             <p className={c.heroVisits}>
               {products.map((product) => (
-                <a
+                <ProductLink
                   key={product.slug}
                   href={product.site.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className={s.textLink}
                 >
                   Visit {product.name}
                   <i aria-hidden="true">↗</i>
-                </a>
+                </ProductLink>
               ))}
             </p>
           </div>
@@ -151,15 +150,10 @@ export default function ProductsPage() {
                     ))}
                   </ol>
                   <p className={c.actions}>
-                    <a
-                      href={product.site.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={s.productLink}
-                    >
+                    <ProductLink href={product.site.href} className={s.productLink}>
                       Visit {product.name}
                       <i aria-hidden="true">↗</i>
-                    </a>
+                    </ProductLink>
                     <Link href={`/work/${product.slug}`} className={c.ghost}>
                       How we built it
                     </Link>

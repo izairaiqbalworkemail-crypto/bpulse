@@ -2,6 +2,7 @@
 
 import { useRef, useState, type PointerEvent } from "react";
 import type { ProductFeature, ProductView } from "@/content/products";
+import { ProductLink } from "@/components/analytics/ProductLink";
 import c from "./stage.module.css";
 
 /**
@@ -58,9 +59,9 @@ export function ProductStage({
               <i />
               <i />
             </span>
-            <a className={c.url} href={href} target="_blank" rel="noopener noreferrer">
+            <ProductLink className={c.url} href={href}>
               {host}
-            </a>
+            </ProductLink>
           </div>
           <div className={c.shots}>
             {views.map((view, index) => (

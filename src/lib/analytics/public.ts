@@ -1,6 +1,8 @@
 "use client";
 
 import { cleanAnalyticsProps, type AnalyticsEvent } from "@/lib/analytics/events";
+import { trackGaToolComplete } from "@/lib/analytics/ga";
+import { isPublicAnalyticsPath } from "@/lib/analytics/paths";
 
 type Payload = Record<string, string | number | boolean | null | undefined>;
 
@@ -45,11 +47,17 @@ function schedule() {
 }
 
 export function track(event: AnalyticsEvent, props?: Payload): void {
-  if (process.env.NEXT_PUBLIC_ANALYTICS_DISABLED === "1") return;
   if (typeof window === "undefined") return;
-  if (/^\/(?:brief|report|read|match|careers\/(?:diagnostic|status))\//.test(window.location.pathname))return;
+  if (!isPublicAnalyticsPath(window.location.pathname)) return;
 
-  pending.push({ event, data: cleanAnalyticsProps(event, props) });
+  const data = cleanAnalyticsProps(event, props);
+  if (event === "tool.completed" && typeof data.tool === "string") {
+    trackGaToolComplete(data.tool, typeof data.result === "string" ? data.result : undefined);
+  }
+
+  if (process.env.NEXT_PUBLIC_ANALYTICS_DISABLED === "1") return;
+
+  pending.push({ event, data });
   if (deliver()) return;
   schedule();
 }

@@ -5,6 +5,7 @@ import { activeOffer, offerEndLabel, offerPrice } from "@/content/launch-offer";
 import { getProject, projects, relatedProjects, type ProjectEntry } from "@/content/projects";
 import { getSpecialist } from "@/content/specialists";
 import { BrandMark } from "@/components/BrandMark";
+import { ProductLink } from "@/components/analytics/ProductLink";
 import { Portrait } from "../Portrait";
 import { ProjectCover } from "../Poster";
 import { Reviews } from "../work3/Reviews";
@@ -101,9 +102,9 @@ export function ProjectPage({ project: p }: { project: ProjectEntry }) {
                 <Arrow />
               </Book>
               {site ? (
-                <a href={site.href} className={s.site} rel="noopener">
+                <ProductLink href={site.href} className={s.site} target="" rel="noopener">
                   {site.label} <span aria-hidden="true">↗</span>
-                </a>
+                </ProductLink>
               ) : null}
             </div>
           </div>

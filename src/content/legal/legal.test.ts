@@ -42,8 +42,8 @@ describe("legal register", () => {
     expect(blob).not.toMatch(/legal advice/i);
   });
 
-  it("names the four live vendors and no others", () => {
-    expect(vendorNames).toEqual(["Vercel", "Neon", "Upstash", "Resend"]);
+  it("names the live vendors and no others", () => {
+    expect(vendorNames).toEqual(["Vercel", "Neon", "Upstash", "Resend", "Google"]);
     const sub = legalDocuments.find((doc) => doc.slug === "sub-processors");
     expect(sub?.status).toBe(LEGAL_PUBLISH_STATUS);
     const text = sub?.sections.map((section) => section.clauses.map((c) => c.text).join(" ")).join(" ");

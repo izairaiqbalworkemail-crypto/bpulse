@@ -35,6 +35,7 @@ describe("enquiry receipt", () => {
       hasVisitorEmail: true,
       studioNotified: true,
       visitorNotified: false,
+      kind: null,
     });
     expect(JSON.stringify(receipt)).not.toContain("hidden@example.com");
     expect(JSON.stringify(receipt)).not.toContain("secret");
@@ -49,5 +50,18 @@ describe("enquiry receipt", () => {
     expect(receipt.studioNotified).toBeNull();
     expect(receipt.visitorNotified).toBeNull();
     expect(receipt.hasVisitorEmail).toBe(false);
+    expect(receipt.kind).toBeNull();
+  });
+
+  it("returns the intake kind and still hides the brief", () => {
+    const receipt = receiptFromRow({
+      id: "8e3db809-3cd2-40df-ab56-adc1f738ffd1",
+      type: "contact",
+      email: "hidden@example.com",
+      payload: { build: "secret" },
+    });
+    expect(receipt.kind).toBe("contact");
+    expect(JSON.stringify(receipt)).not.toContain("hidden@example.com");
+    expect(JSON.stringify(receipt)).not.toContain("secret");
   });
 });

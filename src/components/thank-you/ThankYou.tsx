@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import { SubmissionSuccess } from "@/components/intake/SubmissionSuccess";
+import { trackGaLead } from "@/lib/analytics/ga";
 import { trackAdsConversion } from "@/lib/analytics/google";
 import { isSubmissionId, type EnquiryReceipt } from "@/lib/intake/receipt";
 import s from "./thank-you.module.css";
@@ -48,6 +49,7 @@ export function ThankYou({ id }: { id?: string }) {
   const [receiptState, setReceiptState] = useState<ReceiptState>(valid ? "checking" : "missing");
   const [receipt, setReceipt] = useState<EnquiryReceipt | null>(null);
   const started = useRef(false);
+  const leadSent = useRef(false);
 
   useEffect(() => {
     if (started.current) return;
@@ -102,6 +104,14 @@ export function ThankYou({ id }: { id?: string }) {
       }
     })();
   }, [id, valid]);
+
+  useEffect(() => {
+    if (leadSent.current) return;
+    if (claim !== "first" && claim !== "first-unconfigured") return;
+    if (receiptState === "checking" || receiptState === "missing") return;
+    leadSent.current = true;
+    trackGaLead(receipt?.kind);
+  }, [claim, receipt, receiptState]);
 
   if (receiptState === "missing") {
     return (

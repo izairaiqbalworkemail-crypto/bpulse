@@ -114,9 +114,9 @@ export const sitePrivacy: LegalDoc = {
   name: "PRIVACY POLICY",
   family: "public",
   reference: "BP-PRIVACY",
-  version: "v0.5",
+  version: "v0.6",
   issuedAt: "12 Sep 2026",
-  updatedAt: "06 Sep 2026",
+  updatedAt: "27 Dec 2026",
   status: "current",
   owner: "Hamza Khan",
   role: "Legal & Risk",
@@ -138,11 +138,14 @@ export const sitePrivacy: LegalDoc = {
       number: "2",
       heading: "Analytics and tracking boundaries",
       plainTerms:
-        "Public pages use self-hosted cookieless analytics. Portal pages use product analytics after sign-in.",
+        "Public pages use cookieless Umami and Google Analytics 4. Portal pages use product analytics after sign-in.",
       clauses: [
-        { text: "Public pages use self-hosted Umami with no cookies." },
+        { text: "Public pages use Umami Cloud with no cookies." },
         { text: "Umami records page path, referrer, country, device type, and a daily rotating non-reversible hash built from IP and user agent with salt." },
         { text: "Umami does not record typed form text, email addresses, or company names." },
+        { text: "Google Analytics 4 uses measurement id G-72T5S875V7. Consent Mode keeps advertising storage, advertising user data and advertising personalization denied. Analytics storage stays denied, so the tag does not set cookies." },
+        { text: "Google Analytics 4 receives the page path without the query string, plus generate_lead, project_request, tool_complete and product_click. It does not receive a name, email, company or brief." },
+        { text: "Google Ads is not loaded. The retired measurement id G-2JPRENKQGL is not used." },
         { text: "Portal product analytics use PostHog after login under signed engagement terms." },
       ],
     },
@@ -150,11 +153,11 @@ export const sitePrivacy: LegalDoc = {
       number: "3",
       heading: "Where data is processed",
       plainTerms:
-        "Data is processed through managed Postgres, Redis counters, transactional email, and self-hosted analytics infrastructure.",
+        "Data is processed through managed Postgres, Redis counters, transactional email, Umami Cloud, and Google Analytics 4.",
       clauses: [
         { text: "Submission data is saved to managed Postgres (Neon) when configured, and to a local development store when no database is configured." },
         { text: "Rate limiting and view counters are backed by Upstash Redis. Email notifications are sent through Resend when enabled." },
-        { text: "Public analytics runs on a self-hosted Umami instance on bpulse infrastructure. No visitor analytics request is sent to a third-party analytics host." },
+        { text: "Public analytics requests go to Umami Cloud and to Google Analytics 4. Neither request includes a name, email or brief." },
         { text: "The site is hosted on Vercel." },
         {
           text: `Named sub-processors: ${subProcessors.map((row) => row.name).join(", ")}. Regions and roles are on /legal/sub-processors and /legal/data.`,
@@ -192,6 +195,12 @@ export const sitePrivacy: LegalDoc = {
       change: "Added public cookieless analytics and portal-only product analytics boundaries.",
       reason: "Keep published policy accurate to deployed tracking behavior.",
     },
+    {
+      version: "v0.6",
+      date: "27 Dec 2026",
+      change: "Named Umami Cloud and Google Analytics 4, and recorded the cookieless Consent Mode posture.",
+      reason: "The live site now measures public pages on the dedicated GA4 property.",
+    },
   ],
 };
 
@@ -200,9 +209,9 @@ export const siteCookies: LegalDoc = {
   name: "COOKIE POLICY",
   family: "public",
   reference: "BP-COOKIE",
-  version: "v0.3",
+  version: "v0.4",
   issuedAt: "08 Sep 2026",
-  updatedAt: "06 Sep 2026",
+  updatedAt: "27 Dec 2026",
   status: "current",
   owner: "Hamza Khan",
   role: "Legal & Risk",
@@ -213,11 +222,13 @@ export const siteCookies: LegalDoc = {
     {
       number: "1",
       heading: "Public site cookies",
-      plainTerms: "The public site sets no cookies.",
+      plainTerms: "The public site sets no analytics or advertising cookies.",
       clauses: [
         { text: "Public pages set no analytics, advertising, or session-recording cookies." },
-        { text: "Public analytics uses self-hosted Umami in cookieless mode." },
-        { text: "No consent banner is shown on public pages because no public cookie category requiring consent is in use." },
+        { text: "Public analytics uses Umami Cloud in cookieless mode." },
+        { text: "Google Analytics 4 runs with analytics storage denied, so it does not set analytics cookies." },
+        { text: "A first-party attribution cookie, bp_ref, stores the landing path and referring host for intake. It holds no name, email or brief." },
+        { text: "No consent banner is shown on public pages because no public cookie category requiring advertising consent is in use, and analytics storage stays denied." },
       ],
     },
     {
@@ -243,6 +254,12 @@ export const siteCookies: LegalDoc = {
       date: "06 Sep 2026",
       change: "Split public cookieless posture from authenticated session cookie policy.",
       reason: "Keep cookie policy accurate after portal auth and analytics changes.",
+    },
+    {
+      version: "v0.4",
+      date: "27 Dec 2026",
+      change: "Recorded cookieless Google Analytics 4 and the first-party attribution cookie.",
+      reason: "Keep the cookie policy aligned with the live tag and intake attribution.",
     },
   ],
 };
@@ -362,9 +379,9 @@ export const siteSubProcessors: LegalDoc = {
   name: "SUB-PROCESSOR LIST",
   family: "public",
   reference: "BP-SUB",
-  version: "v0.2",
+  version: "v0.3",
   issuedAt: "12 Sep 2026",
-  updatedAt: "12 Sep 2026",
+  updatedAt: "27 Dec 2026",
   status: "current",
   owner: "Hamza Khan",
   role: "Legal & Risk",
@@ -378,7 +395,7 @@ export const siteSubProcessors: LegalDoc = {
       number: "1",
       heading: "Who processes data for us",
       plainTerms:
-        "Four named vendors. All four are US-incorporated. A region we have not recorded is left blank rather than guessed.",
+        "Five named vendors. All five are US-incorporated. A region we have not recorded is left blank rather than guessed.",
       clauses: subProcessors.map((row) => ({
         text: `${row.name} (${row.entity}) — ${row.role}. ${row.region} Data: ${row.data}`,
       })),
@@ -393,7 +410,7 @@ export const siteSubProcessors: LegalDoc = {
           text: "Pakistan is not covered by an EU adequacy decision. The transfer page at /legal/data states the SCC route, the UK addendum, and the Transfer Impact Assessment.",
         },
         {
-          text: "Umami is self-hosted on bpulse infrastructure and is not a third-party sub-processor for visitor analytics requests.",
+          text: "Umami Cloud and Google LLC process public analytics requests. Neither vendor is sent a name, email or brief.",
         },
         {
           text: "We will not add a sub-processor without updating this list and, for an executed DPA, giving notice.",
@@ -407,6 +424,12 @@ export const siteSubProcessors: LegalDoc = {
       date: "12 Sep 2026",
       change: "Named the four live vendors from the actual stack, without invented regions.",
       reason: "The DPA requires a public sub-processor list that matches the code.",
+    },
+    {
+      version: "v0.3",
+      date: "27 Dec 2026",
+      change: "Added Google LLC for Google Analytics 4.",
+      reason: "Public measurement now includes the dedicated GA4 property.",
     },
   ],
 };

@@ -49,10 +49,16 @@ export default function SecurityPage() {
 
         <ReadingSection id="analytics" title="Analytics and cookies">
           <p className="bps-body">
-            Public analytics runs through Umami and PostHog, and is switched off
-            by configuration in this deployment. Where it is enabled, requests go
-            to those two vendors and nowhere else. Public pages set no cookies of
-            our own. The vendor list above is the complete list.
+            Public analytics uses Umami Cloud and Google Analytics 4. Umami
+            receives the page path. Google Analytics 4 records a page view and
+            selected studio events: a successful enquiry, a project request, a
+            tool completion, and a product click. A successful enquiry is the
+            generate_lead event. Advertising storage stays denied, Google Ads is
+            not loaded, and analytics storage stays denied so the Google tag
+            does not set cookies. Query strings, names, emails and brief text
+            are not sent. Portal PostHog stays behind sign-in. The vendor list
+            above is the complete list. A first-party attribution cookie stores
+            the landing path and referring host for intake, and nothing else.
           </p>
         </ReadingSection>
 

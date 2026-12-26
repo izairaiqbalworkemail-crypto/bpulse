@@ -22,7 +22,17 @@ export type EnquiryReceipt = {
   hasVisitorEmail: boolean;
   studioNotified: boolean | null;
   visitorNotified: boolean | null;
+  /** Intake kind only, never a name, email or brief. */
+  kind: string | null;
 };
+
+const KIND = /^[a-z0-9-]{1,40}$/;
+
+export function publicIntakeKind(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const kind = value.trim().toLowerCase();
+  return KIND.test(kind) ? kind : null;
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -52,6 +62,7 @@ export function receiptFromRow(row: {
   createdAt?: Date | string | null;
   email?: string | null;
   payload?: unknown;
+  type?: string | null;
 }): EnquiryReceipt {
   const delivery = readDelivery(row.payload);
   const receivedAt =
@@ -69,5 +80,6 @@ export function receiptFromRow(row: {
     hasVisitorEmail: Boolean(row.email),
     studioNotified: delivery ? delivery.studio : null,
     visitorNotified: delivery ? delivery.visitor : null,
+    kind: publicIntakeKind(row.type),
   };
 }

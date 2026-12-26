@@ -34,6 +34,13 @@ export const subProcessors = [
     region: "US-incorporated. Region not published as a single fixed location on this site.",
     data: "The email address and the contents of a filed intake, when delivery is configured.",
   },
+  {
+    name: "Google",
+    entity: "Google LLC",
+    role: "Google Analytics 4 for public page and studio-event measurement",
+    region: "US-incorporated. Region not published as a single fixed location on this site.",
+    data: "Page path without the query string, and selected events: generate_lead, project_request, tool_complete, product_click. No name, email, or brief text.",
+  },
 ] as const;
 
 export const vendorNames = subProcessors.map((row) => row.name);
