@@ -38,10 +38,14 @@ const write = flag("write", "true") !== "false";
 let server = null;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+async function fetchLocal(url, init = {}) {
+  return fetch(url, { ...init, signal: AbortSignal.timeout(15000) });
+}
+
 async function ensureServer() {
   if (base.includes("://") && !base.includes("localhost")) return;
   try {
-    const r = await fetch(`${base}/`);
+    const r = await fetchLocal(`${base}/`);
     if (r.ok) return;
   } catch {}
   const logPath = join(ROOT, ".seo-server.log");
@@ -54,9 +58,11 @@ async function ensureServer() {
   });
   server.stdout?.pipe(log);
   server.stderr?.pipe(log);
+  server.stdout?.pipe(process.stdout);
+  server.stderr?.pipe(process.stderr);
   for (let i = 0; i < 120; i++) {
     try {
-      const r = await fetch(`${base}/`);
+      const r = await fetchLocal(`${base}/`);
       if (r.ok) return;
     } catch {}
     await sleep(500);
@@ -126,13 +132,13 @@ function parse(html) {
 }
 
 async function fetchPage(path, abs) {
-  const res = await fetch(base + path, { redirect: "manual" });
+  const res = await fetchLocal(base + path, { redirect: "manual" });
   const html = res.status >= 400 ? "" : await res.text();
   return { path, abs, status: res.status, location: res.headers.get("location") ?? "", ...parse(html) };
 }
 
 async function sitemapPaths() {
-  const xml = await (await fetch(`${base}/sitemap.xml`)).text();
+  const xml = await (await fetchLocal(`${base}/sitemap.xml`)).text();
   return all(xml, /<loc>([^<]*)<\/loc>/g).map((url) => ({
     abs: url,
     path: url.replace(/^https:\/\/(www\.)?bpulse\.dev/, "") || "/",
@@ -219,7 +225,7 @@ async function links() {
   const brokenAssets = [];
   for (const asset of assets) {
     if (asset.startsWith("/_next")) continue;
-    const res = await fetch(base + asset, { method: "GET" });
+    const res = await fetchLocal(base + asset, { method: "GET" });
     if (res.status >= 400) brokenAssets.push(`${res.status} ${asset}`);
   }
 
@@ -306,7 +312,7 @@ function schema(result) {
 }
 
 async function sitemapCheck() {
-  const xml = await (await fetch(`${base}/sitemap.xml`)).text();
+  const xml = await (await fetchLocal(`${base}/sitemap.xml`)).text();
   const urls = all(xml, /<loc>([^<]*)<\/loc>/g);
   const lastmods = all(xml, /<lastmod>([^<]*)<\/lastmod>/g);
   const paths = urls.map((u) => u.replace(/^https:\/\/(www\.)?bpulse\.dev/, "") || "/");
