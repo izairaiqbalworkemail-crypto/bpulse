@@ -28,7 +28,8 @@ export type GaEventName =
   | "generate_lead"
   | "project_request"
   | "tool_complete"
-  | "product_click";
+  | "product_click"
+  | "contact_click";
 
 export function gaMeasurementId(
   value: string | undefined = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID,

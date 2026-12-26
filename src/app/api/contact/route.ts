@@ -11,7 +11,7 @@ import { resolveIntakeOutcome } from "@/lib/intake/outcome";
 import { withDelivery } from "@/lib/intake/receipt";
 import { safeDbError } from "@/lib/intake/log-error";
 import { readAttribution } from "@/lib/intake/attribution";
-import { isRateLimited } from "@/lib/rate-limit";
+import { checkIntakeLimit } from "@/lib/rate-limit";
 import { cacheSubmission, getCachedSubmission } from "@/lib/idempotency";
 
 export const runtime = "nodejs";
@@ -45,7 +45,11 @@ export async function POST(request: Request) {
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
     request.headers.get("x-real-ip") ??
     "unknown";
-  if (await isRateLimited(ip)) {
+  const limit = await checkIntakeLimit(ip);
+  if (limit === "unavailable") {
+    return fail("The enquiry desk is briefly unavailable. Try again shortly.", 503);
+  }
+  if (limit === "limited") {
     return fail("too many requests, try again shortly", 429);
   }
 

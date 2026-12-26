@@ -9,16 +9,12 @@ import { getRedis } from "@/lib/redis";
 
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS_PER_WINDOW = 5;
-
 type Bucket = { count: number; windowStart: number };
-/**
- * The in-memory fallback. Kept in every environment: when Redis is unreachable
- * the limiter degrades to a per-instance window rather than throwing, so a
- * legitimate enquiry is never rejected because a third party is down.
- */
 const localBuckets = new Map<string, Bucket>();
 
 let limiter: Ratelimit | null | undefined;
+
+export type IntakeLimit = "ok" | "limited" | "unavailable";
 
 function getLimiter(): Ratelimit | null {
   if (limiter !== undefined) return limiter;
@@ -46,20 +42,25 @@ function localLimit(key: string): boolean {
   return bucket.count > MAX_REQUESTS_PER_WINDOW;
 }
 
-export async function isRateLimited(key: string): Promise<boolean> {
+export async function checkIntakeLimit(key: string): Promise<IntakeLimit> {
   const redisLimiter = getLimiter();
   if (redisLimiter) {
     try {
       const { success } = await redisLimiter.limit(key);
-      return !success;
+      return success ? "ok" : "limited";
     } catch (err) {
-      // Fail open to the local window. A dead Redis must not reject enquiries.
-      console.error("[rate-limit] Redis unreachable, using the local window", {
+      console.error("[rate-limit] Redis unreachable", {
         cause: err instanceof Error ? err.cause : err,
       });
-      return localLimit(key);
+      if (process.env.NODE_ENV === "production") return "unavailable";
+      return localLimit(key) ? "limited" : "ok";
     }
   }
 
-  return localLimit(key);
+  if (process.env.NODE_ENV === "production") return "unavailable";
+  return localLimit(key) ? "limited" : "ok";
+}
+
+export async function isRateLimited(key: string): Promise<boolean> {
+  return (await checkIntakeLimit(key)) !== "ok";
 }
