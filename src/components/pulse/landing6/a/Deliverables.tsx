@@ -1,4 +1,6 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { Portrait } from "../../Portrait";
 import { Section } from "../Shell";
 import { deliverables } from "./data";
 import s from "./Deliverables.module.css";
@@ -14,29 +16,11 @@ const glyphs: Record<string, ReactNode> = {
   handover: <path d="M3.5 2.5h9v11l-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-1.5 1zM6 6h4M6 8.5h4" />,
 };
 
-function Tick() {
-  return (
-    <svg className={s.tick} viewBox="0 0 16 16" aria-hidden="true">
-      <circle cx="8" cy="8" r="8" />
-      <path d="M4.6 8.3l2.2 2.2 4.6-4.9" />
-    </svg>
-  );
-}
-
-const Lines = ({ w }: { w: number[] }) => (
-  <span className={s.lines} aria-hidden="true">
-    {w.map((width, i) => (
-      <i key={i} style={{ width: `${width}%` }} />
-    ))}
-  </span>
-);
-
 function Stop({ i, id, when, title, children }: { i: number; id: string; when: string; title: string; children: ReactNode }) {
   return (
     <li className={s.stop}>
       <p className={cx(s.when, k.fade)} style={at(0.25 + i * 0.22)}>
         <i className={s.node} />
-        <b>{String(i + 1).padStart(2, "0")}</b>
         {when}
       </p>
       <article className={cx(s.card, k.pop)} style={at(0.35 + i * 0.22)}>
@@ -52,7 +36,11 @@ function Stop({ i, id, when, title, children }: { i: number; id: string; when: s
   );
 }
 
-/** Episode 3. Five artefacts on a draggable timeline; each card is the thing itself, drawn small. */
+/**
+ * Episode 3. Five things on a draggable timeline, each set as the document it
+ * is: the published sample read, the First Slice's own scope lines, two people
+ * from the team, a week's findings and the handover list.
+ */
 export function Deliverables({ now }: { now: Date }) {
   const d = deliverables(now);
   return (
@@ -63,26 +51,31 @@ export function Deliverables({ now }: { now: Date }) {
       photo={{ src: "/projects/editorial/parcel.webp", position: "50% 62%" }}
       wipe="diag"
       bones={[
-        [3, 2, "01 · reply"],
-        [3, 2, "02 · scope"],
-        [3, 2, "03 · engineers"],
-        [3, 2, "04 · update"],
+        [3, 2, "reply"],
+        [3, 2, "scope"],
+        [3, 2, "engineers"],
+        [3, 2, "update"],
       ]}
-      index="03"
-      eyebrow="What you get"
-      title="What you receive, and when"
-      lede="Everything is written down. Each card shows what a document contains and when it reaches you."
+      title={d.title}
+      lede={d.lede}
     >
       <InView>
-        <Timeline label="Timeline of what you receive" hint="Illustrations. Drag or scroll.">
+        <Timeline label="Timeline of what you receive">
           <ol className={s.track}>
             <Stop i={0} id="reply" when={d.reply.when} title={d.reply.title}>
-              {d.reply.parts.map((part, i) => (
-                <div key={part} className={s.block}>
-                  <p className={s.label}>{part}</p>
-                  <Lines w={[[92, 64], [86, 72], [78, 40]][i]} />
-                </div>
-              ))}
+              <p className={s.doc}>{d.reply.heading}</p>
+              <div className={s.block}>
+                <p className={s.label}>{d.reply.lookLabel}</p>
+                <ul className={s.list}>
+                  {d.reply.look.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className={s.block}>
+                <p className={s.label}>{d.reply.notLabel}</p>
+                <p className={s.small}>{d.reply.not}</p>
+              </div>
               <footer className={s.foot}>
                 <span>{d.reply.foot}</span>
                 <span className={s.chipMint}>{d.reply.price}</span>
@@ -99,17 +92,16 @@ export function Deliverables({ now }: { now: Date }) {
                 <em>Locked</em>
               </p>
               <div className={s.block}>
-                <p className={s.label}>{d.scope.rows[0]}</p>
-                <span className={s.checks} aria-hidden="true">
-                  <Tick />
-                  <Lines w={[82]} />
-                  <Tick />
-                  <Lines w={[64]} />
-                </span>
+                <p className={s.label}>{d.scope.inLabel}</p>
+                <ul className={s.list}>
+                  {d.scope.in.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
               </div>
               <div className={s.block}>
-                <p className={s.label}>{d.scope.rows[1]}</p>
-                <Lines w={[56]} />
+                <p className={s.label}>{d.scope.outLabel}</p>
+                <p className={s.small}>{d.scope.out}</p>
               </div>
               <p className={s.diff}>
                 <b aria-hidden="true">+</b>
@@ -128,35 +120,34 @@ export function Deliverables({ now }: { now: Date }) {
             </Stop>
 
             <Stop i={2} id="people" when={d.people.when} title={d.people.title}>
-              {[58, 46].map((width, i) => (
-                <div key={width} className={s.person}>
-                  <svg viewBox="0 0 32 32" aria-hidden="true">
-                    <circle cx="16" cy="16" r="15.5" />
-                    <path d="M16 16.5a4.5 4.5 0 100-9 4.5 4.5 0 000 9zM7.5 25c1.6-6 15.4-6 17 0" />
-                  </svg>
-                  <Lines w={[width, width - 18]} />
-                  {i === 0 ? <span className={s.chipLine}>{d.people.profile}</span> : null}
-                </div>
+              {d.people.who.map((person) => (
+                <Link key={person.id} href={`/team/${person.id}`} className={s.person}>
+                  <Portrait person={person} sizes="80px" className={s.face} />
+                  <span>
+                    <b>{person.name}</b>
+                    <small>{person.role}</small>
+                  </span>
+                </Link>
               ))}
               <p className={s.quote}>{d.people.line}</p>
               <footer className={s.foot}>
-                <span>{d.people.credential}</span>
-                <span className={s.count}>{d.people.count} profiles</span>
+                <Link href={d.people.href} className={s.footLink}>
+                  {d.people.all}
+                </Link>
               </footer>
             </Stop>
 
             <Stop i={3} id="updates" when={d.updates.when} title={d.updates.title}>
-              <p className={s.week}>Week 1</p>
+              <p className={s.week}>{d.updates.week}</p>
               <span className={s.days} aria-hidden="true">
                 {Array.from({ length: 10 }, (_, i) => (
                   <i key={i} data-done={i < 5 || undefined} />
                 ))}
               </span>
               <ul className={s.findings}>
-                {d.updates.findings.map((finding, i) => (
+                {d.updates.findings.map((finding) => (
                   <li key={finding.state}>
-                    <Lines w={[[88], [70], [52]][i]} />
-                    {finding.note ? <small>{finding.note}</small> : null}
+                    {finding.text}
                     <span data-tone={finding.tone}>{finding.state}</span>
                   </li>
                 ))}
@@ -171,10 +162,7 @@ export function Deliverables({ now }: { now: Date }) {
                 {d.handover.rows.map((row) => (
                   <div key={row.item}>
                     <dt>{row.item}</dt>
-                    <dd>
-                      {row.state}
-                      <Tick />
-                    </dd>
+                    <dd>{row.state}</dd>
                   </div>
                 ))}
               </dl>
@@ -186,6 +174,7 @@ export function Deliverables({ now }: { now: Date }) {
           </ol>
         </Timeline>
         <p className={s.more}>
+          <span>{d.sample}</span>
           <QuietLink href={d.link.href}>{d.link.label}</QuietLink>
         </p>
       </InView>

@@ -25,16 +25,12 @@ export type Bones = [number, number, string?][];
 
 function Heading({
   id,
-  index,
-  eyebrow,
   title,
   lede,
   layout,
   sketch,
 }: {
   id: string;
-  index?: string;
-  eyebrow?: string;
   title: ReactNode;
   lede?: ReactNode;
   layout: Layout;
@@ -45,12 +41,6 @@ function Heading({
   return (
     <>
       <div>
-        {eyebrow ? (
-          <p className={s.eyebrow}>
-            {index ? <b>{index}</b> : null}
-            {eyebrow}
-          </p>
-        ) : null}
         <Title id={sketch ? undefined : `${id}-title`} className={s.h2}>
           {layout === "giant"
             ? lines.map((line, i) => (
@@ -75,8 +65,6 @@ function Heading({
 export function Section({
   id,
   tone = "cloud",
-  index,
-  eyebrow,
   title,
   lede,
   layout = "stepped",
@@ -92,8 +80,6 @@ export function Section({
 }: {
   id: string;
   tone?: Tone;
-  index?: string;
-  eyebrow?: string;
   /** One node, or an array of lines for the giant layout. */
   title?: ReactNode;
   lede?: ReactNode;
@@ -116,13 +102,13 @@ export function Section({
           <Image src={photo.src} alt="" fill sizes="100vw" loading="lazy" style={{ objectPosition: photo.position ?? "50% 50%" }} />
         </div>
         <div className={`${s.wrap} ${s.posterText}`}>
-          <Heading id={id} index={index} eyebrow={eyebrow} title={title} lede={lede} layout="stepped" />
+          <Heading id={id} title={title} lede={lede} layout="stepped" />
         </div>
       </header>
     ) : (
       <div className={s.wrap}>
         <header className={s.head} data-layout={layout}>
-          <Heading id={id} index={index} eyebrow={eyebrow} title={title} lede={lede} layout={layout} />
+          <Heading id={id} title={title} lede={lede} layout={layout} />
         </header>
       </div>
     )
@@ -145,13 +131,13 @@ export function Section({
         <div className={s.wrap} style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
           {title ? (
             <div className={s.head} data-layout={poster ? "stepped" : layout}>
-              <Heading id={id} index={index} eyebrow={eyebrow} title={title} lede={lede} layout={poster ? "stepped" : layout} sketch />
+              <Heading id={id} title={title} lede={lede} layout={poster ? "stepped" : layout} sketch />
             </div>
           ) : null}
           <div className={s.bones}>
             {bones.map(([cols, rows, label], i) => (
               <div key={i} className={s.bone} style={{ gridColumn: `span ${cols}`, gridRow: `span ${rows}` }}>
-                <span>{label ?? `${String(i + 1).padStart(2, "0")} · placeholder`}</span>
+                {label ? <span>{label}</span> : null}
               </div>
             ))}
           </div>

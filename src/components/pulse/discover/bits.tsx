@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { type Capability, offerForCapability } from "@/content/capabilities";
 import type { DiscoverFaq, DiscoverProblem } from "@/content/discover";
+import { BrandMark } from "@/components/BrandMark";
 import { technologyHref } from "@/content/knowledge";
 import { activeOffer, offerEndLabel, offerPrice } from "@/content/launch-offer";
 import {
@@ -88,6 +89,7 @@ export function TechChip({ name, note }: { name: string; note?: string }) {
   const href = technologyHref(name);
   const body = (
     <>
+      <BrandMark name={name} size={26} />
       {name}
       {note && <small>{note}</small>}
     </>

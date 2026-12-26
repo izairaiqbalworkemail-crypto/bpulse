@@ -61,7 +61,7 @@ export function Build({ data }: { data: BuildData }) {
   return (
     <div className={s.map} ref={map} data-phase={phase}>
       <fieldset className={s.nodes}>
-        <legend className={s.label}>Discipline</legend>
+        <legend className={s.sr}>Discipline</legend>
         {data.disciplines.map((item) => (
           <label
             key={item.id}
@@ -99,10 +99,9 @@ export function Build({ data }: { data: BuildData }) {
 
       <div className={s.tech}>
         <p className={s.label}>
-          Technology
           <span className={s.key}>
-            <Glyph kind="project" /> project records
-            <Glyph kind="person" /> specialists
+            <Glyph kind="project" /> projects and studies
+            <Glyph kind="person" /> people
           </span>
         </p>
         {data.groups.map((group) => {
@@ -150,14 +149,11 @@ export function Build({ data }: { data: BuildData }) {
       {data.disciplines.map((item) => (
         <div key={item.id} className={s.detail} hidden={item.id !== pick} aria-label={item.name}>
           <div className={s.cell}>
-            <p className={s.cap}>What it covers</p>
             <p className={s.covers}>{item.covers}</p>
           </div>
           {item.example ? (
             <Link href={item.example.href} className={`${s.cell} ${s.cellLink}`}>
-              <p className={s.cap}>
-                Example <em>{item.example.kind}</em>
-              </p>
+              <p className={s.cap}>{item.example.kind}</p>
               <p className={s.big}>{item.example.name}</p>
               <p className={s.go}>
                 Read how it is engineered
@@ -184,11 +180,11 @@ export function Build({ data }: { data: BuildData }) {
 
       <p className={s.links}>
         <Link href="/services">
-          See every service and what is in scope
+          Every service, and what is in scope
           <Arrow />
         </Link>
         <Link href="/technologies">
-          Browse projects and people by technology
+          Projects and people, by technology
           <Arrow />
         </Link>
       </p>

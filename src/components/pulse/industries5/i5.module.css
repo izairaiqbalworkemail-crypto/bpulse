@@ -620,6 +620,7 @@
 .chips a {
   display: inline-flex;
   align-items: center;
+  gap: 7px;
   min-height: 34px;
   padding: 0 12px;
   border: 1px solid var(--line);
@@ -630,6 +631,9 @@
   transition:
     border-color 0.25s var(--ease),
     color 0.25s var(--ease);
+}
+.chips a:has(img) {
+  padding-left: 7px;
 }
 .chips a:hover {
   border-color: var(--blue);

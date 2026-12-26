@@ -2,14 +2,6 @@
 .timeline { --p: 0; --col: 328px; position: relative; }
 
 .bar { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
-.hint {
-  font-family: var(--mono);
-  font-size: 11px;
-  line-height: 16px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--mute);
-}
 .progress { position: relative; flex: 1; height: 2px; margin-inline: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
 .progress i {
   position: absolute;
@@ -93,15 +85,12 @@
   gap: 8px;
   margin-bottom: 14px;
   padding-top: 28px;
-  font-family: var(--mono);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 20px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--soft);
   white-space: nowrap;
 }
-.when b { font-weight: 500; color: var(--blue); }
 .node {
   position: absolute;
   left: 0;
@@ -113,7 +102,6 @@
   box-shadow: 0 0 0 3px rgba(53, 69, 238, 0.12), 0 0 0 6px var(--cloud);
 }
 .stop:last-child .node { background: #12a36a; box-shadow: 0 0 0 3px rgba(18, 163, 106, 0.14), 0 0 0 6px var(--cloud); }
-.stop:last-child .when b { color: var(--mint-deep); }
 
 /* ── The artefact card, in the hero's document language ── */
 .card {
@@ -136,8 +124,12 @@
 :where(.body) :where(p, ul, dl, dd) { margin: 0; padding: 0; list-style: none; }
 .block { display: grid; gap: 8px; }
 .label { font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; }
-.lines { display: grid; gap: 6px; flex: 1; min-width: 0; }
-.lines i { display: block; height: 4px; border-radius: 2px; background: var(--tint); }
+/* The documents are set, not drawn: small careful type in place of grey bars. */
+.doc { font-size: 12px; line-height: 17px; color: var(--mute); }
+.list { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; line-height: 18px; color: var(--soft); text-wrap: pretty; }
+.list li { position: relative; padding-left: 14px; }
+.list li::before { content: ""; position: absolute; left: 1px; top: 8px; width: 5px; height: 1.5px; background: var(--mute); }
+.small { font-size: 12.5px; line-height: 18px; color: var(--soft); text-wrap: pretty; }
 .foot {
   margin: auto -16px 0;
   min-height: 52px;
@@ -168,16 +160,11 @@
 }
 .chipMint { color: var(--mint-deep); background: var(--mint); }
 .chipLine { color: var(--soft); border: 1px solid var(--line); }
-.tick { flex: none; width: 14px; height: 14px; }
-.tick circle { fill: #12a36a; }
-.tick path { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-
 /* 2. Scope */
 .versions { display: flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 11px; line-height: 1; }
 .versions span { display: grid; place-items: center; height: 22px; padding: 0 8px; color: var(--mute); background: var(--tint); border-radius: 6px; }
 .versions span[data-on] { color: #fff; background: var(--ink); }
 .versions em { margin-left: auto; font-style: normal; letter-spacing: 0.08em; text-transform: uppercase; font-size: 10px; color: var(--mute); }
-.checks { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 8px; align-items: center; }
 .diff {
   display: flex;
   gap: 8px;
@@ -195,22 +182,23 @@
 .amount b { font-size: 18px; line-height: 22px; font-weight: 600; letter-spacing: -0.02em; }
 
 /* 3. People */
-.person { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
-.person svg { flex: none; width: 32px; height: 32px; }
-.person circle { fill: var(--tint); stroke: var(--line); }
-.person path { fill: none; stroke: #8f95aa; stroke-width: 1.3; stroke-linecap: round; }
+.person { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; color: inherit; transition: border-color 0.2s; }
+.person:hover { border-color: #c6cce0; }
+.person:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.face { flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; }
+.person b { display: block; font-size: 13.5px; line-height: 18px; font-weight: 600; }
+.person small { display: block; font-size: 12px; line-height: 16px; color: var(--mute); }
+.footLink { font-weight: 500; color: var(--blue); }
+.footLink:hover { text-decoration: underline; text-underline-offset: 3px; }
 .quote { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: -0.005em; padding-left: 12px; box-shadow: inset 2px 0 0 var(--blue); }
-.count { font-size: 12px; font-weight: 400; color: var(--mute); }
 
 /* 4. Updates */
 .week { display: flex; align-items: baseline; justify-content: space-between; font-weight: 600; }
-.week span { font-family: var(--mono); font-size: 11px; font-weight: 400; letter-spacing: 0.04em; color: var(--mute); }
 .days { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; margin-top: -6px; }
 .days i { height: 4px; border-radius: 2px; background: var(--tint); }
 .days i[data-done] { background: var(--blue); }
 .findings { display: grid; }
-.findings li { display: flex; align-items: center; gap: 10px; min-height: 40px; border-top: 1px solid var(--line); }
-.findings small { flex: none; font-size: 12px; color: var(--mute); }
+.findings li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; border-top: 1px solid var(--line); font-size: 12.5px; line-height: 17px; color: var(--soft); }
 .findings span[data-tone] { flex: none; display: grid; place-items: center; height: 22px; padding: 0 8px; font-size: 12px; line-height: 1; font-weight: 500; border-radius: 6px; }
 .findings span[data-tone="mint"] { color: var(--mint-deep); background: var(--mint); }
 .findings span[data-tone="blue"] { color: var(--blue); background: #e3e8ff; }
@@ -221,9 +209,11 @@
 .rows div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; border-bottom: 1px solid var(--line); }
 .rows div:last-child { border-bottom: 0; }
 .rows dt { font-weight: 600; }
-.rows dd { display: flex; align-items: center; gap: 8px; color: var(--soft); }
+.rows dd { color: var(--soft); text-align: right; }
+.rows div:last-child dd { font-weight: 500; color: var(--mint-deep); }
 
-.more { margin-top: -16px; }
+.more { margin-top: -16px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 32px; }
+.more > span { max-width: 36em; font-size: 14px; line-height: 20px; color: #3a1d15; }
 
 @media (max-width: 759px) {
   .bar { display: none; }
@@ -244,7 +234,6 @@
   .when { margin-bottom: 12px; padding: 0 0 0 28px; white-space: normal; }
   .node { top: 4px; }
   .card { margin-left: 28px; min-height: 0; }
-  .lines i:nth-child(2) { display: none; }
   .body { gap: 12px; }
   .foot { margin-top: 16px; }
   .more { margin-top: 20px; }
@@ -254,10 +243,8 @@
 }
 
 /* ── Landing 6: documents lifted off the coral band ── */
-.hint { color: #3a1d15; }
 .progress { background: rgba(23, 25, 35, 0.22); }
 .progress i { background: var(--ink); }
 .when { color: #3a1d15; }
-.when b { color: var(--ink); }
 .card { border: 0; border-radius: 16px; box-shadow: 0 2px 4px rgba(60, 14, 4, 0.1), 0 40px 60px -34px rgba(60, 14, 4, 0.7); }
 .more a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }

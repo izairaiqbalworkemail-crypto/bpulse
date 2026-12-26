@@ -12,10 +12,8 @@ export type Slide = {
   name: string;
   href: string;
   problem: string;
-  approach: string;
   industry: string;
   status: string;
-  chips: string[];
   needs: string[];
   /** The study's editorial photograph, or null for a drawn cover. */
   image: string | null;
@@ -32,7 +30,10 @@ export function Gallery({
   slides,
   filters,
   link,
+  studies,
 }: {
+  /** Every slide is an engineering study, and the heading has already said so. */
+  studies: boolean;
   slides: Slide[];
   filters: { id: string; label: string }[];
   link: { label: string; href: string };
@@ -125,7 +126,7 @@ export function Gallery({
             Skip the gallery
           </a>
           <p className={s.count} aria-live="polite">
-            <b>{String(shown.length).padStart(2, "0")}</b> engineering studies
+            <b>{shown.length}</b> {studies ? (shown.length === 1 ? "study" : "studies") : "projects"}
             <span aria-hidden="true">
               <i />
             </span>
@@ -140,7 +141,7 @@ export function Gallery({
               <li key={slide.id} className={s.slide} hidden={!visible} data-art={slide.image ? "photo" : index % 2 ? "mint" : "coral"}>
                 <Link href={slide.href} className={s.card}>
                   <span className={s.plot} aria-hidden="true">
-                    <span>Image · {slide.industry}</span>
+                    <span>{slide.industry}</span>
                   </span>
                   <span className={s.art}>
                     {slide.image ? (
@@ -159,7 +160,7 @@ export function Gallery({
                     )}
                     <span className={s.veil} />
                     <span className={s.top}>
-                      <span className={s.status}>{slide.status}</span>
+                      {studies ? null : <span className={s.status}>{slide.status}</span>}
                       <span className={s.where}>
                         {slide.industry} · {slide.name}
                       </span>
@@ -170,16 +171,9 @@ export function Gallery({
                     </span>
                     <span className={s.text}>
                       <span className={s.problem}>{slide.problem}</span>
-                      <span className={s.approach}>
-                        <small>Approach</small>
-                        {slide.approach}
-                      </span>
                       <span className={s.chips}>
-                        {slide.chips.map((chip) => (
-                          <span key={chip}>{chip}</span>
-                        ))}
                         <span className={s.go}>
-                          Read the study
+                          <span className={k.sr}>Read {slide.name}</span>
                           <svg viewBox="0 0 16 16" aria-hidden="true">
                             <path d="M3 8h10M9 4l4 4-4 4" />
                           </svg>

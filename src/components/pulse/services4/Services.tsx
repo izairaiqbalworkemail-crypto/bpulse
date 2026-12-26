@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import type { Facts, LineView, NeedView, Price, RungView, Strips, TechView } from "./data";
+import { BrandMark } from "@/components/BrandMark";
 import { Glyph } from "./glyphs";
 import s from "./s4.module.css";
 
@@ -76,7 +77,10 @@ function onTabKeys<T extends string>(ids: T[], current: T, choose: (id: T) => vo
 function TechRow({ tech, max, compact }: { tech: TechView; max: { projects: number; people: number }; compact?: boolean }) {
   return (
     <Link href={tech.href} className={s.tech} data-compact={compact || undefined}>
-      <span className={s.techName}>{tech.name}</span>
+      <span className={s.techName}>
+        <BrandMark name={tech.name} size={28} />
+        {tech.name}
+      </span>
       <span className={s.techGroup}>{tech.group}</span>
       <span className={s.meters}>
         <span className={s.meter}>

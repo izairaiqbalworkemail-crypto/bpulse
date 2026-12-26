@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import type { MapGroup, MapNode } from "./data";
+import { BrandMark } from "@/components/BrandMark";
+import { brandLogo } from "@/lib/brand-marks";
 import s from "./w4.module.css";
 
 type Filter = "all" | "people" | "stack" | "related";
@@ -176,7 +178,11 @@ export function ProjectMap({
       );
     return (
       <>
-        <i aria-hidden="true" />
+        {node.tone === "tech" && brandLogo(node.name) ? (
+          <BrandMark name={node.name} size={20} />
+        ) : (
+          <i aria-hidden="true" />
+        )}
         {node.name}
       </>
     );
@@ -316,7 +322,11 @@ export function ProjectMap({
                       </>
                     ) : (
                       <>
-                        <i aria-hidden="true" />
+                        {node.tone === "tech" && brandLogo(node.name) ? (
+                          <BrandMark name={node.name} size={20} />
+                        ) : (
+                          <i aria-hidden="true" />
+                        )}
                         {node.name}
                       </>
                     );

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { ExplorerItem } from "./data";
+import { BrandMark } from "@/components/BrandMark";
 import s from "./t5.module.css";
 
 const FIRST = 6;
@@ -51,6 +52,7 @@ function Card({
     <li className={s.card} data-extra={hidden || undefined}>
       <div className={s.cardTop}>
         <h3>
+          <BrandMark name={item.name} size={28} />
           <Link href={item.href}>{item.name}</Link>
         </h3>
         <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -83,10 +85,14 @@ function Card({
           {item.usedWith.map((name) =>
             hrefs[name] ? (
               <Link key={name} href={hrefs[name]}>
+                <BrandMark name={name} size={18} />
                 {name}
               </Link>
             ) : (
-              <b key={name}>{name}</b>
+              <b key={name}>
+                <BrandMark name={name} size={18} />
+                {name}
+              </b>
             ),
           )}
         </p>
@@ -237,7 +243,10 @@ export function Explorer({
       {others.length > 0 && (
         <ul className={s.chips} data-extra={!restOpen || undefined}>
           {others.map((t) => (
-            <li key={t.id}>{t.name}</li>
+            <li key={t.id}>
+              <BrandMark name={t.name} size={18} />
+              {t.name}
+            </li>
           ))}
         </ul>
       )}

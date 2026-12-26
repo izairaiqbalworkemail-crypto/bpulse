@@ -609,6 +609,9 @@
   top: 0;
   left: 0;
   translate: -50% -50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 10px 18px;
   border-radius: 999px;
   background: #fff;
@@ -618,6 +621,9 @@
   letter-spacing: -0.01em;
   white-space: nowrap;
   animation: t4pop 0.6s var(--ease) both;
+}
+.skill:has(img) {
+  padding-left: 10px;
 }
 
 .hub {
@@ -764,11 +770,17 @@
 }
 
 .pileSkills li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 8px 14px;
   border-radius: 999px;
   background: #fff;
   font-size: 1rem;
   font-weight: 600;
+}
+.pileSkills li:has(img) {
+  padding-left: 8px;
 }
 
 .pilePeople {
@@ -925,8 +937,9 @@
 .stack :is(a, span) {
   display: inline-flex;
   align-items: center;
+  gap: 7px;
   min-height: 36px;
-  padding: 0 13px;
+  padding: 0 13px 0 8px;
   border-radius: 999px;
   background: var(--bp-tint);
   font-size: 1rem;

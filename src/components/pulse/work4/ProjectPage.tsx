@@ -4,6 +4,7 @@ import { offerForCapability } from "@/content/capabilities";
 import { activeOffer, offerEndLabel, offerPrice } from "@/content/launch-offer";
 import { getProject, projects, relatedProjects, type ProjectEntry } from "@/content/projects";
 import { getSpecialist } from "@/content/specialists";
+import { BrandMark } from "@/components/BrandMark";
 import { Portrait } from "../Portrait";
 import { ProjectCover } from "../Poster";
 import { Reviews } from "../work3/Reviews";
@@ -118,7 +119,10 @@ export function ProjectPage({ project: p }: { project: ProjectEntry }) {
             </div>
             <ul className={s.platforms} aria-label="Platforms">
               {p.platforms.slice(0, 3).map((platform) => (
-                <li key={platform}>{platform}</li>
+                <li key={platform}>
+                  <BrandMark name={platform} size={20} />
+                  {platform}
+                </li>
               ))}
             </ul>
           </Tilt>

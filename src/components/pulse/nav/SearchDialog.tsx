@@ -8,6 +8,7 @@ import {
   type SearchEntry,
   type SearchKind,
 } from "@/content/knowledge";
+import { BrandMark } from "@/components/BrandMark";
 import { brand } from "@/config/brand";
 import { ArrowIcon, CloseIcon, OpenIcon, SearchIcon } from "./icons";
 import { loadSearchIndex } from "./searchIndex";
@@ -212,6 +213,7 @@ export default function SearchDialog({
                         surface.current?.querySelector("input")?.focus();
                       }}
                     >
+                      <BrandMark name={term} size={18} />
                       {term}
                     </button>
                   </li>
@@ -242,6 +244,9 @@ export default function SearchDialog({
                         onPointerMove={() => on || setActive(flat.indexOf(entry))}
                         className="bp-search-row"
                       >
+                        {entry.kind === "technology" ? (
+                          <BrandMark name={entry.title} size={28} />
+                        ) : null}
                         <span className="bp-search-text">
                           <span className="bp-search-title">{entry.title}</span>
                           <span className="bp-search-sub">{entry.sub}</span>

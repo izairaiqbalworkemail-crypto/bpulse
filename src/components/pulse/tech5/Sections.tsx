@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandMark } from "@/components/BrandMark";
 import { Portrait } from "../Portrait";
 import { ProjectCover } from "../Poster";
 import {
@@ -49,10 +50,14 @@ function Tech({ name, href, quiet }: { name: string; href?: string; quiet?: bool
   const cls = quiet ? `${s.tech} ${s.techQuiet}` : s.tech;
   return href ? (
     <Link href={href} className={cls}>
+      <BrandMark name={name} size={20} />
       {name}
     </Link>
   ) : (
-    <span className={cls}>{name}</span>
+    <span className={cls}>
+      <BrandMark name={name} size={20} />
+      {name}
+    </span>
   );
 }
 

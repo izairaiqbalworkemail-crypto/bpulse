@@ -19,6 +19,7 @@ import { ladder } from "@/content/ladder";
 import { missionBySlug } from "@/content/missions";
 import { affiliationOf, getSpecialist } from "@/content/specialists";
 import { getProject, projectStatusLabel } from "@/content/projects";
+import { BrandMark } from "@/components/BrandMark";
 import { ProjectCover } from "./Poster";
 import { discipline } from "./people/portfolio";
 import { Portrait } from "./Portrait";
@@ -610,6 +611,7 @@ export function Explorer({
                           <Link
                             href={`/work?technology=${encodeURIComponent(tech)}`}
                           >
+                            <BrandMark name={tech} size={20} />
                             {tech}
                           </Link>
                         </li>

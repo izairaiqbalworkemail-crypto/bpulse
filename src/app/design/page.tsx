@@ -357,14 +357,16 @@ export default function DesignPage() {
             </figcaption>
           </figure>
           <figure>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/bpulse-brand/identity/bpulse-lockup-dark.svg"
-              alt="bpulse lockup"
-              width={1600}
-              height={460}
-              className="h-auto w-full rounded-[16px]"
-            />
+            <div className="rounded-[16px] bg-ink px-8 py-10">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/bpulse-brand/identity/bpulse-lockup-dark.svg"
+                alt="bpulse lockup"
+                width={1600}
+                height={460}
+                className="h-auto w-full"
+              />
+            </div>
             <figcaption className="mt-3 font-plex-mono text-caption text-quill/70">
               lockup-dark · 1600 × 460
             </figcaption>

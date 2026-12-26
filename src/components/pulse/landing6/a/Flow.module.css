@@ -84,20 +84,9 @@
 .facts { min-width: 0; display: flex; flex-direction: column; padding: clamp(20px, 2.4vw, 32px); animation: f-in 0.5s var(--ease) both; }
 @keyframes f-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .title { margin: 0; font-size: clamp(1.5rem, 2vw, 1.75rem); line-height: 1.15; font-weight: 600; letter-spacing: -0.025em; }
-.title span {
-  display: block;
-  margin-bottom: 10px;
-  font-family: var(--mono);
-  font-size: 11px;
-  line-height: 16px;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--mute);
-}
 .rows { margin: 20px 0 24px; display: grid; }
 .rows div { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
-.rows dt { font-family: var(--mono); font-size: 11px; line-height: 22px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+.rows dt { font-size: 14px; line-height: 22px; font-weight: 600; color: var(--mute); }
 .rows dd { margin: 0; font-size: 15px; line-height: 22px; color: var(--ink); text-wrap: pretty; }
 .price {
   margin-top: auto;

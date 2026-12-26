@@ -196,34 +196,22 @@
   left: 12px;
   top: 10px;
   padding: 2px 6px;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-style: italic;
   background: var(--paper);
 }
 
 /* ── Band headings: four compositions ──────────────────────────────────── */
 .head { position: relative; margin-bottom: clamp(32px, 4.5vw, 64px); }
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 20px;
-  font-family: var(--mono);
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--on-mute);
-}
-.eyebrow b { font-weight: 500; color: var(--on); padding: 3px 7px; border: 1px solid currentColor; border-radius: 6px; }
 .h2 {
   font-size: clamp(2.25rem, 5.2vw, 5rem);
   line-height: 1;
   letter-spacing: -0.04em;
   font-weight: 600;
   text-wrap: balance;
+  /* Large type is set a hair left so its stems, not its side bearings, meet the column edge. */
+  margin-left: -0.04em;
+  hanging-punctuation: first last;
   color: var(--on);
 }
 .lede { max-width: 34em; font-size: clamp(1.0625rem, 1.3vw, 1.1875rem); line-height: 1.55; color: var(--on-soft); text-wrap: pretty; }
@@ -246,7 +234,6 @@
 .head[data-layout="stepped"] .lede { grid-column: 1 / span 6; }
 /* centre: a full-screen statement */
 .head[data-layout="centre"] { text-align: center; }
-.head[data-layout="centre"] .eyebrow { justify-content: center; }
 .head[data-layout="centre"] .lede { margin: 24px auto 0; }
 /* The sketch copy of a heading: plotted outline. */
 .sketch .h2, .sketch .h2 > span { color: transparent !important; -webkit-text-stroke: 1.5px var(--plot); }

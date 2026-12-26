@@ -1,6 +1,6 @@
 import { Reveal } from "../Reveal";
 import { Section } from "../Shell";
-import { situations } from "./data";
+import { situationHead, situations } from "./data";
 import { InView } from "./InView";
 import { k, QuietLink } from "./kit";
 import s from "./Situation.module.css";
@@ -20,14 +20,11 @@ export function Situation() {
       layout="giant"
       wipe="right"
       bones={[
-        [4, 3, "01 · three situations"],
-        [4, 3, "02 · what goes wrong"],
-        [4, 3, "03 · what we do instead"],
+        [4, 3],
+        [4, 3, "what goes wrong"],
+        [4, 3, "what we do instead"],
       ]}
-      index="02"
-      eyebrow="The situation"
-      title={["Three places", "founders get stuck"]}
-      lede="Choose the one closest to yours. The drawing shows what usually goes wrong, and what we do instead."
+      title={situationHead.title}
     >
       <Reveal>
         <InView className={s.root}>
@@ -36,7 +33,6 @@ export function Situation() {
             {items.map((item, i) => (
               <label key={item.id} className={s.tab}>
                 <input className={k.sr} type="radio" name="l5-situation" value={i} defaultChecked={i === 0} />
-                <span className={s.tag}>{item.tag}</span>
                 <span className={s.say}>{item.say}</span>
                 <span className={s.short}>{item.short}</span>
               </label>

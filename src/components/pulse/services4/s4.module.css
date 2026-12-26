@@ -358,7 +358,7 @@ details[open] > summary .plus::after, .more[aria-expanded="true"] .plus::after {
   transition: transform 0.35s var(--spring), box-shadow 0.25s;
 }
 .tech:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1.5px var(--ink); }
-.techName { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; }
+.techName { display: inline-flex; align-items: center; gap: 10px; min-width: 0; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; }
 .techGroup { font-size: 0.9375rem; color: var(--soft); }
 .meters { grid-column: 1 / -1; display: grid; gap: 5px; }
 .meter { display: grid; grid-template-columns: minmax(0, 1fr) 7.6em; align-items: center; gap: 12px; font-size: 0.9375rem; color: var(--ink); }

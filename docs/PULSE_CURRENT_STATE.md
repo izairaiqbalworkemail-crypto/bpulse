@@ -6,6 +6,10 @@
 
 ## 0. Mission 010 — site rebuilt on the new homepage (24 Dec 2026)
 
+**Homepage, launch version (26 Dec 2026).** `/` renders `src/components/pulse/landing7/` (`Landing.tsx`); this supersedes the `landing2` row in the table below and is the version intended for public launch.
+Sections in order: centred hero (free-read form, clinic app on a mist panel with three review comments on leader lines), three situations, the scope document, the technology map (`TechMap.tsx`, data from `landing6/b/data.ts`), six project covers, the capability graph (`pulse/Explorer.tsx`), founder and eleven people, prices (opens with the "What are you building?" picker, `Start.tsx`, data from `landing6/data.ts`), ink close with the form.
+Palette on this page is brand only: Pulse Blue, deep blue, mist, cloud, white, graphite, coral as the one warm accent; no green or mint, no gradients. Screenshots: `docs/screenshots/landing-best/final/`.
+
 Read this section first; where it conflicts with sections 3 and 4 below, this section is current. Nothing is committed. Earlier abandoned work from the same day is in `git stash` ("mission-010 work in progress") and is not needed.
 
 **Owner direction.** Few words, rich components: data shown as tiles, covers, portraits, tickets, rails and coded diagrams, never rows of text. The owner rejected a dense version ("bombarded with data", 5.5/10) and a stripped one ("very basic, boring"). The approved reference is the homepage. Palette, type and logo in section 1 still hold.
@@ -16,14 +20,15 @@ Read this section first; where it conflicts with sections 3 and 4 below, this se
 | Header, footer, search | all | `primitives/Masthead.tsx`, `Footer.tsx`, `pulse/nav/`, `app/pulse-nav.css`, `app/search-index.json/` |
 | Work | `/work`, `/work/[slug]` | `pulse/work2/` |
 | Services | `/missions`, `/missions/[slug]` (capability ids new; mission slugs keep the old rendering) | `pulse/caps2/` |
-| People | `/team`, `/team/[slug]` incl. profile guide chat | `pulse/people2/` |
+| People | `/team` (simplified 26 Dec 2026: one need row, people cards, everyone grid, close), `/team/[slug]` incl. profile guide chat | `/team`: `pulse/team4/PeoplePage.tsx`, `Finder.tsx`, `people.module.css`; profiles: `pulse/people2/` |
+| Direct enquiry | `/direct` (same page as `/team`, `variant="direct"`), `/direct/[slug]` | `pulse/team4/PeoplePage.tsx`; `pulse/direct5/` (`Desk.tsx` carries the form logic of `components/direct/DirectDesk.tsx` unchanged) |
 | Company and intake | `/about`, `/start` | `pulse/about2/`, `pulse/start2/` |
 | Pricing | `/pricing`, `/check` | `pulse/pricing2/` |
 | Engagements and company | `/read`, `/session`, `/first-slice`, `/second-chair`, `/how-it-works`, `/contact`, `/products` | `pulse/engage2/` (imports `pricing2` parts) |
 | Discovery | `/industries`, `/industries/[slug]`, `/technologies`, `/technologies/[slug]` | `pulse/discover/` |
 | Pulse Brief | `/brief/[token]`, `/studio/briefs` | `app/pulse-brief.css`, `lib/briefs/token.ts` (`briefIssues`) |
 
-Not redesigned: `/standard`, `/careers`, `/security`, `/legal*`, `/notices`, `/lab`, `/match`, `/direct*`, `/demo*`, workspace routes. Unused old components and the `/preview` routes were deleted (54 files); what remains in `pulse/work`, `people`, `caps` and `engage` is still imported. Agents must follow `.claude/skills/ui-guard/SKILL.md`.
+Not redesigned: `/standard`, `/careers`, `/security`, `/legal*`, `/notices`, `/lab`, `/match`, `/demo*`, workspace routes. Unused old components and the `/preview` routes were deleted (54 files); what remains in `pulse/work`, `people`, `caps` and `engage` is still imported. Agents must follow `.claude/skills/ui-guard/SKILL.md`.
 
 **Content model.**
 - `src/content/knowledge.ts` is the canonical public model: six industries, technologies drawn from project records and from each specialist's own `stack`, `creditsFor`, derived `stats`, the search index and `validateKnowledge()`. A technology has a page with 3+ projects, 2+ specialists, or one of each. Counts on pages come from here.
@@ -33,6 +38,8 @@ Not redesigned: `/standard`, `/careers`, `/security`, `/legal*`, `/notices`, `/l
 - `src/content/discover.ts`: editorial for industry and technology pages, tied to project ids.
 
 **Rules that held.** Studies stay labelled as studies with one line per page saying a study is not a delivery. No reviews exist, so no reviews section, ratings or testimonials. Credits only from `project.contributions`; others are "relevant specialists". No fact was added to any person's record.
+
+**Brand marks (26 Dec 2026).** Technology and product names that have a brand file in `public/brands/` show that mark first, then the name (`src/components/BrandMark.tsx`, map in `src/lib/brand-marks.ts`). The name stays in the text. Practices such as SEO, RAG and CI/CD stay as text. Screenshots: `docs/screenshots/brand-logos-hq/`.
 
 **Verified on 24 Dec 2026.** `tsc --noEmit` clean, `eslint src` clean, `vitest run` 224 tests in 28 files pass. 29 key routes return 200 on the dev server. Agents captured full-page screenshots at 1440 and 390 under `docs/screenshots/mission-010/` (`landing2`, `final/nav`, `final/promoted`, `final/discover`, `final/engage`, `pricing2`, `brief`) and reported no horizontal overflow and no console errors. Forms were tested with intercepted requests only.
 

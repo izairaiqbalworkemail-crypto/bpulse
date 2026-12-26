@@ -6,6 +6,7 @@ import { activeOffer, offerEndLabel, offerText } from "@/content/launch-offer";
 import { projectStatusLabel } from "@/content/projects";
 import { affiliationOf, introductionFor } from "@/content/specialists";
 import type { Specialist } from "@/content/types";
+import { BrandMark } from "@/components/BrandMark";
 import { Portrait } from "../Portrait";
 import { ProjectCover } from "../Poster";
 import { socialLinks } from "../people/data";
@@ -307,13 +308,17 @@ function Tech({ name, href }: { name: string; href?: string }) {
     <li>
       {href ? (
         <Link href={href}>
+          <BrandMark name={name} size={24} />
           {name}
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path d="M6 14 14 6M7 6h7v7" />
           </svg>
         </Link>
       ) : (
-        <span>{name}</span>
+        <span>
+          <BrandMark name={name} size={24} />
+          {name}
+        </span>
       )}
     </li>
   );

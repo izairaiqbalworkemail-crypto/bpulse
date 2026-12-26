@@ -8,7 +8,7 @@ import s from "./Deliverables.module.css";
  * dragged with a mouse, and reports its position to the progress line. On
  * narrow screens the CSS lays the same list out vertically and none of this runs.
  */
-export function Timeline({ children, label, hint }: { children: ReactNode; label: string; hint: string }) {
+export function Timeline({ children, label }: { children: ReactNode; label: string }) {
   const root = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
@@ -67,7 +67,6 @@ export function Timeline({ children, label, hint }: { children: ReactNode; label
   return (
     <div ref={root} className={s.timeline} data-edge={edge}>
       <div className={s.bar}>
-        <span className={s.hint}>{hint}</span>
         <span className={s.progress} aria-hidden="true">
           <i />
         </span>

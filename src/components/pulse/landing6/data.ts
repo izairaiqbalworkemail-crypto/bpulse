@@ -1,19 +1,16 @@
 import { bookingUrl } from "@/content/booking";
 import { ladder, ladderPrices, money } from "@/content/ladder";
 import { activeOffer, offerEndLabel, offerPrice } from "@/content/launch-offer";
-import { closeStages } from "@/content/process";
 import { needs } from "@/content/capabilities";
+import { aboutWhat } from "@/content/about";
 import { afterCopy } from "@/content/home";
 import { getProject, projects, projectStatusLabel } from "@/content/projects";
 import { slicePage } from "@/content/slice";
-import { readAfter, readSpecimen } from "@/content/read";
 import { getSpecialist, specialists } from "@/content/specialists";
 
 /*
-  Landing 6. Every figure, price, date and sample sentence on the page is
-  derived here from the content modules. The only hand-written lines are the
-  page's own copy and the sample scope and update items, which the artefact
-  graphic labels as sample content.
+  Landing 6. Every figure, price and date on the page is derived here from
+  the content modules. The hand-written lines are the page's own copy.
 */
 
 const rung = (id: string) => ladder.find((item) => item.id === id) ?? ladder[0];
@@ -21,24 +18,28 @@ const sentences = (text: string) => text.match(/[^.]+\./g)?.map((part) => part.t
 
 export const heroCopy = {
   headline: ["A working feature,", "live in two weeks."],
-  sentence:
-    "One part of your product, in production and yours to show, at a fixed price. Senior engineers write the scope before any code.",
+  /* The First Slice in its own published words, then the rule that comes before it. */
+  sentence: `${rung("slice").body} The scope is written before any code.`,
   question: "What are you building?",
-  hint: "Pick the closest",
   primary: { label: "Get this plan reviewed, free", href: "/read" },
   secondary: { label: "Book a call", href: bookingUrl ?? "/contact?way=call", external: Boolean(bookingUrl) },
   reassurance: `${rung("read").price}. A written reply within ${rung("read").meter.toLowerCase()}. No call needed.`,
-  planNote: "A typical starting plan, confirmed in writing after the free review.",
+  place: aboutWhat.heading,
+  planHead: "Where we would start",
+  planNote: "A typical start, not a quote. The number for your work is written after the free review.",
+  people: "People whose work fits",
+  study: "The closest study",
+  margin: "Rev. 3. Locked before any code.",
 } as const;
 
-export type HeroOffer = { text: string; until: string; href: string } | null;
+export type HeroOffer = { text: string; href: string } | null;
 
+/** The launch offer, said once, as a sentence. Null when it is not running. */
 export function heroOffer(now: Date): HeroOffer {
   const offer = activeOffer(now);
   if (!offer) return null;
   return {
-    text: `Launch offer: ${offer.percent}% off every paid engagement`,
-    until: `until ${offerEndLabel(offer)}`,
+    text: `Until ${offerEndLabel(offer)}, every paid engagement is ${offer.percent}% off.`,
     href: "/pricing",
   };
 }
@@ -46,99 +47,15 @@ export function heroOffer(now: Date): HeroOffer {
 export type HeroFact = { value: string; label: string; href: string };
 
 export const heroFacts: HeroFact[] = [
-  { value: String(specialists.length), label: "public team profiles", href: "/team" },
+  { value: String(specialists.length), label: "people with public profiles", href: "/team" },
   {
     value: String(projects.filter((project) => project.status === "study").length),
     label: "engineering studies",
     href: "/work",
   },
-  { value: rung("read").price, label: "first written review", href: "/read" },
-  { value: `From ${money(ladderPrices.session)}`, label: "published prices", href: "/pricing" },
+  { value: rung("read").price, label: "the first written reply", href: "/read" },
+  { value: `From ${money(ladderPrices.session)}`, label: "every price published", href: "/pricing" },
 ];
-
-/* ── The artefact sequence ─────────────────────────────────────────────── */
-
-export type ArtefactData = ReturnType<typeof artefacts>;
-
-export function artefacts(now: Date) {
-  const read = rung("read");
-  const slice = rung("slice");
-  const sliceOffer = offerPrice("slice", now);
-  const offer = activeOffer(now);
-  const told = sentences(readSpecimen.told.body);
-  const handover = closeStages.find((stage) => stage.id === "handover");
-  const build = closeStages.find((stage) => stage.id === "build");
-
-  return {
-    steps: [
-      { when: "Day 0", what: "You send a short brief" },
-      { when: `Within ${read.meter.toLowerCase()}`, what: "A written reply, free" },
-      { when: "Before any code", what: "Scope and a fixed price" },
-      { when: "Every week", what: "A written update" },
-      { when: "At the end", what: "Handover. It is yours." },
-    ],
-    brief: {
-      title: "Your brief",
-      to: "To the studio",
-      /* The sample read's own "what you told us". */
-      text: told.join(" "),
-      note: "No repository, spec or budget needed",
-    },
-    reply: {
-      title: "Written reply",
-      heading: readSpecimen.title,
-      label: readSpecimen.look.label,
-      items: [...readSpecimen.look.items],
-      notLabel: readSpecimen.not.label,
-      not: sentences(readSpecimen.not.body).slice(0, 2).join(" "),
-      by: sentences(readAfter.steps[1])[0].replace(/ and sends it to you\.$/, "."),
-      price: read.price,
-      meter: read.meter,
-    },
-    scope: {
-      title: "Scope and price",
-      versions: ["v1", "v2", "v3"],
-      heading: "First release to production",
-      inScope: [
-        "Production environment and release path",
-        "Sign-in flow documented and tested",
-        "Staging and production brought in line",
-      ],
-      outLabel: "Not in this scope",
-      out: "New features, written up for a later version",
-      engagement: slice.name,
-      meter: slice.meter,
-      price: sliceOffer ? sliceOffer.offer : slice.price,
-      was: sliceOffer ? sliceOffer.original : null,
-      offer: offer ? `Launch offer, ${offer.percent}% off` : null,
-      fixed: "Fixed price",
-      agreed: "Agreed in writing before any code",
-    },
-    update: {
-      title: "Weekly update",
-      week: "Week 1 of 2",
-      count: "Update 1 of 2",
-      receive: build ? sentences(build.receive)[0] : "Weekly written updates.",
-      done: ["Production environment is live", "Release path written down", "Sign-in flow covered by tests"],
-      next: "Staging and production drift report",
-      days: 10,
-      daysDone: 5,
-    },
-    handover: {
-      title: "Handover",
-      /* "Runbook, credentials transfer, training. Then we revoke what we held." */
-      rows: [
-        { item: "Repository", state: "Yours from the first commit" },
-        { item: "Runbook", state: "Delivered" },
-        { item: "Credentials", state: "Transferred" },
-        { item: "Training", state: "Done with your team" },
-        { item: "Our access", state: "Revoked" },
-      ],
-      line: handover ? sentences(handover.happens).slice(2, 3).join(" ") : "",
-      shipped: "Shipped",
-    },
-  };
-}
 
 /* ── The starting plans ────────────────────────────────────────────────── */
 
@@ -185,7 +102,6 @@ export type Plan = ReturnType<typeof plans>[number];
 
 export function plans(now: Date) {
   const read = rung("read");
-  const offer = activeOffer(now);
   return needs
     .filter((need) => starts[need.id] && paths[need.ladderId])
     .map((need) => {
@@ -204,7 +120,6 @@ export function plans(now: Date) {
         credit: step.id === "standing" ? sentences(afterCopy.cancel)[0] : step.credit,
         price: reduced ? reduced.offer : step.price,
         was: reduced ? reduced.original : null,
-        offer: reduced && offer ? `Launch offer, ${offer.percent}% off` : null,
         steps: [
           { when: "Day 0", what: "Your brief" },
           { when: read.meter, what: "Free written review" },
@@ -217,7 +132,7 @@ export function plans(now: Date) {
           id: project.id,
           name: project.name,
           status: projectStatusLabel[project.status],
-          line: project.challenge,
+          line: sentences(project.challenge)[0],
           href: "/work/" + project.lotSlug,
         },
       };
