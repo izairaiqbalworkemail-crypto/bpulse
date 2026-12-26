@@ -1,6 +1,6 @@
 # BRAND ENTITY
 
-**Date:** 25 Dec 2026
+**Date:** 26 Dec 2026
 **Question:** how does a credible engineering company become a recognisable
 entity, and what does bpulse actually have?
 
@@ -29,7 +29,8 @@ If any link is missing or contradicts another, the entity is weaker than the wor
 |---|---|---|
 | Name and mark | consistent; one drawing drives every asset | `src/lib/mark.ts` |
 | Site identity | canonical `www.bpulse.dev`, one hop from apex | live |
-| Structured data | Organization, BreadcrumbList, per-page schema | `pnpm seo:schema` |
+| Structured data | Organization, WebSite, Person, ProfilePage, Article, SoftwareApplication, WebApplication; registry in `src/content/entities.ts` | Mission 006 branch; production still `616c386` until deploy |
+| Entity registry | people, products, services, projects, guides, tools | `ENTITY-REGISTRY.md` |
 | Services | a plain-language hub with seven lines | `/services` |
 | Prices | one published ladder, identical for everyone | `src/content/ladder.ts` |
 | Products | Relay, Clipdesk and the two free tools | `/products`, `/tools/*` |

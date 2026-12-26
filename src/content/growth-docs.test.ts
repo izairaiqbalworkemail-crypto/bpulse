@@ -33,6 +33,9 @@ const required = [
   "ROADMAP-365.md",
   "OWNER-BLOCKERS.md",
   "WEEKLY-SCORECARD.md",
+  "ENTITY-REGISTRY.md",
+  "QUERY-REGISTRY.csv",
+  "EDITORIAL-AUTHORITY.md",
 ];
 
 function fieldCounts(line: string) {
@@ -61,6 +64,16 @@ describe("growth documentation", () => {
       });
     }
     expect(broken).toEqual([]);
+  });
+
+  it("keeps the query registry at 100 queries and never invents ranks or volumes", () => {
+    const lines = readFileSync(path.join(root, "QUERY-REGISTRY.csv"), "utf8")
+      .trim()
+      .split("\n");
+    expect(lines).toHaveLength(101);
+    for (const line of lines.slice(1)) {
+      expect(line).toContain("not measured");
+    }
   });
 
   it("records every material claim in the evidence register", () => {

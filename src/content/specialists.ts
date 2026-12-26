@@ -85,6 +85,7 @@ export const specialists: Specialist[] = [
     philosophy: "Ship the smallest thing that proves the biggest risk wrong.",
     funFacts: [],
     linkedin: "https://www.linkedin.com/in/aneebiqbal",
+    github: "https://github.com/aneebiqbal",
   },
   {
     id: "zaira",

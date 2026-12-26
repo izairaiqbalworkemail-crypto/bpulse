@@ -33,7 +33,7 @@ function initialsOf(name: string) {
 export function ProjectArt({
   project,
   className,
-  alt = "",
+  alt,
   priority = false,
 }: {
   project: ProjectEntry;
@@ -57,7 +57,7 @@ export function ProjectArt({
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={projectImage(project.image)}
-      alt={alt}
+      alt={alt || `${project.name} project cover`}
       className={`${cls} bp-project-img`}
       style={{ objectFit: project.imageFit ?? "cover" }}
       loading={priority ? "eager" : "lazy"}

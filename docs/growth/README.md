@@ -39,6 +39,9 @@ in `docs/seo/`; this folder links to it rather than duplicating it.
 | `GEO-STRATEGY.md` | the AI search programme |
 | `AUTHORITY-OPPORTUNITIES.csv` | editorial and authority targets |
 | `BRAND-ENTITY.md` | entity consistency and its gaps |
+| `ENTITY-REGISTRY.md` | canonical people, products, services and projects |
+| `QUERY-REGISTRY.csv` | 100 tracking queries; ranks and volumes never invented |
+| `EDITORIAL-AUTHORITY.md` | author profiles and content opportunities |
 
 ## Systems
 

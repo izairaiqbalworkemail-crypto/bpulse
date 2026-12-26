@@ -34,6 +34,10 @@ number.
 | Sessions | analytics sessions | Umami | unknown |
 | Tool completions | `tool.completed` events | Umami | unknown |
 | Referring domains | distinct referring hosts | Umami | unknown |
+| www URL present for brand query | authorised search or Search Console | `QUERY-REGISTRY.csv` | no, on 26 Dec 2026 for `Breakthrough Pulse` |
+| People profile present for full-name query | same | `QUERY-REGISTRY.csv` | no, for measured people queries |
+| Commercial query presence | same | `QUERY-REGISTRY.csv` | no, for measured commercial queries |
+| Google rank / search volume | Search Console or a sourced volume tool | Search Console | not measured |
 
 ---
 

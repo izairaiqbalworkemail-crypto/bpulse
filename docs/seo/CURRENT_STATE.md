@@ -1,6 +1,8 @@
 # CURRENT_STATE · resume from here
 
-**Last updated:** 25 Dec 2026
+**Last updated:** 26 Dec 2026 — Mission 006 entity work is recorded in
+[`MISSION-006.md`](./MISSION-006.md). Production SHA observed that day:
+`616c386`.
 **If context is lost, read this file first, then `README.md`.**
 
 > **The growth mission now lives in [`docs/growth/`](../growth/).** Read

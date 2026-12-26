@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { metadataFor, seoCopy } from "@/content/seo-copy";
-import { FAQPageJsonLd, WebPageJsonLd } from "@/lib/JsonLd";
+import { FAQPageJsonLd, WebApplicationJsonLd, WebPageJsonLd } from "@/lib/JsonLd";
 import { Trail } from "@/components/Trail";
 import { BuildBuyCalculator } from "@/components/tools/BuildBuyCalculator";
 import styles from "./page.module.css";
@@ -61,6 +61,12 @@ export default function BuildBuyPage() {
       </section>
 
       <WebPageJsonLd name={copy.h1} description={copy.description} path="/tools/build-vs-buy" />
+      <WebApplicationJsonLd
+        slug="build-vs-buy"
+        name="Build vs buy"
+        description={copy.description}
+        path="/tools/build-vs-buy"
+      />
       {copy.faq?.length ? (
         <FAQPageJsonLd
           items={copy.faq.map((item) => ({

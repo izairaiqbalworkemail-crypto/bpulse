@@ -57,7 +57,11 @@ export function Portrait({
           style={{ objectPosition: focus[person.id] ?? "50% 25%" }}
         />
       ) : (
-        <span className="bp-portrait-initials" aria-hidden="true">
+        <span
+          className="bp-portrait-initials"
+          role="img"
+          aria-label={`${person.name}, ${person.role}. Photograph not published.`}
+        >
           {initialsOf(person.name)}
         </span>
       )}

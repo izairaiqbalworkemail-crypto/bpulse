@@ -29,6 +29,7 @@ reports. The research data files (`KEYWORD-INTELLIGENCE.csv`,
 | `ADS-TRACKING.md` | The Google Ads conversion flow, the single-use claim, and its production blockers |
 | `OWNER-BLOCKERS.md` | The exact actions only the owner can take |
 | `BASELINE.md` | The measured starting state (historical, by design) |
+| `MISSION-006.md` | Entity authority, search baseline, blockers and the owner checklist |
 
 ## Research
 
