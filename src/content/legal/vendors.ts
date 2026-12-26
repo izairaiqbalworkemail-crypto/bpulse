@@ -39,7 +39,7 @@ export const subProcessors = [
     entity: "Google LLC",
     role: "Google Analytics 4 for public page and studio-event measurement",
     region: "US-incorporated. Region not published as a single fixed location on this site.",
-    data: "Page path without the query string, and selected events: generate_lead, project_request, tool_complete, product_click. No name, email, or brief text.",
+    data: "Page path without the query string, and selected events: generate_lead, project_request, tool_complete, product_click. Measurement cookies only after analytics consent. No name, email, or brief text.",
   },
 ] as const;
 

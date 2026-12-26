@@ -50,15 +50,18 @@ export default function SecurityPage() {
         <ReadingSection id="analytics" title="Analytics and cookies">
           <p className="bps-body">
             Public analytics uses Umami Cloud and Google Analytics 4. Umami
-            receives the page path. Google Analytics 4 records a page view and
-            selected studio events: a successful enquiry, a project request, a
-            tool completion, and a product click. A successful enquiry is the
-            generate_lead event. Advertising storage stays denied, Google Ads is
-            not loaded, and analytics storage stays denied so the Google tag
-            does not set cookies. Query strings, names, emails and brief text
-            are not sent. Portal PostHog stays behind sign-in. The vendor list
-            above is the complete list. A first-party attribution cookie stores
-            the landing path and referring host for intake, and nothing else.
+            receives the page path and sets no cookies. Google Analytics 4
+            records a page view and selected studio events: a successful
+            enquiry, a project request, a tool completion, and a product click.
+            A successful enquiry is the generate_lead event. Analytics storage
+            stays denied until you accept. After accept, Google Analytics 4 may
+            set measurement cookies so visits can be counted. You can reject or
+            withdraw from the banner or from Analytics choices in the footer.
+            Advertising storage stays denied and Google Ads is not loaded.
+            Query strings, names, emails and brief text are not sent. Portal
+            PostHog stays behind sign-in. The vendor list above is the complete
+            list. A first-party attribution cookie stores the landing path and
+            referring host for intake, and nothing else.
           </p>
         </ReadingSection>
 

@@ -138,12 +138,13 @@ export const sitePrivacy: LegalDoc = {
       number: "2",
       heading: "Analytics and tracking boundaries",
       plainTerms:
-        "Public pages use cookieless Umami and Google Analytics 4. Portal pages use product analytics after sign-in.",
+        "Public pages use cookieless Umami. Google Analytics 4 sets measurement cookies only after analytics consent. Portal pages use product analytics after sign-in.",
       clauses: [
         { text: "Public pages use Umami Cloud with no cookies." },
         { text: "Umami records page path, referrer, country, device type, and a daily rotating non-reversible hash built from IP and user agent with salt." },
         { text: "Umami does not record typed form text, email addresses, or company names." },
-        { text: "Google Analytics 4 uses measurement id G-72T5S875V7. Consent Mode keeps advertising storage, advertising user data and advertising personalization denied. Analytics storage stays denied, so the tag does not set cookies." },
+        { text: "Google Analytics 4 uses measurement id G-72T5S875V7. Consent Mode keeps advertising storage, advertising user data and advertising personalization denied. Analytics storage stays denied until the visitor accepts analytics." },
+        { text: "After analytics consent, Google Analytics 4 may set measurement cookies so visits can be counted. The visitor can reject or withdraw that choice. Withdrawal denies analytics storage again." },
         { text: "Google Analytics 4 receives the page path without the query string, plus generate_lead, project_request, tool_complete and product_click. It does not receive a name, email, company or brief." },
         { text: "Google Ads is not loaded. The retired measurement id G-2JPRENKQGL is not used." },
         { text: "Portal product analytics use PostHog after login under signed engagement terms." },
@@ -201,6 +202,12 @@ export const sitePrivacy: LegalDoc = {
       change: "Named Umami Cloud and Google Analytics 4, and recorded the cookieless Consent Mode posture.",
       reason: "The live site now measures public pages on the dedicated GA4 property.",
     },
+    {
+      version: "v0.7",
+      date: "27 Dec 2026",
+      change: "Recorded analytics consent, reject and withdrawal for Google Analytics 4.",
+      reason: "Permanent analytics-storage denial left GA4 user reports at zero.",
+    },
   ],
 };
 
@@ -222,13 +229,14 @@ export const siteCookies: LegalDoc = {
     {
       number: "1",
       heading: "Public site cookies",
-      plainTerms: "The public site sets no analytics or advertising cookies.",
+      plainTerms: "Umami stays cookieless. Google Analytics cookies are set only after analytics consent.",
       clauses: [
-        { text: "Public pages set no analytics, advertising, or session-recording cookies." },
+        { text: "Public pages set no advertising or session-recording cookies." },
         { text: "Public analytics uses Umami Cloud in cookieless mode." },
-        { text: "Google Analytics 4 runs with analytics storage denied, so it does not set analytics cookies." },
+        { text: "Google Analytics 4 starts with analytics storage denied. If the visitor accepts analytics, the tag may set measurement cookies named _ga and _ga_<container>." },
+        { text: "The visitor can reject analytics, or later withdraw consent from Analytics choices in the footer. Withdrawal denies analytics storage and clears those measurement cookies." },
         { text: "A first-party attribution cookie, bp_ref, stores the landing path and referring host for intake. It holds no name, email or brief." },
-        { text: "No consent banner is shown on public pages because no public cookie category requiring advertising consent is in use, and analytics storage stays denied." },
+        { text: "The analytics choice is stored in this browser as bp_ga_consent. Advertising consent stays denied." },
       ],
     },
     {
@@ -260,6 +268,12 @@ export const siteCookies: LegalDoc = {
       date: "27 Dec 2026",
       change: "Recorded cookieless Google Analytics 4 and the first-party attribution cookie.",
       reason: "Keep the cookie policy aligned with the live tag and intake attribution.",
+    },
+    {
+      version: "v0.5",
+      date: "27 Dec 2026",
+      change: "Recorded analytics consent before Google Analytics measurement cookies.",
+      reason: "GA4 user reports need analytics storage after an explicit accept.",
     },
   ],
 };

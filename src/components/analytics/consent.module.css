@@ -1,0 +1,73 @@
+.wrap {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 70;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.card {
+  pointer-events: auto;
+  width: min(560px, 100%);
+  padding: 20px 20px 18px;
+  border-radius: 16px;
+  background: #fff;
+  color: #171923;
+  box-shadow:
+    0 0 0 1px #e1e5f0,
+    0 18px 40px -24px rgba(23, 25, 35, 0.45);
+}
+
+.kicker {
+  margin: 0 0 6px;
+  color: #767c92;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.copy {
+  margin: 0 0 16px;
+  color: #4b5166;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.copy a {
+  color: #2632c9;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 480px) {
+  .actions {
+    flex-direction: column;
+  }
+
+  .actions :global(.bp-btn) {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

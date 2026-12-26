@@ -88,8 +88,8 @@ export function sanitizeGaCollectPayload(raw: string): string {
 }
 
 /**
- * Runs before gtag.js. Consent stays denied, Ads stay off, and any collect
- * hit is rewritten so enquiry ids and other query values never leave.
+ * Runs before gtag.js. Consent defaults to denied, a stored analytics choice
+ * is restored, Ads stay off, and collect hits drop query strings.
  */
 export function gaConsentInitScript(measurementId: string): string {
   return [
@@ -115,8 +115,10 @@ export function gaConsentInitScript(measurementId: string): string {
     "analytics_storage:'denied',",
     "functionality_storage:'denied',",
     "personalization_storage:'denied',",
-    "security_storage:'granted'",
+    "security_storage:'granted',",
+    "wait_for_update:500",
     "});",
+    "try{if(localStorage.getItem('bp_ga_consent')==='granted'){window.gtag('consent','update',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});}}catch(e){}",
     "window.gtag('set','ads_data_redaction',true);",
     "window.gtag('set','url_passthrough',false);",
     "window.gtag('set',{",
@@ -131,7 +133,8 @@ export function gaConsentInitScript(measurementId: string): string {
     "page_path:location.pathname,",
     "allow_google_signals:false,",
     "allow_ad_personalization_signals:false,",
-    "restricted_data_processing:true",
+    "restricted_data_processing:true,",
+    "debug_mode:/[?&]ga_debug=1(?:&|$)/.test(location.search)",
     "});",
   ].join("");
 }
@@ -245,6 +248,12 @@ export function trackGaProductClick(href: string): boolean {
   const product = publicProductId(href);
   if (!product) return false;
   return trackGaEvent("product_click", { product });
+}
+
+/** Send the current page view again after analytics consent is granted. */
+export function replayGaPageView(pathname: string): boolean {
+  lastPagePath = null;
+  return trackGaPageView(pathname);
 }
 
 /** Test-only: reset the in-memory page-view guard. */

@@ -6,6 +6,7 @@ import { OrganizationJsonLd, WebSiteJsonLd } from "@/lib/JsonLd";
 import { SiteChrome } from "@/components/SiteChrome";
 import { PublicAnalytics } from "@/components/analytics/PublicAnalytics";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
+import { AnalyticsConsent } from "@/components/analytics/AnalyticsConsent";
 import { Attribution } from "@/components/analytics/Attribution";
 import { gaConsentInitScript, gaMeasurementId } from "@/lib/analytics/ga";
 import "./globals.css";
@@ -66,6 +67,7 @@ export default function RootLayout({
         ) : null}
         <PublicAnalytics />
         <GoogleAnalytics />
+        <AnalyticsConsent />
         <Attribution />
         <SiteChrome>{children}</SiteChrome>
       </body>
