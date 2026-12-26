@@ -44,6 +44,7 @@ export default async function SpecialistPage({ params }: Readonly<PageProps>) {
         sameAs={socialLinks(specialist).map((l) => l.url)}
         knowsAbout={specialist.focus}
         description={personSeo(specialist).description}
+        personId={specialist.id}
       />
       <BreadcrumbJsonLd
         items={[

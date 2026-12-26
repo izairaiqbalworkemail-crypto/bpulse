@@ -1,6 +1,6 @@
 # DIRECTORY STATUS
 
-**Date:** 25 Dec 2026
+**Date:** 26 Dec 2026
 **Rule:** a submitted profile is not a live profile. Nothing below counts until a
 public URL exists and has been fetched.
 
@@ -10,19 +10,21 @@ public URL exists and has been fetched.
 
 | Platform | Status | Live URL | Indexed | Notes |
 |---|---|---|---|---|
-| Clutch | registration under review | unknown | unknown | Requires company verification; review gate |
+| Clutch | live, not yet reviewed | https://clutch.co/profile/breakthrough-pulse | appears for brand queries | Website URL was not confirmed in the fetched page. Lists hourly `$25–$49` and staff augmentation, which the site refuses. Do not add as Organization `sameAs` until the website is `https://www.bpulse.dev` |
+| The Manifest | live | https://themanifest.com/company/breakthrough-pulse | unknown | Website URL not confirmed in the fetched page |
 | GoodFirms | submitted | unknown | unknown | Confirm it is publicly visible |
 | TechBehemoths | in progress | unknown | unknown | — |
 | Sortlist | not started | — | — | Free listing; EU buyers |
 | Google Business Profile | unresolved | — | — | Only if the in-person requirement is genuinely met |
-| LinkedIn company page | ownership to confirm | — | — | Must be owned by the studio, not a similar name |
-| GitHub organization | exists | — | — | Needs a consistent org name and description |
+| LinkedIn company page | live | https://www.linkedin.com/company/breakthroughpulse/ | appears for brand queries | Homepage field still shows a Notion URL, not `https://www.bpulse.dev` |
+| GitHub organization | `github.com/bpulse` is unrelated | — | — | Do not use as `sameAs`. Founder GitHub is `https://github.com/aneebiqbal` |
 | Product Hunt | not started | — | — | Only for a real product launch |
 | PSEB | renewal pending documentation | — | — | Exporter directory |
 | P@SHA | not started | — | — | Pakistani industry body |
 
-**Unknown means unknown.** No profile has been confirmed live from this
-environment.
+**Unknown means unknown.** Clutch, The Manifest and the LinkedIn company page
+were fetched or returned by the authorised search tool on 26 Dec 2026. Other
+rows stay unknown until a public URL is fetched.
 
 ---
 

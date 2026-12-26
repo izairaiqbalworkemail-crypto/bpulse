@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { metadataFor, seoCopy } from "@/content/seo-copy";
 import { ladder } from "@/content/ladder";
-import { FAQPageJsonLd, WebPageJsonLd } from "@/lib/JsonLd";
+import { FAQPageJsonLd, WebApplicationJsonLd, WebPageJsonLd } from "@/lib/JsonLd";
 import { Trail } from "@/components/Trail";
 import { MvpCostEstimator } from "@/components/tools/MvpCostEstimator";
 import styles from "./page.module.css";
@@ -85,6 +85,12 @@ export default function MvpCostPage() {
       </section>
 
       <WebPageJsonLd name={copy.title} description={copy.description} path="/tools/mvp-cost" />
+      <WebApplicationJsonLd
+        slug="mvp-cost"
+        name="MVP cost calculator"
+        description={copy.description}
+        path="/tools/mvp-cost"
+      />
       {copy.faq ? <FAQPageJsonLd items={copy.faq} /> : null}
     </div>
   );

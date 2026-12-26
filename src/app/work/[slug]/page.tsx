@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { BreadcrumbJsonLd, ProjectStudyJsonLd } from "@/lib/JsonLd";
+import { BreadcrumbJsonLd, ProjectStudyJsonLd, SoftwareApplicationJsonLd } from "@/lib/JsonLd";
+import { productBySlug } from "@/content/products";
 import { projects, findProject } from "@/content/projects";
 import { industryForProject } from "@/content/knowledge";
 import { metadataFor, projectSeo } from "@/content/seo-copy";
@@ -24,6 +25,7 @@ export default async function ProjectPage({ params }: Props) {
   const p = findProject((await params).slug);
   if (!p) notFound();
   const url = `${brand.url}/work/${p.id}`;
+  const product = productBySlug(p.id);
   return (
     <>
       <BreadcrumbJsonLd
@@ -44,6 +46,37 @@ export default async function ProjectPage({ params }: Props) {
         image={`/work/${p.id}/opengraph-image`}
         contributorIds={p.contributions.map((c) => c.personId)}
       />
+      {product ? (
+        <SoftwareApplicationJsonLd
+          slug={product.slug}
+          name={product.name}
+          description={product.line}
+          url={product.site.href}
+          applicationCategory={
+            product.slug === "clipdesk" ? "MultimediaApplication" : "BusinessApplication"
+          }
+          operatingSystem={product.slug === "clipdesk" ? "macOS" : "Web"}
+          image={product.views[0]?.src}
+          screenshot={product.views.map((view) => view.src)}
+          authorId={p.contributions[0]?.personId}
+          offers={{
+            price: 0,
+            priceCurrency: "USD",
+            description:
+              product.slug === "relay"
+                ? "Free plan, no card required. Pro and Team plans are listed as coming soon."
+                : "Free and MIT licensed.",
+          }}
+          license={
+            product.slug === "clipdesk" ? "https://opensource.org/licenses/MIT" : undefined
+          }
+          codeRepository={
+            product.slug === "clipdesk"
+              ? "https://github.com/aneebiqbal/dare-engine"
+              : undefined
+          }
+        />
+      ) : null}
       <TrackOnMount event="lot.opened" props={{ slug: p.id }} />
       <ProjectView project={p} />
     </>

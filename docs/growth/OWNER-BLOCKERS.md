@@ -127,7 +127,7 @@ the two public variables are absent.
 1. **Google Business Profile** — only if the business genuinely meets the
    in-person customer-contact requirement. Do not use a fake office or a
    residential address to obtain local rankings.
-2. **Clutch** — registration under review. Complete it with verified facts.
+2. **Clutch** — listing is live at `https://clutch.co/profile/breakthrough-pulse` and not yet reviewed. Set the website to `https://www.bpulse.dev`. Remove hourly-rate and staff-augmentation claims the site refuses. Do not invent reviews.
 3. **GoodFirms** — submitted. Confirm it is publicly indexed.
 4. **TechBehemoths** — in progress.
 5. **Sortlist, LinkedIn company ownership** — confirm the company page is owned

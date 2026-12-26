@@ -1,6 +1,19 @@
 import { brand } from "@/config/brand";
 import { capabilities } from "@/content/capabilities";
+import {
+  ORGANIZATION_ID,
+  WEBSITE_ID,
+  personEntityId,
+  productEntityId,
+  verifiedSameAs,
+  worksForStudio,
+} from "@/content/entities";
+import { products } from "@/content/products";
 import { findSpecialist } from "@/content/specialists";
+import type { Specialist } from "@/content/types";
+import { portraitSource } from "@/components/pulse/Portrait";
+
+export { ORGANIZATION_ID, WEBSITE_ID };
 
 type JsonLdBase = {
   "@context": "https://schema.org";
@@ -40,9 +53,8 @@ export function JsonLdScript({ data }: { data: Record<string, unknown> }) {
   );
 }
 
-/** Stable ids so every block on the site refers to the same two entities. */
-export const ORGANIZATION_ID = `${brand.url}/#organization`;
-export const WEBSITE_ID = `${brand.url}/#website`;
+const absolute = (url: string) =>
+  url.startsWith("http") ? url : `${brand.url}${url === "/" ? "" : url}`;
 
 const provider = {
   "@type": "Organization",
@@ -50,6 +62,42 @@ const provider = {
   name: brand.legalName,
   url: brand.url,
 } as const;
+
+function personImage(person: Specialist) {
+  const src = portraitSource(person);
+  return src ? absolute(src) : undefined;
+}
+
+/** The Person node reused by Organization, ProfilePage, Article and credits. */
+export function personNode(person: Specialist): Record<string, unknown> {
+  const image = personImage(person);
+  const sameAs = verifiedSameAs(person);
+  return {
+    "@type": "Person",
+    "@id": personEntityId(person.id),
+    name: person.name,
+    jobTitle: person.role,
+    url: `${brand.url}/team/${person.id}`,
+    description: person.bio,
+    knowsAbout: person.focus,
+    ...(image ? { image } : {}),
+    ...(sameAs.length ? { sameAs } : {}),
+    ...(worksForStudio(person.id) ? { worksFor: { "@id": ORGANIZATION_ID } } : {}),
+  };
+}
+
+function personRef(id: string) {
+  const person = findSpecialist(id);
+  if (!person) {
+    return { "@type": "Person", "@id": personEntityId(id), url: `${brand.url}/team/${id}` };
+  }
+  return {
+    "@type": "Person",
+    "@id": personEntityId(person.id),
+    name: person.name,
+    url: `${brand.url}/team/${person.id}`,
+  };
+}
 
 export function OrganizationJsonLd() {
   const data: Record<string, unknown> = {
@@ -80,16 +128,17 @@ export function OrganizationJsonLd() {
     // names are stated here: none is verified.
     knowsAbout: capabilities.map((c) => c.need),
     sameAs: brand.profiles,
+    brand: products.map((product) => ({
+      "@type": "Brand",
+      "@id": productEntityId(product.slug),
+      name: product.name,
+      url: product.site.href,
+    })),
   };
   const founder = findSpecialist("aneeb");
   if (founder) {
-    data.founder = {
-      "@type": "Person",
-      "@id": `${brand.url}/team/${founder.id}#person`,
-      name: founder.name,
-      url: `${brand.url}/team/${founder.id}`,
-      jobTitle: founder.role,
-    };
+    data.founder = personNode(founder);
+    data.employee = personRef(founder.id);
   }
   return <JsonLdScript data={data} />;
 }
@@ -178,6 +227,9 @@ export function PersonJsonLd(props: {
   sameAs: string[];
   knowsAbout: string[];
 }) {
+  const id = props.url.split("/team/")[1];
+  const person = id ? findSpecialist(id) : undefined;
+  if (person) return <JsonLdScript data={{ "@context": "https://schema.org", ...personNode(person) }} />;
   const data: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -185,7 +237,6 @@ export function PersonJsonLd(props: {
     name: props.name,
     jobTitle: props.jobTitle,
     url: props.url,
-    worksFor: { "@id": ORGANIZATION_ID },
     knowsAbout: props.knowsAbout,
     ...(props.sameAs.length ? { sameAs: props.sameAs } : {}),
   };
@@ -200,24 +251,32 @@ export function ProfilePageJsonLd(props: {
   sameAs: string[];
   knowsAbout: string[];
   description: string;
+  personId?: string;
 }) {
+  const slug = props.personId ?? props.url.split("/team/")[1];
+  const person = slug ? findSpecialist(slug) : undefined;
+  const image = person ? personImage(person) : undefined;
   const data: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
+    "@id": person ? `${props.url}#profile` : props.url,
     name: props.name,
-    description: props.description,
+    description: person?.bio ?? props.description,
     url: props.url,
+    inLanguage: "en",
     isPartOf: { "@id": WEBSITE_ID },
-    mainEntity: {
-      "@type": "Person",
-      "@id": `${props.url}#person`,
-      name: props.name,
-      jobTitle: props.jobTitle,
-      url: props.url,
-      worksFor: { "@id": ORGANIZATION_ID },
-      knowsAbout: props.knowsAbout,
-      ...(props.sameAs.length ? { sameAs: props.sameAs } : {}),
-    },
+    ...(image ? { image } : { image: `${props.url}/opengraph-image` }),
+    mainEntity: person
+      ? personNode(person)
+      : {
+          "@type": "Person",
+          "@id": `${props.url}#person`,
+          name: props.name,
+          jobTitle: props.jobTitle,
+          url: props.url,
+          knowsAbout: props.knowsAbout,
+          ...(props.sameAs.length ? { sameAs: props.sameAs } : {}),
+        },
   };
   return <JsonLdScript data={data} />;
 }
@@ -267,9 +326,6 @@ export function BreadcrumbJsonLd({
 }
 
 type ListEntry = { name: string; url: string; description?: string };
-
-const absolute = (url: string) =>
-  url.startsWith("http") ? url : `${brand.url}${url === "/" ? "" : url}`;
 
 const itemList = (items: ListEntry[]) => ({
   "@type": "ItemList",
@@ -359,15 +415,18 @@ export function ArticleJsonLd(props: {
   dateModified: string;
   authorName: string;
   authorUrl: string;
+  authorId?: string;
   image?: string;
   section?: string;
 }) {
   const url = absolute(props.path);
+  const author = props.authorId ? findSpecialist(props.authorId) : undefined;
   return (
     <JsonLdScript
       data={{
         "@context": "https://schema.org",
         "@type": "Article",
+        "@id": `${url}#article`,
         headline: props.name,
         description: props.description,
         url,
@@ -375,11 +434,13 @@ export function ArticleJsonLd(props: {
         inLanguage: "en",
         datePublished: props.datePublished,
         dateModified: props.dateModified,
-        author: {
-          "@type": "Person",
-          name: props.authorName,
-          url: props.authorUrl,
-        },
+        author: author
+          ? personRef(author.id)
+          : {
+              "@type": "Person",
+              name: props.authorName,
+              url: props.authorUrl,
+            },
         publisher: { "@id": ORGANIZATION_ID },
         isPartOf: { "@id": WEBSITE_ID },
         ...(props.image ? { image: absolute(props.image) } : {}),
@@ -409,6 +470,7 @@ export function ProjectStudyJsonLd(props: {
       data={{
         "@context": "https://schema.org",
         "@type": "CreativeWork",
+        "@id": `${url}#project`,
         name: props.name,
         description: props.description,
         url,
@@ -421,13 +483,92 @@ export function ProjectStudyJsonLd(props: {
         ...(props.technologies?.length ? { keywords: props.technologies.join(", ") } : {}),
         ...(props.image ? { image: absolute(props.image) } : {}),
         ...(props.contributorIds?.length
+          ? { contributor: props.contributorIds.map(personRef) }
+          : {}),
+      }}
+    />
+  );
+}
+
+/** A studio-owned product. Studies never use this type. */
+export function SoftwareApplicationJsonLd(props: {
+  slug: string;
+  name: string;
+  description: string;
+  url: string;
+  applicationCategory: string;
+  operatingSystem: string;
+  image?: string;
+  screenshot?: string[];
+  authorId?: string;
+  offers?: { price: number; priceCurrency: string; description?: string };
+  license?: string;
+  codeRepository?: string;
+}) {
+  return (
+    <JsonLdScript
+      data={{
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "@id": productEntityId(props.slug),
+        name: props.name,
+        description: props.description,
+        url: props.url,
+        applicationCategory: props.applicationCategory,
+        operatingSystem: props.operatingSystem,
+        publisher: { "@id": ORGANIZATION_ID },
+        creator: { "@id": ORGANIZATION_ID },
+        ...(props.authorId ? { author: personRef(props.authorId) } : {}),
+        ...(props.image ? { image: absolute(props.image) } : {}),
+        ...(props.screenshot?.length
+          ? { screenshot: props.screenshot.map(absolute) }
+          : {}),
+        ...(props.offers
           ? {
-              contributor: props.contributorIds.map((id) => ({
-                "@type": "Person",
-                url: `${brand.url}/team/${id}`,
-              })),
+              offers: {
+                "@type": "Offer",
+                price: props.offers.price,
+                priceCurrency: props.offers.priceCurrency,
+                ...(props.offers.description ? { description: props.offers.description } : {}),
+                url: props.url,
+              },
             }
           : {}),
+        ...(props.license ? { license: props.license } : {}),
+        ...(props.codeRepository ? { codeRepository: props.codeRepository } : {}),
+        isPartOf: { "@id": WEBSITE_ID },
+      }}
+    />
+  );
+}
+
+/** A free tool published on this site. */
+export function WebApplicationJsonLd(props: {
+  slug: string;
+  name: string;
+  description: string;
+  path: string;
+}) {
+  const url = absolute(props.path);
+  return (
+    <JsonLdScript
+      data={{
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "@id": `${url}#app`,
+        name: props.name,
+        description: props.description,
+        url,
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Web",
+        publisher: { "@id": ORGANIZATION_ID },
+        creator: { "@id": ORGANIZATION_ID },
+        offers: {
+          "@type": "Offer",
+          price: 0,
+          priceCurrency: "USD",
+        },
+        isPartOf: { "@id": WEBSITE_ID },
       }}
     />
   );

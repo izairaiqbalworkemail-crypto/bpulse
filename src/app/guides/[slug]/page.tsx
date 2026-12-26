@@ -158,6 +158,7 @@ export default async function GuidePage({ params }: Props) {
         dateModified={guide.updated}
         authorName={author?.name ?? brand.legalName}
         authorUrl={author ? `${brand.url}/team/${author.id}` : brand.url}
+        authorId={author?.id}
         image={`${brand.url}${path}/opengraph-image`}
         section="Engineering"
       />

@@ -116,3 +116,26 @@ Once Search Console is connected, the first three things to read are:
 
 Until then, this file is the baseline, and it says: **zero non-branded
 discovery, no technical blocker.**
+
+---
+
+## 7. Mission 006 re-check — 26 Dec 2026
+
+Same method: authorised search tool, not Google Search Console. Google rank and
+search volume remain **not measured**. Full rows: `QUERY-REGISTRY.csv` (100
+queries, 41 measured).
+
+| Observation | Result |
+|---|---|
+| `Breakthrough Pulse` | LinkedIn, Clutch, founder LinkedIn, Notion. `www.bpulse.dev` absent from the recorded first results |
+| `bpulse.dev` / `www.bpulse.dev` | Clutch, Relay pages, unrelated Bpulse properties. The www host itself was absent |
+| `site:bpulse.dev` | Relay security and privacy pages in this run; www URLs not returned |
+| People full-name queries | Studio `/team/{id}` URLs absent. Several names collide with other people |
+| Relay queries | `relay.bpulse.dev` pages appear. www product pages do not |
+| Clipdesk queries | Unrelated ClipDesk products dominate. `clipdesk.bpulse.dev` was not returned for `clipdesk.bpulse.dev` |
+| Commercial queries measured this run | software project rescue, MVP cost, MVP calculator, code review, AI integration, RAG, fixed-price MVP, Lahore custom software, unfinished project help, technical due diligence, AI application development: **bpulse absent** |
+
+Production technical state on the same day: home 200 for a browser, Googlebot
+and Bingbot; sitemap 131 URLs and **0** image tags; IndexNow key 200; no Search
+Console or Bing verification tags. Image sitemap entries exist only on the
+Mission 006 branch until that branch is deployed.

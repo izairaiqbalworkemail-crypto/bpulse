@@ -4,7 +4,15 @@
 
 ---
 
-## 0. Mission 010 — site rebuilt on the new homepage (24 Dec 2026)
+## 0. Mission 006 — entity authority (26 Dec 2026)
+
+Branch `mission/006-entity-authority`. Production remains `616c386` until this
+work is merged and deployed. Canonical registry: `src/content/entities.ts` and
+`docs/growth/ENTITY-REGISTRY.md`. Search baseline: `docs/growth/QUERY-REGISTRY.csv`
+and `docs/seo/MISSION-006.md`. Do not invent rankings, portraits, employment or
+unverified `sameAs` URLs. `worksFor` is founder-only.
+
+## 0b. Mission 010 — site rebuilt on the new homepage (24 Dec 2026)
 
 **Homepage, launch version (26 Dec 2026).** `/` renders `src/components/pulse/landing7/` (`Landing.tsx`); this supersedes the `landing2` row in the table below and is the version intended for public launch.
 Sections in order: centred hero (free-read form, clinic app on a mist panel with three review comments on leader lines), three situations, the scope document, the technology map (`TechMap.tsx`, data from `landing6/b/data.ts`), six project covers, the capability graph (`pulse/Explorer.tsx`), founder and eleven people, prices (opens with the "What are you building?" picker, `Start.tsx`, data from `landing6/data.ts`), ink close with the form.

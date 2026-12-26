@@ -273,6 +273,19 @@ function schema(result) {
               failures.push(`${row.path}: FAQ item incomplete`);
           }
         }
+        if (type === "ProfilePage") {
+          const person = item.mainEntity;
+          if (!person?.["@id"] || !person?.name)
+            failures.push(`${row.path}: ProfilePage missing Person @id or name`);
+        }
+        if (type === "SoftwareApplication" || type === "WebApplication") {
+          for (const key of ["name", "url", "@id"])
+            if (!item[key]) failures.push(`${row.path}: ${type} missing ${key}`);
+        }
+        if (type === "Article") {
+          if (!item.author || !item.publisher)
+            failures.push(`${row.path}: Article missing author or publisher`);
+        }
       }
     }
   }

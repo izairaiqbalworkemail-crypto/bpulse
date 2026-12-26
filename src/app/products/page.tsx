@@ -18,8 +18,9 @@ import {
   productsIntro,
 } from "@/content/products";
 import { getProject } from "@/content/projects";
-import { metadataFor } from "@/content/seo-copy";
+import { metadataFor, seoCopy } from "@/content/seo-copy";
 import { Trail } from "@/components/Trail";
+import { CollectionPageJsonLd, SoftwareApplicationJsonLd } from "@/lib/JsonLd";
 
 export const metadata: Metadata = metadataFor("/products");
 
@@ -31,6 +32,49 @@ function Mark({ slug }: Readonly<{ slug: string }>) {
 
 export default function ProductsPage() {
   return (
+    <>
+      <CollectionPageJsonLd
+        name={seoCopy["/products"].h1}
+        description={seoCopy["/products"].description}
+        path="/products"
+        items={products.map((product) => ({
+          name: product.name,
+          url: `/work/${product.slug}`,
+          description: product.line,
+        }))}
+      />
+      {products.map((product) => (
+        <SoftwareApplicationJsonLd
+          key={product.slug}
+          slug={product.slug}
+          name={product.name}
+          description={product.line}
+          url={product.site.href}
+          applicationCategory={
+            product.slug === "clipdesk" ? "MultimediaApplication" : "BusinessApplication"
+          }
+          operatingSystem={product.slug === "clipdesk" ? "macOS" : "Web"}
+          image={product.views[0]?.src}
+          screenshot={product.views.map((view) => view.src)}
+          authorId="aneeb"
+          offers={{
+            price: 0,
+            priceCurrency: "USD",
+            description:
+              product.slug === "relay"
+                ? "Free plan, no card required. Pro and Team plans are listed as coming soon."
+                : "Free and MIT licensed.",
+          }}
+          license={
+            product.slug === "clipdesk" ? "https://opensource.org/licenses/MIT" : undefined
+          }
+          codeRepository={
+            product.slug === "clipdesk"
+              ? "https://github.com/aneebiqbal/dare-engine"
+              : undefined
+          }
+        />
+      ))}
     <Page>
       <section className={s.howHero} aria-labelledby="products-heading">
         <div className={cx("bp-shell", s.howGrid)}>
@@ -223,5 +267,6 @@ export default function ProductsPage() {
       />
       <StickyBar href={action.href} label="Start" note="Free written review" />
     </Page>
+    </>
   );
 }

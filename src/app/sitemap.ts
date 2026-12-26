@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { brand } from "@/config/brand";
 import { projects } from "@/content/projects";
 import { capabilities } from "@/content/capabilities";
 import { missions } from "@/content/missions";
@@ -6,10 +7,12 @@ import { specialists } from "@/content/specialists";
 import { publicDocuments } from "@/content/documents";
 import { publishedIndustries, publishedTechnologies } from "@/content/knowledge";
 import { guides } from "@/content/guides";
+import { products } from "@/content/products";
 import {
   CONTENT_UPDATED,
   canonicalUrl,
   isDisallowed,
+  socialImagePath,
   staticPublicRoutes,
 } from "@/lib/seo";
 
@@ -36,6 +39,7 @@ const pageUpdated: Record<string, string> = {
   "/technologies": "2026-12-24",
   "/work": "2026-12-24",
   "/team": "2026-12-24",
+  "/products": "2026-12-26",
 };
 
 /** A guide carries its own updated date; a legal document carries its version date. */
@@ -57,6 +61,38 @@ const dateFor = (path: string) =>
   guideUpdated.get(path) ??
   documentUpdated.get(path) ??
   CONTENT_UPDATED;
+
+const abs = (path: string) => `${brand.url}${path === "/" ? "" : path}`;
+
+/** Photographs, product screenshots and share images for Google Images. */
+function imagesFor(path: string): string[] {
+  const images = new Set<string>();
+  const share = socialImagePath(path);
+  if (share) images.add(abs(share));
+
+  if (path.startsWith("/team/")) {
+    const person = specialists.find((item) => `/team/${item.id}` === path);
+    if (person?.photo) images.add(abs(person.photo));
+  }
+
+  if (path === "/products") {
+    for (const product of products) {
+      for (const view of product.views) images.add(abs(view.src));
+      images.add(abs(product.mobile.src));
+    }
+  }
+
+  if (path.startsWith("/work/")) {
+    const project = projects.find((item) => `/work/${item.id}` === path);
+    if (project?.image) images.add(abs(project.image));
+    const product = products.find((item) => item.slug === project?.id);
+    if (product) {
+      for (const view of product.views) images.add(abs(view.src));
+    }
+  }
+
+  return [...images];
+}
 
 type Entry = MetadataRoute.Sitemap[number];
 type Frequency = NonNullable<Entry["changeFrequency"]>;
@@ -126,5 +162,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: canonicalUrl(path),
       lastModified: dateFor(path),
       ...weight(path),
+      images: imagesFor(path),
     }));
 }
