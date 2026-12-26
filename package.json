@@ -58,5 +58,11 @@
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^5.0.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "source-map-js": "1.2.2",
+      "semver@6": "6.3.2"
+    }
   }
 }
