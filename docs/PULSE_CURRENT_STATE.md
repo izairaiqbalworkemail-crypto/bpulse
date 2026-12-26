@@ -4,13 +4,22 @@
 
 ---
 
-## 0. Mission 006 — entity authority (26 Dec 2026)
+## 0. Thank-you receipt and intake email (26 Dec 2026)
 
-Branch `mission/006-entity-authority`. Production remains `616c386` until this
-work is merged and deployed. Canonical registry: `src/content/entities.ts` and
-`docs/growth/ENTITY-REGISTRY.md`. Search baseline: `docs/growth/QUERY-REGISTRY.csv`
-and `docs/seo/MISSION-006.md`. Do not invent rankings, portraits, employment or
-unverified `sameAs` URLs. `worksFor` is founder-only.
+`/thank-you` is a studio receipt: it looks up the submission id, shows the
+reference, and says whether a visitor confirmation left. `/api/contact` now
+emails the studio and the sender. Production email still fails until Resend
+verifies `notify.bpulse.dev`; DNS already has the DKIM and send records. The
+API key is send-only, so verification is an owner action in the Resend
+dashboard. Do not claim an email was sent unless `visitorNotified` is true.
+
+## 0a. Mission 006 — entity authority (26 Dec 2026)
+
+Merged and deployed. Production host `https://www.bpulse.dev`. Canonical
+registry: `src/content/entities.ts` and `docs/growth/ENTITY-REGISTRY.md`.
+Search baseline: `docs/growth/QUERY-REGISTRY.csv` and `docs/seo/MISSION-006.md`.
+Do not invent rankings, portraits, employment or unverified `sameAs` URLs.
+`worksFor` is founder-only.
 
 ## 0b. Mission 010 — site rebuilt on the new homepage (24 Dec 2026)
 

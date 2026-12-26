@@ -44,20 +44,28 @@ export async function saveLocalSubmission(
  * this only exists so the same flow can be exercised without Neon.
  */
 export async function findLocalSubmission(id: string): Promise<boolean> {
+  return Boolean(await findLocalSubmissionRecord(id));
+}
+
+export async function findLocalSubmissionRecord(
+  id: string,
+): Promise<LocalSubmission | null> {
   try {
     const text = await readFile(
       path.join(process.cwd(), ".data", "submissions.jsonl"),
       "utf8",
     );
-    return text.split("\n").some((line) => {
-      if (!line.trim()) return false;
+    for (const line of text.split("\n")) {
+      if (!line.trim()) continue;
       try {
-        return (JSON.parse(line) as { id?: string }).id === id;
+        const row = JSON.parse(line) as LocalSubmission;
+        if (row.id === id) return row;
       } catch {
-        return false;
+        continue;
       }
-    });
+    }
+    return null;
   } catch {
-    return false;
+    return null;
   }
 }
