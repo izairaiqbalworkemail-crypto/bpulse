@@ -50,13 +50,13 @@ const pageCover = svg(
 );
 
 const b64 = (f) => `data:image/${f.endsWith("png") ? "png" : "jpeg"};base64,` + fs.readFileSync("public/team/" + f).toString("base64");
-const faces = ["aneeb.jpg", "fizza.jpg", "najiullah.png", "suhaib.png", "moiz.jpeg", "hassan.jpg"]
+const faces = ["aneeb.jpg", "fizza.jpg", "najiullah.png", "hamza.jpg", "moiz.jpeg", "hassan.jpg"]
   .map((f, i) => { const x = 106 + i * 54; return `<clipPath id="f${i}"><circle cx="${x}" cy="508" r="32"/></clipPath><circle cx="${x}" cy="508" r="37" fill="${G}"/><image href="${b64(f)}" x="${x - 32}" y="476" width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#f${i})"/>`; })
   .join("");
 const card = svg(
   1200,
   630,
-  `<rect width="1200" height="630" fill="${G}"/>${flown(800, 60, 12.5)}<g transform="translate(64 60) scale(1.9)">${lock("#fff")}</g><g ${sans} font-weight="700" font-size="74" letter-spacing="-3" fill="#fff"><text x="70" y="248">Great products</text><text x="70" y="328">begin with</text><text x="70" y="408" fill="#8F9BFF">the right people.</text></g>${faces}<text x="430" y="502" ${sans} font-weight="700" font-size="23" fill="#fff">A team of 12 you can meet</text><text x="430" y="532" ${sans} font-size="20" fill="#A9AEC4">AI, web and mobile · Lahore</text>`,
+  `<rect width="1200" height="630" fill="${G}"/>${flown(800, 60, 12.5)}<g transform="translate(64 60) scale(1.9)">${lock("#fff")}</g><g ${sans} font-weight="700" font-size="74" letter-spacing="-3" fill="#fff"><text x="70" y="248">Great products</text><text x="70" y="328">begin with</text><text x="70" y="408" fill="#8F9BFF">the right people.</text></g>${faces}<text x="430" y="502" ${sans} font-weight="700" font-size="23" fill="#fff">People you can meet</text><text x="430" y="532" ${sans} font-size="20" fill="#A9AEC4">AI, web and mobile · Lahore</text>`,
 );
 
 const D = "public/bpulse-brand/identity/";

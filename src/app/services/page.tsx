@@ -50,7 +50,7 @@ export default function ServicesPage() {
       </noscript>
       <Services
         h1={copy.h1}
-        trail={<Trail items={[{ name: "Services" }]} />}
+        trail={<Trail items={[{ name: "Services" }]} path="/services" />}
         lines={lines}
         needs={buildNeeds(now)}
         path={buildPath(now)}

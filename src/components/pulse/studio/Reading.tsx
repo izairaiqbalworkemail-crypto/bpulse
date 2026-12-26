@@ -14,6 +14,7 @@ export function ReadingHead({
   title,
   lede,
   trail,
+  trailPath,
   children,
 }: Readonly<{
   label: string;
@@ -21,6 +22,8 @@ export function ReadingHead({
   lede?: ReactNode;
   /** The visible trail and its BreadcrumbList markup, when the page has one. */
   trail?: TrailItem[];
+  /** Canonical path of the current page, used in BreadcrumbList markup. */
+  trailPath?: string;
   /** Kept so existing callers compile; every title is set at one size now. */
   long?: boolean;
   /** Status statements and document facts, under the title. */
@@ -28,7 +31,7 @@ export function ReadingHead({
 }>) {
   return (
     <header className="bp-shell bps-read-head">
-      {trail ? <Trail items={trail} /> : null}
+      {trail ? <Trail items={trail} path={trailPath} /> : null}
       <p className="bp-label">{label}</p>
       <h1 className="bps-h1">{title}</h1>
       {lede ? <p className="bps-read-lede">{lede}</p> : null}

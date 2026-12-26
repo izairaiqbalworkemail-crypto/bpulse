@@ -133,7 +133,7 @@ export function WorkCatalog({ filters }: { filters: Filters }) {
   return (
     <div className={`bp-page ${s.page}`}>
       <header className={`bp-shell ${s.catHero}`}>
-        <Trail items={[{ name: "Work" }]} />
+        <Trail items={[{ name: "Work" }]} path="/work" />
         <div className={s.heroText}>
           <h1 className={s.catTitle}>
             Engineering you can <em>inspect.</em>

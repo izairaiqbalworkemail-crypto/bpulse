@@ -13,7 +13,7 @@ const fullSize: Record<string, string> = {
 
 /** Where in the frame the face sits, so a tall crop does not lose it. */
 const focus: Record<string, string> = {
-  aneeb: "38% 30%",
+  aneeb: "50% 22%",
   fizza: "42% 22%",
   najiullah: "50% 18%",
   hassan: "46% 18%",

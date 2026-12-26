@@ -26,7 +26,7 @@ export function PricingHero() {
     <section className={styles.hero} aria-labelledby="p2-title">
       <div className={cx("bp-shell", styles.heroGrid)}>
         <div className={styles.heroSay}>
-          <Trail items={[{ name: "Pricing" }]} />
+          <Trail items={[{ name: "Pricing" }]} path="/pricing" />
           <h1 id="p2-title" className={styles.h1}>
             Every price, published. <em>Start free.</em>
           </h1>

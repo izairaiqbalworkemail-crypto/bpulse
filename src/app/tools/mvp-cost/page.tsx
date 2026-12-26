@@ -15,7 +15,7 @@ export default function MvpCostPage() {
   return (
     <div className="bp-page">
       <header className={`bp-shell ${styles.head}`}>
-        <Trail items={[{ name: "MVP cost calculator" }]} />
+        <Trail items={[{ name: "MVP cost calculator" }]} path="/tools/mvp-cost" />
         <p className="bp-label">Free tool</p>
         <h1 className={styles.title}>{copy.h1}</h1>
         <p className={styles.lede}>{copy.intro}</p>

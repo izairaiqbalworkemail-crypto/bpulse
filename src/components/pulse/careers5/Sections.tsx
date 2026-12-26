@@ -24,7 +24,7 @@ export function Hero({ h1, sentence, open, loaded }: { h1: string; sentence: str
     <header className={s.hero}>
       <Wrap grid className={s.heroGrid}>
         <div className={s.copy}>
-          <Trail items={[{ name: "Careers" }]} />
+          <Trail items={[{ name: "Careers" }]} path="/careers" />
           <p className={s.kicker}>
             <i data-open={open || undefined} aria-hidden="true" />
             {open ? "Applications are open" : loaded ? "No role is open right now" : "Open roles unavailable right now"}

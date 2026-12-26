@@ -21,7 +21,7 @@ export const TITLE_SUFFIX = ` · ${brand.name}`;
  * `lastModified`. A date that moves on every request teaches crawlers to
  * ignore it, so this is a written date, not `new Date()`.
  */
-export const CONTENT_UPDATED = "2026-12-24";
+export const CONTENT_UPDATED = "2026-12-26";
 
 /**
  * The one canonical address for a path: absolute, no query string, no
@@ -174,7 +174,7 @@ export function buildMetadata(page: PageSEO): Metadata {
       title: page.title,
       description: page.description,
       url,
-      siteName: brand.name,
+      siteName: brand.legalName,
       images: [
         {
           url: image,
@@ -234,7 +234,7 @@ export const rootMetadata: Metadata = {
     title: brand.name,
     description: brand.description,
     url: brand.url,
-    siteName: brand.name,
+    siteName: brand.legalName,
     locale: "en_US",
     type: "website",
     images: [

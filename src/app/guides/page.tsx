@@ -23,7 +23,7 @@ export default function GuidesPage() {
   return (
     <div className="bp-page">
       <header className={`bp-shell ${styles.index} ${styles.head}`}>
-        <Trail items={[{ name: "Guides" }]} />
+        <Trail items={[{ name: "Guides" }]} path="/guides" />
         <p className="bp-label">Guides</p>
         <h1 className={styles.title}>{copy.h1}</h1>
         <p className={styles.lede}>{copy.intro}</p>

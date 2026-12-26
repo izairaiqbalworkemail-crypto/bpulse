@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { ContactPage } from "@/components/pulse/company4/ContactPage";
 import { resolveOrigin } from "@/lib/intake/origin";
 import { metadataFor, seoCopy } from "@/content/seo-copy";
-import { WebPageJsonLd } from "@/lib/JsonLd";
+import { BreadcrumbJsonLd, WebPageJsonLd } from "@/lib/JsonLd";
+import { canonicalUrl } from "@/lib/seo";
 
 export const metadata: Metadata = metadataFor("/contact");
 
@@ -21,6 +22,7 @@ export default async function ContactRoute({ searchParams }: Props) {
         : "call";
   return (
     <>
+      <BreadcrumbJsonLd items={[{ name: "Contact", url: canonicalUrl("/contact") }]} />
       <WebPageJsonLd
         name={seoCopy["/contact"].h1}
         description={seoCopy["/contact"].description}

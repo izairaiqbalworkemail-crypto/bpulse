@@ -39,6 +39,9 @@ export const brand = {
     email: "contact@bpulse.dev",
   },
 
+  /** Confirmed public profiles only. */
+  profiles: ["https://www.linkedin.com/company/breakthroughpulse/"],
+
   capabilities: [
     { name: "Integration", slug: "integration" },
     { name: "Delivery", slug: "delivery" },

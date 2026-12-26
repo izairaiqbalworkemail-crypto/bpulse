@@ -57,7 +57,7 @@ export default async function IndustriesPage({
       <header className={s.hero}>
         <div className={`${s.shell} ${s.heroGrid}`}>
           <div className={s.heroText}>
-            <Trail items={[{ name: "Industries" }]} />
+            <Trail items={[{ name: "Industries" }]} path="/industries" />
             <h1>
               Software engineering <em>by industry</em>
             </h1>

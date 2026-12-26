@@ -10,7 +10,16 @@ export type TrailItem = { name: string; href?: string };
  * The last item is the page itself and is not a link. The trail starts at the
  * homepage so every page has one hop to the root.
  */
-export function Trail({ items, label }: { items: TrailItem[]; label?: string }) {
+export function Trail({
+  items,
+  label,
+  path,
+}: {
+  items: TrailItem[];
+  label?: string;
+  /** Canonical path of the current page, used for the last breadcrumb URL. */
+  path?: string;
+}) {
   const trail = [
     { name: "Home", href: brand.url },
     ...items.map((item) => ({
@@ -36,7 +45,11 @@ export function Trail({ items, label }: { items: TrailItem[]; label?: string }) 
       <BreadcrumbJsonLd
         items={trail.map((item, index) => ({
           name: item.name,
-          url: item.href ?? `${brand.url}/#${index}`,
+          url:
+            item.href ??
+            (path
+              ? `${brand.url}${path === "/" ? "" : path}`
+              : `${brand.url}/#${index}`),
         }))}
       />
     </nav>

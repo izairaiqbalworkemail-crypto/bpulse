@@ -14,7 +14,7 @@ export default function DemoOverviewPage() {
 
   return (
     <section className="grid-container py-16 md:py-20">
-      <Trail items={[{ name: "Sample engagement" }]} />
+      <Trail items={[{ name: "Sample engagement" }]} path="/demo" />
       <p className="font-plex-mono text-[13px] uppercase tracking-[0.14em] text-quill/60">
         Sample · {overview.client}
       </p>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { CollectionPageJsonLd } from "@/lib/JsonLd";
+import { BreadcrumbJsonLd, CollectionPageJsonLd } from "@/lib/JsonLd";
+import { canonicalUrl } from "@/lib/seo";
 import { metadataFor, seoCopy } from "@/content/seo-copy";
 import { directory, discipline } from "@/components/pulse/people/portfolio";
 import { PeoplePage } from "@/components/pulse/team4/PeoplePage";
@@ -17,6 +18,7 @@ export default async function TeamRoute({ searchParams }: { searchParams: Query 
 
   return (
     <>
+      <BreadcrumbJsonLd items={[{ name: "People", url: canonicalUrl("/team") }]} />
       <CollectionPageJsonLd
         name={seoCopy["/team"].h1}
         description={seoCopy["/team"].description}

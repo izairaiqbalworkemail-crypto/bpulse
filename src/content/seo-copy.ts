@@ -148,7 +148,7 @@ const leadTechnologies = publishedTechnologies.slice(0, 4).map((t) => t.name);
 
 export const seoCopy: Record<StaticPublicRoute, SeoCopy> = {
   "/": {
-    title: "Product engineering studio for AI, web and mobile",
+    title: "Breakthrough Pulse: AI, web and mobile",
     description: `AI product engineering from ${studio}: LLM features, web applications and mobile apps for startups and product teams. Fixed scope, published prices.`,
     h1: "Product engineering for AI, web and mobile, at a published price",
     intro: `${studio} is an independent engineering studio in ${city} that builds new products, finishes ones that will not ship and puts AI features into real workflows.`,
