@@ -559,7 +559,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 9px 3px 4px;
+  padding: 3px 9px;
   border-radius: 999px;
   background: #fff;
   box-shadow: 0 0 0 1px var(--line);
@@ -567,6 +567,9 @@
   font-style: normal;
   font-weight: 500;
   color: var(--soft);
+}
+.chips i:has(img) {
+  padding: 3px 9px 3px 3px;
 }
 
 /* ── Who reads your message ──────────────────────────────────────────── */

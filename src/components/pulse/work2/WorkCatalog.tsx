@@ -3,6 +3,7 @@ import { capabilities } from "@/content/capabilities";
 import { industries, industryForProject, stats } from "@/content/knowledge";
 import { projects, type ProjectEntry } from "@/content/projects";
 import { Trail } from "@/components/Trail";
+import { BrandMark } from "@/components/BrandMark";
 import { ProjectCover } from "../Poster";
 import { Arrow, CoverCard, MobileBar, STUDY_LINE, workHref } from "./bits";
 import { ScrollFlag } from "./ScrollFlag";
@@ -163,7 +164,10 @@ export function WorkCatalog({ filters }: { filters: Filters }) {
             const current = group.options.find((o) => o.value === filters[group.id]);
             return (
               <details key={group.id} className={current ? `${s.menu} ${s.menuOn}` : s.menu} name="w2-filter">
-                <summary>{current ? current.label : group.label}</summary>
+                <summary>
+                  {current ? <BrandMark name={current.label} size={20} /> : null}
+                  {current ? current.label : group.label}
+                </summary>
                 <ul className={s.menuList}>
                   <li>
                     <Link
@@ -181,8 +185,11 @@ export function WorkCatalog({ filters }: { filters: Filters }) {
                         aria-current={option.value === current?.value ? "true" : undefined}
                         scroll={false}
                       >
-                        {option.label}
-                        <span>
+                        <span className={s.menuLabel}>
+                          <BrandMark name={option.label} size={22} />
+                          {option.label}
+                        </span>
+                        <span className={s.menuCount}>
                           {projects.filter((p) => matches(p, { ...filters, [group.id]: option.value })).length}
                         </span>
                       </Link>
@@ -199,6 +206,7 @@ export function WorkCatalog({ filters }: { filters: Filters }) {
               scroll={false}
               aria-label={`Remove the ${filters.technology} filter`}
             >
+              <BrandMark name={filters.technology} size={22} />
               {filters.technology} <i aria-hidden="true">×</i>
             </Link>
           )}

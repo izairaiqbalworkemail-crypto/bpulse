@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { tieLabel, type Lens, type TeamMap as Data } from "./data";
+import { BrandMark } from "@/components/BrandMark";
+import { brandLogo } from "@/lib/brand-marks";
 import { hrefWith, select, useSearch } from "./url";
 import s from "./people.module.css";
 
@@ -96,6 +98,9 @@ export function Finder({
           What do you need?
         </h2>
         <form className={s.tech} method="get" action="">
+          {lens.mode === "tech" && brandLogo(lens.label) ? (
+            <BrandMark name={lens.label} size={28} />
+          ) : null}
           <label htmlFor="p5-tech" className="bp-sr">
             Filter by technology
           </label>
@@ -131,6 +136,7 @@ export function Finder({
               href={hrefWith(search, lensValues(lenses[0]))}
               onClick={go(lenses[0])}
             >
+              {brandLogo(lens.label) ? <BrandMark name={lens.label} size={22} /> : null}
               {lens.label}
               <span className={s.clear} aria-hidden="true">
                 ×

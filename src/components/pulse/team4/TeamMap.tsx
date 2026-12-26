@@ -314,6 +314,7 @@ export function TeamMap({
                 {lens.skills.map((skill, i) => (
                   <li key={lens.key + skill} className={s.spot} style={at(skillX[i], SKILL_Y)}>
                     <span className={s.skill} style={{ animationDelay: `${i * 60}ms` }}>
+                      <BrandMark name={skill} size={18} />
                       {skill}
                     </span>
                   </li>
@@ -376,7 +377,10 @@ export function TeamMap({
           <div className={s.pile}>
             <ul className={s.pileSkills} aria-label="What this group covers">
               {lens.skills.map((skill) => (
-                <li key={skill}>{skill}</li>
+                <li key={skill}>
+                  <BrandMark name={skill} size={18} />
+                  {skill}
+                </li>
               ))}
             </ul>
             <ul className={s.pilePeople}>

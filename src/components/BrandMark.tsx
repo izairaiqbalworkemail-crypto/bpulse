@@ -1,4 +1,4 @@
-import { brandLogo } from "@/lib/brand-marks";
+import { brandLogo, brandMarkWide } from "@/lib/brand-marks";
 import s from "./brand-mark.module.css";
 
 /** A technology's brand mark. Decorative: the name stays in the text beside it. */
@@ -13,15 +13,17 @@ export function BrandMark({
 }) {
   const src = brandLogo(name);
   if (!src) return null;
+  const wide = brandMarkWide(name);
+  const width = wide ? Math.round(size * 1.8) : size;
   return (
     <span
-      className={hero ? `${s.mark} ${s.hero}` : s.mark}
-      style={{ width: size, height: size }}
+      className={[s.mark, hero ? s.hero : "", wide ? s.wide : ""].filter(Boolean).join(" ")}
+      style={{ width, height: size }}
       aria-hidden="true"
     >
-      {/* Local brand SVGs and one PNG. */}
+      {/* Local brand files. The name stays in the text beside the mark. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt="" width={size} height={size} />
+      <img src={src} alt="" width={width} height={size} />
     </span>
   );
 }

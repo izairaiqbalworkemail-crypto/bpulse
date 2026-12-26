@@ -145,7 +145,7 @@ export function TechnologyPage({
           </Link>
           <h1>
             <span className={s.nameRow}>
-              <BrandMark name={name} size={84} hero />
+              <BrandMark name={name} size={96} hero />
               <span
                 className={s.name}
                 data-size={name.length > 10 ? "l" : name.length > 6 ? "m" : "s"}
@@ -249,7 +249,10 @@ export function TechnologyPage({
                     className={s.bar}
                     style={{ "--w": item.n / total, ...delay(i, 70) } as CSSProperties}
                   >
-                    <span className={s.barName}>{item.name}</span>
+                    <span className={s.barName}>
+                      <BrandMark name={item.name} size={30} />
+                      {item.name}
+                    </span>
                     <span className={s.track} aria-hidden="true">
                       <i />
                     </span>

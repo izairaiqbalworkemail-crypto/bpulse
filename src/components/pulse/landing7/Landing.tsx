@@ -295,7 +295,7 @@ function Work() {
                   <span className={s.chips}>
                     {item.technologies.slice(0, 3).map((tech) => (
                       <i key={tech}>
-                        <BrandMark name={tech} size={16} />
+                        <BrandMark name={tech} size={22} />
                         {tech}
                       </i>
                     ))}

@@ -973,7 +973,7 @@ a.chip:hover small {
 }
 .bar {
   display: grid;
-  grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 13.5em) minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
   min-height: 60px;
@@ -982,6 +982,10 @@ a.chip:hover small {
   background: var(--bp-white);
 }
 .barName {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
   font-size: 1.1875rem;
   font-weight: 640;
   letter-spacing: -0.02em;

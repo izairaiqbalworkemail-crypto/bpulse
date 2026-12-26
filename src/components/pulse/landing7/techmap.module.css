@@ -130,6 +130,7 @@
   white-space: nowrap;
   transition: color 0.25s, background-color 0.25s, border-color 0.25s, box-shadow 0.25s;
 }
+.chip:has(img) { padding-left: 8px; }
 .chip b { font-weight: 500; }
 .chip span { display: inline-flex; align-items: center; gap: 3px; font-family: var(--mono); font-size: 11.5px; font-variant-numeric: tabular-nums; }
 .chip:hover { border-color: var(--blue); color: var(--ink); }
@@ -227,6 +228,6 @@
   .tech { grid-row: 3; }
   .group { grid-template-columns: 88px minmax(0, 1fr); }
   .groupName i { display: none; }
-  .chip:not([data-on]) span { display: none; }
+  .chip:not([data-on]) span:not([aria-hidden="true"]) { display: none; }
   .links { flex-direction: column; gap: 0; }
 }

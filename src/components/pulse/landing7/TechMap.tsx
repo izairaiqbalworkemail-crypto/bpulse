@@ -134,7 +134,7 @@ export function TechMap({ data }: { data: BuildData }) {
                       data-on={active.tech.includes(tech.id) || undefined}
                       aria-label={`${tech.name}: ${tech.projects ? `${tech.projects} project records, ` : ""}${tech.people} specialists`}
                     >
-                      <BrandMark name={tech.name} size={20} />
+                      <BrandMark name={tech.name} size={24} />
                       <b>{tech.name}</b>
                       {tech.projects ? (
                         <span>

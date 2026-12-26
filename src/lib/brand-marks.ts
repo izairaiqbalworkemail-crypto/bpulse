@@ -21,7 +21,7 @@ const FILES: Record<string, string> = {
   flask: "flask.svg",
   graphql: "graphql.svg",
   expo: "expo.svg",
-  nativebase: "nativebase.png",
+  nativebase: "nativebase.svg",
   revenuecat: "revenuecat.svg",
   postgresql: "postgresql.svg",
   postgres: "postgresql.svg",
@@ -39,6 +39,7 @@ const FILES: Record<string, string> = {
   langflow: "langflow.svg",
   replicate: "replicate.svg",
   "fal.ai": "fal-ai.svg",
+  openai: "openai-api.svg",
   "openai vision": "openai-vision.svg",
   "openai vision api": "openai-vision.svg",
   "openai api": "openai-api.svg",
@@ -48,6 +49,7 @@ const FILES: Record<string, string> = {
   "s3 api": "s3-api.svg",
   "aws ec2": "aws-ec2.svg",
   "aws iam": "aws-iam.svg",
+  iam: "aws-iam.svg",
   "aws cloudfront": "aws.svg",
   "aws cloud9": "aws.svg",
   cloudfront: "aws.svg",
@@ -81,6 +83,9 @@ const FILES: Record<string, string> = {
   ios: "ios.svg",
   macos: "macos.svg",
   gcp: "gcp.svg",
+  "cloud storage": "gcp.svg",
+  "google cloud": "gcp.svg",
+  "google cloud storage": "gcp.svg",
   ollama: "ollama.svg",
   posthog: "posthog.svg",
   resend: "resend.svg",
@@ -98,9 +103,20 @@ const FILES: Record<string, string> = {
   "better auth": "better-auth.svg",
   betterauth: "better-auth.svg",
   jwt: "jwt.svg",
+  lovable: "lovable.svg",
+  rspec: "rspec.svg",
+  yotpo: "yotpo.png",
+  base44: "base44.png",
+  "openid connect": "openid.svg",
+  openid: "openid.svg",
 };
 
 export function brandLogo(name: string): string | null {
   const file = FILES[name.trim().toLowerCase()];
   return file ? `/brands/${file}` : null;
+}
+
+/** Wordmarks that need a wider tile so the letters stay readable. */
+export function brandMarkWide(name: string): boolean {
+  return brandLogo(name)?.endsWith("/aws.svg") ?? false;
 }

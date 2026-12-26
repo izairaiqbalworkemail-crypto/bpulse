@@ -39,6 +39,8 @@ Not redesigned: `/standard`, `/careers`, `/security`, `/legal*`, `/notices`, `/l
 
 **Rules that held.** Studies stay labelled as studies with one line per page saying a study is not a delivery. No reviews exist, so no reviews section, ratings or testimonials. Credits only from `project.contributions`; others are "relevant specialists". No fact was added to any person's record.
 
+**Brand marks (26 Dec 2026).** Technology and product names that have a brand file in `public/brands/` show that mark first, then the name (`src/components/BrandMark.tsx`, map in `src/lib/brand-marks.ts`). The name stays in the text. Practices such as SEO, RAG and CI/CD stay as text. Screenshots: `docs/screenshots/brand-logos-hq/`.
+
 **Verified on 24 Dec 2026.** `tsc --noEmit` clean, `eslint src` clean, `vitest run` 224 tests in 28 files pass. 29 key routes return 200 on the dev server. Agents captured full-page screenshots at 1440 and 390 under `docs/screenshots/mission-010/` (`landing2`, `final/nav`, `final/promoted`, `final/discover`, `final/engage`, `pricing2`, `brief`) and reported no horizontal overflow and no console errors. Forms were tested with intercepted requests only.
 
 **Not verified / open.**

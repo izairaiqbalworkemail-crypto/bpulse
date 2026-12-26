@@ -243,7 +243,10 @@ export function Explorer({
       {others.length > 0 && (
         <ul className={s.chips} data-extra={!restOpen || undefined}>
           {others.map((t) => (
-            <li key={t.id}>{t.name}</li>
+            <li key={t.id}>
+              <BrandMark name={t.name} size={18} />
+              {t.name}
+            </li>
           ))}
         </ul>
       )}

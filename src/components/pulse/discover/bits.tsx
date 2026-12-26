@@ -89,7 +89,7 @@ export function TechChip({ name, note }: { name: string; note?: string }) {
   const href = technologyHref(name);
   const body = (
     <>
-      <BrandMark name={name} size={22} />
+      <BrandMark name={name} size={26} />
       {name}
       {note && <small>{note}</small>}
     </>

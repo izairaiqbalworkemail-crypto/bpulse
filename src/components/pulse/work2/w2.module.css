@@ -930,11 +930,18 @@
 }
 .menuList a {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 20px;
   padding: 11px 14px;
   border-radius: 12px;
   font-weight: 500;
+}
+.menuList a .menuLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
 }
 .menuList a:hover {
   background: var(--bp-tint);
@@ -944,7 +951,7 @@
   color: var(--bp-blue-deep);
   font-weight: 600;
 }
-.menuList a span {
+.menuList a .menuCount {
   color: var(--bp-mute);
 }
 .search {
@@ -1000,6 +1007,9 @@
   background: var(--bp-blue);
   color: #fff;
   font-weight: 550;
+}
+.page a.chipOn:has(img) {
+  padding-left: 10px;
 }
 .chipOn i {
   font-style: normal;
