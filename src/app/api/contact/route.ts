@@ -1,5 +1,6 @@
 import { resolveOrigin } from "@/lib/intake/origin";
 import { NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
 
 import { env, hasDeliveryChannel } from "@/lib/env";
 import { getDb } from "@/lib/db";
@@ -7,6 +8,7 @@ import { submissions } from "@/lib/db/schema";
 import { sendSubmissionEmail } from "@/lib/email";
 import { saveLocalSubmission } from "@/lib/intake/local-store";
 import { resolveIntakeOutcome } from "@/lib/intake/outcome";
+import { withDelivery } from "@/lib/intake/receipt";
 import { safeDbError } from "@/lib/intake/log-error";
 import { readAttribution } from "@/lib/intake/attribution";
 import { isRateLimited } from "@/lib/rate-limit";
@@ -165,10 +167,17 @@ export async function POST(request: Request) {
   }
 
   let emailed = false;
+  let visitorEmailed = false;
   if (env.RESEND_API_KEY) {
     try {
-      await sendSubmissionEmail({ type, payload, email, requestId });
-      emailed = true;
+      const delivery = await sendSubmissionEmail({
+        type,
+        payload,
+        email,
+        requestId: submissionId,
+      });
+      emailed = delivery.studio;
+      visitorEmailed = delivery.visitor;
     } catch (err) {
       console.error("[intake] email send failed", {
         message: err instanceof Error ? err.message : "unknown",
@@ -176,6 +185,17 @@ export async function POST(request: Request) {
     }
   } else {
     console.info("[intake] saved without Resend", { id: submissionId, type, stored });
+  }
+
+  if (stored === "database" && env.DATABASE_URL) {
+    try {
+      await getDb()
+        .update(submissions)
+        .set({ payload: withDelivery(payload, { studio: emailed, visitor: visitorEmailed }) })
+        .where(eq(submissions.id, submissionId));
+    } catch (err) {
+      console.error("[intake] delivery flags not saved", { message: safeDbError(err) });
+    }
   }
 
   const outcome = resolveIntakeOutcome({ stored, emailed });
@@ -188,5 +208,11 @@ export async function POST(request: Request) {
   }
 
   await cacheSubmission(requestId, submissionId);
-  return NextResponse.json({ ok: true, id: submissionId, stored: outcome.stored, emailed });
+  return NextResponse.json({
+    ok: true,
+    id: submissionId,
+    stored: outcome.stored,
+    emailed,
+    visitorEmailed,
+  });
 }

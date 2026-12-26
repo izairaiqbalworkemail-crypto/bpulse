@@ -45,7 +45,7 @@ const LABELS: Record<string, string> = {
   readUrl: "Read",
 };
 
-const SKIP_FIELDS = new Set(["website", "requestId"]);
+const SKIP_FIELDS = new Set(["website", "requestId", "__delivery"]);
 
 function fieldRows(payload: Record<string, unknown>): string {
   return Object.entries(payload)
@@ -124,14 +124,21 @@ async function deliver(input: Delivery): Promise<void> {
   await noteEmailOutcome("delivered");
 }
 
-export async function sendSubmissionEmail(input: SubmissionEmailInput): Promise<void> {
+export type SubmissionDelivery = {
+  studio: boolean;
+  visitor: boolean;
+};
+
+export async function sendSubmissionEmail(
+  input: SubmissionEmailInput,
+): Promise<SubmissionDelivery> {
   if (!resend) {
     // Never log the payload: it holds names, emails and project detail.
     console.warn(
       "[email] RESEND_API_KEY not set — submission saved but not emailed",
       { type: input.type, fields: Object.keys(input.payload).length }
     );
-    return;
+    return { studio: false, visitor: false };
   }
 
   const subject = `New ${input.type} intake${input.email ? ` — ${input.email}` : ""}`;
@@ -147,13 +154,55 @@ export async function sendSubmissionEmail(input: SubmissionEmailInput): Promise<
     </div>
   `;
 
-  await deliver({
-    from: env.RESEND_FROM,
-    to: env.FOUNDER_EMAIL,
-    replyTo: input.email || undefined,
-    subject,
-    html,
-  });
+  let studio = false;
+  let visitor = false;
+  let studioError: unknown = null;
+
+  try {
+    await deliver({
+      from: env.RESEND_FROM,
+      to: env.FOUNDER_EMAIL,
+      replyTo: input.email || undefined,
+      subject,
+      html,
+    });
+    studio = true;
+  } catch (error) {
+    studioError = error;
+  }
+
+  if (input.email) {
+    try {
+      await deliver({
+        from: env.RESEND_FROM,
+        to: input.email,
+        replyTo: env.FOUNDER_EMAIL,
+        subject: "We have your enquiry · Breakthrough Pulse",
+        html: `
+          <div style="font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:560px;">
+            <p style="font-size:18px;line-height:1.4;">Your enquiry is with the studio.</p>
+            <p style="font-size:14px;line-height:1.5;">A person reads it within one business day and replies from this inbox. Nothing else is needed from you right now.</p>
+            <p style="font-size:13px;color:#5a5a5a;">Reference ${escapeHtml(input.requestId)}</p>
+            <p style="font-size:13px;color:#5a5a5a;">If you need to add something, reply to this email or write to ${escapeHtml(env.FOUNDER_EMAIL)}.</p>
+          </div>
+        `,
+        text: `Your enquiry is with the studio.\n\nA person reads it within one business day.\n\nReference ${input.requestId}\n\nIf you need to add something, reply to this email or write to ${env.FOUNDER_EMAIL}.`,
+      });
+      visitor = true;
+    } catch (error) {
+      console.error("[email] visitor confirmation failed", {
+        message: error instanceof Error ? error.message : "unknown",
+      });
+    }
+  }
+
+  if (!studio && !visitor) {
+    throw studioError instanceof Error
+      ? studioError
+      : new Error("Email send failed");
+  }
+
+  return { studio, visitor };
 }
 
 export async function sendReadEmails(input: {

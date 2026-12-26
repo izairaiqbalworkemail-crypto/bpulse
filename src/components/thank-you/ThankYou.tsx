@@ -5,20 +5,48 @@ import Link from "next/link";
 
 import { SubmissionSuccess } from "@/components/intake/SubmissionSuccess";
 import { trackAdsConversion } from "@/lib/analytics/google";
+import { isSubmissionId, type EnquiryReceipt } from "@/lib/intake/receipt";
 import s from "./thank-you.module.css";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+type ClaimState = "checking" | "first" | "first-unconfigured" | "repeat" | "none";
+type ReceiptState = "checking" | "filed" | "missing" | "unverified";
 
-type State = "checking" | "first" | "first-unconfigured" | "repeat" | "none";
+function formatReceived(value: string | null): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Karachi",
+    timeZoneName: "short",
+  }).format(date);
+}
+
+function inboxCopy(receipt: EnquiryReceipt): string {
+  if (receipt.visitorNotified) {
+    return "A confirmation is in the inbox you used. Keep this reference if you write again.";
+  }
+  if (receipt.hasVisitorEmail && receipt.visitorNotified === false) {
+    return "The brief is filed. A confirmation email has not left yet, so keep this reference.";
+  }
+  return "A person replies from the studio inbox. Keep this reference if you write again.";
+}
 
 /**
  * The claim is what makes the conversion single-use: the page can be
  * refreshed or opened again, but only the first claim for a real submission
- * returns `first: true`.
+ * returns `first: true`. The receipt lookup is separate, so a refresh still
+ * shows that the brief is on the desk.
  */
 export function ThankYou({ id }: { id?: string }) {
-  const valid = Boolean(id && UUID.test(id));
-  const [state, setState] = useState<State>(valid ? "checking" : "none");
+  const valid = isSubmissionId(id);
+  const [claim, setClaim] = useState<ClaimState>(valid ? "checking" : "none");
+  const [receiptState, setReceiptState] = useState<ReceiptState>(valid ? "checking" : "missing");
+  const [receipt, setReceipt] = useState<EnquiryReceipt | null>(null);
   const started = useRef(false);
 
   useEffect(() => {
@@ -26,6 +54,27 @@ export function ThankYou({ id }: { id?: string }) {
     started.current = true;
 
     if (!valid || !id) return;
+
+    void (async () => {
+      try {
+        const response = await fetch(`/api/intake/receipt?id=${encodeURIComponent(id)}`, {
+          cache: "no-store",
+        });
+        const data = (await response.json().catch(() => null)) as EnquiryReceipt | null;
+        if (response.status === 404 || response.status === 400) {
+          setReceiptState("missing");
+          return;
+        }
+        if (!response.ok || !data?.ok || !data.filed) {
+          setReceiptState("unverified");
+          return;
+        }
+        setReceipt(data);
+        setReceiptState("filed");
+      } catch {
+        setReceiptState("unverified");
+      }
+    })();
 
     void (async () => {
       try {
@@ -40,38 +89,104 @@ export function ThankYou({ id }: { id?: string }) {
         } | null;
 
         if (!response.ok || !data?.ok) {
-          setState("none");
+          setClaim("none");
           return;
         }
         if (!data.first) {
-          setState("repeat");
+          setClaim("repeat");
           return;
         }
-        setState(trackAdsConversion() ? "first" : "first-unconfigured");
+        setClaim(trackAdsConversion() ? "first" : "first-unconfigured");
       } catch {
-        setState("none");
+        setClaim("none");
       }
     })();
   }, [id, valid]);
 
+  if (receiptState === "missing") {
+    return (
+      <div className={s.wrap} data-conversion={claim} data-receipt="missing">
+        <p className="bp-label">No receipt on this link</p>
+        <h1 className={`bp-page-title ${s.title}`}>
+          This page is not a <em>filing.</em>
+        </h1>
+        <p className={`bp-lede ${s.lede}`}>
+          A real enquiry ends on a receipt with a studio reference. If you just
+          sent a brief, write to the studio and quote what you sent.
+        </p>
+        <div className={s.actions}>
+          <a href="mailto:contact@bpulse.dev" className="bp-btn bp-btn-ink">
+            Email the studio
+            <span className="bp-btn-arrow" aria-hidden="true">
+              →
+            </span>
+          </a>
+          <Link href="/contact" className="bp-btn bp-btn-pulse">
+            Send a brief
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const received = formatReceived(receipt?.receivedAt ?? null);
+
   return (
-    <div className={s.wrap} data-conversion={state}>
+    <div className={s.wrap} data-conversion={claim} data-receipt={receiptState}>
       <p className="bp-label">Enquiry received</p>
       <h1 className={`bp-page-title ${s.title}`}>
         Your enquiry is <em>in.</em>
       </h1>
       <p className={`bp-lede ${s.lede}`}>
-        A person reads it within one business day. Nothing else is needed from
-        you right now.
+        The studio has the brief. A person reads it within one business day.
+        Nothing else is needed from you right now.
       </p>
 
       <div className={s.card}>
         <SubmissionSuccess
-          kicker="Filed"
+          kicker="Filed with the studio"
           heading="It is on the desk."
-          body="A named engineer replies from a real inbox, within one business day. If the brief needs a call, the reply will ask for one."
+          body={
+            receipt
+              ? inboxCopy(receipt)
+              : receiptState === "unverified"
+                ? "Keep this reference. A person still reads the brief within one business day."
+                : "Checking the studio record for this reference."
+          }
           referenceId={id}
+          emailed={receipt?.visitorNotified ?? undefined}
         />
+
+        <dl className={s.receipt} aria-label="Studio receipt">
+          <div>
+            <dt>Desk</dt>
+            <dd>
+              {receiptState === "filed"
+                ? "Filed"
+                : receiptState === "unverified"
+                  ? "Reference kept"
+                  : "Checking"}
+            </dd>
+          </div>
+          <div>
+            <dt>Reference</dt>
+            <dd className={s.ref}>{id}</dd>
+          </div>
+          <div>
+            <dt>Received</dt>
+            <dd>{received ?? "Just now"}</dd>
+          </div>
+          <div>
+            <dt>Your inbox</dt>
+            <dd>
+              {receipt?.visitorNotified
+                ? "Confirmation sent"
+                : receipt?.hasVisitorEmail && receipt.visitorNotified === false
+                  ? "Confirmation pending"
+                  : "Reply from the studio"}
+            </dd>
+          </div>
+        </dl>
       </div>
 
       <ol className={s.next} aria-label="What happens next">
