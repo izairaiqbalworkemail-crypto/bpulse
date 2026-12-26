@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isRateLimited } from "@/lib/rate-limit";
+import { checkIntakeLimit } from "@/lib/rate-limit";
 import { runMatch } from "@/lib/match/engine";
 import { buildEvent, saveMatchEvent } from "@/lib/match/store";
 import { clipDescription } from "@/lib/match/normalize";
@@ -28,7 +28,11 @@ export async function POST(request: Request) {
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
     request.headers.get("x-real-ip") ??
     "unknown";
-  if (await isRateLimited(ip)) {
+  const limit = await checkIntakeLimit(ip);
+  if (limit === "unavailable") {
+    return NextResponse.json({ ok: false, error: "unavailable" }, { status: 503 });
+  }
+  if (limit === "limited") {
     return NextResponse.json({ ok: false, error: "too many requests" }, { status: 429 });
   }
 

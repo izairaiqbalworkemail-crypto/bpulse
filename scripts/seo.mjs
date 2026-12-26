@@ -17,7 +17,7 @@
  * conversion, and the report does not claim to.
  */
 import { spawn } from "node:child_process";
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync, createWriteStream, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const PORT = Number(process.env.SEO_PORT ?? 3211);
@@ -44,11 +44,16 @@ async function ensureServer() {
     const r = await fetch(`${base}/`);
     if (r.ok) return;
   } catch {}
+  const logPath = join(ROOT, ".seo-server.log");
+  const log = createWriteStream(logPath, { flags: "w" });
   server = spawn("pnpm", ["start", "-p", String(PORT)], {
     cwd: ROOT,
-    stdio: "ignore",
+    stdio: ["ignore", "pipe", "pipe"],
     detached: false,
+    env: process.env,
   });
+  server.stdout?.pipe(log);
+  server.stderr?.pipe(log);
   for (let i = 0; i < 120; i++) {
     try {
       const r = await fetch(`${base}/`);
@@ -56,7 +61,15 @@ async function ensureServer() {
     } catch {}
     await sleep(500);
   }
-  throw new Error("the production server did not start");
+  let detail = "";
+  try {
+    detail = readFileSync(logPath, "utf8").trim().slice(-2000);
+  } catch {}
+  throw new Error(
+    detail
+      ? `the production server did not start\n${detail}`
+      : "the production server did not start",
+  );
 }
 
 /* ── Fetch ──────────────────────────────────────────────────────────────── */

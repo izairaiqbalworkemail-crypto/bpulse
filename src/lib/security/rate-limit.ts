@@ -29,7 +29,7 @@ function limiters(): { contact: Ratelimit | null; api: Ratelimit | null } {
     try {
       redis = getRedis();
     } catch (err) {
-      console.error("[rate-limit] Redis unavailable, failing open", err);
+      console.error("[rate-limit] Redis unavailable", err);
       redis = null;
     }
     if (redis) {
@@ -61,12 +61,8 @@ function limiterFor(pathname: string): Ratelimit | null {
 }
 
 /**
- * Returns { limited: false } (never blocks) when Redis isn't configured or
- * unreachable — fails open rather than taking the whole proxy down. In
- * production this null case should only ever be transient (a Redis outage),
- * since env.ts refuses to boot without Upstash credentials in the first
- * place; in local dev without credentials it's the expected, permanent
- * state.
+ * Production fails closed when Redis cannot enforce the shared window.
+ * Local dev without credentials stays open so forms can be exercised.
  */
 export async function checkRateLimit(
   pathname: string,
@@ -74,6 +70,9 @@ export async function checkRateLimit(
 ): Promise<RateLimitResult> {
   const limiter = limiterFor(pathname);
   if (!limiter) {
+    if (process.env.NODE_ENV === "production" && pathname.startsWith("/api/")) {
+      return { limited: true, retryAfterSeconds: 30 };
+    }
     return { limited: false, retryAfterSeconds: 0 };
   }
 
@@ -84,7 +83,10 @@ export async function checkRateLimit(
       retryAfterSeconds: Math.max(1, Math.ceil((reset - Date.now()) / 1000)),
     };
   } catch (err) {
-    console.error("[rate-limit] check failed, failing open", err);
+    console.error("[rate-limit] check failed", err);
+    if (process.env.NODE_ENV === "production") {
+      return { limited: true, retryAfterSeconds: 30 };
+    }
     return { limited: false, retryAfterSeconds: 0 };
   }
 }

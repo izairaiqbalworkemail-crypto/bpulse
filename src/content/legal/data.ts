@@ -75,7 +75,7 @@ export const transferPage = {
       "Transit is encrypted by the vendors (TLS on Vercel, Neon, Upstash, and Resend).",
       "Vendor-managed encryption at rest on Neon, Upstash, and the Vercel platform, on their terms.",
       "Access to intake records is limited to the people who read submissions. Aneeb reads Check intake. Hamza is the legal-risk contact.",
-      "Umami Cloud stays cookieless. Google Analytics 4 sets measurement cookies only after the visitor accepts analytics. Advertising consent stays denied. Neither vendor receives intake fields. Portal analytics runs only after authentication.",
+      "Umami Cloud stays cookieless. Google Analytics 4 sets measurement cookies only after the visitor allows analytics. Advertising consent stays denied. Neither vendor receives intake fields. PostHog is not loaded on public pages.",
     ],
     notClaimed: [
       "We do not claim that encryption keys are held outside Pakistan. We do not operate our own key-management system. Keys are vendor-managed.",

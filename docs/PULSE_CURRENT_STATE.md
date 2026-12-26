@@ -11,11 +11,14 @@ Public pages load the dedicated Google Analytics 4 property
 `G-2JPRENKQGL` is refused. Umami still records `PAGE` with the path only;
 GA4 does not copy Umami events. GA4 sends `page_view`, `generate_lead`
 (key event, first successful enquiry claim), `project_request`,
-`tool_complete` and `product_click`. Consent Mode denies advertising
-storage. Analytics storage stays denied until the visitor accepts, and can
-be withdrawn. `page_location` and GA collect `dl`/`dr` values are stored
-without the query string. Google Ads stays unloaded unless both
+`tool_complete`, `product_click` and `contact_click`. Consent Mode denies
+advertising storage. Analytics storage stays denied until the visitor
+chooses Allow analytics, and can be withdrawn. The card heading is
+"Your visit. Your choice." with Only essential / Allow analytics.
+`page_location` and GA collect `dl`/`dr` values are stored without the
+query string. Google Ads stays unloaded unless both
 `NEXT_PUBLIC_GOOGLE_TAG_ID` and `NEXT_PUBLIC_GOOGLE_ADS_LABEL` are set.
+Public pages load Umami, not PostHog.
 
 ## 0c. Thank-you receipt and intake email (26 Dec 2026)
 

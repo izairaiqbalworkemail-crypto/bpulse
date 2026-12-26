@@ -4,7 +4,7 @@ import { sql } from "drizzle-orm";
 import { env } from "@/lib/env";
 import { getDb } from "@/lib/db";
 import { getRedis } from "@/lib/redis";
-import { readEmailStatus } from "@/lib/ops/email-status";
+import { publicEmailReason, readEmailStatus } from "@/lib/ops/email-status";
 import { safeDbError } from "@/lib/intake/log-error";
 
 export const runtime = "nodejs";
@@ -76,7 +76,7 @@ async function probe(): Promise<Status> {
     redis,
     emailConfigured,
     emailDelivered: email.delivered,
-    emailReason: email.reason,
+    emailReason: publicEmailReason(email.reason),
     intake: database || email.delivered,
     checkedAt: new Date().toISOString(),
   };
