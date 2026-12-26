@@ -1352,6 +1352,19 @@
   gap: 6px 22px;
 }
 
+.bp-ft-choice {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.bp-ft-choice:hover {
+  color: var(--bp-ink, #171923);
+}
+
 @media (max-width: 760px) {
   /* Room for the slim action bar that pages pin to the bottom edge. */
   .bp-footer {

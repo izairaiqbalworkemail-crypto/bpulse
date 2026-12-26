@@ -4,6 +4,7 @@ import { Logo } from "@/components/Logo";
 import { addressLine, edition } from "@/config/site";
 import { ArrowIcon } from "@/components/pulse/nav/icons";
 import { footerLegal, footerLinks } from "@/components/pulse/nav/model";
+import { AnalyticsChoices } from "@/components/analytics/AnalyticsChoices";
 
 const copyrightYear = edition.date.split(" ").pop() ?? "";
 
@@ -57,6 +58,7 @@ export function Footer() {
                 {link.label}
               </Link>
             ))}
+            <AnalyticsChoices />
           </nav>
         </div>
       </div>

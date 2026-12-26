@@ -67,6 +67,8 @@ describe("GA4 privacy filters", () => {
       "https://www.bpulse.dev/thank-you",
     );
     expect(gaConsentInitScript(BPULSE_GA_MEASUREMENT_ID)).toContain("analytics_storage:'denied'");
+    expect(gaConsentInitScript(BPULSE_GA_MEASUREMENT_ID)).toContain("bp_ga_consent");
+    expect(gaConsentInitScript(BPULSE_GA_MEASUREMENT_ID)).toContain("wait_for_update:500");
     expect(gaConsentInitScript(BPULSE_GA_MEASUREMENT_ID)).toContain(BPULSE_GA_MEASUREMENT_ID);
     expect(gaConsentInitScript(BPULSE_GA_MEASUREMENT_ID)).not.toContain(RETIRED_GA_MEASUREMENT_ID);
   });
