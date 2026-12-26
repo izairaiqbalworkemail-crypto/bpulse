@@ -93,7 +93,7 @@ Local, after the branch changes, 26 Dec 2026:
 |---|---|
 | `tsc --noEmit` | clean |
 | `eslint src` | clean |
-| `vitest run` | 287 tests, 41 files, pass |
+| `vitest run` | 288 tests, 41 files, pass |
 | Home JSON-LD | Organization, WebSite, WebPage |
 | `/team/aneeb` | ProfilePage; sameAs LinkedIn + GitHub; worksFor organization |
 | `/team/fizza` | ProfilePage; worksFor absent; no unpublished sameAs |
