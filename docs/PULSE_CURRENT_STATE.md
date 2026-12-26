@@ -12,8 +12,8 @@ Public pages load the dedicated Google Analytics 4 property
 GA4 does not copy Umami events. GA4 sends `page_view`, `generate_lead`
 (key event, first successful enquiry claim), `project_request`,
 `tool_complete` and `product_click`. Consent Mode denies advertising
-storage and analytics storage. `page_location` is stored without the query
-string. Google Ads stays unloaded unless both
+storage and analytics storage. `page_location` and GA collect `dl`/`dr`
+values are stored without the query string. Google Ads stays unloaded unless both
 `NEXT_PUBLIC_GOOGLE_TAG_ID` and `NEXT_PUBLIC_GOOGLE_ADS_LABEL` are set.
 
 ## 0c. Thank-you receipt and intake email (26 Dec 2026)

@@ -7,10 +7,14 @@ import {
   publicPagePath,
   publicProductId,
   resetGaPageViewGuard,
+  isGaCollectUrl,
+  sanitizeGaCollectPayload,
+  stripAnalyticsUrl,
   trackGaEvent,
   trackGaLead,
   trackGaPageView,
   trackGaProductClick,
+  gaConsentInitScript,
 } from "./ga";
 
 const originalId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
@@ -43,6 +47,28 @@ describe("GA4 privacy filters", () => {
     expect(publicPagePath("/contact")).toBe("/contact");
     expect(publicPagePath("/contact?email=hidden@example.com")).toBe("/contact");
     expect(publicPagePath("https://evil.example/contact")).toBeNull();
+  });
+
+  it("strips enquiry ids from GA collect payloads", () => {
+    const leaked =
+      "https://www.google-analytics.com/g/collect?v=2&tid=G-72T5S875V7&en=page_view&dl=" +
+      encodeURIComponent("https://www.bpulse.dev/thank-you?id=8e3db809-3cd2-40df-ab56-adc1f738ffd1") +
+      "&dr=" +
+      encodeURIComponent("https://www.bpulse.dev/contact?way=call");
+    expect(isGaCollectUrl(leaked)).toBe(true);
+    expect(isGaCollectUrl("https://www.bpulse.dev/thank-you?id=8e3db809-3cd2-40df-ab56-adc1f738ffd1")).toBe(
+      false,
+    );
+    const cleaned = sanitizeGaCollectPayload(leaked);
+    expect(cleaned).toContain(encodeURIComponent("https://www.bpulse.dev/thank-you"));
+    expect(cleaned).not.toContain("8e3db809");
+    expect(cleaned).not.toContain("way%3Dcall");
+    expect(stripAnalyticsUrl("https://www.bpulse.dev/thank-you?id=8e3db809-3cd2-40df-ab56-adc1f738ffd1")).toBe(
+      "https://www.bpulse.dev/thank-you",
+    );
+    expect(gaConsentInitScript(BPULSE_GA_MEASUREMENT_ID)).toContain("analytics_storage:'denied'");
+    expect(gaConsentInitScript(BPULSE_GA_MEASUREMENT_ID)).toContain(BPULSE_GA_MEASUREMENT_ID);
+    expect(gaConsentInitScript(BPULSE_GA_MEASUREMENT_ID)).not.toContain(RETIRED_GA_MEASUREMENT_ID);
   });
 
   it("maps product hosts and drops unknown destinations", () => {
