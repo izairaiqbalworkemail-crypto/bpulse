@@ -1,79 +1,79 @@
 {
   "version": 1,
   "host": "www.bpulse.dev",
-  "updated": "2026-12-26T11:02:00.480Z",
+  "updated": "2026-12-26T17:09:25.868Z",
   "urls": {
     "/": {
-      "hash": "c9996bf80af77b9c669497b1059821a079483ee20113181fd719ce30d6e486b2",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "d7163c65fa66067d7b9769ad9c173ee377f90dcbc1613b58bc43228aad2c1ab8",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/about": {
-      "hash": "2b47464cc932452e6720a3dd4a5fd043248c8f00d198ff476fb970d3e0e10c6c",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "b904377a3011a956f8eb6201364502f0715246ed5e821cf6bef5e5e2221537bd",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/careers": {
-      "hash": "2f24e275eaceeda6b2d7ff26bb0ed24183d2bb9d078cf60b2dc48162994c98f3",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "65f769c4e106b35d84ba1c7650cac12c54b99e3997585775f27e8ac7126ae138",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/check": {
       "hash": "cb247134d46f08729ef13dfe86567cc358338ab14919ea7b3cde6b9b17a02a4e",
       "submittedAt": "2026-12-25T21:21:33.273Z"
     },
     "/contact": {
-      "hash": "48e0cf6979631683a3142832265eed808c9516a8f8aaf58619c0fb3949ca2716",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "2d15f2303311bcf8077ccbbe67bb9786f01f3dad770b6ab18beef24f757a360b",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/demo": {
       "hash": "4d5878e0ac9c4a72581a9489f9b857236b4946f16af73b31fd5a5be861716a87",
       "submittedAt": "2026-12-24T23:18:19.096Z"
     },
     "/direct": {
-      "hash": "37e18c7235206ce66e124d09ac381d1da0954b51e8f5f7a13d306819ae8d17ff",
-      "submittedAt": "2026-12-25T21:21:33.273Z"
+      "hash": "8c28060fd1fa0ce2abc54593a9275f8228889fb58335450c68a964a2656ab741",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/direct/aleena": {
-      "hash": "51b9a7c27bb8bef1fd8cc850f72582d401f7d6516caa137e1bd04f37231d5baa",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "d8c5847bca4af9ecba125374e15f81537c579d4aed4ea35ec136186d3e15a3a4",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/direct/aneeb": {
-      "hash": "91c4e577ad6fd4673c943cb3fd64870fa3636a07b12f32ff5a9101bfa2e769e2",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "e6b4055c9ddd29dfcd3b858496f4ad0565349870ccea55df9c9c0601c1505732",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/direct/fizza": {
-      "hash": "d25903aa776e4f7f8f7fc639b3bed222876f56d69b5e799c5898b3fc25d602e3",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "efae19ff906cde42d883031f5fd28c6a91e1fdcca975033a254780660ec5cdbb",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/direct/hamza": {
-      "hash": "054da80f17297cd70b7eed1384c6e7f9b4958e57cff5df6f58d98ff2ca3f5c25",
-      "submittedAt": "2026-12-24T23:20:03.076Z"
+      "hash": "50da7d5f97cabfd757c241463bf978649215f8ffdd7f6375247ca385f81234b8",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/direct/hassan": {
-      "hash": "8d6af827baa7b58e2348e8163939b3aaa943b81489604182bfe7a2bc6a516137",
-      "submittedAt": "2026-12-24T23:20:03.076Z"
+      "hash": "5e334008d56f95fef5a413f1686adc90c6728cc2ff0aa7fb1708f5bf3c12c79c",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/direct/kamran": {
-      "hash": "c71b104565ad7dd2dd88e6f32e1503fd2e80cbc31cd6100b910259e8fa64a133",
-      "submittedAt": "2026-12-24T23:20:03.076Z"
+      "hash": "1200f0ead659863223f6fdb276826ddda25aa9bc0664477166ef4f528a541215",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/direct/madiha": {
-      "hash": "d38339fb5ab3cfa8410212ffb56353973b39dce7f8de4481d8f469676c1afe4b",
-      "submittedAt": "2026-12-24T23:20:03.076Z"
+      "hash": "afe3330ae1fc35648db4a78e2a3c60f24c4d6584de707fc7f1416cdbe72c39ed",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/direct/mehak": {
-      "hash": "85f164fe57acab2a747fe1125e0b258be8cbe40ff4dd56580a0c91991281d3f7",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "3ddb5a48509c206cbd624d2231094671293024ddb1da7973bb49932ec5ad88e1",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/direct/moiz": {
-      "hash": "f01dd03bb0979c23283ccf4ea19f643888bebed0d35aea35b0166fe9b5e6fa1f",
-      "submittedAt": "2026-12-24T23:20:03.076Z"
+      "hash": "fe3f28eac4f3d52a44f54fbe2f2476659d4e1049dee79b395f00ab9cc24eecd0",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/direct/najiullah": {
-      "hash": "068928faab1845672a51b25f2e83ef0c5c48c3742bb5aa37a3f4cf1cc08d2040",
-      "submittedAt": "2026-12-24T23:20:03.076Z"
+      "hash": "e41eb8d8bcb5877fd931f05da835812e9623627f6822570b547f4e5143025619",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/direct/zaira": {
-      "hash": "a0707e28778002ff7f56f7322974b039fe87cba9a40674e1a5137f9c5f61e994",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "15902dd13fbbaf2643f10281591a06005396670e4b5ca4c0740786f33831b39d",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/first-slice": {
       "hash": "e2a78da126023afd35c389b96b357d546e8a68e10f2c2b695c875ee3f357303d",
@@ -116,36 +116,36 @@
       "submittedAt": "2026-12-24T23:18:19.096Z"
     },
     "/how-it-works": {
-      "hash": "fd6df5c73a7b238defe4a5fbf113dff084354c3b3ac5a8bcb168aee6dd6e3d95",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "919d10ea3c38706a8c7daf3f8104729bcf450e2eaab1ef1f8ee6576171b8c9b2",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/industries": {
-      "hash": "bf41026e2b73f20dbe1e4da6470f7255ed3440faac6038379911fde640fd720a",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "867db8a2d7ccdcbe796564b3a1e890108fc7ac3a465b5ff1c50bded5cbc1d55f",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/industries/commerce": {
-      "hash": "b68db2f98f7a209f1953eb0ab4a2a582650fd3a3bbd2ad18d63126599d6c118b",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "0161476f7ef72fc9aa32e34568b45b7c706b07893da214687a0394365f832f46",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/industries/compliance": {
-      "hash": "92e1d6f1f58caa7976b9268c1fc61694796af5111bf2f66c965498d74f757b92",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "5fbc0e57b52fc3ced14260f40e23e8aff5e68578668b6c5a3d32cca7d4a8e895",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/industries/fintech": {
-      "hash": "11dfc857edb01284f06a5297ef1c32dc56fbfe689470d06239bb289285522211",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "f1e4a42197b41b0d9e6635a9d495ef102da0ddcfa0387956fb96d1b4b75265cc",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/industries/healthcare": {
-      "hash": "c3139c89a0a0401410f945730b22fdb8531bab9e13b8e230fcd6dd4ad13f4f42",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "7d87a527820b1c4f4357e0b42b9bd5072ac30c57b89c22050215423c359d9860",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/industries/publishing": {
-      "hash": "38085f6ca84338314089068dc7fc82c0a6b369abc265367467fb6124d54f0208",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "d8a19792901bcbd56de682fe778af8b997a818e498d75d10b6c5a8c9c09dc857",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/industries/software": {
-      "hash": "bf967c3700c39608501b0f0a8a0c34af6ce199aad4876b880ad3e605fab2ee92",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "5ebb2c7e83613a775a7a58902f49cced07070c781f5a7d826314ced204d33c6b",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/lab": {
       "hash": "b097365237e99492a11d3f112b907f5077331745ed671f7ee29e7be2a9038267",
@@ -160,84 +160,84 @@
       "submittedAt": "2026-12-24T23:20:03.076Z"
     },
     "/missions": {
-      "hash": "5e104e755e8a5cdceaa6f078e98b1e06f1f8ac193a78d781aca541c1b3e08287",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "f2304792514019062948794401a3437fbf16e145fcbea724f6bb41a612d90d4b",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/missions/agents": {
-      "hash": "119b0d976cb2163e66857c5e2aa28a0ac0819f18c9d9a8f9e901924609b2fec6",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "60da3852ee60a97069c54a65c60abb13228d959000f1ba523b1fcd5323cd6312",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/missions/ai": {
-      "hash": "1b90e93e68b85733d05527c8d7a299ce13bef90b44e713b5b4458d1d885cc6d3",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "113e13edd1cf9ae827a217f1ed0ed52f19611219426985c4b6c7926bf818723a",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/missions/architecture": {
-      "hash": "d428610a26c5e305686a64bbfde8d7a695f83f15fc662ad2e0dd2fc444ade31c",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "efa50b1b97be1ff24047bb05e217b631c818a61c5c36d9887eb342505cc64821",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/missions/cloud": {
-      "hash": "11739e01490656a11588a7fc5065ff073c4bd1631dc9b993b431d88fedbec986",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "ab4f3cad3c66594914177107df823e8e99d158aa2645d698bb18c6cf6383e952",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/missions/compliance-grade": {
-      "hash": "014f0d23deeede664f2810e24085b98d5ba3d7d552c8ed3f22c695ffc930127c",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "68f3849571d1991c6f35e90862683a38035212e9a1f5e38b1b32afc5ba78fb7b",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/missions/devops": {
-      "hash": "3366409c9edb4c9aec5599f5b8a7814caa90321a9e859c56a00051bc6cdcc442",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "67cdf80a539e7da8fd1a48a8b079103abbcdb0718be6f6ca80255494d0292cb0",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/missions/hold-production": {
       "hash": "f98b11e138fe43d93042e32b1516392257f0f22ad3c85eb54f4c2f8c30e3536c",
       "submittedAt": "2026-12-24T23:18:19.096Z"
     },
     "/missions/integrations": {
-      "hash": "7d86fecdbb35e04e7807e55e7fc53d900156288345e536e4ff904fc62887b56c",
-      "submittedAt": "2026-12-25T03:05:46.946Z"
+      "hash": "15b7ca3da6e4e6a6b50848d33319aada07524dae87fd099abdd26308bacd4c38",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/missions/keep-the-capability": {
       "hash": "a2155a7f14d875b823c7c7ecfd8b1a87ee15840dfba92f28702f091df07a77d1",
       "submittedAt": "2026-12-24T23:18:19.096Z"
     },
     "/missions/mobile": {
-      "hash": "fb07c46f027de54f5e208fb6e6e0a5f1a455d7a4eaca10fd11ca71d266185a98",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "6640da0219c1d3706b76a6131cd5c32d2ebd2c2853b49fa08773971320e28540",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/missions/model-in-the-product": {
-      "hash": "ba6aba642e55e1ccc35ddc42f50cf01916fb7044ca430583cc4ccd6e179d593a",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "583ae722c6473f789e03310e02690a81429e80cdbd33ca97d11e3aa6fe44fdef",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/missions/prove-the-model": {
-      "hash": "db81dab3c929c53407e93afc0bda8bd384d90ec662e09bfe13432f05b57aace9",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "5e414f015f27948da74284bcf2c3a44c95e0c72e40c432f7a83cd2162785c34b",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/missions/saas": {
-      "hash": "d5d61461c3f3a1cefa28bedb3a2259827efa9df9a3ba4c66c9a6b29d594d0679",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "e391618b6136604574c1cdcb37969c29f8cae2c5ee46a121fa10f250298d21c3",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/missions/security": {
-      "hash": "8178945ebb1ee412f58288c50cb80a7d62280d622887ba4f1e424b57c2424bf6",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "a46f7df91659470528bb92fefba71d8847a7381a77715d74c4ab01cc8282bbee",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/missions/seo": {
-      "hash": "7509425ee643e64daac3dd7c5ddccfde146363dc8250bac7219a7b3cefcceb23",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "cd299e1552ff19f43b78052c3241eae58b3d5578ce53e2cbd90c15e5fcfd3e50",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/missions/ship-the-last-twenty": {
-      "hash": "af726ff9723ca7894e4a7111e74c25e9c97da05e8c8f0b6b03c461cf3696f3cf",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "c5b43027b0510a17c48d37dd9ea16790336414e559c8b283604c690e79ed82c2",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/missions/web": {
-      "hash": "133e809a092af3331e3928475b1c2e1b1c2f4cbff9927eb343755ef2b34de2e2",
-      "submittedAt": "2026-12-25T03:05:46.946Z"
+      "hash": "5ad36dfe746043cf011776f68d6f550ede2302477f74417513142bcc80cd6ac3",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/notices": {
       "hash": "b7fa8980c524cf9f68a8c128fe29d0c3bdec6acb3d9dad27155f1a8ae7cb22b7",
       "submittedAt": "2026-12-24T23:18:19.096Z"
     },
     "/pricing": {
-      "hash": "dc6d0a996a8e149e83e25290506306fc9a6e0312422f093db122076edfc7bd66",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "d0097d1c46ef808aa1de8969e14ed388867e189c0982d475eb59c56d029b3b7d",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/products": {
       "hash": "7201d9917901397e2c4d3d65797f704086c50682cf7c7816a25e56873731fbc3",
@@ -252,136 +252,136 @@
       "submittedAt": "2026-12-24T23:20:03.076Z"
     },
     "/services": {
-      "hash": "fa739d2e553f6cb3c2ed8a57b629c832b29c9a6186876529b8281de88054bfc4",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "134f47594e30e0e7072d137bbdffb5025c651a11e62be09b31b3cd0d31c6d51b",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/session": {
       "hash": "1ef9c81b4bf7317d4da9fa76dd4b46d8d0137305759decc1ec1d9ec69b7ee9be",
       "submittedAt": "2026-12-25T21:21:33.273Z"
     },
     "/standard": {
-      "hash": "f65dd66e6995f5c0f761e17763e81b0b984bc755121eee3a3e54052fe0bb7060",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "e19dac6a91f0a1ea8f12eba4cfd9e9597f6c0dc4cf4c88c48bea8922f5243336",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/start": {
       "hash": "4a29ba550cea1e9673e01bc75ea254a7b696cabb99eed519964c1dc3895919af",
       "submittedAt": "2026-12-26T11:02:00.480Z"
     },
     "/team": {
-      "hash": "7124fcac108d222fd206be686637f7723e78be05a712482ccae5b5e24c7c95ac",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "bf3dc962e4853b28e6eb4735c3bc69ec1c09545a25d2f0b010240a026f8a21a5",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/team/aleena": {
-      "hash": "7e9350b62806c7b0cf68a3827a7ad7390abed37d0a8ea5a79fc0df780cfeb24d",
-      "submittedAt": "2026-12-25T21:21:33.273Z"
+      "hash": "076756e6ffe7136b1ca0e129d68dd6fca800ed4fa81de5476ca7361659124b0c",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/team/aneeb": {
-      "hash": "0714b5ec9f6c6e77039c7fcebb34b10766de2b426220735f767cd575a4cc20c3",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "790eded5facc22463aff388ba7cfb1f97488c23671a24698c7a4603a916463a8",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/team/fizza": {
-      "hash": "6e88ae48bb719c09782ad4d922284ab2064c18ffdfeb7cdab45d212d76e28e96",
-      "submittedAt": "2026-12-25T21:21:33.273Z"
+      "hash": "446f04bc6770425745a3009cbaa15e4f1a0ee70e3973ebd5b80afc6a5c198063",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/team/hamza": {
-      "hash": "d78292b48a9fc79b10be0038dff8d388ecc4e8e26331a66ea9382bfb4a375a4b",
-      "submittedAt": "2026-12-25T21:21:33.273Z"
+      "hash": "134d6077f4286f087714efe7e0bbcefd5d099d83a3939aed756d25d52384be1b",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/team/hassan": {
-      "hash": "b1c9f2cbf217bf97ff6b7b76ba4489ae7f77ff0e1fd8ab1f0fe4a1a69062cb01",
-      "submittedAt": "2026-12-25T21:21:33.273Z"
+      "hash": "98aa4c67c8cb462d7a473f1cb69e3afcf06f7fb508ad9d3f6214a08ead02f930",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/team/kamran": {
-      "hash": "de41c57dae1483491e2661f86c57be1db50fdb1c68f8cf55870b36ce826a6537",
-      "submittedAt": "2026-12-25T21:21:33.273Z"
+      "hash": "a983c20bc1658db9b65ef4895b2685184853b61499c607ad4496331b132ce6ae",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/team/madiha": {
-      "hash": "b2a96edb024edd233291279194573cca558cfd84b1f9ca6cfd2c91aa49e8b2b0",
-      "submittedAt": "2026-12-25T21:21:33.273Z"
+      "hash": "319fbb294f0eb38c38ec733f8fc97a58d305cdaf8bfff72aba28d6f4e491092c",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/team/mehak": {
-      "hash": "58da03be9c2e96ad0667a7ee8a84916eed2f41f42fd3ae3a7b4543683c94affb",
-      "submittedAt": "2026-12-25T21:21:33.273Z"
+      "hash": "147f4b336b3409bb36798d61735270749432b35e357562ccef68af3929fcfd93",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/team/moiz": {
-      "hash": "916117e06d8862f4469ff154c936c94fdb5b83ae668c79b835e9c94eae82f63a",
-      "submittedAt": "2026-12-25T21:21:33.273Z"
+      "hash": "e2495745693a705d7f6150452ff7a683572cf7133b2cb786d7c8bd65ce90b438",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/team/najiullah": {
-      "hash": "08627bf22e1be0f91f3c8da3a1f02be89982ce63028230ee2b7d58f46bfff860",
-      "submittedAt": "2026-12-25T21:21:33.273Z"
+      "hash": "ffd89dbe03505c43d8285e84a7a828e320c3c6f2292f7edd60143d233c401ebc",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/team/zaira": {
-      "hash": "a020e9bcba688b7dd5d915c684bcdb45df8af310e275af2984a6cc4049c89172",
-      "submittedAt": "2026-12-25T21:21:33.273Z"
+      "hash": "74438b4876018583683eb5d48452ee8db5b10c8d889980f2f27fd7c984b77165",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/technologies": {
-      "hash": "34f7d1caba04a580bf03910460504dfb20abad1cf9c020dcd4e328e0a1bdf612",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "6a4cc2fd9713fb917e4f68dc0eaf4cf81d921835bb7301867dd36d04f1c21dd2",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/technologies/astro": {
-      "hash": "4bcd09c8b183c0d056d171825ad8f5d3e6da4d18595965064d8b3dc043cb45ef",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "454ede024e971fb96ded0e7826b3ea5784bb4ea3c79e585d778fced77ccc4b3d",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/technologies/aws": {
-      "hash": "64544b21ecba668450367ada35d6b5f2682723e82bd10efa15cdc84982232931",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "c5df967b3566b6c1141a741f5a173ed50c00a66e392e186a5ec3788a6f80d5c8",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/technologies/docker": {
-      "hash": "85ed5fea9d9de953db1ea2a6ef3e27ef9fa8033e91518004c1ad929d4330eb42",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "1abe22bfcb20da58d7001213c8d2189f2b95c573d88373912545f38fefa5cf0d",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/technologies/firebase": {
-      "hash": "5c51476fdf3e484679c803ad7b64d201aba249b8b534b16468f7e1dc918aa75f",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "87e415cd4cfe4d0cc3b6f461be658ea42bd3e3fa45fce8c4274d3ee046b58397",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/technologies/kubernetes": {
-      "hash": "52f9a065e48da2bac9b4fc2486b730f25264141960b56bbd0f513b7af0d1aa49",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "5e1f936157a6690ad83b5068585416f27c91c987095cf1bd3504910963712f7f",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/technologies/llms": {
-      "hash": "c95e0ab7b5de6ad26566b5eb8134cabc12db55448a5d9ff490dc6b6836ced9f0",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "c2a593eaea7d56e2fa23077299a73a7f21495dff021f709b46af67294e8f2e0f",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/technologies/next-js": {
-      "hash": "010c6c82f1989fd9ec0c1a471da8644894a2e28efacc1e0e183aa66bbe830f5c",
-      "submittedAt": "2026-12-25T03:05:46.946Z"
+      "hash": "2ac092ada797d7ffeaa207d1ade3f3ea063ef96cfc7a560760af2ffaeb5e15a5",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/technologies/node-js": {
-      "hash": "5d8afeb7daad804ca5bd5bec8e633a6faa09dc08a66581d25151bb8af5fde3e9",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "8a35c568960daede4a8d84ec879c2f61a33ac9392ce9db05e9cd00cfde48f7b7",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/technologies/postgresql": {
-      "hash": "4a3f7d79302add65ab2797ef02d4b6c9155d62bfff6893349b1e158d7d4b7fea",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "f67af41d54da0b5273cd9615329519cd791854e2a2aef4f49919c696cbe6c3f1",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/technologies/python": {
-      "hash": "c48459dd08d093e857de9d3a6b162ba27fbe7173409b55242c5ee924c3084542",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "3f8f55c74c25eae96a9609df694710f8a845bd0c16ef8c449c7d2923c2c1383c",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/technologies/rag": {
-      "hash": "afc822c0cb5a829756efe55323c90ece7400cb7fc1db593e0cf7efe27dcd65ab",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "5b9118013903b2c49d01645abbfc0b780c9b2f32093e698551ef55754b49976e",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/technologies/react": {
-      "hash": "54769fb17d8caf091e54bc925d93029de6fd22384c395c0d9e2b3834ede20e55",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "06fc95652529d1ca7e9cf58e4fedd4a70abe62374c5618ad52fd3ca6d81ea1cb",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/technologies/react-native": {
-      "hash": "3d91561e058189f4c54f3c63b17360f5dabc406d989666d3c799ffca894d7042",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "2743bd687ca7bc9e1f279150e0bc6e20e11001fecd3d33500247228f6d880ab2",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/technologies/ruby-on-rails": {
-      "hash": "4dcef9d5afb9bb7ec28b25d2353c0a4b9f6c4ddfb379faf168aa62bad66d1162",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "5e5033f79d3fc3235479392eff9c05b08921a9fdf0354a4638db873fda3779be",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/technologies/supabase": {
-      "hash": "e1a32e2dd72b0493f92a3e12cfaaca951b0c6d7735b446a595a5f0575594e6b6",
-      "submittedAt": "2026-12-24T23:18:19.096Z"
+      "hash": "c99608543e6047a254ea8617448060d88c7817ec2c2d7d954efebcabcca5f305",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/technologies/typescript": {
-      "hash": "a5ddb4128759665296acb4b5cc3f353f54fe870ca938b9da7283daf2a17b1631",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "77dac187acf4b3859985a305186a545666a065d4ff569ea46a7f4fc82130da49",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/tools/build-vs-buy": {
       "hash": "374bd2df123fc535391379b019348e4c7bde09b95e2852a9ea3041babc9edafe",
@@ -392,140 +392,140 @@
       "submittedAt": "2026-12-24T23:18:19.096Z"
     },
     "/work": {
-      "hash": "91c18450c47e4ab86802a6be6d3cd0977d319db4e1bfd937ba85bacbfe053350",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "5fc45efe8ca0b4dae6d5c301028ff50a5e38494cdde954be844fbef441a4b487",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/asset-library": {
-      "hash": "b94dd800101d9fd8c327e5f48c06ff11c4997d4ab78913e61f7192b762f7db60",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "47d9557932d790e311c30d1e360234b4fa829ca02cdf51fb710c0f248df587f9",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/background-workers": {
-      "hash": "3eb6b3f43d5c4ddf071638740951dcba255e94c62bcea1a32604f6a1728ee355",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "17c16fd3a3aa87ef512311b845c9493f19bfc6bbba78bb0d28aa92fbc5d913f5",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/boolerize": {
-      "hash": "5cff98520991b3dd403ef34c99feca820364a535f818fb5a27461c2ac3e85bf1",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "2495e17cff503488759f56787258405bc3ca805ccf103f8abf65a22ce9a9fbda",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/breakthrough-pulse": {
-      "hash": "72c3728e7a29bc7697fc68c8c554825c185e71911ab2208072a91396a7186e9a",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "24cafdf420a8ba97bc915c9ea3ad1f0e86cb3cd3c4d5bccdf53e615f456b3c18",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/clearance": {
-      "hash": "08a49d88bcc536de75ef8f69fc10439f9456eefb58b72f565c599bfc0c2fba2e",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "546b105cf8d5212ab22a00ec351c742f7b924104bc519da7f995df006c38045d",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/clipdesk": {
-      "hash": "79ff58e32efa93777c623f40c6b29e2a6922e2ca331ef5c49685d88316c5415a",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "a2c710468322f0fd3bfc052358bd0c345c46c57e6db68417b98159a8d4c25bd3",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/deepidv": {
-      "hash": "08ed648b62fb3256b30bc2d40fb76620ce281b964a2445d289e853baee4c699c",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "7aa8f5e0357b97e0f0b8f6f360099a8c51adc307ba37ddf933f9a1710c5e582a",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/dubizzle-motors": {
-      "hash": "231531fdbadbcea7a6c853387d939e439a93c5ebfb20595bcc266a7396f5a340",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "7593b30636cb2221fbac821413e9cb1c9c9acd93dc7cea5146e3f56fed664d07",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/editorial-agents": {
-      "hash": "a646c3e44df9b8938de314089d2c696fba4556b39aaac310f585e0b540bb60ef",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "00b196afdc4a0a7991e035b8918391a60c1cb9c7ce0e4742fe660bbd6f22ee19",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/evidero": {
-      "hash": "a01973a5cfa6c9a3241e6d218f608952f48ee7adeaca86beacdf1cd81723cad7",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "60f354ef006d350345599b6c34176c7e4d9c7bc6d8a6714f0fc9e12a89914494",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/fullscript": {
-      "hash": "a010d17ac62438d5f705ce4121e71da86a6a61aae3f67c48c7e0c9e1479cdc5b",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "d3f040c255e1b533b1a719b3c19b84aaefb260334fa763ff5f2a7588f9d62c9c",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/indoor-navigation": {
-      "hash": "7112839901358ef6b5d88a341efbe19bd4bf94938f22ae32d2f54430805432af",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "671fd580586a51a36ba300d24ca3f6a7861df61f9061fe4fda581d9dfe3293f1",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/knowledge-architecture": {
-      "hash": "0c35fb568a31d13eac5fd79c8199588b76b012794c03093d3096634de179dc43",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "de8564264c1b20b84b583605aa6607fd318dccf597d7a79f9e45f7fbad628775",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/magaloop": {
-      "hash": "96e5be98c4022153cb4437c2158aa17945c9acf3a293b3f1bcb7019f32245576",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "eebdaa4b280289bd3171786b94aab6b4fea830a353fd1d6e0f697b2f17d33657",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/minio": {
-      "hash": "dc10bdd3cd0093d68f2a66821dcce676c4c91a63968ba61f0860571b4f6498a6",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "505ceb0583aaa6c1cda2122182b9bcf7b85d4877c5018166b8d02e503f995bde",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/mythos-archive": {
-      "hash": "b209da5a0f3b776ab32727f5d9df708ef997fe30acc9e873ec9c6d3633c3c52d",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "11f01fb21d81a5652d6f5b93e2309a2238c7a7bb779ffafba7c47bf7809e4206",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/myusta": {
-      "hash": "4aed7fcd17644e9a74006f85c9266db959e38a98813aeeab72b6875fb02503db",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "878bb59502a8be7d93d41f313755004433ced1ba8e5c64bc0e2a7b428837ac77",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/nexacare": {
-      "hash": "7857a1d6669d67b10e9a63d1219d6b49034c5e497eb16bbb790eb934a4ae32f4",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "055347c3b616785108203579c32aa4ac32fea259b6a93bfb36330f5f0cb04a7f",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/noti": {
-      "hash": "af48985cb89317990d8a17fdecbb08686f10f9a0aeb1e3bcd486bcfb06f6f5d3",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "5da4e9e4d7c33273d3d6a95e49511ad0db703c6716a71569519ae4b1ebdbc8a3",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/olx-mall": {
-      "hash": "cccc8073ca4c9989dc9c65c0ef0ffc79b17dd2f050318fde9d06ce419397624b",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "f96da716efca95f899986a4718d50703df356ae38d9898500210b22cf1671902",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/relay": {
-      "hash": "63fa74e233b155314a3fff55aad9d320b6168f3f7a5dbfaf4a8586449df21e3e",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "cffc3033b903bb737b08b0cd53dfddf7bbbbb1ad7d19e79280331255fb6240f5",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/review-integration": {
-      "hash": "b00f3d685db51f7222afebef9dd017912d58387d14c611cc65f94b919f19c892",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "36f4af6085918634191f43585950650e85a708149fff8685cf1841f0e68c7d91",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/sba504": {
-      "hash": "45b5cad326982145f4c71b38772f78b424d19b39564d1496295c6b31186b4420",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "4e5e603bc611c606e7e7afda588bba807f4bdd7f7f9887b9f18b5a8a23bfe138",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/sign-in": {
-      "hash": "8d4a26c3b400f81232cf776d6a17d203dd92896f0f20fead0be29543dfcde62f",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "7158d1880c35ab2270698f44a395f4123b1c62ba57838cfdd6ccd2f4f37dd78c",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/sully": {
-      "hash": "3dbd84f191fdbce1bd940411e7b0a72e1eaf34de8570f9af04b500f25b0a9d6f",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "1caefb0f334ef68c610cffe0da63d62178dd4e5194e6a4f4053eb2528c6183a2",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/tenant-isolation": {
-      "hash": "744cccf07c0a729ebcc9d15659a642d04b7c07a1b818ee64aab3aa737abe239f",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "0417f6298b3d6dcd9900fd81c324403912ab2e6a16c4db00a53bef7bcb553512",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/third-app": {
-      "hash": "627f4aa07ca22bd21acef74bc830d6500b8afd83d4a7e48ed6447fe4b9a9c9a4",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "13cebd2e7f0bc350fc761f9bd37e05476943fcc63a55f9c5eeaf1a8a8728de3b",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/visual-discovery": {
-      "hash": "3b86418278bd5919a624af89b95b5077a1e62eebc37a341a9502bba4d8cea990",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "fc116404d6a6dff9d4082e6bbc03b38eaa621a61760fb33b515a8ca9455f054b",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/wearmeout": {
-      "hash": "acbbc35074f2967132fe405d12f36b89c82811d6e79e41d229a5714346838c51",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "d20380a7e577ba8e9fcedb42172e626600a095f4c7cdca56ea88fc0cb129f875",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/match": {
-      "hash": "4358ce65874959032cefd223390a9bd00f63d51a8079bb13fccd5083c396f4cc",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "22091fbcde940671d09cbd089c755673b39f7aaf8ae09625b4d0b08db0b8c720",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/read": {
       "hash": "8e7ecc72ac5c57b0ded2755c656b836f109fd2144b30ba5ae4f00749f49dceca",
       "submittedAt": "2026-12-24T23:20:03.076Z"
     },
     "/work/enquiry-path": {
-      "hash": "d3389813f92ad10b606c089add01fbac28de62524206dd94f33157feb5a4efef",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "fc0eee6bab0c7220d58f0569ff64cd52ab7f0eaa05466c376a3eafbd66794c8a",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     },
     "/work/measurement-path": {
-      "hash": "5c4ec9ba050d6f3c1f8e45b9455ce8a9ec87db0f4a9a08eded92c1856a581f81",
-      "submittedAt": "2026-12-26T11:02:00.480Z"
+      "hash": "2e00caf1b65fe361afd622f44b6444f0c2acef4d16d9d8ec052bef6802ff9324",
+      "submittedAt": "2026-12-26T17:09:25.868Z"
     }
   }
 }
