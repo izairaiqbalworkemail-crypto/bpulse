@@ -34,6 +34,7 @@ export default function NoticesPage() {
         label="Notices"
         title="Questions we get asked, answered plainly."
         trail={[{ name: "Notices" }]}
+        trailPath="/notices"
         lede={pageFrame.notices}
       />
 

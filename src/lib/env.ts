@@ -30,7 +30,7 @@ export const env = {
   RESEND_API_KEY: required("RESEND_API_KEY"),
   UPSTASH_REDIS_REST_URL: required("UPSTASH_REDIS_REST_URL"),
   UPSTASH_REDIS_REST_TOKEN: required("UPSTASH_REDIS_REST_TOKEN"),
-  RESEND_FROM: process.env.RESEND_FROM ?? "bpulse <intake@bpulse.dev>",
+  RESEND_FROM: process.env.RESEND_FROM ?? "bpulse <intake@notify.bpulse.dev>",
   FOUNDER_EMAIL: process.env.FOUNDER_EMAIL ?? "contact@bpulse.dev",
 };
 

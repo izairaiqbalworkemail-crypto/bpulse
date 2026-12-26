@@ -27,6 +27,7 @@ export default function SecurityPage() {
         label="Security"
         title="Data handling and disclosure routes."
         trail={[{ name: "Security" }]}
+        trailPath="/security"
         lede={pageFrame.security}
       />
 

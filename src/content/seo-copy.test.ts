@@ -192,9 +192,13 @@ describe("sitemap and robots", () => {
 
   it("blocks private areas and keeps their public landing pages open", () => {
     const rules = robots().rules;
-    const disallow = (Array.isArray(rules) ? rules[0] : rules).disallow as string[];
+    const groups = Array.isArray(rules) ? rules : [rules];
+    const disallow = groups[0].disallow as string[];
     for (const blocked of ["/preview", "/admin", "/studio", "/portal", "/api/"])
       expect(disallow).toContain(blocked);
+    for (const group of groups) {
+      expect(group.disallow, String(group.userAgent)).toEqual(disallow);
+    }
     for (const blocked of [
       "/preview/pricing",
       "/admin/login",

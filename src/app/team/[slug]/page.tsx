@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PersonJsonLd, BreadcrumbJsonLd } from "@/lib/JsonLd";
+import { ProfilePageJsonLd, BreadcrumbJsonLd } from "@/lib/JsonLd";
 import { specialists, findSpecialist } from "@/content/specialists";
-import { metadataFor } from "@/content/seo-copy";
+import { metadataFor, personSeo } from "@/content/seo-copy";
 import { socialLinks } from "@/components/pulse/people/data";
 import { brand } from "@/config/brand";
 import { ProfilePage } from "@/components/pulse/people2/ProfilePage";
@@ -37,12 +37,13 @@ export default async function SpecialistPage({ params }: Readonly<PageProps>) {
 
   return (
     <>
-      <PersonJsonLd
+      <ProfilePageJsonLd
         name={specialist.name}
         jobTitle={specialist.role}
         url={`${brand.url}/team/${specialist.id}`}
         sameAs={socialLinks(specialist).map((l) => l.url)}
         knowsAbout={specialist.focus}
+        description={personSeo(specialist).description}
       />
       <BreadcrumbJsonLd
         items={[

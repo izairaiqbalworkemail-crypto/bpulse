@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { BreadcrumbJsonLd } from "@/lib/JsonLd";
+import { canonicalUrl } from "@/lib/seo";
 import { metadataFor } from "@/content/seo-copy";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 import { StickyBook } from "@/components/pulse/pricing3/client";
@@ -29,6 +31,7 @@ const END = "p3-end";
 export default function PricingPage() {
   return (
     <div className={`bp-page ${s.page}`}>
+      <BreadcrumbJsonLd items={[{ name: "Pricing", url: canonicalUrl("/pricing") }]} />
       <TrackOnMount event="pricing.viewed" props={{ surface: "pricing" }} />
       <noscript>
         <style>{withoutScripts}</style>

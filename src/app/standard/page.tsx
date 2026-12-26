@@ -58,7 +58,7 @@ export default function StandardPage() {
       <TrackOnMount event="standard.opened" props={{ surface: "standard" }} />
 
       <header className="bp-shell bpg-top">
-        <Trail items={[{ name: "Standard" }]} />
+        <Trail items={[{ name: "Standard" }]} path="/standard" />
         <div className="bpg-top-main">
           <p className="bp-label">Admission</p>
           <h1 className="bp-page-title bpg-title">

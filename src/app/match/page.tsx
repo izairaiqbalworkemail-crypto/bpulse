@@ -56,7 +56,7 @@ export default function MatchPage() {
     <div className="bp-page bpe">
       <section className="bpe-mt-top" aria-labelledby="match-heading">
         <div className="bp-shell">
-          <Trail items={[{ name: "Match" }]} />
+          <Trail items={[{ name: "Match" }]} path="/match" />
         </div>
         <div className="bp-shell bpe-mt-grid">
           <div className="bpe-mt-say">

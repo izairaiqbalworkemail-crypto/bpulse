@@ -42,7 +42,11 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: disallowedPaths,
       },
-      ...namedAgents.map((userAgent) => ({ userAgent, allow: "/" })),
+      ...namedAgents.map((userAgent) => ({
+        userAgent,
+        allow: "/",
+        disallow: disallowedPaths,
+      })),
     ],
     sitemap: `${brand.url}/sitemap.xml`,
   };

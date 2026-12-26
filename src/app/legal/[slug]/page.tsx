@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect,notFound } from "next/navigation";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, canonicalUrl } from "@/lib/seo";
+import { BreadcrumbJsonLd } from "@/lib/JsonLd";
 import { LegalDocumentView } from "@/components/legal/LegalDocumentView";
 import { getLegalDoc,publicDocument, publicDocuments, legalOwner } from "@/content/documents";
 
@@ -33,5 +34,15 @@ export default async function LegalDocPage({ params }: PageProps) {
   const doc = publicDocument(slug);
   if (!doc && getLegalDoc(slug)) redirect("/legal");
   if (!doc) notFound();
-  return <LegalDocumentView doc={doc} />;
+  return (
+    <>
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Legal", url: canonicalUrl("/legal") },
+          { name: doc.name, url: canonicalUrl(`/legal/${doc.slug}`) },
+        ]}
+      />
+      <LegalDocumentView doc={doc} />
+    </>
+  );
 }

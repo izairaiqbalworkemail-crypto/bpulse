@@ -1,19 +1,10 @@
 import { brand } from "@/config/brand";
 import { capabilities } from "@/content/capabilities";
+import { findSpecialist } from "@/content/specialists";
 
 type JsonLdBase = {
   "@context": "https://schema.org";
   "@type": string;
-};
-
-type Person = JsonLdBase & {
-  "@type": "Person";
-  name: string;
-  jobTitle: string;
-  worksFor?: {
-    "@type": "Organization";
-    name: string;
-  };
 };
 
 type FAQPage = JsonLdBase & {
@@ -85,10 +76,21 @@ export function OrganizationJsonLd() {
       availableLanguage: "English",
       url: `${brand.url}/contact`,
     },
-    // The disciplines published on /missions. No ratings, awards, client
-    // names or profile links are stated here: none is verified.
+    // The disciplines published on /missions. No ratings, awards or client
+    // names are stated here: none is verified.
     knowsAbout: capabilities.map((c) => c.need),
+    sameAs: brand.profiles,
   };
+  const founder = findSpecialist("aneeb");
+  if (founder) {
+    data.founder = {
+      "@type": "Person",
+      "@id": `${brand.url}/team/${founder.id}#person`,
+      name: founder.name,
+      url: `${brand.url}/team/${founder.id}`,
+      jobTitle: founder.role,
+    };
+  }
   return <JsonLdScript data={data} />;
 }
 
@@ -102,8 +104,8 @@ export function WebSiteJsonLd() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": WEBSITE_ID,
-    name: brand.name,
-    alternateName: brand.legalName,
+    name: brand.legalName,
+    alternateName: brand.name,
     url: brand.url,
     description: brand.description,
     inLanguage: "en",
@@ -176,10 +178,46 @@ export function PersonJsonLd(props: {
   sameAs: string[];
   knowsAbout: string[];
 }) {
-  const data: Person & typeof props = {
+  const data: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Person",
-    ...props,
+    "@id": `${props.url}#person`,
+    name: props.name,
+    jobTitle: props.jobTitle,
+    url: props.url,
+    worksFor: { "@id": ORGANIZATION_ID },
+    knowsAbout: props.knowsAbout,
+    ...(props.sameAs.length ? { sameAs: props.sameAs } : {}),
+  };
+  return <JsonLdScript data={data} />;
+}
+
+/** A public specialist profile. Person stays the main entity. */
+export function ProfilePageJsonLd(props: {
+  name: string;
+  jobTitle: string;
+  url: string;
+  sameAs: string[];
+  knowsAbout: string[];
+  description: string;
+}) {
+  const data: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    name: props.name,
+    description: props.description,
+    url: props.url,
+    isPartOf: { "@id": WEBSITE_ID },
+    mainEntity: {
+      "@type": "Person",
+      "@id": `${props.url}#person`,
+      name: props.name,
+      jobTitle: props.jobTitle,
+      url: props.url,
+      worksFor: { "@id": ORGANIZATION_ID },
+      knowsAbout: props.knowsAbout,
+      ...(props.sameAs.length ? { sameAs: props.sameAs } : {}),
+    },
   };
   return <JsonLdScript data={data} />;
 }

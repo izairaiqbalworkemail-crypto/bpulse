@@ -44,7 +44,7 @@ export default function LabPage() {
   return (
     <div className="bp-page bpc bpc-l">
       <header className="bp-shell bpc-top">
-        <Trail items={[{ name: "Proof lab" }]} />
+        <Trail items={[{ name: "Proof lab" }]} path="/lab" />
         <div className="bpc-top-main">
           <p className="bp-label">Proof lab</p>
           <h1 className="bp-page-title bpc-title">

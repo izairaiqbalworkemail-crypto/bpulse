@@ -30,7 +30,7 @@ export function CapabilityMap() {
   return (
     <div className={`bp-page ${s.page}`}>
       <header className={`bp-shell ${s.catHero}`}>
-        <Trail items={[{ name: "Services" }, { name: "Capabilities" }]} />
+        <Trail items={[{ name: "Services", href: "/services" }, { name: "Capabilities" }]} path="/missions" />
         <div className={s.heroText}>
           <h1 className={s.catTitle}>
             What do you need <em>built?</em>

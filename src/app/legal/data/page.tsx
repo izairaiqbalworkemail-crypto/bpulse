@@ -62,6 +62,7 @@ export default function LegalDataPage() {
         label="Legal · transfers"
         title={transferPage.title}
         trail={[{ name: "Legal", href: "/legal" }, { name: "Data transfers" }]}
+        trailPath="/legal/data"
         lede={
           <>
             {transferPage.dek} Owned by <Link href="/team/hamza">{legalOwner.name}</Link>.

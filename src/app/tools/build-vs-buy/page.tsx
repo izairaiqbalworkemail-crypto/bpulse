@@ -14,7 +14,7 @@ export default function BuildBuyPage() {
   return (
     <div className="bp-page">
       <header className={`bp-shell ${styles.head}`}>
-        <Trail items={[{ name: "Build vs buy" }]} />
+        <Trail items={[{ name: "Build vs buy" }]} path="/tools/build-vs-buy" />
         <p className="bp-label">Free tool</p>
         <h1 className={styles.title}>{copy.h1}</h1>
         <p className={styles.lede}>{copy.intro}</p>

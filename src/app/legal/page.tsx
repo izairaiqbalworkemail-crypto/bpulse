@@ -50,6 +50,7 @@ export default function LegalIndexPage() {
           label="Legal & compliance"
           title="Agreements and privacy"
           trail={[{ name: "Legal" }]}
+          trailPath="/legal"
           lede="The studio’s document templates are under review. Contact us to request terms for your project or ask a question about your data."
         />
         <section className="bp-shell bpd-legal">
@@ -117,6 +118,7 @@ export default function LegalIndexPage() {
         label="Legal & compliance"
         title="The register."
         trail={[{ name: "Legal" }]}
+        trailPath="/legal"
         lede={
           <>
             {pageFrame.legal} Owned by{" "}

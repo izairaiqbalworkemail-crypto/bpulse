@@ -140,6 +140,10 @@ const nextConfig: NextConfig = {
       ["/how-we-work", "/how-it-works"],
       ["/rescue", "/missions/ship-the-last-twenty"],
       ["/team/ahmad", "/team"],
+      ["/founder", "/team/aneeb"],
+      ["/work-with", "/team"],
+      ["/work-with/aneeb", "/team/aneeb"],
+      ["/pulse-check", "/check"],
     ];
     return [
       ...Object.entries(legacy).map(([slug, to]) => ({

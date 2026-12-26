@@ -35,7 +35,7 @@ export default function ProductsPage() {
       <section className={s.howHero} aria-labelledby="products-heading">
         <div className={cx("bp-shell", s.howGrid)}>
           <div className={s.howSay}>
-            <Trail items={[{ name: "Products" }]} />
+            <Trail items={[{ name: "Products" }]} path="/products" />
             <h1 id="products-heading" className={p.h1}>
               Products the studio <em>builds and runs.</em>
             </h1>
