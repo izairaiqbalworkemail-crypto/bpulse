@@ -63,6 +63,19 @@ export function isProjectIntake(kind: string | null | undefined): boolean {
   return !CAREERS_INTAKE.has(kind);
 }
 
+export function sanitizeGaPage(pathname?: string): string | null {
+  const currentPath =
+    typeof window === "undefined" ? "" : window.location?.pathname ?? "";
+  const path = publicPagePath(pathname ?? currentPath);
+  const send = gtagFn();
+  if (!path || !send || typeof window === "undefined") return path;
+  send("set", {
+    page_location: `${window.location.origin}${path}`,
+    page_path: path,
+  });
+  return path;
+}
+
 function gtagFn(): Gtag | null {
   if (typeof window === "undefined") return null;
   if (!gaMeasurementId()) return null;
@@ -87,7 +100,7 @@ function safeParam(value: string | undefined): string | undefined {
 let lastPagePath: string | null = null;
 
 export function trackGaPageView(pathname: string): boolean {
-  const path = publicPagePath(pathname);
+  const path = sanitizeGaPage(pathname);
   const send = gtagFn();
   if (!path || !send) return false;
   if (lastPagePath === path) return false;
@@ -109,6 +122,7 @@ export function trackGaEvent(
   name: Exclude<GaEventName, "page_view">,
   params?: Record<string, string | undefined>,
 ): boolean {
+  sanitizeGaPage();
   const send = gtagFn();
   const id = gaMeasurementId();
   if (!send || !id) return false;

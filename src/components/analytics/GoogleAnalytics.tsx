@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
-import { gaMeasurementId, trackGaPageView } from "@/lib/analytics/ga";
+import { gaMeasurementId, sanitizeGaPage, trackGaPageView } from "@/lib/analytics/ga";
 import { isPublicAnalyticsPath } from "@/lib/analytics/paths";
 
 const measurementId = gaMeasurementId();
@@ -21,6 +21,7 @@ export function GoogleAnalytics() {
 
   useEffect(() => {
     if (!measurementId || !pathname || !isPublicAnalyticsPath(pathname)) return;
+    sanitizeGaPage(pathname);
     trackGaPageView(pathname);
   }, [pathname]);
 

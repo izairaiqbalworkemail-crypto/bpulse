@@ -70,9 +70,10 @@ describe("GA4 event dispatch", () => {
     vi.stubGlobal("document", { title: "Contact" });
 
     expect(trackGaPageView("/thank-you?id=8e3db809-3cd2-40df-ab56-adc1f738ffd1")).toBe(true);
+    expect(JSON.stringify(calls)).toContain("/thank-you");
     expect(trackGaPageView("/thank-you")).toBe(false);
     expect(JSON.stringify(calls)).not.toContain("8e3db809");
-    expect(calls[0]?.[1]).toBe("page_view");
+    expect(calls.some((call) => call[0] === "event" && call[1] === "page_view")).toBe(true);
   });
 
   it("does not send generate_lead for a careers filing", () => {
@@ -82,6 +83,7 @@ describe("GA4 event dispatch", () => {
   it("drops email-shaped event params", () => {
     const calls: unknown[][] = [];
     vi.stubGlobal("window", {
+      location: { origin: "https://www.bpulse.dev", pathname: "/products" },
       dataLayer: [],
       gtag: (...args: unknown[]) => {
         calls.push(args);
