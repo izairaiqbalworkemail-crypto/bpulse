@@ -7,13 +7,6 @@ import type { PricesData } from "./data";
 import { useSeen } from "./useSeen";
 import s from "./Prices.module.css";
 
-const glyphs: Record<string, string> = {
-  number: "M4 2.5h6l2.5 2.500v8.500h-8.500zM6.500 7h3.500M6.500 9.500h3.500",
-  change: "M2.500 5.500h10l-2.500-2.500M13.500 10.500h-10l2.500 2.500",
-  credit: "M13 8a5 5 0 1 1-1.600-3.700M13 2.500v2.500h-2.500",
-  same: "M3.500 6h9M3.500 10h9",
-};
-
 /**
  * Episode 8. The published ladder as one path of six tickets. "Where are you
  * now?" moves the start marker to the engagement the pricing page routes that
@@ -40,12 +33,7 @@ export function Prices({ data }: { data: PricesData }) {
           </div>
         </fieldset>
         {data.offer ? (
-          <p className={s.offer}>
-            <i aria-hidden="true" />
-            <span>
-              <b>{data.offer.text}</b> {data.offer.until}
-            </span>
-          </p>
+          <p className={s.offer}>{data.offer}</p>
         ) : null}
       </div>
 
@@ -80,17 +68,12 @@ export function Prices({ data }: { data: PricesData }) {
 
       <ul className={s.principles}>
         {data.principles.map((item) => (
-          <li key={item.id}>
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d={glyphs[item.id]} />
-            </svg>
-            {item.text}
-          </li>
+          <li key={item.id}>{item.text}</li>
         ))}
       </ul>
 
       <Link href="/pricing" className={s.quiet}>
-        See what every price includes and excludes
+What each price includes, and what it does not
         <Arrow />
       </Link>
     </div>

@@ -1,6 +1,6 @@
 import { Reveal } from "../Reveal";
 import { Section } from "../Shell";
-import { flow, flowIncluded, flowLink } from "./data";
+import { flow, flowHead, flowIncluded, flowLink } from "./data";
 import { Flow } from "./Flow";
 import { InView } from "./InView";
 
@@ -14,14 +14,12 @@ export function HowItWorks({ now }: { now: Date }) {
       wipe="left"
       backdrop={{ src: "/projects/editorial/motors.webp", position: "60% 50%" }}
       bones={[
-        [12, 1, "01 · four steps"],
-        [6, 3, "02 · drawing"],
-        [6, 3, "03 · we do / you do / it costs"],
+        [12, 1],
+        [6, 3, "drawing"],
+        [6, 3, "we do, you do, it costs"],
       ]}
-      index="04"
-      eyebrow="How it works"
-      title="What happens after you write"
-      lede="Four steps, in order. Each shows what we do, what you do and what it costs."
+      title={flowHead.title}
+      lede={flowHead.lede}
     >
       <Reveal>
         <InView>

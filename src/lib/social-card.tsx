@@ -39,7 +39,14 @@ import {
 import { affiliationOf } from "@/content/specialists";
 import type { Specialist } from "@/content/types";
 import type { StaticPublicRoute } from "@/lib/seo";
-import { MARK_BOWL, MARK_DOT, MARK_TILE } from "@/lib/mark";
+import {
+  MARK_DOT,
+  MARK_DOT_CIRCLE,
+  MARK_INK,
+  MARK_PATH,
+  MARK_TILE,
+  MARK_VIEWBOX,
+} from "@/lib/mark";
 
 export const cardSize = { width: 1200, height: 630 };
 
@@ -92,13 +99,15 @@ type Card = {
 /** The mark, from the same drawing as src/components/Logo.tsx. */
 function Mark({ size, tile = true }: { size: number; tile?: boolean }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100">
-      {tile ? <rect width="100" height="100" rx="24" fill={MARK_TILE} /> : null}
-      <g transform="translate(50 50) scale(3.125) translate(-17.75 -16)">
-        <rect x="10.6" y="6.7" width="3.3" height="18.6" rx="1.65" fill="#fff" />
-        <path d={MARK_BOWL} fill="#fff" />
-        <circle cx="17.9" cy="12.2" r="2.5" fill={MARK_DOT} />
-      </g>
+    <svg width={size} height={size} viewBox={MARK_VIEWBOX}>
+      {tile ? <rect width="500" height="500" fill={MARK_TILE} /> : null}
+      <path d={MARK_PATH} fill={MARK_INK} />
+      <circle
+        cx={MARK_DOT_CIRCLE.cx}
+        cy={MARK_DOT_CIRCLE.cy}
+        r={MARK_DOT_CIRCLE.r}
+        fill={MARK_DOT}
+      />
     </svg>
   );
 }

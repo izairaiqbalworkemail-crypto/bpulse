@@ -45,15 +45,6 @@
 }
 .tab:has(input:checked)::before { transform: none; }
 .tab:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
-.tag {
-  font-family: var(--mono);
-  font-size: 11px;
-  line-height: 16px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--mute);
-}
-.tab:has(input:checked) .tag { color: var(--blue); }
 .say {
   font-size: clamp(1.0625rem, 1.35vw, 1.25rem);
   line-height: 1.35;
@@ -91,12 +82,10 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 16px;
-  font-family: var(--mono);
-  font-size: 11px;
-  line-height: 16px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--mute);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--soft);
 }
 .laneHead::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--coral); }
 .lane[data-side="instead"] .laneHead { color: var(--blue); }
@@ -138,7 +127,7 @@
 }
 @media (max-width: 699px) {
   .tab { min-height: 48px; padding: 8px; align-items: center; text-align: center; }
-  .tag, .say { display: none; }
+  .say { display: none; }
   .short { display: block; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--soft); }
   .tab:has(input:checked) .short { color: var(--ink); }
   .quote {

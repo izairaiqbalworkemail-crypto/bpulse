@@ -505,6 +505,10 @@
   gap: 12px;
 }
 .card h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
   font-size: 1.25rem;
   font-weight: 600;
   line-height: 1.2;
@@ -588,6 +592,9 @@
 .with b {
   position: relative;
   z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-weight: 500;
 }
 .with a {
@@ -728,8 +735,9 @@
 .tech {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   height: 38px;
-  padding: 0 12px;
+  padding: 0 12px 0 8px;
   border: 1px solid var(--blue);
   border-radius: 8px;
   background: #f5f6ff;
@@ -1278,8 +1286,9 @@ a.tech:hover {
   .bpListNodes a {
     display: inline-flex;
     align-items: center;
+    gap: 7px;
     min-height: 36px;
-    padding: 0 12px;
+    padding: 0 12px 0 8px;
     border: 1px solid var(--rule);
     border-radius: 8px;
     background: #fff;

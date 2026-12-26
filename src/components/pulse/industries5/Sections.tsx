@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ladder, ladderPrices, money } from "@/content/ladder";
 import { activeOffer, offerEndLabel, offerPrice, offerText } from "@/content/launch-offer";
 import { projectStatusLabel } from "@/content/projects";
+import { BrandMark } from "@/components/BrandMark";
 import { Portrait } from "../Portrait";
 import { ProjectCover } from "../Poster";
 import {
@@ -109,7 +110,10 @@ export function FieldPanel({ field }: { field: Field }) {
           <ul className={s.chips}>
             {field.stack.map((t) => (
               <li key={t.name}>
-                <Link href={t.href!}>{t.name}</Link>
+                <Link href={t.href!}>
+                  <BrandMark name={t.name} size={18} />
+                  {t.name}
+                </Link>
               </li>
             ))}
           </ul>

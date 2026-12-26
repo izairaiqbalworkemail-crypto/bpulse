@@ -1,3 +1,4 @@
+import { brandLogo } from "@/lib/brand-marks";
 import { edges, lanes, tiers, whole, type LaneId } from "./data";
 
 /**
@@ -13,7 +14,8 @@ const NODE_H = 32;
 const PAD = 16;
 export const H = tiers.length * LANE_H + (tiers.length - 1) * GAP;
 
-const nodeWidth = (name: string) => Math.round(name.length * 7.3 + 28);
+const nodeWidth = (name: string) =>
+  Math.round(name.length * 7.3 + 28 + (brandLogo(name) ? 18 : 0));
 
 export type DrawnNode = {
   id: string;

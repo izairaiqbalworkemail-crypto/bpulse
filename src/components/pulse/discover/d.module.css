@@ -235,6 +235,9 @@
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
+.chip:has(img) {
+  padding-left: 8px;
+}
 .chip small {
   font-size: 0.875rem;
   font-weight: 600;
@@ -350,6 +353,22 @@ a.chip:hover small {
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.6vw, 22px);
+  min-width: 0;
+}
+@media (max-width: 700px) {
+  .nameRow {
+    flex-wrap: wrap;
+  }
+  .nameRow .name {
+    white-space: normal;
+    max-width: 100%;
+  }
 }
 
 /* The name of a technology as an object. */

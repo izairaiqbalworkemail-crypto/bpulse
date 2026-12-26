@@ -44,7 +44,7 @@
 .skip { position: absolute; left: -9999px; padding: 10px 14px; color: var(--ink); background: #fff; border-radius: 10px; font-size: 14px; font-weight: 500; }
 .skip:focus { position: static; outline: 2px solid var(--coral); outline-offset: 2px; }
 .count { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 14px; color: rgba(255, 255, 255, 0.86); white-space: nowrap; }
-.count b { font-family: var(--mono); font-weight: 500; color: #fff; }
+.count b { font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
 .count span { position: relative; display: none; width: 160px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.28); overflow: hidden; }
 .count i { position: absolute; inset: 0; background: #fff; transform-origin: 0 50%; transform: scaleX(var(--t)); }
 .root[data-pin] .count span { display: block; }
@@ -124,17 +124,12 @@
 .num small { font-size: 12px; opacity: 0.8; }
 .text { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 14px; padding: clamp(20px, 2.6vw, 36px); color: #fff; }
 .problem { max-width: 20em; font-size: clamp(1.375rem, 2.5vw, 2.25rem); line-height: 1.12; letter-spacing: -0.028em; font-weight: 600; text-wrap: balance; }
-.approach { display: none; max-width: 40em; font-size: 15px; line-height: 22px; color: rgba(255, 255, 255, 0.9); }
-.approach small { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8; }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.chips > span:not(.go) { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; font-size: 12.5px; font-weight: 500; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 8px; background: rgba(255, 255, 255, 0.1); }
 .go { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; font-size: 14px; font-weight: 600; color: var(--ink); background: #fff; border-radius: 10px; transition: transform 0.3s var(--ease); }
 .go svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .card:hover .go { transform: translateX(4px); }
 .slide[data-art="coral"], .slide[data-art="mint"] {
   & .top, & .text { color: var(--ink); }
-  & .approach { color: #2a2d3a; }
-  & .chips > span:not(.go) { border-color: rgba(23, 25, 35, 0.4); background: rgba(255, 255, 255, 0.3); }
   & .go { color: #fff; background: var(--ink); }
   & .status { background: #fff; }
 }
@@ -161,7 +156,6 @@
 
 @media (min-width: 900px) {
   .track { --w: min(66vw, 940px); --h: clamp(400px, calc(100vh - 250px), 640px); gap: 28px; }
-  .approach { display: block; }
 }
 @media (max-width: 899px) {
   .bar { flex-wrap: nowrap; }
@@ -170,7 +164,6 @@
   .count { display: none; }
   .num { font-size: 18px; }
   .where { display: none; }
-  .chips > span:not(.go):nth-child(n + 3) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .art { clip-path: none; }

@@ -75,8 +75,8 @@
 }
 
 .bp-nav-glyph {
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   transition: transform 0.7s var(--bp-ease);
 }
 
@@ -652,8 +652,8 @@
 
 @media (max-width: 520px) {
   .bp-nav-glyph {
-    width: 26px;
-    height: 26px;
+    width: 32px;
+    height: 32px;
   }
 
   .bp-nav-word {
@@ -1233,8 +1233,8 @@
 }
 
 .bp-ft-word svg {
-  width: 30px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
 }
 
 .bp-ft-line {

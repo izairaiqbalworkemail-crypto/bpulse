@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { BlueprintData } from "./geometry";
+import { BrandMark } from "@/components/BrandMark";
+import { brandLogo } from "@/lib/brand-marks";
 import s from "./t5.module.css";
 
 const plural = (n: number, one: string, many = one + "s") =>
@@ -83,7 +85,20 @@ export function Blueprint({ data }: { data: BlueprintData }) {
             onFocus={() => setActive(n.lane)}
           >
             <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} />
-            <text x={n.x + n.w / 2} y={n.y + n.h / 2 + 4.5} textAnchor="middle">
+            {brandLogo(n.name) ? (
+              <image
+                href={brandLogo(n.name)!}
+                x={n.x + 7}
+                y={n.y + 8}
+                width={16}
+                height={16}
+              />
+            ) : null}
+            <text
+              x={brandLogo(n.name) ? n.x + 27 : n.x + n.w / 2}
+              y={n.y + n.h / 2 + 4.5}
+              textAnchor={brandLogo(n.name) ? "start" : "middle"}
+            >
               {n.name}
             </text>
           </Link>
@@ -127,6 +142,7 @@ export function Blueprint({ data }: { data: BlueprintData }) {
             <span className={s.bpListNodes}>
               {data.nodes.filter((n) => n.lane === l.id).map((n) => (
                 <Link key={n.id} href={n.href}>
+                  <BrandMark name={n.name} size={18} />
                   {n.name}
                 </Link>
               ))}

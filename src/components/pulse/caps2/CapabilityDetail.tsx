@@ -4,6 +4,7 @@ import { industryForProject, technologyHref } from "@/content/knowledge";
 import { getProject } from "@/content/projects";
 import { findSpecialist } from "@/content/specialists";
 import type { Specialist } from "@/content/types";
+import { BrandMark } from "@/components/BrandMark";
 import { ProjectCover } from "../Poster";
 import {
   Arrow,
@@ -151,6 +152,7 @@ export function CapabilityDetail({ cap }: { cap: Capability }) {
           )}
           {tech.map((t) => (
             <Link key={t} href={technologyHref(t)!}>
+              <BrandMark name={t} size={20} />
               {t}
             </Link>
           ))}

@@ -56,7 +56,7 @@ export function People({ data, portraits }: { data: PeopleData; portraits: Recor
         </div>
       </fieldset>
       <Link href="/team" className={s.quiet}>
-        Meet all {data.people.length} people on the team
+        All {data.people.length} profiles
         <Arrow />
       </Link>
 
@@ -138,14 +138,13 @@ export function People({ data, portraits }: { data: PeopleData; portraits: Recor
                           </button>
                         </div>
                         <p id={`l5-bring-${key}`} className={s.bring}>
-                          <b>Bring {person.first}</b>
                           {person.bring}
                         </p>
                       </div>
                       <Link href={person.href} className={s.more}>
-                        See {person.first}&rsquo;s work and{" "}
+                        {person.first}&rsquo;s{" "}
                         <span>
-                          stack
+                          profile
                           <Arrow />
                         </span>
                       </Link>
@@ -157,6 +156,18 @@ export function People({ data, portraits }: { data: PeopleData; portraits: Recor
           );
         })}
       </div>
+
+      {data.note ? (
+        <figure className={s.note}>
+          <span className={s.noteFace}>{portraits[data.note.id]}</span>
+          <blockquote>
+            <p>{data.note.text}</p>
+          </blockquote>
+          <figcaption>
+            <Link href={data.note.href}>{data.note.name}</Link>, {data.note.role}, {data.note.place}
+          </figcaption>
+        </figure>
+      ) : null}
     </div>
   );
 }

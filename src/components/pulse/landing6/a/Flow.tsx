@@ -87,12 +87,7 @@ export function Flow({
               <FlowScene step={item} />
             </div>
             <div className={s.facts}>
-              <h3 className={s.title}>
-                <span>
-                  Step {i + 1} of {steps.length}
-                </span>
-                {item.name}
-              </h3>
+              <h3 className={s.title}>{item.name}</h3>
               <dl className={s.rows}>
                 <div>
                   <dt>We</dt>

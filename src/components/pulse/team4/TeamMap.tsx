@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { tieLabel, type Lens, type MapPerson, type Mode, type TeamMap as Data, type Tie } from "./data";
+import { BrandMark } from "@/components/BrandMark";
 import { hrefWith, select, useSearch } from "./url";
 import s from "./team4.module.css";
 
@@ -116,7 +117,17 @@ function Peek({
       <ul className={s.stack} aria-label={`${person.first}’s stack`}>
         {person.stack.map((tech) => (
           <li key={tech.name}>
-            {tech.href ? <Link href={tech.href}>{tech.name}</Link> : <span>{tech.name}</span>}
+            {tech.href ? (
+              <Link href={tech.href}>
+                <BrandMark name={tech.name} size={18} />
+                {tech.name}
+              </Link>
+            ) : (
+              <span>
+                <BrandMark name={tech.name} size={18} />
+                {tech.name}
+              </span>
+            )}
           </li>
         ))}
       </ul>

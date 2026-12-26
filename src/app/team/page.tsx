@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CollectionPageJsonLd } from "@/lib/JsonLd";
 import { metadataFor, seoCopy } from "@/content/seo-copy";
 import { directory, discipline } from "@/components/pulse/people/portfolio";
-import { TeamPage } from "@/components/pulse/team4/TeamPage";
+import { PeoplePage } from "@/components/pulse/team4/PeoplePage";
 
 export const metadata: Metadata = metadataFor("/team");
 
@@ -27,7 +27,7 @@ export default async function TeamRoute({ searchParams }: { searchParams: Query 
           description: discipline(person),
         }))}
       />
-      <TeamPage search={search} />
+      <PeoplePage search={search} />
     </>
   );
 }

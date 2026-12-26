@@ -50,7 +50,6 @@ function PlanCard({ plan, index, side }: { plan: Plan; index: number; side: Side
     <article className={h.plan} data-i={index} aria-label={sketch ? undefined : `Starting plan: ${plan.label}`}>
       <div className={h.what}>
         <div className={h.whatText}>
-          <p className={h.label}>Recommended first step</p>
           <Name className={h.name}>
             <Link href={plan.href} tabIndex={sketch ? -1 : undefined}>
               {plan.engagement}
@@ -75,13 +74,11 @@ function PlanCard({ plan, index, side }: { plan: Plan; index: number; side: Side
             </svg>
             {plan.meter}
           </span>
-          {plan.offer ? <span className={`${h.tag} ${h.tagCoral}`}>{plan.offer}</span> : null}
           <span className={h.credit}>{plan.credit}</span>
         </p>
       </div>
 
       <div className={h.when}>
-        <p className={h.label}>When</p>
         <ol className={h.path} style={{ "--before": count } as CSSProperties}>
           {plan.steps.map((item, i) => (
             <li key={item.what} className={h.stop} style={step(i)}>
@@ -120,7 +117,7 @@ function PlanCard({ plan, index, side }: { plan: Plan; index: number; side: Side
       </div>
 
       <div className={h.who}>
-        <p className={h.label}>Who · relevant to this work</p>
+        <p className={h.label}>{heroCopy.people}</p>
         <ul className={h.people}>
           {plan.people.map((person) => (
             <li key={person.id}>
@@ -137,7 +134,7 @@ function PlanCard({ plan, index, side }: { plan: Plan; index: number; side: Side
       </div>
 
       <div className={h.proof}>
-        <p className={h.label}>Work like it</p>
+        <p className={h.label}>{heroCopy.study}</p>
         <Link href={plan.project.href} className={h.study} tabIndex={sketch ? -1 : undefined}>
           <span className={`${h.cover} ${sketch ? h.ph : ""}`}>{sketch ? null : <Cover id={plan.project.id} />}</span>
           <span className={h.studyText}>
@@ -158,7 +155,7 @@ function PlanCard({ plan, index, side }: { plan: Plan; index: number; side: Side
  * images and no form controls: its chips are labels for the real radios.
  */
 function Scene({ side, offer, facts, plans }: SceneProps & { side: Side }) {
-  const { headline, sentence, question, hint, primary, secondary, reassurance, planNote } = heroCopy;
+  const { headline, sentence, question, primary, secondary, reassurance, place, planHead, planNote, margin } = heroCopy;
   const sketch = side === "sketch";
   const Title = sketch ? "p" : "h1";
   const off = sketch ? -1 : undefined;
@@ -168,17 +165,17 @@ function Scene({ side, offer, facts, plans }: SceneProps & { side: Side }) {
 
       <div className={h.beat}>
         <div className={`${s.wrap} ${h.copy}`}>
-          {offer ? (
-            <Link href={offer.href} className={h.offer} tabIndex={off}>
-              <i aria-hidden="true" />
-              <span>
-                <b>{offer.text}</b> <span>{offer.until}</span>
-              </span>
-              <Arrow />
-            </Link>
-          ) : (
-            <p className={h.kicker}>Product engineering studio · Lahore</p>
-          )}
+          <p className={h.kicker}>
+            <b>{place}</b>
+            {offer ? (
+              <>
+                {" "}
+                <Link href={offer.href} tabIndex={off}>
+                  {offer.text}
+                </Link>
+              </>
+            ) : null}
+          </p>
           <Title id={sketch ? undefined : "hero-title"} className={h.title}>
             {headline.map((line) => (
               <span key={line} className={h.line}>
@@ -222,7 +219,7 @@ function Scene({ side, offer, facts, plans }: SceneProps & { side: Side }) {
                   ) : null}
                 </span>
                 <span className={h.cap}>
-                  <small>{sketch ? `Image 0${i + 1} · 3:2` : projectStatusLabel[project.status]}</small>
+                  {sketch ? null : <small>{projectStatusLabel[project.status]}</small>}
                   <b>{project.name}</b>
                 </span>
               </Link>
@@ -240,13 +237,7 @@ function Scene({ side, offer, facts, plans }: SceneProps & { side: Side }) {
           </Link>
         </div>
 
-        {sketch ? (
-          <>
-            <span className={`${h.note} ${h.noteA}`}>Sketch 01 · not to scale</span>
-            <span className={`${h.note} ${h.noteB}`}>photography goes here</span>
-            <span className={`${h.note} ${h.noteC}`}>the visitor picks one ↓</span>
-          </>
-        ) : null}
+        {sketch ? <span className={h.note}>{margin}</span> : null}
       </div>
 
       <div className={`${s.wrap} ${h.plannerWrap}`}>
@@ -255,7 +246,6 @@ function Scene({ side, offer, facts, plans }: SceneProps & { side: Side }) {
             <div className={h.picker}>
               <p className={h.legend}>
                 <span>{question}</span>
-                <small>{hint}</small>
               </p>
               <div className={h.chips}>
                 {plans.map((plan, i) => (
@@ -269,12 +259,6 @@ function Scene({ side, offer, facts, plans }: SceneProps & { side: Side }) {
             <fieldset className={h.picker}>
               <legend className={h.legend}>
                 <span>{question}</span>
-                <small aria-hidden="true">
-                  {hint}
-                  <svg viewBox="0 0 16 16">
-                    <path d="M8 3v9M4.500 8.500L8 12l3.500-3.500" />
-                  </svg>
-                </small>
               </legend>
               <div className={h.chips}>
                 {plans.map((plan, i) => (
@@ -290,11 +274,7 @@ function Scene({ side, offer, facts, plans }: SceneProps & { side: Side }) {
           <div className={h.board}>
             <div className={h.panel}>
               <header className={h.panelHead}>
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M3 2.500h10v11H3zM5.500 6h5M5.500 8.500h5M5.500 11h2.500" />
-                </svg>
-                <strong>Your starting plan</strong>
-                <span>Typical · not a quote</span>
+                <strong>{planHead}</strong>
               </header>
               <div className={h.plans} aria-live={sketch ? undefined : "polite"}>
                 {plans.map((plan, i) => (

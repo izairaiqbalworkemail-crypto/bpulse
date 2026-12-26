@@ -17,6 +17,9 @@ export function EpisodesB({ now }: { now: Date }) {
     specialists.map((person) => [person.id, <Portrait key={person.id} person={person} sizes="(max-width: 699px) 92vw, 420px" />]),
   );
   const closing = closingData();
+  const people = peopleData();
+  const build = buildData(now);
+  const prices = pricesData(now);
 
   return (
     <>
@@ -26,19 +29,17 @@ export function EpisodesB({ now }: { now: Date }) {
         layout="stepped"
         wipe="right"
         bones={[
-          [3, 4, "01 · what do you need"],
-          [9, 2, "02 · portraits"],
-          [3, 2, "03 · person"],
-          [3, 2, "04 · person"],
-          [3, 2, "05 · person"],
+          [3, 4],
+          [9, 2, "portraits"],
+          [3, 2],
+          [3, 2],
+          [3, 2],
         ]}
-        index="06"
-        eyebrow="The people"
-        title="Meet the people who build it."
-        lede="Named engineers with public profiles. Choose what you need and see whose discipline fits, and what to bring them."
+        title={people.head.title}
+        lede={people.head.lede}
       >
         <Reveal>
-          <People data={peopleData()} portraits={portraits} />
+          <People data={people} portraits={portraits} />
         </Reveal>
       </Section>
 
@@ -48,17 +49,15 @@ export function EpisodesB({ now }: { now: Date }) {
         layout="giant"
         wipe="left"
         bones={[
-          [3, 3, "01 · disciplines"],
-          [9, 3, "02 · technologies"],
-          [12, 1, "03 · example and first step"],
+          [3, 3, "disciplines"],
+          [9, 3, "technologies"],
+          [12, 1],
         ]}
-        index="07"
-        eyebrow="What we build"
-        title={["AI, web, mobile", "and cloud."]}
-        lede="Five disciplines and the technologies behind each. Choose one to see an example and the engagement it starts with."
+        title={build.head.title}
+        lede={build.head.lede}
       >
         <Reveal>
-          <Build data={buildData(now)} />
+          <Build data={build} />
         </Reveal>
       </Section>
 
@@ -68,20 +67,18 @@ export function EpisodesB({ now }: { now: Date }) {
         layout="giant"
         wipe="diag"
         bones={[
-          [2, 2, "01"],
-          [2, 2, "02"],
-          [2, 2, "03"],
-          [2, 2, "04"],
-          [2, 2, "05"],
-          [2, 2, "06"],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
+          [2, 2],
         ]}
-        index="08"
-        eyebrow="Prices in the open"
-        title={["Every price,", "published."]}
-        lede="Six engagements, from a free written review to ongoing support. The same price for every client."
+        title={prices.head.title}
+        lede={prices.head.lede}
       >
         <Reveal>
-          <Prices data={pricesData(now)} />
+          <Prices data={prices} />
         </Reveal>
       </Section>
 
@@ -92,13 +89,11 @@ export function EpisodesB({ now }: { now: Date }) {
         photo={{ src: "/projects/editorial/care.webp", position: "50% 55%" }}
         wipe="right"
         bones={[
-          [6, 3, "01 · four questions"],
-          [6, 3, "02 · free review form"],
+          [6, 3, "questions"],
+          [6, 3, "the form"],
         ]}
-        index="09"
-        eyebrow="Questions and your next step"
-        title="Questions, then a free review."
-        lede="Four answers buyers ask for first. Then send a short brief and get a written reply."
+        title={closing.head.title}
+        lede={closing.head.lede}
       >
         <FAQPageJsonLd items={closing.faq} />
         <Reveal>

@@ -5,12 +5,10 @@
 .where legend {
   padding: 0;
   margin-bottom: 12px;
-  font-family: var(--mono);
-  font-size: 11px;
-  line-height: 16px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--mute);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--soft);
 }
 .routes { display: flex; flex-wrap: wrap; gap: 8px; }
 .route {
@@ -36,8 +34,8 @@
 .route[data-on] { color: #fff; background: var(--ink); border-color: var(--ink); }
 .route:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-.offer { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; font-size: 13.5px; line-height: 18px; color: var(--soft); }
-.offer i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 3px var(--coral-soft); }
+/* The offer as a sentence with a coral rule beside it. It wraps; it is never clipped. */
+.offer { flex: 1 1 22em; max-width: 30em; padding-left: 14px; font-size: 14.5px; line-height: 21px; color: var(--soft); box-shadow: inset 2px 0 0 var(--coral); text-wrap: pretty; }
 .offer b { font-weight: 500; color: var(--ink); }
 
 /* ── The path ──────────────────────────────────────────────────────────── */
@@ -106,11 +104,9 @@
   align-self: flex-start;
   height: 20px;
   margin-bottom: 8px;
-  font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 20px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--blue);
 }
 .stop[data-on] .flag { padding: 0 7px; background: #e9ebff; border-radius: 5px; animation: flag 0.45s var(--ease) 0.25s both; }
@@ -141,7 +137,7 @@
 .stub::before { left: -6.5px; }
 .stub::after { right: -6.5px; clip-path: inset(0 50% 0 0); }
 .stop[data-on] .stub::before, .stop[data-on] .stub::after { border-color: var(--blue); }
-.meter { font-family: var(--mono); font-size: 10.5px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); }
+.meter { font-size: 12.5px; line-height: 16px; color: var(--mute); }
 .amount { display: flex; flex-direction: column; margin-top: 6px; font-variant-numeric: tabular-nums; }
 .amount s, .amount span { font-size: 12.5px; line-height: 18px; color: var(--mute); white-space: nowrap; }
 .amount b { font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
@@ -153,13 +149,11 @@
   margin: 40px 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   border-top: 1px solid #d5daea;
 }
-.principles li { position: relative; padding: 20px 24px 0 28px; font-size: 14.5px; line-height: 21px; color: var(--soft); text-wrap: pretty; }
-.principles li + li { border-left: 1px solid #d5daea; padding-left: 52px; }
-.principles svg { position: absolute; left: 0; top: 22px; width: 16px; height: 16px; fill: none; stroke: var(--blue); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
-.principles li + li svg { left: 24px; }
+.principles li { position: relative; padding: 20px 24px 0 0; font-size: 14.5px; line-height: 21px; color: var(--soft); text-wrap: pretty; }
+.principles li + li { border-left: 1px solid #d5daea; padding-left: 24px; }
 
 .quiet { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 24px; font-size: 14px; font-weight: 500; color: var(--blue); border-radius: 4px; }
 .quiet svg { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.25s var(--ease); }
@@ -191,9 +185,6 @@
   .stop:not(:last-child) .amount small { display: none; }
   .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 32px; }
   .principles li { padding-bottom: 20px; }
-  .principles li:nth-child(3) { border-left: 0; padding-left: 28px; }
-  .principles li:nth-child(3) svg { left: 0; }
-  .principles li:nth-child(n + 3) { border-top: 1px solid #d5daea; }
 }
 @media (prefers-reduced-motion: reduce) and (max-width: 1179px) {
   .prices[data-phase] .track i { transform: scaleY(var(--p)); }
@@ -203,8 +194,7 @@
   .routes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gut) * -1); padding: 2px var(--gut); scroll-snap-type: x proximity; }
   .routes::-webkit-scrollbar { display: none; }
   .route { flex: none; min-height: 44px; scroll-snap-align: start; }
-  .offer { margin-top: 12px; align-items: flex-start; }
-  .offer i { margin-top: 6px; }
+  .offer { margin-top: 16px; }
   .path { padding-left: 22px; }
   .dot { left: -22px; }
   .dot::after { width: 11px; }
@@ -214,19 +204,16 @@
   .amount b { font-size: 15.5px; white-space: normal; }
   .receive { font-size: 13px; }
   .principles { grid-template-columns: 1fr; }
-  .principles li, .principles li + li { padding: 16px 0 16px 28px; border-left: 0; }
+  .principles li, .principles li + li { padding: 16px 0; border-left: 0; }
   .principles li + li { border-top: 1px solid #d5daea; }
-  .principles li svg, .principles li + li svg { left: 0; top: 18px; }
 }
 
 /* ── Landing 6: tickets lifted off the blue band ── */
-.where legend { color: rgba(255, 255, 255, 0.86); font-size: 12px; }
+.where legend { color: rgba(255, 255, 255, 0.86); }
 .route { min-height: 44px; border-color: transparent; }
 .route[data-on] { color: var(--blue-deep); background: #fff; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--coral); }
 .route:has(input:focus-visible) { outline-color: #fff; }
-.offer { color: rgba(255, 255, 255, 0.9); font-size: 15px; }
-.offer b { color: #fff; font-weight: 600; }
-.offer i { width: 8px; height: 8px; box-shadow: 0 0 0 4px rgba(255, 101, 71, 0.4); }
+.offer { color: #fff; }
 .track { background: rgba(255, 255, 255, 0.4); height: 2px; }
 .track i { background: #fff; }
 .dot { background: #3545ee; box-shadow: 0 0 0 2px #fff; }
@@ -244,7 +231,6 @@
 .principles { border-top-color: rgba(255, 255, 255, 0.36); margin-top: 56px; }
 .principles li { color: #fff; font-size: 15.5px; line-height: 23px; }
 .principles li + li { border-left-color: rgba(255, 255, 255, 0.36); }
-.principles svg { stroke: #fff; }
 .quiet { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 .quiet:hover { color: var(--mist); }
 .quiet:focus-visible { outline-color: #fff; }

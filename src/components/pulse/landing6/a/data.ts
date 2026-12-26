@@ -1,10 +1,14 @@
 import { needs } from "@/content/capabilities";
+import { suggestCopy } from "@/content/home";
 import { stats } from "@/content/knowledge";
 import { ladder, ladderPrices, money } from "@/content/ladder";
-import { activeOffer, offerPrice, offerText } from "@/content/launch-offer";
-import { pricingIncluded } from "@/content/pricing";
+import { offerPrice, offerText } from "@/content/launch-offer";
+import { pricingIncluded, pricingQuestions } from "@/content/pricing";
 import { closeStages } from "@/content/process";
 import { projects, projectStatusLabel, type ProjectEntry } from "@/content/projects";
+import { readSpecimen } from "@/content/read";
+import { slicePage } from "@/content/slice";
+import { getSpecialist } from "@/content/specialists";
 
 /*
   Episodes 2 to 5. Every price, duration, count, destination and project line
@@ -29,10 +33,12 @@ function priced(id: string, now: Date): Priced {
 
 /* ── 02 The situation ──────────────────────────────────────────────────── */
 
+/** "What is stuck." is the question the studio's own intake asks (home.ts). */
+export const situationHead = { title: suggestCopy.heading.replace(/^(\S+ \S+) /, "$1|").split("|") };
+
 export type SituationId = "idea" | "stalled" | "ai";
 export type Situation = {
   id: SituationId;
-  tag: string;
   short: string;
   say: string;
   wrong: string;
@@ -45,7 +51,6 @@ export function situations(): Situation[] {
   return [
     {
       id: "idea",
-      tag: "New product",
       short: "Idea",
       say: "I have an idea. Nothing has shipped.",
       wrong: "Every new request bends the plan. No version is written down.",
@@ -55,7 +60,6 @@ export function situations(): Situation[] {
     },
     {
       id: "stalled",
-      tag: "Existing build",
       short: "Stalled build",
       say: "The build stalled near the finish.",
       wrong: "Staging works. The release depends on a checklist in one person’s head.",
@@ -65,7 +69,6 @@ export function situations(): Situation[] {
     },
     {
       id: "ai",
-      tag: "AI",
       short: "AI",
       say: "Our AI works in the demo, not on real data.",
       wrong: "On real data, nothing checks the answers and nothing catches a wrong one.",
@@ -78,17 +81,29 @@ export function situations(): Situation[] {
 
 /* ── 03 What you get ───────────────────────────────────────────────────── */
 
+const sentenceCase = (text: string) => text.charAt(0) + text.slice(1).toLowerCase();
+
 export function deliverables(now: Date) {
   const read = step("read");
   const slice = priced("slice", now);
   const build = stage("build");
   const handover = stage("handover");
+  const change = sentences(pricingQuestions[1].a);
   return {
+    /* "Scope is locked and versioned. Every change is priced and re-signed before we do it. Nothing moves on a handshake." */
+    title: change[2],
+    lede: change.slice(0, 2).join(" "),
+    /* The one note that says what these cards are. */
+    sample: "These are samples. The reply is the read we publish, with the company redacted.",
     reply: {
       when: `Within ${read.meter.toLowerCase()}`,
       title: "Written reply",
-      /* "what we think is happening, what we would look at, and what we could not tell" */
-      parts: ["What we think is happening", "What we would look at", "What we could not tell"],
+      /* The published sample read, as written in read.ts. */
+      heading: readSpecimen.title,
+      lookLabel: sentenceCase(readSpecimen.look.label),
+      look: [...readSpecimen.look.items],
+      notLabel: sentenceCase(readSpecimen.not.label),
+      not: sentences(readSpecimen.not.body).slice(0, 2).join(" "),
       foot: read.name,
       price: read.price,
     },
@@ -96,9 +111,12 @@ export function deliverables(now: Date) {
       when: "Before any code",
       title: "Written scope",
       versions: ["v1", "v2", "v3"],
-      rows: ["In scope", "Not in scope", "Diff from the last version"],
+      /* The First Slice's own inclusions and exclusions, from slice.ts. */
+      inLabel: "In scope",
+      in: slicePage.in.slice(0, 2),
+      outLabel: "Not in scope",
+      out: slicePage.out[1],
       change: "Change order, priced and re-signed",
-      /* "Fixed scope in writing before any code" */
       foot: slice.name,
       fixed: "Fixed price",
       price: slice.price,
@@ -107,23 +125,23 @@ export function deliverables(now: Date) {
     people: {
       when: "With the scope",
       title: "Named engineers",
-      /* "A named engineer, with a published credential" */
-      credential: "Published credential",
-      profile: "Public profile",
+      /* The first two people the new-product need names, as their public profiles have them. */
+      who: need("new-product").people.slice(0, 2).map(getSpecialist),
       line: build ? sentences(build.happens)[0] : "",
-      count: stats.people,
+      all: `All ${stats.people} profiles`,
       href: "/team",
     },
     updates: {
       when: "Every week of the build",
       title: "Written update",
-      /* "Findings stay open, closed, or deferred with an owner and a date." */
+      week: "Week 1 of 2",
+      /* The three things the sample read said it would look at, one in each state. */
       findings: [
-        { state: "Closed", tone: "mint" },
-        { state: "Open", tone: "blue" },
-        { state: "Deferred", tone: "mute", note: "owner and date" },
+        { text: "A production environment exists", state: "Closed", tone: "mint" },
+        { text: "The auth wiring is written down", state: "Open", tone: "blue" },
+        { text: "Staging and production drift", state: "Deferred", tone: "mute" },
       ],
-      line: "Commits and environment status when connected",
+      line: build ? sentences(build.happens)[1] : "",
     },
     handover: {
       when: "At the end",
@@ -161,7 +179,6 @@ export function flow(now: Date): FlowStep[] {
   const session = priced("session", now);
   const slice = priced("slice", now);
   const close = priced("close", now);
-  const offer = activeOffer(now);
   const scope = stage("scope");
   const build = stage("build");
   const handover = stage("handover");
@@ -196,7 +213,7 @@ export function flow(now: Date): FlowStep[] {
       you: "Read the updates. Nothing new to sign unless a change order lands.",
       takes: `${slice.meter} for the first slice`,
       engagement: slice,
-      note: `Full project: ${close.name}, ${close.price}${offer ? ` with the launch offer` : ""}.`,
+      note: `The full project is ${close.name}: ${close.price}.`,
     },
     {
       id: "handover",
@@ -211,6 +228,10 @@ export function flow(now: Date): FlowStep[] {
   ];
 }
 
+export const flowHead = {
+  title: "Brief, scope, build, handover.",
+  lede: "What we do, what you do, what it costs.",
+};
 export const flowLink = { label: "Read the whole process, step by step", href: "/how-it-works" };
 export const flowIncluded = included("Handover training");
 export const AUTO_MS = 7000;
@@ -225,10 +246,8 @@ export type WorkCard = {
   name: string;
   href: string;
   problem: string;
-  approach: string;
   industry: string;
   status: string;
-  chips: string[];
   needs: string[];
   project: ProjectEntry;
 };
@@ -242,10 +261,8 @@ export function selectedWork() {
     name: project.name,
     href: `/work/${project.id}`,
     problem: sentences(project.challenge)[0],
-    approach: sentences(project.work[0] ?? project.scope)[0],
     industry: project.industry,
     status: projectStatusLabel[project.status],
-    chips: project.technologies.slice(0, 3),
     needs: needs.filter((item) => (item.examples as readonly string[]).includes(project.id)).map((item) => item.id),
     project,
   }));
@@ -257,6 +274,11 @@ export function selectedWork() {
     cards,
     filters: [{ id: "all", label: "All" }, ...filters],
     allStudies: picked.every((project) => project.kind === "practice"),
+    /* Said once, here, for the whole gallery. */
+    head: {
+      title: "Studies, not client work.",
+      lede: "Each starts from one problem and describes an approach to it. Pick the one closest to yours.",
+    },
     total: stats.projects,
     link: { label: `See all ${stats.projects} projects and studies`, href: "/work" },
   };

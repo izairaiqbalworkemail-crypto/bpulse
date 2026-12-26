@@ -22,19 +22,13 @@ export function Work() {
       wipe="down"
       bare
       bones={[
-        [8, 3, "01 · large image"],
-        [4, 3, "02 · large image"],
+        [8, 3, "photograph"],
+        [4, 3, "photograph"],
       ]}
-      index="05"
-      eyebrow="Selected work"
-      title="Find a problem like yours"
-      lede={
-        work.allStudies
-          ? "These are engineering studies. Each describes a pattern and an approach, not a client delivery. Filter by what you need."
-          : "Each image leads with the problem it addresses. Filter by what you need."
-      }
+      title={work.allStudies ? work.head.title : "Find a problem like yours"}
+      lede={work.allStudies ? work.head.lede : undefined}
     >
-      <Gallery slides={slides} filters={work.filters} link={work.link} />
+      <Gallery slides={slides} filters={work.filters} link={work.link} studies={work.allStudies} />
     </Section>
   );
 }

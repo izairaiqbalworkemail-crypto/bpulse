@@ -559,6 +559,11 @@
   border-bottom: 1.5px solid rgba(38, 50, 201, 0.35);
   transition: color 0.2s;
 }
+.line a:has(img) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
 .line a:hover {
   color: var(--bp-blue-deep);
 }

@@ -123,16 +123,9 @@ export function Closing({ data }: { data: ClosingData }) {
 
       <div id="review-form" className={s.panel}>
         <span className={s.plate} aria-hidden="true" />
-        <p className={s.kicker}>
-          <i aria-hidden="true" />
-          Free project review
-        </p>
         <h3 className={s.title}>
           A written reply in {data.review.meter.toLowerCase()}.
         </h3>
-        <p className={s.what}>
-          {data.review.what}
-        </p>
 
         <form noValidate method="post" action="/api/contact" onSubmit={submit} aria-busy={sending} className={s.form}>
           <div className={s.field}>

@@ -8,6 +8,7 @@ import {
   technologies,
   type Technology,
 } from "@/content/knowledge";
+import { BrandMark } from "@/components/BrandMark";
 import { technologySeo } from "@/content/seo-copy";
 import { BreadcrumbJsonLd, FAQPageJsonLd } from "@/lib/JsonLd";
 import {
@@ -143,11 +144,14 @@ export function TechnologyPage({
             {layerName[group]} layer
           </Link>
           <h1>
-            <span
-              className={s.name}
-              data-size={name.length > 10 ? "l" : name.length > 6 ? "m" : "s"}
-            >
-              {name}
+            <span className={s.nameRow}>
+              <BrandMark name={name} size={84} hero />
+              <span
+                className={s.name}
+                data-size={name.length > 10 ? "l" : name.length > 6 ? "m" : "s"}
+              >
+                {name}
+              </span>
             </span>{" "}
             <span className={s.nameRest}>{rest}</span>
           </h1>
