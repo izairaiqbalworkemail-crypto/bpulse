@@ -60,12 +60,19 @@ async function ensureServer() {
   server.stderr?.pipe(log);
   server.stdout?.pipe(process.stdout);
   server.stderr?.pipe(process.stderr);
-  for (let i = 0; i < 120; i++) {
+  for (let i = 0; i < 45; i++) {
     try {
-      const r = await fetchLocal(`${base}/`);
+      const r = await fetch(`${base}/`, { signal: AbortSignal.timeout(3000) });
       if (r.ok) return;
-    } catch {}
-    await sleep(500);
+      console.error(`seo server responded ${r.status} for /`);
+    } catch (error) {
+      if (i === 0 || i === 44) {
+        console.error(
+          `seo server not ready: ${error instanceof Error ? error.message : "unknown"}`,
+        );
+      }
+    }
+    await sleep(1000);
   }
   let detail = "";
   try {

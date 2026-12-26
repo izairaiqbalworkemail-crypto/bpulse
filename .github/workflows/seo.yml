@@ -53,17 +53,17 @@ jobs:
         env:
           # `next start` boots as production and refuses to listen without these.
           # The crawl only needs the process to start; these values are not live credentials.
-          DATABASE_URL: postgresql://seo:seo@127.0.0.1:5432/seo
+          DATABASE_URL: postgresql://seo:seo@127.0.0.1:1/seo
           RESEND_API_KEY: re_seo_ci_placeholder
-          UPSTASH_REDIS_REST_URL: https://seo-ci.upstash.io
+          UPSTASH_REDIS_REST_URL: https://127.0.0.1:1
           UPSTASH_REDIS_REST_TOKEN: seo_ci_placeholder
 
       - name: Internal links and orphans
         run: pnpm seo:links
         env:
-          DATABASE_URL: postgresql://seo:seo@127.0.0.1:5432/seo
+          DATABASE_URL: postgresql://seo:seo@127.0.0.1:1/seo
           RESEND_API_KEY: re_seo_ci_placeholder
-          UPSTASH_REDIS_REST_URL: https://seo-ci.upstash.io
+          UPSTASH_REDIS_REST_URL: https://127.0.0.1:1
           UPSTASH_REDIS_REST_TOKEN: seo_ci_placeholder
 
       - name: Upload the report
