@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { gaMeasurementId, trackGaPageView } from "@/lib/analytics/ga";
@@ -12,15 +12,23 @@ const measurementId = gaMeasurementId();
  * Site-wide Google Analytics 4 tag.
  *
  * Consent Mode denies advertising storage on every visit. Analytics storage
- * stays denied, so the tag measures without cookies. Automatic page views
- * are off; this component sends one `page_view` per public path. Umami keeps
- * its own `PAGE` event and is not mirrored here.
+ * stays denied, so the tag measures without cookies. The Google tag still
+ * emits the first `page_view` on a full load, so this component sanitizes
+ * `page_location` before the tag starts and sends later App Router views
+ * itself. Umami keeps its own `PAGE` event and is not mirrored here.
  */
 export function GoogleAnalytics() {
   const pathname = usePathname();
+  const seenPath = useRef<string | null>(null);
 
   useEffect(() => {
     if (!measurementId || !pathname || !isPublicAnalyticsPath(pathname)) return;
+    if (seenPath.current === null) {
+      seenPath.current = pathname;
+      return;
+    }
+    if (seenPath.current === pathname) return;
+    seenPath.current = pathname;
     trackGaPageView(pathname);
   }, [pathname]);
 
@@ -41,9 +49,16 @@ export function GoogleAnalytics() {
     "});",
     "window.gtag('set','ads_data_redaction',true);",
     "window.gtag('set','url_passthrough',false);",
+    "window.gtag('set',{",
+    "page_location:location.origin+location.pathname,",
+    "page_path:location.pathname,",
+    "send_page_view:false",
+    "});",
     "window.gtag('js',new Date());",
     `window.gtag('config',${JSON.stringify(measurementId)},{`,
     "send_page_view:false,",
+    "page_location:location.origin+location.pathname,",
+    "page_path:location.pathname,",
     "allow_google_signals:false,",
     "allow_ad_personalization_signals:false,",
     "restricted_data_processing:true",
