@@ -11,19 +11,42 @@ import type { NextConfig } from "next";
 const isDev = process.env.NODE_ENV !== "production";
 
 /**
- * The Google tag is only loaded on /thank-you, and only when the owner has set
- * the Ads conversion id. The extra origins are added at build time, so an
- * unconfigured deployment keeps a strict, self-only policy.
+ * GA4 loads site-wide when the dedicated measurement id is set. Google Ads
+ * origins stay closed unless an Ads conversion id is also set. The extra
+ * origins are added at build time, so an unconfigured deployment keeps a
+ * strict policy.
  */
-const googleTagId = process.env.NEXT_PUBLIC_GOOGLE_TAG_ID;
-const googleScriptSrc = googleTagId ? " https://www.googletagmanager.com" : "";
-const googleConnectSrc = googleTagId
-  ? " https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net https://www.googleadservices.com https://googleads.g.doubleclick.net"
-  : "";
-const googleImgSrc = googleTagId
-  ? " https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net"
-  : "";
-const googleFrameSrc = googleTagId
+const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+const googleAdsTagId = process.env.NEXT_PUBLIC_GOOGLE_TAG_ID;
+const googleAnalyticsOn = Boolean(
+  gaMeasurementId && /^G-[A-Z0-9]+$/.test(gaMeasurementId) && gaMeasurementId !== "G-2JPRENKQGL",
+);
+const googleAdsOn = Boolean(googleAdsTagId);
+const googleTagOn = googleAnalyticsOn || googleAdsOn;
+const googleScriptSrc = googleTagOn ? " https://www.googletagmanager.com" : "";
+const googleConnectSrc = [
+  googleAnalyticsOn
+    ? "https://www.google-analytics.com https://region1.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.googletagmanager.com"
+    : "",
+  googleAdsOn
+    ? "https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net https://www.googleadservices.com https://googleads.g.doubleclick.net"
+    : "",
+]
+  .filter(Boolean)
+  .map((origins) => ` ${origins}`)
+  .join("");
+const googleImgSrc = [
+  googleAnalyticsOn
+    ? "https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com"
+    : "",
+  googleAdsOn
+    ? "https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net"
+    : "",
+]
+  .filter(Boolean)
+  .map((origins) => ` ${origins}`)
+  .join("");
+const googleFrameSrc = googleAdsOn
   ? " https://www.googleadservices.com https://googleads.g.doubleclick.net"
   : "";
 

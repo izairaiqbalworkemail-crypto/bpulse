@@ -22,7 +22,7 @@ export async function GET(request: Request) {
     try {
       const row = await getDb().query.submissions.findFirst({
         where: (table, { eq }) => eq(table.id, id),
-        columns: { id: true, createdAt: true, email: true, payload: true },
+        columns: { id: true, createdAt: true, email: true, payload: true, type: true },
       });
       if (!row) {
         return NextResponse.json({ ok: false, reason: "unknown" }, { status: 404 });
@@ -46,6 +46,7 @@ export async function GET(request: Request) {
       createdAt: local.savedAt,
       email: local.email,
       payload: local.payload,
+      type: local.type,
     }),
     { headers: { "cache-control": "no-store" } },
   );

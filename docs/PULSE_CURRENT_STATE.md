@@ -4,7 +4,18 @@
 
 ---
 
-## 0. Thank-you receipt and intake email (26 Dec 2026)
+## 0. GA4 measurement (27 Dec 2026)
+
+Public pages load the dedicated Google Analytics 4 property
+`G-72T5S875V7` through `NEXT_PUBLIC_GA_MEASUREMENT_ID`. The retired id
+`G-2JPRENKQGL` is refused. Umami still records `PAGE` with the path only;
+GA4 does not copy Umami events. GA4 sends `page_view`, `generate_lead`
+(key event, first successful enquiry claim), `project_request`,
+`tool_complete` and `product_click`. Consent Mode denies advertising
+storage and analytics storage. Google Ads stays unloaded unless both
+`NEXT_PUBLIC_GOOGLE_TAG_ID` and `NEXT_PUBLIC_GOOGLE_ADS_LABEL` are set.
+
+## 0c. Thank-you receipt and intake email (26 Dec 2026)
 
 `/thank-you` is a studio receipt: it looks up the submission id, shows the
 reference, and says whether a visitor confirmation left. `/api/contact` now
