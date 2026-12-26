@@ -1,0 +1,165 @@
+/* Episode 2: the situation switch. */
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  background: var(--cloud);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(23, 25, 35, 0.04), 0 24px 48px -36px rgba(23, 25, 35, 0.28);
+  overflow: hidden;
+}
+
+/* ── The switch ── */
+.tabs { margin: 0; padding: 12px; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.tab {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px 20px 20px 24px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.25s, border-color 0.25s, box-shadow 0.25s;
+  -webkit-tap-highlight-color: transparent;
+}
+.tab::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 20px;
+  bottom: 20px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--blue);
+  transform: scaleY(0);
+  transition: transform 0.35s var(--ease);
+}
+.tab:hover { background: rgba(255, 255, 255, 0.7); }
+.tab:has(input:checked) {
+  background: #fff;
+  border-color: var(--line);
+  box-shadow: 0 1px 2px rgba(23, 25, 35, 0.04), 0 10px 24px -18px rgba(23, 25, 35, 0.3);
+}
+.tab:has(input:checked)::before { transform: none; }
+.tab:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+.tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.tab:has(input:checked) .tag { color: var(--blue); }
+.say {
+  font-size: clamp(1.0625rem, 1.35vw, 1.25rem);
+  line-height: 1.35;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--soft);
+  text-wrap: balance;
+  transition: color 0.25s;
+}
+.say::before { content: "\201C"; }
+.say::after { content: "\201D"; }
+.tab:has(input:checked) .say { color: var(--ink); }
+.short { display: none; }
+
+/* ── The canvas ── */
+.canvas { min-width: 0; background: #fff; border-left: 1px solid var(--line); }
+.panel { display: none; height: 100%; flex-direction: column; }
+.root:has(input[value="0"]:checked) .panel[data-i="0"],
+.root:has(input[value="1"]:checked) .panel[data-i="1"],
+.root:has(input[value="2"]:checked) .panel[data-i="2"] { display: flex; }
+@supports not selector(:has(*)) {
+  .panel { display: flex; }
+}
+.quote { display: none; }
+.lanes { position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.lane { margin: 0; min-width: 0; display: flex; flex-direction: column; padding: 24px clamp(16px, 2vw, 28px) 24px; }
+.lane[data-side="wrong"] {
+  background-image: radial-gradient(circle at 1px 1px, #e3e7f2 1px, transparent 1.4px);
+  background-size: 16px 16px;
+  background-color: #fcfcfe;
+  border-right: 1px solid var(--line);
+}
+.laneHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.laneHead::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--coral); }
+.lane[data-side="instead"] .laneHead { color: var(--blue); }
+.lane[data-side="instead"] .laneHead::before { background: var(--blue); }
+.caption {
+  margin-top: auto;
+  padding-top: 16px;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--soft);
+  text-wrap: pretty;
+  min-height: 58px;
+}
+.lane[data-side="instead"] .caption { color: var(--ink); }
+.turn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  box-shadow: 0 2px 6px -2px rgba(23, 25, 35, 0.18);
+  color: var(--blue);
+}
+.turn svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.foot { padding: 6px clamp(16px, 2vw, 28px); border-top: 1px solid var(--line); background: var(--cloud); }
+
+@media (max-width: 1199px) {
+  .root { grid-template-columns: minmax(0, 1fr); }
+  .tabs { flex-direction: row; padding: 8px; gap: 4px; }
+  .tab { padding: 14px 16px; }
+  .tab::before { left: 16px; right: 16px; top: auto; bottom: -1px; width: auto; height: 2px; transform: scaleX(0); }
+  .canvas { border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 699px) {
+  .tab { min-height: 48px; padding: 8px; align-items: center; text-align: center; }
+  .tag, .say { display: none; }
+  .short { display: block; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--soft); }
+  .tab:has(input:checked) .short { color: var(--ink); }
+  .quote {
+    display: block;
+    padding: 20px 16px 4px;
+    font-size: 19px;
+    line-height: 26px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .quote::before { content: "\201C"; }
+  .quote::after { content: "\201D"; }
+  .lanes { grid-template-columns: minmax(0, 1fr); }
+  .lane { padding: 20px 12px; }
+  .laneHead, .caption { padding-inline: 4px; }
+  .lane[data-side="wrong"] { border-right: 0; border-bottom: 1px solid var(--line); }
+  .caption { min-height: 0; }
+  .turn { position: relative; top: auto; left: auto; z-index: 1; margin: -14px auto; transform: rotate(90deg); }
+  .foot { padding: 6px 16px; }
+}
+
+/* ── Landing 6: the switch as one lifted surface ── */
+.root { border-radius: 24px; box-shadow: 0 2px 4px rgba(23, 25, 35, 0.05), 0 50px 90px -50px rgba(38, 50, 201, 0.55); }

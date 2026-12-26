@@ -1,0 +1,80 @@
+/*
+  The drawing kit shared by episodes 2 to 5: SVG strokes, boxes and labels at
+  fine-detail scale, and the two entrance animations (a stroke that draws, a
+  mark that settles). Each takes its delay from --d. Paused until InView says
+  the episode is on screen; finished at once under reduced motion.
+*/
+.svg { display: block; width: 100%; height: auto; overflow: visible; }
+.svg text { font-family: var(--bp-sans); font-size: 11.25px; font-weight: 500; fill: var(--ink); letter-spacing: -0.003em; }
+.svg .mono { font-family: var(--mono); font-size: 9.25px; font-weight: 400; letter-spacing: 0.06em; fill: var(--mute); }
+.svg .soft { fill: var(--soft); font-weight: 400; }
+.svg .mute { fill: #8f95aa; }
+.svg .tCoral { fill: #c93a1f; }
+.svg .tBlue { fill: var(--blue); }
+.svg .tMint { fill: var(--mint-deep); }
+.svg .tWhite { fill: #fff; }
+
+.ln { fill: none; stroke: #b4bbd2; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.blue { stroke: var(--blue); }
+.coral { stroke: var(--coral); }
+.mint { stroke: #12a36a; }
+.ink { stroke: var(--ink); }
+.dash { stroke-dasharray: 3 4; }
+.thick { stroke-width: 1.75; }
+
+.box { fill: #fff; stroke: var(--line); stroke-width: 1; }
+.boxBlue { fill: #fff; stroke: var(--blue); stroke-width: 1.25; }
+.boxMint { fill: var(--mint); stroke: #9fdfc0; stroke-width: 1; }
+.boxCoral { fill: var(--coral-soft); stroke: #ffc1b3; stroke-width: 1; }
+.boxGhost { fill: none; stroke: #c6cce0; stroke-width: 1; stroke-dasharray: 3 3; }
+.boxGhostCoral { fill: none; stroke: var(--coral); stroke-width: 1; stroke-dasharray: 3 3; }
+.boxInk { fill: var(--ink); stroke: var(--ink); }
+.boxTint { fill: var(--cloud); stroke: var(--line); stroke-width: 1; }
+.bar { fill: #e1e5f0; }
+.barDark { fill: #c6cce0; }
+.fBlue { fill: var(--blue); }
+.fMint { fill: #12a36a; }
+.fCoral { fill: var(--coral); }
+.fWhite { fill: #fff; }
+
+.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: k-draw var(--t, 0.9s) var(--ease) var(--d, 0s) both;
+}
+.pop {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: k-pop 0.5s var(--ease) var(--d, 0s) both;
+}
+.fade { animation: k-fade 0.5s var(--ease) var(--d, 0s) both; }
+[data-inview="0"] .draw,
+[data-inview="0"] .pop,
+[data-inview="0"] .fade { animation-play-state: paused; }
+
+@keyframes k-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes k-pop { from { opacity: 0; transform: translateY(5px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes k-fade { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .draw, .pop, .fade { animation: none; }
+}
+
+/* A quiet text link that says where it leads. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--blue);
+  border-radius: 6px;
+}
+.link svg { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.25s var(--ease); }
+.link:hover { color: var(--blue-deep); }
+.link:hover svg { transform: translateX(3px); }
+.link:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

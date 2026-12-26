@@ -1,0 +1,47 @@
+/* A slim action bar for small screens only. Hidden until the script shows it. */
+.bar { display: none; }
+@media (max-width: 899px) {
+  .bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    backdrop-filter: saturate(1.4) blur(12px);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -8px 24px -16px rgba(23, 25, 35, 0.25);
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform 0.35s var(--ease), visibility 0s 0.35s;
+  }
+  .bar[data-shown] { transform: none; visibility: visible; transition: transform 0.35s var(--ease); }
+  .bar p { min-width: 0; font-size: 12.5px; line-height: 16px; color: var(--soft); text-wrap: balance; }
+  .bar a {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 48px;
+    padding: 0 16px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #fff;
+    background: var(--blue);
+    border-radius: 10px;
+    white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(38, 50, 201, 0.3);
+  }
+  .bar a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .bar svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+}
+@media (max-width: 899px) and (prefers-reduced-motion: reduce) {
+  .bar, .bar[data-shown] { transition: none; }
+}

@@ -1,0 +1,178 @@
+/*
+  Episode 5: selected work as a gallery of large images.
+  Default: a row that scrolls sideways by itself. With data-pin (set by the
+  script on wide screens) the row is held and page scroll moves it.
+  --x on each slide is its distance from the middle of the window; the image
+  opens out of its plotted placeholder and drifts against the scroll with it.
+*/
+.root { position: relative; --t: 0; }
+.hold { position: relative; }
+.root[data-pin] .hold {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 84px 28px;
+  overflow: hidden;
+}
+
+.bar { display: flex; align-items: center; gap: 16px 24px; flex-wrap: wrap; margin-bottom: 24px; }
+.filters { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.filter {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 16px;
+  font-size: 14.5px;
+  line-height: 1;
+  font-weight: 500;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 10px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.filter:hover { background: rgba(255, 255, 255, 0.24); }
+.filter:has(input:checked) { color: var(--violet-deep); background: #fff; border-color: #fff; font-weight: 600; }
+.filter:has(input:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
+.skip { position: absolute; left: -9999px; padding: 10px 14px; color: var(--ink); background: #fff; border-radius: 10px; font-size: 14px; font-weight: 500; }
+.skip:focus { position: static; outline: 2px solid var(--coral); outline-offset: 2px; }
+.count { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 14px; color: rgba(255, 255, 255, 0.86); white-space: nowrap; }
+.count b { font-family: var(--mono); font-weight: 500; color: #fff; }
+.count span { position: relative; display: none; width: 160px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.28); overflow: hidden; }
+.count i { position: absolute; inset: 0; background: #fff; transform-origin: 0 50%; transform: scaleX(var(--t)); }
+.root[data-pin] .count span { display: block; }
+
+.track {
+  --w: min(86vw, 520px);
+  --h: clamp(380px, 112vw, 520px);
+  list-style: none;
+  margin: 0;
+  padding: 8px var(--gut) 28px;
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gut);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.track::-webkit-scrollbar { display: none; }
+.track:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.root[data-pin] .track { overflow: visible; scroll-snap-type: none; padding-inline: max(var(--gut), calc((100vw - 1312px) / 2)); will-change: transform; }
+.slide { --x: 0; flex: none; width: var(--w); scroll-snap-align: start; }
+.slide[hidden] { display: none; }
+.card { position: relative; display: block; height: var(--h); border-radius: 24px; }
+.card:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
+
+/* The plotted placeholder each image opens out of. */
+.plot {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  border-radius: 24px;
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.75px), rgba(255, 255, 255, 0.6) calc(50% - 0.75px), rgba(255, 255, 255, 0.6) calc(50% + 0.75px), transparent calc(50% + 0.75px)),
+    linear-gradient(to bottom right, transparent calc(50% - 0.75px), rgba(255, 255, 255, 0.6) calc(50% - 0.75px), rgba(255, 255, 255, 0.6) calc(50% + 0.75px), transparent calc(50% + 0.75px));
+}
+.plot span { position: absolute; right: 16px; bottom: 14px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.9); }
+.art {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #1b1e2e;
+  box-shadow: 0 50px 80px -40px rgba(14, 10, 60, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.16);
+  /* Opens from the left edge as the slide nears the middle of the window. */
+  --o: clamp(0, calc((0.62 - var(--x)) / 0.34), 1);
+  clip-path: inset(0 calc((1 - var(--o)) * 100%) 0 0 round 24px);
+}
+.img { position: absolute; inset: 0 -9%; transform: translate3d(calc(var(--x) * 9%), 0, 0) scale(1.04); will-change: transform; }
+.img img { object-fit: cover; transition: transform 1.2s var(--ease); }
+.card:hover .img img { transform: scale(1.05); }
+.veil { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(14, 14, 34, 0.9) 0%, rgba(14, 14, 34, 0.55) 34%, rgba(14, 14, 34, 0) 62%), linear-gradient(180deg, rgba(14, 14, 34, 0.5), transparent 26%); }
+
+/* A drawn cover where no photograph exists: brand colour, plotted rings, the industry as architecture. */
+.drawn { position: absolute; inset: 0; overflow: hidden; }
+.drawn svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgba(23, 25, 35, 0.22); stroke-width: 1.5; transform: translate3d(calc(var(--x) * 6%), 0, 0); }
+.drawn b {
+  position: absolute;
+  left: 4%;
+  top: 14%;
+  font-size: clamp(4rem, 11vw, 10rem);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-weight: 600;
+  color: rgba(23, 25, 35, 0.14);
+  white-space: nowrap;
+  transform: translate3d(calc(var(--x) * -14%), 0, 0);
+}
+.slide[data-art="coral"] .art { background: linear-gradient(150deg, #ff8a6e, #ff6547 70%); }
+.slide[data-art="mint"] .art { background: linear-gradient(150deg, #d9f7e8, #9fe8c6); }
+.slide[data-art="coral"] .veil, .slide[data-art="mint"] .veil { background: none; }
+
+.top { position: absolute; left: 20px; right: 20px; top: 18px; display: flex; align-items: center; gap: 12px; color: #fff; }
+.status { flex: none; display: inline-flex; align-items: center; height: 28px; padding: 0 10px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mint-deep); background: var(--mint); border-radius: 8px; }
+.where { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; }
+.num { margin-left: auto; font-family: var(--mono); font-size: 22px; line-height: 1; font-weight: 500; }
+.num small { font-size: 12px; opacity: 0.8; }
+.text { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 14px; padding: clamp(20px, 2.6vw, 36px); color: #fff; }
+.problem { max-width: 20em; font-size: clamp(1.375rem, 2.5vw, 2.25rem); line-height: 1.12; letter-spacing: -0.028em; font-weight: 600; text-wrap: balance; }
+.approach { display: none; max-width: 40em; font-size: 15px; line-height: 22px; color: rgba(255, 255, 255, 0.9); }
+.approach small { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8; }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.chips > span:not(.go) { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; font-size: 12.5px; font-weight: 500; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 8px; background: rgba(255, 255, 255, 0.1); }
+.go { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; font-size: 14px; font-weight: 600; color: var(--ink); background: #fff; border-radius: 10px; transition: transform 0.3s var(--ease); }
+.go svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.card:hover .go { transform: translateX(4px); }
+.slide[data-art="coral"], .slide[data-art="mint"] {
+  & .top, & .text { color: var(--ink); }
+  & .approach { color: #2a2d3a; }
+  & .chips > span:not(.go) { border-color: rgba(23, 25, 35, 0.4); background: rgba(255, 255, 255, 0.3); }
+  & .go { color: #fff; background: var(--ink); }
+  & .status { background: #fff; }
+}
+
+.last { flex: none; display: grid; align-items: stretch; width: min(70vw, 340px); scroll-snap-align: start; }
+.allLink {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1.12;
+  letter-spacing: -0.028em;
+  font-weight: 600;
+  color: #fff;
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.1);
+  transition: background-color 0.2s;
+}
+.allLink:hover { background: rgba(255, 255, 255, 0.2); }
+.allLink:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
+.allLink svg { width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (min-width: 900px) {
+  .track { --w: min(66vw, 940px); --h: clamp(400px, calc(100vh - 250px), 640px); gap: 28px; }
+  .approach { display: block; }
+}
+@media (max-width: 899px) {
+  .bar { flex-wrap: nowrap; }
+  .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gut) * -1); padding: 2px var(--gut); }
+  .filters::-webkit-scrollbar { display: none; }
+  .count { display: none; }
+  .num { font-size: 18px; }
+  .where { display: none; }
+  .chips > span:not(.go):nth-child(n + 3) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art { clip-path: none; }
+  .img, .drawn svg, .drawn b { transform: none; }
+}

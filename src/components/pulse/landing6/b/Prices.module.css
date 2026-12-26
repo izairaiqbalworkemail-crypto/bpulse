@@ -1,0 +1,252 @@
+/* Episode 8. Selector, then the path of six tickets, then the principles. */
+.prices { --ground: var(--tint); min-width: 0; }
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; }
+.where { min-width: 0; margin: 0; padding: 0; border: 0; }
+.where legend {
+  padding: 0;
+  margin-bottom: 12px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.routes { display: flex; flex-wrap: wrap; gap: 8px; }
+.route {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--soft);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.route input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.route:hover { border-color: #c6cce0; color: var(--ink); }
+.route[data-on] { color: #fff; background: var(--ink); border-color: var(--ink); }
+.route:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.offer { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; font-size: 13.5px; line-height: 18px; color: var(--soft); }
+.offer i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 3px var(--coral-soft); }
+.offer b { font-weight: 500; color: var(--ink); }
+
+/* ── The path ──────────────────────────────────────────────────────────── */
+.path {
+  position: relative;
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 28px 0 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: 12px;
+}
+.track { position: absolute; left: 0; right: 0; top: 5px; height: 1px; background: #c9cfe2; }
+.track i {
+  position: absolute;
+  inset: -0.5px 0;
+  background: var(--blue);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p));
+  transition: transform 0.7s var(--ease);
+}
+.prices[data-phase="wait"] .track i { transform: scaleX(0); transition: none; }
+.stop { position: relative; display: flex; min-width: 0; }
+.dot {
+  position: absolute;
+  left: 50%;
+  top: -28px;
+  width: 11px;
+  height: 11px;
+  margin-left: -5.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #b4bbd3;
+  transition: background-color 0.3s 0.1s, box-shadow 0.3s 0.1s;
+}
+.dot::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 11px;
+  width: 1px;
+  height: 17px;
+  background: #c9cfe2;
+}
+.stop[data-past] .dot { background: var(--blue); box-shadow: none; }
+.stop[data-on] .dot { background: var(--blue); box-shadow: 0 0 0 4px rgba(53, 69, 238, 0.16); }
+.stop[data-on] .dot::after { background: var(--blue); }
+
+.ticket {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(23, 25, 35, 0.04);
+  transition: border-color 0.3s, box-shadow 0.3s var(--ease), transform 0.3s var(--ease);
+}
+.ticket:hover { transform: translateY(-2px); border-color: #c6cce0; box-shadow: 0 12px 24px -18px rgba(23, 25, 35, 0.35); }
+.ticket:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.stop[data-on] .ticket { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(53, 69, 238, 0.1), 0 16px 32px -22px rgba(53, 69, 238, 0.7); }
+.body { display: flex; flex-direction: column; flex: 1; padding: 14px 16px 16px; }
+.flag {
+  align-self: flex-start;
+  height: 20px;
+  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 20px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+.stop[data-on] .flag { padding: 0 7px; background: #e9ebff; border-radius: 5px; animation: flag 0.45s var(--ease) 0.25s both; }
+@keyframes flag { from { opacity: 0; transform: translateY(4px); } }
+.name { font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: -0.012em; }
+.receive { margin-top: 6px; font-size: 13.5px; line-height: 19px; color: var(--soft); text-wrap: pretty; }
+/* The stub: a perforation with a notch at each edge. */
+.stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px 16px;
+  border-top: 1px dashed #c9cfe2;
+}
+.stub::before, .stub::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--ground);
+  border: 1px solid var(--line);
+  clip-path: inset(0 0 0 50%);
+  transition: border-color 0.3s;
+}
+.stub::before { left: -6.5px; }
+.stub::after { right: -6.5px; clip-path: inset(0 50% 0 0); }
+.stop[data-on] .stub::before, .stop[data-on] .stub::after { border-color: var(--blue); }
+.meter { font-family: var(--mono); font-size: 10.5px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); }
+.amount { display: flex; flex-direction: column; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.amount s, .amount span { font-size: 12.5px; line-height: 18px; color: var(--mute); white-space: nowrap; }
+.amount b { font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+.amount small { font-size: 12.5px; line-height: 18px; color: var(--mute); }
+
+/* ── Principles ────────────────────────────────────────────────────────── */
+.principles {
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid #d5daea;
+}
+.principles li { position: relative; padding: 20px 24px 0 28px; font-size: 14.5px; line-height: 21px; color: var(--soft); text-wrap: pretty; }
+.principles li + li { border-left: 1px solid #d5daea; padding-left: 52px; }
+.principles svg { position: absolute; left: 0; top: 22px; width: 16px; height: 16px; fill: none; stroke: var(--blue); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.principles li + li svg { left: 24px; }
+
+.quiet { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 24px; font-size: 14px; font-weight: 500; color: var(--blue); border-radius: 4px; }
+.quiet svg { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.25s var(--ease); }
+.quiet:hover { color: var(--blue-deep); }
+.quiet:hover svg { transform: translateX(3px); }
+.quiet:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .track i, .ticket, .dot { transition: none; }
+  .prices[data-phase] .track i { transform: scaleX(var(--p)); }
+  .stop[data-on] .flag { animation: none; }
+}
+
+/* Below 1180 the path turns vertical: the line runs down the left edge. */
+@media (max-width: 1179px) {
+  .path { grid-template-columns: 1fr; row-gap: 10px; padding: 0 0 0 28px; margin-top: 28px; }
+  .track { left: 5px; right: auto; top: 0; bottom: 0; width: 1px; height: auto; }
+  .track i { inset: 0 -0.5px; transform-origin: 50% 0; transform: scaleY(var(--p)); }
+  .prices[data-phase="wait"] .track i { transform: scaleY(0); }
+  .dot { left: -28px; top: 50%; margin: -5.5px 0 0; }
+  .dot::after { left: 11px; top: 5px; width: 17px; height: 1px; }
+  .ticket { flex-direction: row; }
+  .body { padding: 12px 16px 14px; }
+  .flag:empty { display: none; }
+  .flag { margin-bottom: 6px; }
+  .stub { flex: none; width: 190px; justify-content: center; border-top: 0; border-left: 1px dashed #c9cfe2; padding: 12px 16px; }
+  .stub::before, .stub::after { display: none; }
+  .amount { margin-top: 2px; }
+  .stop:not(:last-child) .amount small { display: none; }
+  .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 32px; }
+  .principles li { padding-bottom: 20px; }
+  .principles li:nth-child(3) { border-left: 0; padding-left: 28px; }
+  .principles li:nth-child(3) svg { left: 0; }
+  .principles li:nth-child(n + 3) { border-top: 1px solid #d5daea; }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 1179px) {
+  .prices[data-phase] .track i { transform: scaleY(var(--p)); }
+}
+@media (max-width: 699px) {
+  .top { display: block; }
+  .routes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gut) * -1); padding: 2px var(--gut); scroll-snap-type: x proximity; }
+  .routes::-webkit-scrollbar { display: none; }
+  .route { flex: none; min-height: 44px; scroll-snap-align: start; }
+  .offer { margin-top: 12px; align-items: flex-start; }
+  .offer i { margin-top: 6px; }
+  .path { padding-left: 22px; }
+  .dot { left: -22px; }
+  .dot::after { width: 11px; }
+  .stub { width: 136px; padding: 12px; }
+  .amount s { white-space: normal; }
+  .amount span { display: none; }
+  .amount b { font-size: 15.5px; white-space: normal; }
+  .receive { font-size: 13px; }
+  .principles { grid-template-columns: 1fr; }
+  .principles li, .principles li + li { padding: 16px 0 16px 28px; border-left: 0; }
+  .principles li + li { border-top: 1px solid #d5daea; }
+  .principles li svg, .principles li + li svg { left: 0; top: 18px; }
+}
+
+/* ── Landing 6: tickets lifted off the blue band ── */
+.where legend { color: rgba(255, 255, 255, 0.86); font-size: 12px; }
+.route { min-height: 44px; border-color: transparent; }
+.route[data-on] { color: var(--blue-deep); background: #fff; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--coral); }
+.route:has(input:focus-visible) { outline-color: #fff; }
+.offer { color: rgba(255, 255, 255, 0.9); font-size: 15px; }
+.offer b { color: #fff; font-weight: 600; }
+.offer i { width: 8px; height: 8px; box-shadow: 0 0 0 4px rgba(255, 101, 71, 0.4); }
+.track { background: rgba(255, 255, 255, 0.4); height: 2px; }
+.track i { background: #fff; }
+.dot { background: #3545ee; box-shadow: 0 0 0 2px #fff; }
+.dot::after { background: rgba(255, 255, 255, 0.5); }
+.stop[data-past] .dot, .stop[data-on] .dot { background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.3); }
+.stop[data-on] .dot::after { background: #fff; }
+.ticket { border: 0; border-radius: 16px; box-shadow: 0 2px 4px rgba(12, 14, 70, 0.2), 0 30px 50px -30px rgba(12, 14, 70, 0.8); transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease); }
+.ticket:hover { transform: translateY(-6px); box-shadow: 0 2px 4px rgba(12, 14, 70, 0.2), 0 40px 60px -30px rgba(12, 14, 70, 0.9); }
+.ticket:focus-visible { outline-color: #fff; }
+.stop[data-on] .ticket { transform: translateY(-14px); box-shadow: 0 0 0 3px var(--coral), 0 44px 60px -30px rgba(12, 14, 70, 0.95); }
+.stop[data-on] .flag { color: #8a2a14; background: var(--coral-soft); }
+.stop[data-on] .stub::before, .stop[data-on] .stub::after { border-color: transparent; }
+.stub::before, .stub::after { background: #3b41ec; border-color: transparent; }
+.amount b { font-size: 21px; line-height: 28px; }
+.principles { border-top-color: rgba(255, 255, 255, 0.36); margin-top: 56px; }
+.principles li { color: #fff; font-size: 15.5px; line-height: 23px; }
+.principles li + li { border-left-color: rgba(255, 255, 255, 0.36); }
+.principles svg { stroke: #fff; }
+.quiet { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.quiet:hover { color: var(--mist); }
+.quiet:focus-visible { outline-color: #fff; }
+@media (prefers-reduced-motion: reduce) { .stop[data-on] .ticket, .ticket:hover { transform: none; } }
+.amount b { font-size: clamp(16px, 1.3vw, 19px); }

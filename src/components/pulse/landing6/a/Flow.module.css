@@ -1,0 +1,154 @@
+/* Episode 4: the four-step sequence. */
+.root {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(23, 25, 35, 0.04), 0 24px 48px -36px rgba(23, 25, 35, 0.3);
+  overflow: hidden;
+}
+
+/* ── Steps ── */
+.steps { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--cloud); border-bottom: 1px solid var(--line); }
+.step {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-height: 64px;
+  padding: 21px 24px 0;
+  border-right: 1px solid var(--line);
+  cursor: pointer;
+  transition: background-color 0.25s;
+  -webkit-tap-highlight-color: transparent;
+}
+.step:last-of-type { border-right: 0; }
+.step:hover { background: rgba(255, 255, 255, 0.7); }
+.step:has(input:checked) { background: #fff; box-shadow: 0 1px 0 #fff; }
+.step:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: -2px; }
+.num { font-family: var(--mono); font-size: 12px; line-height: 20px; letter-spacing: 0.06em; color: var(--mute); }
+.name, .short { font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: -0.01em; color: var(--soft); white-space: nowrap; }
+.short { display: none; }
+.step:has(input:checked) .num { color: var(--blue); }
+.step:has(input:checked) .name, .step:has(input:checked) .short { color: var(--ink); font-weight: 600; }
+.step::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 2px;
+  background: var(--blue);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.step:has(input:checked)::after { opacity: 0.16; }
+.step:has(input:checked):not(:has(.timer))::after { opacity: 1; }
+.timer {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 2px;
+  background: var(--blue);
+  transform-origin: 0 50%;
+  animation: f-timer 7s linear both;
+}
+.root[data-hold] .timer { animation-play-state: paused; }
+@keyframes f-timer { from { transform: scaleX(0); } to { transform: none; } }
+
+/* ── Stage ── */
+.panel { display: none; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.root:has(input[value="0"]:checked) .panel[data-i="0"],
+.root:has(input[value="1"]:checked) .panel[data-i="1"],
+.root:has(input[value="2"]:checked) .panel[data-i="2"],
+.root:has(input[value="3"]:checked) .panel[data-i="3"] { display: grid; }
+@supports not selector(:has(*)) {
+  .panel { display: grid; }
+}
+.scene {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: clamp(20px, 3vw, 40px);
+  background-color: #fcfcfe;
+  background-image: radial-gradient(circle at 1px 1px, #e3e7f2 1px, transparent 1.4px);
+  background-size: 16px 16px;
+  border-right: 1px solid var(--line);
+}
+.scene svg { max-width: 520px; }
+.slide { animation: f-slide 0.9s var(--ease) var(--d, 0s) both; }
+[data-inview="0"] .slide { animation-play-state: paused; }
+@keyframes f-slide { from { opacity: 0; transform: translateX(-204px); } 30% { opacity: 1; } to { opacity: 1; transform: none; } }
+
+.facts { min-width: 0; display: flex; flex-direction: column; padding: clamp(20px, 2.4vw, 32px); animation: f-in 0.5s var(--ease) both; }
+@keyframes f-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.title { margin: 0; font-size: clamp(1.5rem, 2vw, 1.75rem); line-height: 1.15; font-weight: 600; letter-spacing: -0.025em; }
+.title span {
+  display: block;
+  margin-bottom: 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.rows { margin: 20px 0 24px; display: grid; }
+.rows div { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+.rows dt { font-family: var(--mono); font-size: 11px; line-height: 22px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+.rows dd { margin: 0; font-size: 15px; line-height: 22px; color: var(--ink); text-wrap: pretty; }
+.price {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: baseline;
+  padding: 16px;
+  background: var(--cloud);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.engagement { font-size: 15px; line-height: 22px; font-weight: 600; letter-spacing: -0.005em; }
+.included { grid-column: 1 / -1; color: var(--mint-deep); }
+.amount { display: flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
+.amount s { font-size: 13px; color: var(--mute); }
+.amount b { font-size: 20px; line-height: 24px; font-weight: 600; letter-spacing: -0.02em; }
+.note { grid-column: 1 / -1; font-size: 13px; line-height: 19px; color: var(--soft); }
+
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 6px clamp(16px, 2vw, 24px); border-top: 1px solid var(--line); background: var(--cloud); }
+.toggle {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--soft);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.toggle:hover { color: var(--ink); }
+.toggle:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+@media (max-width: 899px) {
+  .panel { grid-template-columns: minmax(0, 1fr); }
+  .scene { border-right: 0; border-bottom: 1px solid var(--line); }
+  .scene svg { max-width: 440px; }
+}
+@media (max-width: 699px) {
+  .step { flex-direction: column; align-items: flex-start; gap: 0; min-height: 60px; padding: 10px 10px 8px; }
+  .name { display: none; }
+  .short { display: block; font-size: 14px; line-height: 20px; }
+  .num { font-size: 11px; line-height: 16px; }
+  .scene { padding: 16px 10px; }
+  .rows div { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide, .facts { animation: none; }
+}
+
+/* ── Landing 6: the flow lifted off the ink band ── */
+.root { border: 0; border-radius: 24px; box-shadow: 0 60px 100px -50px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.08); }
