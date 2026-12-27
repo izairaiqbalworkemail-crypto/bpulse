@@ -1,6 +1,6 @@
 # DIRECTORY STATUS
 
-**Date:** 26 Dec 2026
+**Date:** 27 Dec 2026
 **Rule:** a submitted profile is not a live profile. Nothing below counts until a
 public URL exists and has been fetched.
 
@@ -16,7 +16,8 @@ public URL exists and has been fetched.
 | TechBehemoths | in progress | unknown | unknown | — |
 | Sortlist | not started | — | — | Free listing; EU buyers |
 | Google Business Profile | unresolved | — | — | Only if the in-person requirement is genuinely met |
-| LinkedIn company page | live | https://www.linkedin.com/company/breakthroughpulse/ | appears for brand queries | Homepage field still shows a Notion URL, not `https://www.bpulse.dev` |
+| LinkedIn company page | published | https://www.linkedin.com/company/breakthroughpulse/ | appears for brand queries | Live fetch blocked on 27 Dec (HTTP 999). Confirm the website field is `https://www.bpulse.dev` with a page admin. |
+| StartUPulse founder profile | live | https://joinstartupulse.com/founders/aneeb-iqbal | unknown | HTTP 200 on 27 Dec. Approved for Aneeb's Person only. See the [link audit](ENTITY-REGISTRY.md#founder-and-organization-link-audit-27-dec-2026). |
 | GitHub organization | `github.com/bpulse` is unrelated | — | — | Do not use as `sameAs`. Founder GitHub is `https://github.com/aneebiqbal` |
 | Product Hunt | not started | — | — | Only for a real product launch |
 | PSEB | renewal pending documentation | — | — | Exporter directory |

@@ -2,7 +2,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { brand } from "@/config/brand";
-import { specialists } from "./specialists";
+import { personNode } from "@/lib/JsonLd";
+import { getSpecialist, specialists } from "./specialists";
 import { products } from "./products";
 import { projects } from "./projects";
 import { serviceLines } from "./services";
@@ -47,10 +48,22 @@ describe("entity registry", () => {
     for (const person of specialists) {
       expect(verifiedSameAs(person).every((url) => url.startsWith("https://"))).toBe(true);
     }
-    expect(verifiedSameAs(specialists.find((p) => p.id === "aneeb")!)).toEqual([
+    expect(verifiedSameAs({ startupulse: "http://example.com", github: "" })).toEqual([]);
+  });
+
+  it("publishes the approved StartUPulse profile only on Aneeb's Person", () => {
+    const startupulse = "https://joinstartupulse.com/founders/aneeb-iqbal";
+    const profiles = [
       "https://www.linkedin.com/in/aneebiqbal",
       "https://github.com/aneebiqbal",
-    ]);
+      startupulse,
+    ];
+    const matches = entityRegistry().filter((entity) => entity.sameAs.includes(startupulse));
+    expect(matches.map((entity) => entity.id)).toEqual([personEntityId("aneeb")]);
+    expect(matches[0].sameAs).toEqual(profiles);
+    const founder = personNode(getSpecialist("aneeb"));
+    expect(founder.sameAs).toEqual(profiles);
+    expect(founder).not.toHaveProperty("memberOf");
   });
 
   it("treats only the founder as working for the studio", () => {

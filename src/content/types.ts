@@ -151,6 +151,7 @@ export type Specialist = {
    */
   linkedin?: string;
   github?: string;
+  startupulse?: string;
   upwork?: string;
   /**
    * This person's own studio address, where one is published. Where it is

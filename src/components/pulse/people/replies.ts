@@ -150,7 +150,7 @@ export function reply(g: Guide, question: string, previous?: Reply): Reply {
       links: [contact],
       prompts: next,
     };
-  if (/\b(upwork|linkedin|github|socials?)\b/.test(q)) {
+  if (/\b(upwork|linkedin|github|startupulse|socials?)\b/.test(q)) {
     const links = g.links.filter((l) => mentions(l.label) || /social/.test(q));
     return {
       body: links.length

@@ -12,13 +12,11 @@
  * or a professional profile.
  */
 import { brand } from "@/config/brand";
-import { affiliationOf } from "./specialists";
-import { specialists } from "./specialists";
+import { affiliationOf, socialLinks, specialists, type ProfileFields } from "./specialists";
 import { products } from "./products";
 import { projects } from "./projects";
 import { serviceLines } from "./services";
 import { guides } from "./guides";
-import type { Specialist } from "./types";
 
 export const ORGANIZATION_ID = `${brand.url}/#organization`;
 export const WEBSITE_ID = `${brand.url}/#website`;
@@ -52,10 +50,8 @@ export type RegistryEntity = {
 };
 
 /** Confirmed public profiles for a person. Empty strings stay unpublished. */
-export function verifiedSameAs(person: Pick<Specialist, "linkedin" | "github" | "upwork">) {
-  return [person.linkedin, person.github, person.upwork].filter(
-    (url): url is string => Boolean(url?.startsWith("https://")),
-  );
+export function verifiedSameAs(person: ProfileFields) {
+  return socialLinks(person).map((link) => link.url);
 }
 
 /**

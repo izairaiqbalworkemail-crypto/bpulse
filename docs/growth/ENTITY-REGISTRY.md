@@ -1,6 +1,6 @@
 # ENTITY REGISTRY
 
-**Date:** 26 Dec 2026
+**Date:** 27 Dec 2026
 **Source of truth in code:** `src/content/entities.ts`, which reads the public
 content modules. This file is the human record of that registry.
 **Rule:** a `sameAs` URL is listed only when it is already published on the
@@ -32,7 +32,7 @@ Stable `@id` pattern:
 | Canonical URL | `https://www.bpulse.dev` | live host; apex 308s to www |
 | Email | `contact@bpulse.dev` | brand config |
 | Location | Lahore, Punjab, Pakistan | brand config |
-| Verified `sameAs` | `https://www.linkedin.com/company/breakthroughpulse/` | published on the site; LinkedIn fetch blocked (HTTP 999) so homepage field was read from the authorised search tool, which still shows a Notion homepage |
+| Published `sameAs` | `https://www.linkedin.com/company/breakthroughpulse/` | Existing company profile. LinkedIn blocked the live check (HTTP 999). The current website field is unknown. |
 | Founder | Aneeb Iqbal | affiliation `Studio founder`; only person with `worksFor` the organization |
 | Employee in Organization schema | Aneeb Iqbal only | other directory profiles are not published as employees |
 | Owned brands | Relay, Clipdesk | `src/content/products.ts` |
@@ -42,7 +42,7 @@ Not added to Organization `sameAs`:
 - Clutch `https://clutch.co/profile/breakthrough-pulse` — live and unreviewed, but the fetched page did not confirm `www.bpulse.dev` as the website, and it publishes hourly rates and staff augmentation that the site refuses.
 - The Manifest `https://themanifest.com/company/breakthrough-pulse` — live listing; website URL not confirmed in the fetched page.
 - GitHub `https://github.com/bpulse` — unrelated.
-- Notion homepage still used by LinkedIn — stale, not the canonical site.
+- Historical Notion and Vercel addresses are excluded from the organization profiles.
 
 ---
 
@@ -54,7 +54,7 @@ rewritten from an unverified LinkedIn claim.
 
 | Id | Name | Site role | Affiliation | Photograph | Published sameAs | Authored guides |
 |---|---|---|---|---|---|---|
-| aneeb | Aneeb Iqbal | Founder · Principal Engineer | Studio founder | `/team/aneeb.jpg` | LinkedIn `aneebiqbal`; GitHub `aneebiqbal` (live, title Aneeb Iqbal, company Breakthrough Pulse) | keep-repair-rebuild, mvp-cost, custom-software-development-cost, hire-developers-in-pakistan, evaluate-a-development-agency, technical-due-diligence |
+| aneeb | Aneeb Iqbal | Founder · Principal Engineer | Studio founder | `/team/aneeb.jpg` | [LinkedIn](https://www.linkedin.com/in/aneebiqbal), [GitHub](https://github.com/aneebiqbal), [StartUPulse](https://joinstartupulse.com/founders/aneeb-iqbal) | keep-repair-rebuild, mvp-cost, custom-software-development-cost, hire-developers-in-pakistan, evaluate-a-development-agency, technical-due-diligence |
 | zaira | Zaira Iqbal | SaaS & AI Full Stack Engineer | Studio network | pending | none published | — |
 | fizza | Fizza Iqbal | Independent AI Product Engineer & Software Architect | Independent practice | `/team/fizza.jpg` | none published | product-discovery-sprint |
 | mehak | Mehak Seedat | Solution Architect | Past association | pending | none published | — |
@@ -73,6 +73,14 @@ employment.
 Missing portraits: Zaira, Mehak, Kamran, Aleena. Initials now expose
 `role="img"` and an accessible name that says the photograph is not published.
 Do not invent a face or a surname. Moiz has no published surname.
+
+### Founder and organization link audit, 27 Dec 2026
+
+- The approved StartUPulse URL returned HTTP 200 without a redirect. Its canonical URL matched the requested address. The page named Aneeb Iqbal, his role at Breakthrough Pulse and the LinkedIn handle `aneebiqbal`.
+- The profile belongs only to Aneeb's Person, reused in `ProfilePage.mainEntity` and `Organization.founder`. Organization `sameAs` stays limited to the company LinkedIn page. No membership or verification status is asserted.
+- [Aneeb's GitHub record](https://api.github.com/users/aneebiqbal) matched his name and company. The website field still pointed to `https://bpulse-five.vercel.app/`. The old host and `www.bpulse.dev` served the same Vercel deployment. A permanent redirect in `next.config.ts` preserves paths and queries. Updating the field itself requires Aneeb's account.
+- The [site repository](https://github.com/izairaiqbalworkemail-crypto/bpulse) also linked to the old Vercel address. Its homepage was changed to `https://www.bpulse.dev` and read back through the GitHub API.
+- LinkedIn returned HTTP 999 for both the founder and company. Historical website fields conflict. Clutch and The Manifest returned HTTP 403. Check those website fields against `https://www.bpulse.dev` with the respective account owners.
 
 ### Unverified profile candidates — owner must confirm before publishing
 

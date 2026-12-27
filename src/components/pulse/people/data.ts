@@ -15,12 +15,4 @@ export function contributionsOf(person: Specialist) {
   });
 }
 
-export function socialLinks(person: Specialist) {
-  return [
-    { label: "LinkedIn", url: person.linkedin },
-    { label: "GitHub", url: person.github },
-    { label: "Upwork", url: person.upwork },
-  ].filter((item): item is { label: string; url: string } =>
-    Boolean(item.url?.startsWith("https://"))
-  );
-}
+export { socialLinks } from "@/content/specialists";

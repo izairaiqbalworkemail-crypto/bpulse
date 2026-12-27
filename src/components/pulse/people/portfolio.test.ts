@@ -95,6 +95,11 @@ describe("portfolio directory and local assistant", () => {
     const f = guideFor(getSpecialist("fizza"));
     expect(reply(f, "Can I hire you?").body).toContain("independently");
     expect(reply(f, "LinkedIn").links?.[0].url).toBe("/contact?person=fizza");
+    expect(reply(f, "StartUPulse").links?.[0].url).toBe("/contact?person=fizza");
+    const founder = guideFor(getSpecialist("aneeb"));
+    expect(reply(founder, "StartUPulse").links).toEqual([
+      { label: "StartUPulse", url: "https://joinstartupulse.com/founders/aneeb-iqbal" },
+    ]);
     const a = guideFor(getSpecialist("aleena"));
     expect(reply(a, "LinkedIn").links?.[0].url).toBe(
       getSpecialist("aleena").linkedin

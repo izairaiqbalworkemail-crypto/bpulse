@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ProfilePageJsonLd, BreadcrumbJsonLd } from "@/lib/JsonLd";
 import { specialists, findSpecialist } from "@/content/specialists";
 import { metadataFor, personSeo } from "@/content/seo-copy";
-import { socialLinks } from "@/components/pulse/people/data";
+import { verifiedSameAs } from "@/content/entities";
 import { brand } from "@/config/brand";
 import { ProfilePage } from "@/components/pulse/people2/ProfilePage";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
@@ -41,7 +41,7 @@ export default async function SpecialistPage({ params }: Readonly<PageProps>) {
         name={specialist.name}
         jobTitle={specialist.role}
         url={`${brand.url}/team/${specialist.id}`}
-        sameAs={socialLinks(specialist).map((l) => l.url)}
+        sameAs={verifiedSameAs(specialist)}
         knowsAbout={specialist.focus}
         description={personSeo(specialist).description}
         personId={specialist.id}
