@@ -39,6 +39,18 @@ export type EmailStatus = {
   at: string | null;
 };
 
+/** Public status may name a class of failure, never a vendor payload. */
+export function publicEmailReason(reason: string | null): string | null {
+  if (!reason) return null;
+  const value = reason.toLowerCase();
+  if (value.includes("not verified")) return "domain_unverified";
+  if (value.includes("testing email") || value.includes("example.com")) {
+    return "recipient_rejected";
+  }
+  if (value.includes("invalid") && value.includes("to")) return "recipient_rejected";
+  return "send_failed";
+}
+
 export async function readEmailStatus(): Promise<EmailStatus> {
   try {
     const [row] = await getDb()

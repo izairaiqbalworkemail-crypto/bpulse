@@ -1444,14 +1444,16 @@
   padding-block: 32px 8px;
 }
 
-.noscript h1 {
+.noscriptTitle {
+  margin: 0;
   font-size: clamp(2.125rem, 1.15rem + 4.2vw, 5.25rem);
   font-weight: 620;
   line-height: 0.98;
   letter-spacing: -0.045em;
+  color: inherit;
 }
 
-.noscript p {
+.noscript p:not(.noscriptTitle) {
   margin: 12px 0 8px;
   font-size: 1.125rem;
   color: var(--bp-soft);

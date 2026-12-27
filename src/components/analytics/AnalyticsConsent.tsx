@@ -70,20 +70,20 @@ export function AnalyticsConsent() {
       <div className={s.card}>
         <p className={s.kicker}>Analytics</p>
         <h2 id="bp-ga-consent-title" className={s.title}>
-          Allow Google Analytics?
+          Your visit. Your choice.
         </h2>
         <p id="bp-ga-consent-copy" className={s.copy}>
-          Umami stays cookieless either way. Accepting lets Google Analytics 4
-          set measurement cookies so visits can be counted. Advertising storage
-          stays denied.{" "}
+          Umami stays cookieless either way. Allowing analytics lets Google
+          Analytics 4 set measurement cookies so visits can be counted.
+          Advertising storage stays denied.{" "}
           <Link href="/security#analytics">Details</Link>
         </p>
         <div className={s.actions}>
-          <button type="button" className="bp-btn bp-btn-pulse" onClick={() => decide("granted")}>
-            Accept analytics
-          </button>
           <button type="button" className="bp-btn bp-btn-quiet" onClick={() => decide("denied")}>
-            {choice === "granted" ? "Withdraw" : "Reject"}
+            {choice === "granted" ? "Withdraw" : "Only essential"}
+          </button>
+          <button type="button" className="bp-btn bp-btn-pulse" onClick={() => decide("granted")}>
+            Allow analytics
           </button>
         </div>
       </div>

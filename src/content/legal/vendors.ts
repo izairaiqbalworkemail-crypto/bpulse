@@ -39,7 +39,21 @@ export const subProcessors = [
     entity: "Google LLC",
     role: "Google Analytics 4 for public page and studio-event measurement",
     region: "US-incorporated. Region not published as a single fixed location on this site.",
-    data: "Page path without the query string, and selected events: generate_lead, project_request, tool_complete, product_click. Measurement cookies only after analytics consent. No name, email, or brief text.",
+    data: "Page path without the query string, and selected events: generate_lead, project_request, tool_complete, product_click, contact_click. Measurement cookies only after analytics consent. No name, email, or brief text.",
+  },
+  {
+    name: "Umami",
+    entity: "Umami Cloud",
+    role: "Cookieless public page analytics",
+    region: "Region not published as a single fixed location on this site.",
+    data: "Page path and a cookieless visit record. No name, email, or brief text.",
+  },
+  {
+    name: "Cloudflare",
+    entity: "Cloudflare, Inc.",
+    role: "DNS and reverse proxy in front of the site",
+    region: "US-incorporated. Region not published as a single fixed location on this site.",
+    data: "Request metadata needed to proxy and protect the site. Cloudflare Web Analytics is not enabled in the site policy.",
   },
 ] as const;
 

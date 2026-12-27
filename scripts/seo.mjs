@@ -17,7 +17,7 @@
  * conversion, and the report does not claim to.
  */
 import { spawn } from "node:child_process";
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync, createWriteStream, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const PORT = Number(process.env.SEO_PORT ?? 3211);
@@ -38,25 +38,52 @@ const write = flag("write", "true") !== "false";
 let server = null;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+async function fetchLocal(url, init = {}) {
+  return fetch(url, { ...init, signal: AbortSignal.timeout(15000) });
+}
+
 async function ensureServer() {
   if (base.includes("://") && !base.includes("localhost")) return;
   try {
-    const r = await fetch(`${base}/`);
+    const r = await fetchLocal(`${base}/`);
     if (r.ok) return;
   } catch {}
+  const logPath = join(ROOT, ".seo-server.log");
+  const log = createWriteStream(logPath, { flags: "w" });
+  // New process group so SIGTERM reaches `next start`, not only the pnpm wrapper.
   server = spawn("pnpm", ["start", "-p", String(PORT)], {
     cwd: ROOT,
-    stdio: "ignore",
-    detached: false,
+    stdio: ["ignore", "pipe", "pipe"],
+    detached: true,
+    env: process.env,
   });
-  for (let i = 0; i < 120; i++) {
+  server.stdout?.pipe(log);
+  server.stderr?.pipe(log);
+  server.stdout?.pipe(process.stdout);
+  server.stderr?.pipe(process.stderr);
+  for (let i = 0; i < 45; i++) {
     try {
-      const r = await fetch(`${base}/`);
+      const r = await fetch(`${base}/`, { signal: AbortSignal.timeout(3000) });
       if (r.ok) return;
-    } catch {}
-    await sleep(500);
+      console.error(`seo server responded ${r.status} for /`);
+    } catch (error) {
+      if (i === 0 || i === 44) {
+        console.error(
+          `seo server not ready: ${error instanceof Error ? error.message : "unknown"}`,
+        );
+      }
+    }
+    await sleep(1000);
   }
-  throw new Error("the production server did not start");
+  let detail = "";
+  try {
+    detail = readFileSync(logPath, "utf8").trim().slice(-2000);
+  } catch {}
+  throw new Error(
+    detail
+      ? `the production server did not start\n${detail}`
+      : "the production server did not start",
+  );
 }
 
 /* ── Fetch ──────────────────────────────────────────────────────────────── */
@@ -113,13 +140,13 @@ function parse(html) {
 }
 
 async function fetchPage(path, abs) {
-  const res = await fetch(base + path, { redirect: "manual" });
+  const res = await fetchLocal(base + path, { redirect: "manual" });
   const html = res.status >= 400 ? "" : await res.text();
   return { path, abs, status: res.status, location: res.headers.get("location") ?? "", ...parse(html) };
 }
 
 async function sitemapPaths() {
-  const xml = await (await fetch(`${base}/sitemap.xml`)).text();
+  const xml = await (await fetchLocal(`${base}/sitemap.xml`)).text();
   return all(xml, /<loc>([^<]*)<\/loc>/g).map((url) => ({
     abs: url,
     path: url.replace(/^https:\/\/(www\.)?bpulse\.dev/, "") || "/",
@@ -135,7 +162,10 @@ const DESC_MAX = 158;
 async function audit() {
   const entries = await sitemapPaths();
   const rows = [];
-  for (const { path, abs } of entries) rows.push(await fetchPage(path, abs));
+  for (const { path, abs } of entries) {
+    console.error(`seo audit ${path}`);
+    rows.push(await fetchPage(path, abs));
+  }
 
   const titles = rows.map((r) => r.title);
   const dupTitles = [...new Set(titles.filter((t, i) => titles.indexOf(t) !== i))];
@@ -206,7 +236,7 @@ async function links() {
   const brokenAssets = [];
   for (const asset of assets) {
     if (asset.startsWith("/_next")) continue;
-    const res = await fetch(base + asset, { method: "GET" });
+    const res = await fetchLocal(base + asset, { method: "GET" });
     if (res.status >= 400) brokenAssets.push(`${res.status} ${asset}`);
   }
 
@@ -293,7 +323,7 @@ function schema(result) {
 }
 
 async function sitemapCheck() {
-  const xml = await (await fetch(`${base}/sitemap.xml`)).text();
+  const xml = await (await fetchLocal(`${base}/sitemap.xml`)).text();
   const urls = all(xml, /<loc>([^<]*)<\/loc>/g);
   const lastmods = all(xml, /<lastmod>([^<]*)<\/lastmod>/g);
   const paths = urls.map((u) => u.replace(/^https:\/\/(www\.)?bpulse\.dev/, "") || "/");
@@ -385,5 +415,28 @@ try {
   console.error(error);
   process.exitCode = 1;
 } finally {
-  server?.kill("SIGTERM");
+  await stopServer();
+}
+
+async function stopServer() {
+  if (!server?.pid) return;
+  const pid = server.pid;
+  const killGroup = (signal) => {
+    try {
+      process.kill(-pid, signal);
+    } catch {
+      try {
+        server.kill(signal);
+      } catch {}
+    }
+  };
+  const exited = new Promise((resolve) => server.once("exit", resolve));
+  killGroup("SIGTERM");
+  const timedOut = await Promise.race([exited.then(() => false), sleep(2500).then(() => true)]);
+  if (timedOut) {
+    killGroup("SIGKILL");
+    await Promise.race([exited, sleep(1000)]);
+  }
+  server.stdout?.destroy();
+  server.stderr?.destroy();
 }
