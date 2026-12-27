@@ -96,7 +96,7 @@ These URLs appeared in search. They are **not** in `sameAs`.
 | Entity | Class | Canonical product URL on www | Live product host | Notes |
 |---|---|---|---|---|
 | Relay | company-owned | `/products`, `/work/relay` | `https://relay.bpulse.dev/` | Live, free plan. Product-site Organization schema names the org Relay and `sameAs` `github.com/relay` and `linkedin.com/company/relay`, which are unrelated. Relay's "Studio" feature is a workspace, not the company website |
-| Clipdesk | company-owned | `/products`, `/work/clipdesk` | `https://clipdesk.bpulse.dev/` | Early beta, MIT. Public marketing canonical is `/landing`. `robots.txt` disallows `/`. Name collides with clipdesk.gg, clipdesk.tech, clipdesk.app and the npm package `clipdesk`. Code: `https://github.com/aneebiqbal/dare-engine` (live, homepage clipdesk.bpulse.dev) |
+| Clipdesk | company-owned | `/products`, `/work/clipdesk` | `https://clipdesk.bpulse.dev/` | Early beta, MIT. Signed-out `/` is the public landing page and the canonical product URL. `/landing` stays reachable and canonicalises to `/`. App, auth and admin routes stay disallowed. Name collides with clipdesk.gg, clipdesk.tech, clipdesk.app and the npm package `clipdesk`. Code: `https://github.com/aneebiqbal/dare-engine` (live, homepage clipdesk.bpulse.dev) |
 | Breakthrough Pulse website | company-owned studio project | `/work/breakthrough-pulse` | this site | The company site, not a third product |
 | MVP cost calculator | company-owned tool | `/tools/mvp-cost` | this site | WebApplication |
 | Build vs buy | company-owned tool | `/tools/build-vs-buy` | this site | WebApplication |
