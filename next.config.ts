@@ -167,13 +167,43 @@ const nextConfig: NextConfig = {
       ["/work-with", "/team"],
       ["/work-with/aneeb", "/team/aneeb"],
       ["/pulse-check", "/check"],
+      // Old portfolio and founder aliases. These paths are not current routes.
+      ["/aneeb", "/team/aneeb"],
+      ["/about/aneeb", "/team/aneeb"],
+      ["/about/founder", "/team/aneeb"],
+      ["/team/founder", "/team/aneeb"],
+      ["/portfolio/aneeb", "/team/aneeb"],
+      ["/portfolio", "/work"],
+      ["/projects", "/work"],
+      ["/case-studies", "/work"],
+      ["/about-us", "/about"],
+      ["/company", "/about"],
     ];
     return [
+      // The founder's GitHub website still points at this production alias.
+      {
+        source: "/",
+        has: [{ type: "host", value: "bpulse-five.vercel.app" }],
+        destination: "https://www.bpulse.dev/",
+        permanent: true,
+      },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "bpulse-five.vercel.app" }],
+        destination: "https://www.bpulse.dev/:path*",
+        permanent: true,
+      },
       ...Object.entries(legacy).map(([slug, to]) => ({
         source: "/work/" + slug,
         destination: to ? "/work/" + to : "/work",
         permanent: true,
       })),
+      // Older study URLs used a `project-` prefix. Renamed slugs above win first.
+      {
+        source: "/work/project-:slug",
+        destination: "/work/:slug",
+        permanent: true,
+      },
       ...pages.map(([source, destination]) => ({
         source,
         destination,
