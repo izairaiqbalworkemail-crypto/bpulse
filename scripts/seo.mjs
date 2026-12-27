@@ -50,10 +50,11 @@ async function ensureServer() {
   } catch {}
   const logPath = join(ROOT, ".seo-server.log");
   const log = createWriteStream(logPath, { flags: "w" });
+  // New process group so SIGTERM reaches `next start`, not only the pnpm wrapper.
   server = spawn("pnpm", ["start", "-p", String(PORT)], {
     cwd: ROOT,
     stdio: ["ignore", "pipe", "pipe"],
-    detached: false,
+    detached: true,
     env: process.env,
   });
   server.stdout?.pipe(log);
@@ -161,7 +162,10 @@ const DESC_MAX = 158;
 async function audit() {
   const entries = await sitemapPaths();
   const rows = [];
-  for (const { path, abs } of entries) rows.push(await fetchPage(path, abs));
+  for (const { path, abs } of entries) {
+    console.error(`seo audit ${path}`);
+    rows.push(await fetchPage(path, abs));
+  }
 
   const titles = rows.map((r) => r.title);
   const dupTitles = [...new Set(titles.filter((t, i) => titles.indexOf(t) !== i))];
@@ -411,5 +415,28 @@ try {
   console.error(error);
   process.exitCode = 1;
 } finally {
-  server?.kill("SIGTERM");
+  await stopServer();
+}
+
+async function stopServer() {
+  if (!server?.pid) return;
+  const pid = server.pid;
+  const killGroup = (signal) => {
+    try {
+      process.kill(-pid, signal);
+    } catch {
+      try {
+        server.kill(signal);
+      } catch {}
+    }
+  };
+  const exited = new Promise((resolve) => server.once("exit", resolve));
+  killGroup("SIGTERM");
+  const timedOut = await Promise.race([exited.then(() => false), sleep(2500).then(() => true)]);
+  if (timedOut) {
+    killGroup("SIGKILL");
+    await Promise.race([exited, sleep(1000)]);
+  }
+  server.stdout?.destroy();
+  server.stderr?.destroy();
 }

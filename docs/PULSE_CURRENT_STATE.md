@@ -20,6 +20,14 @@ query string. Google Ads stays unloaded unless both
 `NEXT_PUBLIC_GOOGLE_TAG_ID` and `NEXT_PUBLIC_GOOGLE_ADS_LABEL` are set.
 Public pages load Umami, not PostHog.
 
+## 0d. SEO check (27 Dec 2026)
+
+The GitHub SEO crawl starts `next start` with placeholder delivery env vars.
+`/start` keeps one document `<h1>` on the current question. The noscript
+fallback title is a heading for readers without JavaScript and is not a second
+`<h1>`. After the crawl the script kills the production server process group so
+CI can finish.
+
 ## 0c. Thank-you receipt and intake email (26 Dec 2026)
 
 `/thank-you` is a studio receipt: it looks up the submission id, shows the

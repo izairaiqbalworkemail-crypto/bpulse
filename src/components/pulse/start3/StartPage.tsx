@@ -69,7 +69,9 @@ export function StartPage({ referral }: { referral?: Referral }) {
       <noscript>
         <style>{withoutScripts}</style>
         <div className={`${s.wrap} ${s.noscript}`}>
-          <h1>Start a project</h1>
+          <p className={s.noscriptTitle} role="heading" aria-level={1}>
+            Start a project
+          </p>
           <p>The guided brief needs JavaScript. These routes reach the studio without it.</p>
         </div>
       </noscript>
