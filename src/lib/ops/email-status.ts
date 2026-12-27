@@ -51,6 +51,11 @@ export function publicEmailReason(reason: string | null): string | null {
   return "send_failed";
 }
 
+/** Visitor-facing send failure. Never include the vendor payload. */
+export function publicSendFailure(): string {
+  return "Email could not be sent. Please write to the studio directly.";
+}
+
 export async function readEmailStatus(): Promise<EmailStatus> {
   try {
     const [row] = await getDb()
