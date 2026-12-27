@@ -39,6 +39,7 @@ const pageUpdated: Record<string, string> = {
   "/technologies": "2026-12-24",
   "/work": "2026-12-24",
   "/team": "2026-12-24",
+  "/team/aneeb": "2026-12-27",
   "/products": "2026-12-26",
 };
 

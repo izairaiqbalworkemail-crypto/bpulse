@@ -9,7 +9,6 @@ import type { Specialist } from "@/content/types";
 import { BrandMark } from "@/components/BrandMark";
 import { Portrait } from "../Portrait";
 import { ProjectCover } from "../Poster";
-import { socialLinks } from "../people/data";
 import { guideFor } from "../people/guide";
 import { directory, discipline, portfolioFor } from "../people/portfolio";
 import { Arrow } from "./ActionBar";
@@ -34,7 +33,7 @@ export function ProfilePage({ person }: { person: Specialist }) {
   const services = capabilitiesForPerson(person.id).slice(0, 3);
   const credits = creditsFor(person.id);
   const related = portfolioFor(person).filter((item) => !item.credit);
-  const links = socialLinks(person);
+  const links = guide.links;
   const record = person.record;
   const index = directory.findIndex((item) => item.id === person.id);
   const neighbour = (delta: number) =>

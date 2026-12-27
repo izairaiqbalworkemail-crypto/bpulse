@@ -1,5 +1,19 @@
 import type { Specialist } from "./types";
 
+export type ProfileFields = Pick<Specialist, "linkedin" | "github" | "startupulse" | "upwork">;
+
+/** Approved public profiles shared by the page, portfolio guide and Person schema. */
+export function socialLinks(person: ProfileFields) {
+  return [
+    { label: "LinkedIn", url: person.linkedin },
+    { label: "GitHub", url: person.github },
+    { label: "StartUPulse", url: person.startupulse },
+    { label: "Upwork", url: person.upwork },
+  ].filter((item): item is { label: string; url: string } =>
+    Boolean(item.url?.startsWith("https://"))
+  );
+}
+
 /**
  * The existing public profiles. A discipline describes expertise, never
  * current employment or bookability. Project credits come exclusively from
@@ -86,6 +100,7 @@ export const specialists: Specialist[] = [
     funFacts: [],
     linkedin: "https://www.linkedin.com/in/aneebiqbal",
     github: "https://github.com/aneebiqbal",
+    startupulse: "https://joinstartupulse.com/founders/aneeb-iqbal",
   },
   {
     id: "zaira",
