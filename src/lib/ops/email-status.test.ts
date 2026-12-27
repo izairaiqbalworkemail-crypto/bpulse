@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { publicEmailReason } from "./email-status";
+import { publicEmailReason, publicSendFailure } from "./email-status";
 
 describe("public email status", () => {
   it("returns a short class and never the vendor payload", () => {
@@ -13,5 +13,9 @@ describe("public email status", () => {
       ),
     ).toBe("recipient_rejected");
     expect(publicEmailReason("Resend send failed: timeout")).toBe("send_failed");
+  });
+
+  it("never returns a vendor payload to the visitor", () => {
+    expect(publicSendFailure()).not.toMatch(/resend|notify\.|domain/i);
   });
 });

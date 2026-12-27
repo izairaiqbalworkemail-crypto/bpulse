@@ -7,6 +7,7 @@ import { saveLocalSubmission } from "@/lib/intake/local-store";
 import { submissions } from "@/lib/db/schema";
 import { getDb } from "@/lib/db";
 import { brand } from "@/config/brand";
+import { publicSendFailure } from "@/lib/ops/email-status";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -105,10 +106,10 @@ export async function POST(request: Request) {
         requestId,
       });
     } catch (error) {
-      return fail(
-        error instanceof Error ? error.message : "Email did not send.",
-        503,
-      );
+      console.error("[match-email] send failed", {
+        message: error instanceof Error ? error.message : "unknown",
+      });
+      return fail(publicSendFailure(), 503);
     }
   }
 

@@ -28,6 +28,13 @@ fallback title is a heading for readers without JavaScript and is not a second
 `<h1>`. After the crawl the script kills the production server process group so
 CI can finish.
 
+## 0e. Production certification (27 Dec 2026)
+
+Live host `https://www.bpulse.dev` is merge `a9160bb` from pull request 17.
+Intake that writes Postgres can succeed while Resend still refuses
+`notify.bpulse.dev`. `/read` and match email stay closed until that domain is
+verified. The certification record is `docs/PRODUCTION_CERTIFICATION.md`.
+
 ## 0c. Thank-you receipt and intake email (26 Dec 2026)
 
 `/thank-you` is a studio receipt: it looks up the submission id, shows the

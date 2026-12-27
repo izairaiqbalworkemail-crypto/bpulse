@@ -11,6 +11,7 @@ import { submissions } from "@/lib/db/schema";
 import { getDb } from "@/lib/db";
 import { checkIntakeLimit } from "@/lib/rate-limit";
 import { brand } from "@/config/brand";
+import { publicSendFailure } from "@/lib/ops/email-status";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -143,10 +144,10 @@ export async function POST(request: Request) {
         source,
       });
     } catch (error) {
-      return fail(
-        error instanceof Error ? error.message : "Email did not send.",
-        503,
-      );
+      console.error("[read] email failed", {
+        message: error instanceof Error ? error.message : "unknown",
+      });
+      return fail(publicSendFailure(), 503);
     }
   } else if (env.RESEND_API_KEY) {
     try {
