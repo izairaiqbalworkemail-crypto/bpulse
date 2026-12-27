@@ -30,10 +30,11 @@ CI can finish.
 
 ## 0e. Production certification (27 Dec 2026)
 
-Live host `https://www.bpulse.dev` is merge `a9160bb` from pull request 17.
+Live host `https://www.bpulse.dev` is merge `895ec28` from pull request 18.
 Intake that writes Postgres can succeed while Resend still refuses
 `notify.bpulse.dev`. `/read` and match email stay closed until that domain is
-verified. The certification record is `docs/PRODUCTION_CERTIFICATION.md`.
+verified, and their public 503 bodies no longer include the vendor payload.
+The certification record is `docs/PRODUCTION_CERTIFICATION.md`.
 
 ## 0c. Thank-you receipt and intake email (26 Dec 2026)
 
