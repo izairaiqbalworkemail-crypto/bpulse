@@ -1,9 +1,16 @@
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
-import { clientConversations, clientReplies } from "@/lib/db/schema";
+import {
+  clientConversations,
+  clientReplies,
+  messageDrafts,
+} from "@/lib/db/schema";
 
 export type ConversationMessage = {
+  saved?: boolean;
+  acknowledged?: boolean;
+  replyTo?: string | null;
   id: string;
   submissionId: string;
   senderType: "studio" | "client";
@@ -17,6 +24,9 @@ export type ConversationMessage = {
 };
 
 const columns = {
+  saved: clientReplies.saved,
+  acknowledged: clientReplies.acknowledged,
+  replyTo: clientReplies.replyTo,
   id: clientReplies.id,
   submissionId: clientReplies.submissionId,
   senderType: clientReplies.senderType,
@@ -29,6 +39,9 @@ const columns = {
 };
 
 type MessageRow = {
+  saved: boolean;
+  acknowledged: boolean;
+  replyTo: string | null;
   id: string;
   submissionId: string;
   senderType: string;
@@ -43,6 +56,9 @@ type MessageRow = {
 function toMessage(row: MessageRow): ConversationMessage {
   return {
     id: row.id,
+    saved: row.saved,
+    acknowledged: row.acknowledged,
+    replyTo: row.replyTo,
     submissionId: row.submissionId,
     senderType: row.senderType === "client" ? "client" : "studio",
     author: row.author,
@@ -57,7 +73,7 @@ function toMessage(row: MessageRow): ConversationMessage {
 /** One request's conversation, oldest first. Scoped by client_id. */
 export async function listConversation(
   clientId: string,
-  submissionId: string,
+  submissionId: string
 ): Promise<ConversationMessage[]> {
   const rows = await getDb()
     .select(columns)
@@ -65,8 +81,8 @@ export async function listConversation(
     .where(
       and(
         eq(clientReplies.clientId, clientId),
-        eq(clientReplies.submissionId, submissionId),
-      ),
+        eq(clientReplies.submissionId, submissionId)
+      )
     )
     .orderBy(asc(clientReplies.createdAt), asc(clientReplies.id));
   return rows.map(toMessage);
@@ -75,7 +91,7 @@ export async function listConversation(
 /** Messages for a set of the client's submissions, oldest first. */
 export async function listConversationsFor(
   clientId: string,
-  submissionIds: string[],
+  submissionIds: string[]
 ): Promise<ConversationMessage[]> {
   if (!submissionIds.length) return [];
   const rows = await getDb()
@@ -84,8 +100,8 @@ export async function listConversationsFor(
     .where(
       and(
         eq(clientReplies.clientId, clientId),
-        inArray(clientReplies.submissionId, submissionIds),
-      ),
+        inArray(clientReplies.submissionId, submissionIds)
+      )
     )
     .orderBy(asc(clientReplies.createdAt), asc(clientReplies.id));
   return rows.map(toMessage);
@@ -104,12 +120,31 @@ export async function appendClientMessage(input: {
   clientId: string;
   author: string;
   body: string;
-}): Promise<{ state: "created" | "existing"; message: ConversationMessage } | null> {
+  replyTo?: string | null;
+}): Promise<{
+  state: "created" | "existing";
+  message: ConversationMessage;
+} | null> {
   return getDb().transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${input.id}))`);
+    if (input.replyTo) {
+      const [parent] = await tx
+        .select({ id: clientReplies.id })
+        .from(clientReplies)
+        .where(
+          and(
+            eq(clientReplies.id, input.replyTo),
+            eq(clientReplies.clientId, input.clientId),
+            eq(clientReplies.submissionId, input.submissionId)
+          )
+        );
+      if (!parent) return null;
+    }
     const [created] = await tx
       .insert(clientReplies)
       .values({
         id: input.id,
+        replyTo: input.replyTo ?? null,
         submissionId: input.submissionId,
         clientId: input.clientId,
         author: input.author,
@@ -126,11 +161,31 @@ export async function appendClientMessage(input: {
       const [existing] = await tx
         .select(columns)
         .from(clientReplies)
-        .where(and(eq(clientReplies.id, input.id), eq(clientReplies.clientId, input.clientId), eq(clientReplies.submissionId, input.submissionId), eq(clientReplies.senderType, "client")))
+        .where(
+          and(
+            eq(clientReplies.id, input.id),
+            eq(clientReplies.clientId, input.clientId),
+            eq(clientReplies.submissionId, input.submissionId),
+            eq(clientReplies.senderType, "client")
+          )
+        )
         .limit(1);
-      return existing ? { state: "existing" as const, message: toMessage(existing) } : null;
+      return existing &&
+        existing.body === input.body &&
+        existing.replyTo === (input.replyTo ?? null)
+        ? { state: "existing" as const, message: toMessage(existing) }
+        : null;
     }
 
+    await tx
+      .delete(messageDrafts)
+      .where(
+        and(
+          eq(messageDrafts.clientId, input.clientId),
+          eq(messageDrafts.submissionId, input.submissionId),
+          eq(messageDrafts.id, input.id)
+        )
+      );
     return { state: "created" as const, message: toMessage(created) };
   });
 }
@@ -139,7 +194,7 @@ export async function appendClientMessage(input: {
 export async function markConversationReadByClient(
   clientId: string,
   submissionId: string,
-  ids: string[],
+  ids: string[]
 ): Promise<void> {
   if (!ids.length) return;
   await getDb()
@@ -151,14 +206,14 @@ export async function markConversationReadByClient(
         eq(clientReplies.submissionId, submissionId),
         eq(clientReplies.senderType, "studio"),
         isNull(clientReplies.readAt),
-        inArray(clientReplies.id, ids),
-      ),
+        inArray(clientReplies.id, ids)
+      )
     );
 }
 
 /** Unread studio messages per submission, for a client. */
 export async function clientUnreadBySubmission(
-  clientId: string,
+  clientId: string
 ): Promise<Map<string, number>> {
   const rows = await getDb()
     .select({
@@ -170,8 +225,8 @@ export async function clientUnreadBySubmission(
       and(
         eq(clientReplies.clientId, clientId),
         eq(clientReplies.senderType, "studio"),
-        isNull(clientReplies.readAt),
-      ),
+        isNull(clientReplies.readAt)
+      )
     )
     .groupBy(clientReplies.submissionId);
   return new Map(rows.map((row) => [row.submissionId, row.unread]));
@@ -186,8 +241,8 @@ export async function clientUnreadTotal(clientId: string): Promise<number> {
       and(
         eq(clientReplies.clientId, clientId),
         eq(clientReplies.senderType, "studio"),
-        isNull(clientReplies.readAt),
-      ),
+        isNull(clientReplies.readAt)
+      )
     );
   return row?.unread ?? 0;
 }
@@ -195,7 +250,7 @@ export async function clientUnreadTotal(clientId: string): Promise<number> {
 /** Record the staff-notification outcome for a stored client message. */
 export async function setMessageDelivery(
   id: string,
-  delivery: "sent" | "failed",
+  delivery: "sent" | "failed"
 ): Promise<void> {
   await getDb()
     .update(clientReplies)
@@ -206,7 +261,7 @@ export async function setMessageDelivery(
 /** The client's view of the conversation state. Defaults to open. */
 export async function clientConversationStatus(
   clientId: string,
-  submissionId: string,
+  submissionId: string
 ): Promise<"open" | "resolved"> {
   const [row] = await getDb()
     .select({ status: clientConversations.status })
@@ -214,8 +269,8 @@ export async function clientConversationStatus(
     .where(
       and(
         eq(clientConversations.clientId, clientId),
-        eq(clientConversations.submissionId, submissionId),
-      ),
+        eq(clientConversations.submissionId, submissionId)
+      )
     )
     .limit(1);
   return row?.status === "resolved" ? "resolved" : "open";

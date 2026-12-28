@@ -1,3 +1,4 @@
+import {changeMark,messageMatches,threadDrafts,writeDraft} from "./mailbox";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { inArray } from "drizzle-orm";
 
@@ -67,6 +68,40 @@ describe.skipIf(!enabled)("Mission 004 — two-way conversations", { timeout: 60
     const db = getDb();
     await db.delete(clientConversations).where(inArray(clientConversations.clientId, [clientA, clientB]));
     await db.delete(clientReplies).where(inArray(clientReplies.clientId, [clientA, clientB]));
+  });
+
+  it("keeps search results, bookmarks and acknowledgements private", async()=>{
+    const parent=id();
+    await appendClientMessage({id:parent,submissionId:subA,clientId:clientA,author:"a@example.test",body:"Confidential booking question"});
+    expect(await changeMark(clientB,parent,"saved",true)).toBe(false);
+    expect(await changeMark(clientA,parent,"acknowledged",true)).toBe(false);
+    expect(await changeMark(clientA,parent,"saved",true)).toBe(true);
+    expect(await messageMatches(clientB,"booking",false)).toEqual([]);
+    expect(await messageMatches(clientA,"BOOKING",true)).toHaveLength(1);
+    expect(await messageMatches(clientA,"%",false)).toEqual([]);
+    await publishReply({submissionId:subA,clientId:clientA,author:"staff@example.test",subject:"Answer",body:"Confirmed."});
+    const studio=(await listConversation(clientA,subA)).find(m=>m.senderType==="studio")!;
+    expect(await changeMark(clientB,studio.id,"acknowledged",true)).toBe(false);
+    expect(await changeMark(clientA,studio.id,"acknowledged",true)).toBe(true);
+    expect((await getStaffConversation(subA))?.messages.some(m=>m.acknowledged)).toBe(true);
+  });
+
+  it("rejects foreign draft and quote targets and removes a draft on send",async()=>{
+    const parent=id(), draft={id:id(),text:"Can we revisit this?",replyTo:parent};
+    await appendClientMessage({id:parent,submissionId:subA,clientId:clientA,author:"a@example.test",body:"Private note."});
+    expect(await writeDraft(clientB,subB,draft)).toBe(false);
+    expect(await writeDraft(clientB,subA,draft)).toBe(false);
+    expect(await writeDraft(clientA,subA,draft)).toBe(true);
+    expect(await threadDrafts(clientB,subA)).toEqual([]);
+    expect(await threadDrafts(clientA,subA)).toEqual([draft]);
+    const data={id:draft.id,replyTo:parent,body:draft.text,clientId:clientA,submissionId:subA,author:"a@example.test"};
+    expect(await appendClientMessage({...data,clientId:clientB,submissionId:subB})).toBeNull();
+    const outcomes=await Promise.all([appendClientMessage(data),appendClientMessage(data)]);
+    expect(outcomes.map(r=>r?.state).sort()).toEqual(["created","existing"]);
+    expect(await appendClientMessage({...data,body:"Conflicting content"})).toBeNull();
+    expect(await writeDraft(clientA,subA,draft)).toBe(false);
+    expect(await threadDrafts(clientA,subA)).toEqual([]);
+    expect((await listConversation(clientA,subA)).some(m=>m.replyTo===parent)).toBe(true);
   });
 
   it("stores a client message and creates the conversation", async () => {

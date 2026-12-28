@@ -1,6 +1,7 @@
 "use server";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { permittedNotice } from "./queries";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 
@@ -87,12 +88,13 @@ export async function markNotificationsRead(
     .set({ readAt: new Date() })
     .where(
       and(
-        eq(clientNotifications.clientId, client.id),
+        permittedNotice(client.id),
+        isNull(clientNotifications.readAt),
         inArray(clientNotifications.id, clean)
       )
     )
     .returning({ id: clientNotifications.id });
-  refresh(["/workspace", "/workspace/notifications"]);
+  refresh(["/workspace", "/workspace/notifications", "/workspace/inbox"]);
   return { ok: true, updated: updated.length };
 }
 

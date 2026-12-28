@@ -1,4 +1,6 @@
 import { ReadReceipts } from "@/components/workspace/ReadReceipts";
+import { threadDrafts } from "@/lib/workspace/mailbox";
+import { messagePreview } from "@/lib/workspace/message-preview";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatLongDay } from "@/lib/workspace/format";
@@ -39,11 +41,12 @@ export default async function RequestDetail({
   if (!UUID.test(id)) notFound();
   const row = await readRequest(client.id, id);
   if (!row) notFound();
-  const [request, messages, status, items] = await Promise.all([
+  const [request, messages, status, items, drafts] = await Promise.all([
     readRequests(client.id, [row]),
     listConversation(client.id, id),
     clientConversationStatus(client.id, id),
     requestItems(client.id),
+    threadDrafts(client.id, id),
   ]);
   const [view] = withReplyTimes(request, messages);
   const unreadIds = new Set(
@@ -118,7 +121,14 @@ export default async function RequestDetail({
               Resolved. Sending a message will reopen this conversation.
             </p>
           )}
-          <Composer key={id} submissionId={id} />
+          <Composer
+            key={id}
+            submissionId={id}
+            initial={drafts[0]}
+            previews={Object.fromEntries(
+              messages.map((m) => [m.id, messagePreview(m.body)])
+            )}
+          />
         </section>
       </div>
     </>

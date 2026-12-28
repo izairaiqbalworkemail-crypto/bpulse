@@ -49,6 +49,8 @@ export async function requestItems(clientId: string) {
         context: view.representativeName ?? "Studio",
         date: formatDay(updated),
         status: view.line.label,
+        stale: !view.sync.fresh || view.sync.state==="failed",
+        needsReply: view.status === "awaiting_client",
         unread: unread.get(view.id) ?? 0,
         preview: last
           ? (last.sender === "client" ? "You · " : "Studio · ") +

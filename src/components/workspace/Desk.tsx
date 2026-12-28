@@ -20,11 +20,12 @@ type Props = {
   alerts: number;
 };
 const personal = [
-  ["", "Overview"],
+  ["", "Today"],
+  ["/inbox", "Inbox"],
   ["/projects", "Projects"],
   ["/requests", "Requests"],
   ["/notifications", "Notifications"],
-  ["/account", "Account"],
+  ["/account", "Settings"],
   ["/account#preferences", "Preferences"],
   ["/account#security", "Security"],
 ];
@@ -85,13 +86,13 @@ export function Desk({
       : [
           ...links,
           ...destinations,
-          ...(base
-            ? sections.map((section) => ({
-                href: home + "/projects/" + base.id + "/" + section,
-                label: section[0].toUpperCase() + section.slice(1),
-                detail: base.name,
-              }))
-            : []),
+          ...(admin ? (base ? [base] : []) : projects).flatMap((base) =>
+            sections.map((section) => ({
+              href: home + "/projects/" + base.id + "/" + section,
+              label: section[0].toUpperCase() + section.slice(1),
+              detail: base.name,
+            }))
+          ),
           ...(admin ? [] : [{ href: "/contact", label: "New request" }]),
         ];
   const results = options.filter((row) =>
@@ -170,11 +171,11 @@ export function Desk({
           </Link>
           {(
             [
-              [home, "Overview", "overview"],
+              [home, admin ? "Overview" : "Today", "overview"],
               [home + "/projects", "Projects", "project"],
               [
-                admin ? "/admin/conversations" : "/workspace/requests",
-                admin ? "Conversations" : "Requests",
+                admin ? "/admin/conversations" : "/workspace/inbox",
+                admin ? "Conversations" : "Inbox",
                 "message",
               ],
               [
@@ -321,7 +322,7 @@ export function Desk({
             <div className={s.account}>
               <p>{identity}</p>
               {!admin &&
-                personal.slice(4).map(([suffix, title]) => (
+                personal.slice(5).map(([suffix, title]) => (
                   <Link key={suffix} href={home + suffix}>
                     {title}
                     <Icon name="arrow" />

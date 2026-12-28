@@ -1,10 +1,21 @@
 # Running a client project at Breakthrough Pulse
 
-This guide follows the [Mission 007 candidate](MISSION-007.md). The screenshots show isolated accounts in the running app. Check the release decision before onboarding a real client. The new staff confirmation step and the delay fields are pending release.
+## Release status · 29 December 2026
+
+The owner approved the Mission 010 release with the outstanding operational checks below. The [Mission 010 report](MISSION-010.md) records the pre-release baseline. Confirm the live deployment and the 22-entry migration ledger before relying on the new Inbox. Complete the following checks before wider onboarding.
+
+1. Confirm the intended staff address in the production allowlist with the project owner. Check the mail ledger and Resend event history before requesting another link. HTTP 202 alone confirms neither eligibility nor delivery. Verify Studio opens and reject reuse.
+2. In Resend, configure the production HTTPS endpoint /api/webhooks/resend with its matching signing secret in the deployment environment. Correlate an approved delivery by provider message ID, verify the delivered timestamp and recheck [service status](https://www.bpulse.dev/api/status). Keep secrets and link URLs out of support records.
+3. Keep unscanned files quarantined. Verify current scanner definitions, clean and blocked samples and fail-closed behavior during outages. Obtain owner evidence of historical GitHub token revocation.
+4. With Kept access, reconcile an authorized test enquiry by external ID. Check a scheduled run, its timestamp, retry queue and dead letters. Investigate failures before replaying work.
+5. Run the hosted journey on desktop and phone, including another account denied access after revocation. Record sanitized outcomes. Securely escrow the encrypted backup and its recovery key separately. The database dump excludes storage objects.
+6. Verify the new Inbox redirects or shows sign-in for anonymous visitors, then check the signed-in experience with an authorized account. On failure restore the previous app version, preserve data and investigate.
+
+After rollout, open **Today** to review changes and upcoming milestones. Use **Inbox → Needs action** for reviews and **Saved** to revisit messages. On a failed send choose retry once and check the thread before composing again. An acknowledgment carries no approval authority.
 
 ## Get into the right account
 
-- **Staff** open [Studio sign-in](https://www.bpulse.dev/admin/login), enter an allowlisted work address and choose **Send sign in link**. Open the newest message within ten minutes. In the candidate, choose **Verify and open studio**. Staff sessions last 30 minutes. Request a fresh link after a deployment or if the previous one expired.
+- **Staff** open [Studio sign-in](https://www.bpulse.dev/admin/login), enter an allowlisted work address and choose **Send sign in link**. Open the newest message within ten minutes. Choose **Verify and open studio**. Staff sessions last 30 minutes. Request a fresh link after a deployment or if the previous one expired.
 - **Customers** open [Workspace](https://www.bpulse.dev/workspace) with the exact address used for the enquiry. Choose **Email me a link**, open “Open your Breakthrough Pulse workspace” within 15 minutes and choose **Verify and open workspace**. The link works once. The session lasts seven days unless revoked or signed out.
 - If mail is missing, check spam and the address. For staff, verify the production allowlist. For customers, check the original enquiry and project access. The confirmation screen protects account privacy and cannot confirm delivery. Never ask anyone to forward a sign-in link.
 

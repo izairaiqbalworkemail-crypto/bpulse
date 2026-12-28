@@ -13,6 +13,13 @@ export function ThreadViewport({
   useEffect(() => {
     const box = viewport.current;
     if (!box) return;
+    const target =
+      location.hash.startsWith("#msg-") &&
+      document.getElementById(location.hash.slice(1));
+    if (target && box.contains(target)) {
+      target.scrollIntoView({ block: "center" });
+      return;
+    }
     const unread = box.querySelector<HTMLElement>("[data-unread]");
     if (unread)
       box.scrollTop +=

@@ -67,6 +67,9 @@ export const listClientProjects = cache(async function listClientProjects(client
       openMilestones: number;
       totalMilestones: number;
       nextMilestone: string | null;
+      nextStatus: string | null;
+      nextEstimate: boolean;
+      nextReason: string | null;
       nextMilestoneAt: string | null;
       unreadMessages: number;
       readyDeliverables: number;
@@ -87,6 +90,8 @@ export const listClientProjects = cache(async function listClientProjects(client
         engagementId: milestones.engagementId,
         status: milestones.status,
         title: milestones.title,
+        isEstimate: milestones.isEstimate,
+        reason: milestones.delayReason,
         targetAt: milestones.targetAt,
       })
       .from(milestones)
@@ -154,6 +159,9 @@ export const listClientProjects = cache(async function listClientProjects(client
         openMilestones: open.length,
         totalMilestones: own.length,
         nextMilestone: next?.title ?? null,
+        nextStatus: next?.status ?? null,
+        nextEstimate: next?.isEstimate ?? false,
+        nextReason: next?.reason ?? null,
         nextMilestoneAt: iso(next?.targetAt),
         unreadMessages: unreadByEngagement.get(row.id) ?? 0,
         readyDeliverables: deliverableRows.filter(
@@ -243,64 +251,29 @@ async function unreadMessageCounts(clientId: string, engagementIds: string[]) {
 }
 
 /** The activity a client has not seen since their previous visit. */
-export async function activitySince(clientId: string, since: Date | null) {
-  if (!isUuid(clientId)) return { updates: [], messages: 0, deliverables: 0 };
-  const cutoff = since ?? new Date(0);
-  const ids = await accessibleEngagementIds(clientId);
-  if (!ids.length) return { updates: [], messages: 0, deliverables: 0 };
-
-  const [updates, messageCount, deliverableCount] = await Promise.all([
-    getDb()
-      .select({
-        id: projectUpdates.id,
-        engagementId: projectUpdates.engagementId,
-        title: projectUpdates.title,
-        changed: projectUpdates.changed,
-        engineerName: projectUpdates.engineerName,
-        publishedAt: projectUpdates.publishedAt,
-      })
-      .from(projectUpdates)
-      .where(
-        and(
-          inArray(projectUpdates.engagementId, ids),
-          inArray(projectUpdates.status, ["published", "corrected"]),
-          sql`${projectUpdates.publishedAt} > ${cutoff.toISOString()}`
-        )
-      )
-      .orderBy(desc(projectUpdates.publishedAt))
-      .limit(10),
+export async function activitySince(clientId: string, since: Date) {
+  // Reuse the request-scoped authorization result already loaded by the shell.
+  const ids = (await listClientProjects(clientId)).map(p => p.id);
+  if (!ids.length) return { updates: [], messages: 0 };
+  const [updates, counts] = await Promise.all([
+    getDb().select({
+      id: projectUpdates.id,
+      version: projectUpdates.version,
+      engagementId: projectUpdates.engagementId,
+      title: projectUpdates.title,
+    }).from(projectUpdates).where(and(
+      inArray(projectUpdates.engagementId, ids),
+      inArray(projectUpdates.status, ["published", "corrected"]),
+      sql`${projectUpdates.publishedAt} > ${since.toISOString()}`
+    )).orderBy(desc(projectUpdates.publishedAt)).limit(10),
     getDb().execute(sql`
-        select count(*)::int as n from conversation_messages
-        where client_id = ${clientId} and sender_type = 'studio'
-          and read_at is null and created_at > ${cutoff.toISOString()}
-      `),
-    getDb().execute(sql`
-        select count(*)::int as n from deliverable_versions dv
-        join deliverables d on d.id = dv.deliverable_id
-        where d.engagement_id in (${sql.join(
-          ids.map((id) => sql`${id}`),
-          sql`, `
-        )})
-          and dv.status = 'submitted' and dv.submitted_at > ${cutoff.toISOString()}
-      `),
+      select count(*)::int as n from conversation_messages
+      where client_id = ${clientId} and sender_type = 'studio'
+        and read_at is null and created_at > ${since.toISOString()}
+    `),
   ]);
-
-  const messageRows = await rowsOf<{ n: number | string }>(Promise.resolve(messageCount));
-  const deliverableRowsCount = await rowsOf<{ n: number | string }>(Promise.resolve(deliverableCount));
-  const messages = messageRows[0]?.n;
-  const deliverablesCount = deliverableRowsCount[0]?.n;
-  return {
-    updates: updates.map((update) => ({
-      id: update.id,
-      engagementId: update.engagementId,
-      title: update.title,
-      changed: update.changed,
-      engineerName: update.engineerName,
-      publishedAt: iso(update.publishedAt),
-    })),
-    messages: Number(messages ?? 0),
-    deliverables: Number(deliverablesCount ?? 0),
-  };
+  const [row] = await rowsOf<{ n: number }>(Promise.resolve(counts));
+  return { updates, messages: Number(row?.n ?? 0) };
 }
 
 // Enforce visibility at read time, including after a document is revoked.
@@ -558,7 +531,7 @@ export async function getProjectHandover(clientId: string, engagementId: string)
 }
 
 // A project link must still be visible to its recipient after membership changes.
-function permittedNotice(clientId: string) {
+export function permittedNotice(clientId: string) {
   return and(
     eq(clientNotifications.clientId, clientId),
     sql`(

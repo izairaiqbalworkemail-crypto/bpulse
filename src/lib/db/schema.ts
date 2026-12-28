@@ -67,12 +67,24 @@ export const submissions = pgTable("submissions", {
 export type Submission = typeof submissions.$inferSelect;
 export type NewSubmission = typeof submissions.$inferInsert;
 
+export const messageDrafts = pgTable("workspace_message_drafts", {
+  id: uuid("id").primaryKey(),
+  clientId: uuid("client_id").notNull(),
+  submissionId: uuid("submission_id").notNull(),
+  body: text("body").notNull(),
+  replyTo: uuid("reply_to"),
+  updatedAt: timestamp("updated_at", {withTimezone:true}).notNull().defaultNow()
+});
+
 /**
  * A published, client-facing reply. Written before the email is attempted so a
  * delivery failure never removes what the client may read. The composite FK
  * (migration 0009) ties it to a submission owned by the same client.
  */
 export const clientReplies = pgTable("conversation_messages", {
+  replyTo: uuid("reply_to"),
+  saved: boolean("client_saved").notNull().default(false),
+  acknowledged: boolean("client_acknowledged").notNull().default(false),
   id: uuid("id").primaryKey().defaultRandom(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   submissionId: uuid("submission_id").notNull(),

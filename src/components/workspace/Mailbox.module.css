@@ -467,3 +467,10 @@
     align-items: center;
   }
 }
+.messageTools {display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.messageTools button,.replyContext button,.quote{font-size:13px;font-weight:600;min-height:34px;padding:4px 8px;color:#00635b;border-radius:7px}
+.messageTools button:hover,.messageTools [aria-pressed=true]{background:#def3ec}
+.replyContext,.quote{display:block;background:#eff7f6;color:#254f50;padding:10px 12px;border-inline-start:3px solid #257c73;margin-block:6px;overflow-wrap:anywhere}
+.bubble:target{box-shadow:0 0 0 2px #00766a}
+.bubble{scroll-margin-block:36px}
+@media(max-width:680px){.messageTools button{min-height:42px}}

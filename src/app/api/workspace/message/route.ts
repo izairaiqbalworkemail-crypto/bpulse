@@ -38,6 +38,8 @@ export async function POST(request: Request) {
   const messageId = typeof body?.messageId === "string" ? body.messageId : "";
   const text = typeof body?.body === "string" ? body.body.trim() : "";
 
+  const replyTo = body?.replyTo;
+  if(replyTo != null && (typeof replyTo !== "string" || !UUID.test(replyTo))) return new Response(null,{status:400});
   if (!UUID.test(submissionId) || !UUID.test(messageId)) {
     return Response.json({ ok: false, error: "Invalid request." }, { status: 400 });
   }
@@ -58,7 +60,7 @@ export async function POST(request: Request) {
   }
 
   const result = await appendClientMessage({
-    id: messageId,
+    id: messageId, replyTo: typeof replyTo==="string" ? replyTo : null,
     submissionId,
     clientId: client.id,
     author: client.email,

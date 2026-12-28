@@ -4,7 +4,12 @@ import { messagePreview } from "@/lib/workspace/message-preview";
 import { currentClient } from "@/lib/workspace/security";
 import { firstName, formatDateTime } from "@/lib/workspace/format";
 import { listSubmissionRows, readRequests } from "@/lib/workspace/projection";
-import { getProjectOverview, listClientProjects } from "@/lib/platform/queries";
+import {
+  getProjectOverview,
+  listClientProjects,
+  getClientLastSeen,
+  activitySince,
+} from "@/lib/platform/queries";
 import { getDb } from "@/lib/db";
 import { clientReplies } from "@/lib/db/schema";
 import {
@@ -14,6 +19,7 @@ import {
 import { VisitMarker } from "@/components/workspace/VisitMarker";
 import { Icon } from "@/components/workspace/Icon";
 import { RequestHome } from "./RequestHome";
+import { Today } from "./Today";
 import Access from "./Access";
 import s from "@/components/workspace/overview.module.css";
 
@@ -22,8 +28,9 @@ export const dynamic = "force-dynamic";
 export default async function Overview() {
   const client = await currentClient();
   if (!client) return <Access />;
-  const [projects, messages] = await Promise.all([
+  const [projects, since, messages] = await Promise.all([
     listClientProjects(client.id),
+    getClientLastSeen(client.id),
     getDb()
       .select({
         id: clientReplies.submissionId,
@@ -41,7 +48,10 @@ export default async function Overview() {
       .limit(1),
   ]);
   const primary = projects[0];
-  const data = primary && (await getProjectOverview(client.id, primary.id));
+  const [data, recent] = await Promise.all([
+    primary ? getProjectOverview(client.id, primary.id) : null,
+    primary && since ? activitySince(client.id, since) : null,
+  ]);
   const name = firstName(client.displayName);
   const greeting = name ? `Hello, ${name}` : "Your workspace";
   const message = messages[0];
@@ -102,6 +112,7 @@ export default async function Overview() {
           )}
         </div>
       </header>
+      <Today projects={projects} since={since} recent={recent} />
       {primary.stage === "completed" && (
         <Link
           className={s.archive}

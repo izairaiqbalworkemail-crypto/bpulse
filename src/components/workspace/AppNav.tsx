@@ -50,9 +50,10 @@ export function AppNav({ projects, unread, notifications }: Props) {
   const nav = (
     <nav className={s.nav} aria-label="Workspace">
       <p className={s.navLabel}>Workspace</p>
-      {entry("/workspace", "Overview", "overview")}
+      {entry("/workspace", "Today", "overview")}
+      {entry("/workspace/inbox", "Inbox", "message", unread)}
+      {entry("/workspace/requests", "Requests", "requests")}
       {entry("/workspace/projects", "Projects", "project")}
-      {entry("/workspace/requests", "Requests", "message", unread)}
       {entry(
         "/workspace/notifications",
         "Notifications",
@@ -95,7 +96,7 @@ export function AppNav({ projects, unread, notifications }: Props) {
       )}
       <details open={path === "/workspace/account"} className={s.navGroup}>
         <summary>
-          Account <Icon name="chevron" />
+          Settings <Icon name="chevron" />
         </summary>
         {entry("/workspace/account", "Profile", "account")}
         {entry("/workspace/account#preferences", "Preferences", "bell")}

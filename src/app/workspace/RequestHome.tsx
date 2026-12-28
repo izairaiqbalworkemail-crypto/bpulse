@@ -36,7 +36,18 @@ export function RequestHome({
           <h1>{greeting}</h1>
           <p>
             {focus
-              ? "Track your requests and pick up the conversation with the studio."
+              ? [
+                  focus.title + " · " + focus.line.label,
+                  focus.line.next,
+                  focus.representativeName
+                    ? "Contact " + focus.representativeName + "."
+                    : null,
+                  focus.replyBy
+                    ? "Reply expected by " + formatDay(focus.replyBy) + "."
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(" ")
               : "Share your idea with the studio to get started."}
           </p>
           <div className={s.actions}>
@@ -56,8 +67,8 @@ export function RequestHome({
           <section className={s.panel}>
             <header>
               <h2>Recent requests</h2>
-              <Link href="/workspace/requests">
-                View all <Icon name="arrow" />
+              <Link href="/workspace/inbox">
+                Inbox <Icon name="arrow" />
               </Link>
             </header>
             {views.length ? (
@@ -77,6 +88,9 @@ export function RequestHome({
                     data-action={v.status === "awaiting_client"}
                   >
                     {v.line.label}
+                    {!v.sync.fresh || v.sync.state === "failed"
+                      ? " · Sync pending"
+                      : ""}
                   </span>
                   <Icon name="chevron" />
                 </Link>

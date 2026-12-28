@@ -31,7 +31,7 @@ function getLimiter(): Ratelimit | null {
   return limiter;
 }
 
-function localLimit(key: string): boolean {
+function localLimit(key: string, max = MAX_REQUESTS_PER_WINDOW): boolean {
   const now = Date.now();
   const bucket = localBuckets.get(key);
   if (!bucket || now - bucket.windowStart > WINDOW_MS) {
@@ -39,7 +39,7 @@ function localLimit(key: string): boolean {
     return false;
   }
   bucket.count += 1;
-  return bucket.count > MAX_REQUESTS_PER_WINDOW;
+  return bucket.count > max;
 }
 
 export async function checkIntakeLimit(key: string): Promise<IntakeLimit> {
@@ -61,4 +61,25 @@ export async function checkIntakeLimit(key: string): Promise<IntakeLimit> {
 
 export async function isRateLimited(key: string): Promise<boolean> {
   return (await checkIntakeLimit(key)) !== "ok";
+}
+
+// Authenticated editors save more often than visitors submit an enquiry.
+let mailboxLimiter: Ratelimit | undefined;
+export async function allowMailbox(key: string) {
+  const redis = getRedis();
+  if (!redis)
+    return (
+      process.env.NODE_ENV !== "production" && !localLimit("mailbox:" + key, 90)
+    );
+  mailboxLimiter ??= new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(90, "1 m"),
+    prefix: "rl:mailbox",
+  });
+  try {
+    const result = await mailboxLimiter.limit(key);
+    return result.success && result.reason !== "timeout";
+  } catch {
+    return false;
+  }
 }
