@@ -14,10 +14,13 @@ export default defineConfig({
     },
   },
   server: {
+    host: "127.0.0.1",
     port: 5174,
     fs: { allow: [fileURLToPath(new URL("../..", import.meta.url))] },
     proxy: {
-      "/api": { target: "http://localhost:8080", changeOrigin: true },
+      // Keep the original Host so the API's same-origin check matches the
+      // browser's Origin. Rewriting it would reject every write in development.
+      "/api": { target: "http://127.0.0.1:8080", changeOrigin: false },
     },
   },
   build: {

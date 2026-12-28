@@ -6,7 +6,8 @@ import {
   getAuthSession,
   getConversations,
   getConversationsByIdMessages,
-  getWorkspaceOverview,
+  getProjects,
+  getWorkspaceNotifications,
   postAuthLogout,
   postAuthRequestLink,
   postAuthVerify,
@@ -14,7 +15,8 @@ import {
   postConversationsByIdRead,
   type Conversation,
   type Message,
-  type Overview,
+  type Notification,
+  type ProjectSummary,
   type Session,
 } from "@api";
 import { Button, Card, Empty, Eyebrow, Field, Notice } from "@ui";
@@ -77,7 +79,7 @@ export function App() {
             Inbox
           </button>
         </nav>
-        <div style={{ marginTop: "auto" }}>
+        <div className="sidebar__foot">
           <p className="muted">{session.kind === "staff" ? "Studio" : "Client"}</p>
           <Button variant="quiet" onClick={signOut} style={{ marginTop: 8, width: "100%" }}>
             Sign out
@@ -185,14 +187,34 @@ function SignIn({ onSignedIn }: { onSignedIn: (s: Session) => void }) {
 // ── Today ─────────────────────────────────────────────────────────────
 
 function Today() {
-  const [overview, setOverview] = useState<Overview | null>(null);
+  const [projects, setProjects] = useState<ProjectSummary[]>([]);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getWorkspaceOverview()
-      .then(setOverview)
-      .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load your workspace."));
+    let cancelled = false;
+    Promise.all([getProjects(), getWorkspaceNotifications()])
+      .then(([p, n]) => {
+        if (cancelled) return;
+        setProjects(p.projects ?? []);
+        setNotifications((n.notifications ?? []).filter((item) => !item.read));
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof ApiError ? err.message : "Could not load your workspace.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  const openMilestones = projects.reduce(
+    (sum, project) => sum + Math.max(0, (project.milestones_total ?? 0) - (project.milestones_done ?? 0)),
+    0,
+  );
 
   return (
     <>
@@ -201,40 +223,92 @@ function Today() {
           <Eyebrow>Today</Eyebrow>
           <h1 className="page-title">Where your product stands</h1>
           <p className="page-lede">
-            Progress, what changed and what needs you. Nothing here is estimated.
+            {projects.length === 0
+              ? "Your workspace is ready. Nothing is estimated here."
+              : `${projects.length} project${projects.length === 1 ? "" : "s"}, ${openMilestones} milestone${openMilestones === 1 ? "" : "s"} still open.`}
           </p>
         </div>
       </header>
 
       {error ? <Notice tone="warn">{error}</Notice> : null}
 
-      {!overview ? (
-        <Empty>Loading your workspace…</Empty>
-      ) : (
-        <div className="grid-3">
-          <Card>
-            <p className="stat__value">{overview.projects}</p>
-            <p className="stat__label">Projects you can see</p>
-          </Card>
-          <Card>
-            <p className="stat__value">{overview.unread}</p>
-            <p className="stat__label">Unread notifications</p>
-          </Card>
-          <Card>
-            <p className="stat__value">{overview.milestones}</p>
-            <p className="stat__label">Open milestones</p>
-          </Card>
-        </div>
-      )}
+      {loading ? <Empty>Loading your workspace…</Empty> : null}
 
-      {overview && overview.projects === 0 ? (
+      {!loading && projects.length === 0 ? (
         <Card>
-          <h2 style={{ fontSize: 16, fontWeight: 650 }}>No project is visible yet</h2>
+          <h2 className="section-title">No project is visible yet</h2>
           <p className="page-lede">
-            Your workspace is ready. When the studio starts work, the project appears here with its
-            roadmap, updates and deliveries.
+            When the studio starts work, the project appears here with its roadmap, updates and
+            deliveries. Nothing is shown before it is real.
           </p>
         </Card>
+      ) : null}
+
+      {!loading && projects.length > 0 ? (
+        <div className="today-grid">
+          <section className="stack">
+            <h2 className="section-title">Your projects</h2>
+            {projects.map((project) => {
+              const total = project.milestones_total ?? 0;
+              const done = project.milestones_done ?? 0;
+              const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+
+              return (
+                <Card key={project.id} as="article">
+                  <div className="row" style={{ paddingTop: 0 }}>
+                    <div>
+                      <p className="row__title">{project.name}</p>
+                      <p className="row__meta">
+                        {project.reference} · {project.stage}
+                        {project.health && project.health !== "unknown" ? ` · ${project.health.replace("_", " ")}` : ""}
+                      </p>
+                    </div>
+                    <span className="progress__label">
+                      {done}/{total}
+                    </span>
+                  </div>
+
+                  <div
+                    className="progress"
+                    role="progressbar"
+                    aria-valuenow={percent}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label={`${project.name} milestones complete`}
+                  >
+                    <span style={{ width: `${percent}%` }} />
+                  </div>
+
+                  <p className="row__meta" style={{ marginTop: 10 }}>
+                    {total === 0
+                      ? "No milestones published yet."
+                      : total - done === 0
+                        ? "All milestones complete."
+                        : `${total - done} still open.`}
+                  </p>
+                </Card>
+              );
+            })}
+          </section>
+
+          <aside className="stack">
+            <h2 className="section-title">Needs you</h2>
+            <Card>
+              {notifications.length === 0 ? (
+                <p className="muted">Nothing needs you right now.</p>
+              ) : (
+                notifications.slice(0, 6).map((item) => (
+                  <div key={item.id} className="row">
+                    <div>
+                      <p className="row__title">{item.title}</p>
+                      {item.body ? <p className="row__meta">{item.body}</p> : null}
+                    </div>
+                  </div>
+                ))
+              )}
+            </Card>
+          </aside>
+        </div>
       ) : null}
     </>
   );

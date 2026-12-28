@@ -23,6 +23,7 @@ import (
 
 type output struct {
 	Token          string `json:"token"`
+	StaffToken     string `json:"staff_token"`
 	OrganizationID string `json:"organization_id"`
 	ConversationID string `json:"conversation_id"`
 	UserID         string `json:"user_id"`
@@ -157,29 +158,17 @@ func seed(ctx context.Context, conn *pgx.Conn, secret string, projectCount, mess
 		}
 	}
 
-	// A session the benchmark can present. The digest is stored, the token is
+	// Sessions the harness can present. The digest is stored and the token is
 	// returned, exactly as the API would do it.
-	expires := time.Now().Add(time.Hour)
-	var sessionID uuid.UUID
-	if err := tx.QueryRow(ctx, `
-		INSERT INTO sessions (user_id, token_digest, kind, expires_at)
-		VALUES ($1, 'pending', 'client', $2) RETURNING id`, userID, expires).Scan(&sessionID); err != nil {
+	clientToken, err := mintSession(ctx, tx, secret, userID, "client")
+	if err != nil {
 		return out, err
 	}
-
-	claims := fmt.Sprintf(`{"sid":%q,"uid":%q,"kind":"client","exp":%d}`,
-		sessionID, userID, expires.Unix())
-	encoded := base64.RawURLEncoding.EncodeToString([]byte(claims))
-	mac := hmac.New(sha256.New, []byte(secret))
-	mac.Write([]byte(encoded))
-	token := encoded + "." + base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
-
-	sum := sha256.Sum256([]byte(token))
-	digest := fmt.Sprintf("%x", sum)
-
-	if _, err := tx.Exec(ctx, `UPDATE sessions SET token_digest = $1 WHERE id = $2`, digest, sessionID); err != nil {
+	staffToken, err := mintSession(ctx, tx, secret, userID, "staff")
+	if err != nil {
 		return out, err
 	}
+	token := clientToken
 
 	if err := tx.Commit(ctx); err != nil {
 		return out, err
@@ -187,6 +176,7 @@ func seed(ctx context.Context, conn *pgx.Conn, secret string, projectCount, mess
 
 	out = output{
 		Token:          token,
+		StaffToken:     staffToken,
 		OrganizationID: orgID.String(),
 		ConversationID: conversationID.String(),
 		UserID:         userID.String(),
@@ -210,4 +200,33 @@ func isLocal(raw string) bool {
 func fail(err error) {
 	fmt.Fprintln(os.Stderr, "seedbench:", err)
 	os.Exit(1)
+}
+
+// mintSession creates a session row and returns the signed token, mirroring
+// what the identity service does.
+func mintSession(ctx context.Context, tx pgx.Tx, secret string, userID uuid.UUID, kind string) (string, error) {
+	expires := time.Now().Add(time.Hour)
+
+	var sessionID uuid.UUID
+	if err := tx.QueryRow(ctx, `
+		INSERT INTO sessions (user_id, token_digest, kind, expires_at)
+		VALUES ($1, 'pending', $2, $3) RETURNING id`, userID, kind, expires).Scan(&sessionID); err != nil {
+		return "", err
+	}
+
+	claims := fmt.Sprintf(`{"sid":%q,"uid":%q,"kind":%q,"exp":%d}`,
+		sessionID, userID, kind, expires.Unix())
+	encoded := base64.RawURLEncoding.EncodeToString([]byte(claims))
+
+	mac := hmac.New(sha256.New, []byte(secret))
+	mac.Write([]byte(encoded))
+	token := encoded + "." + base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
+
+	sum := sha256.Sum256([]byte(token))
+	if _, err := tx.Exec(ctx, `UPDATE sessions SET token_digest = $1 WHERE id = $2`,
+		fmt.Sprintf("%x", sum), sessionID); err != nil {
+		return "", err
+	}
+
+	return token, nil
 }

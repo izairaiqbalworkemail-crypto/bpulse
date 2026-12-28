@@ -74,7 +74,7 @@ export function App() {
             Deliveries
           </button>
         </nav>
-        <div style={{ marginTop: "auto" }}>
+        <div className="sidebar__foot">
           <Button
             variant="quiet"
             style={{ width: "100%" }}
@@ -205,6 +205,14 @@ function Overview() {
     ["jobs_dead", "Dead jobs"],
   ];
 
+  const actionable = counters
+    ? (counters.new_enquiries ?? 0) +
+      (counters.pending_invitations ?? 0) +
+      (counters.outbox_pending ?? 0) +
+      (counters.jobs_dead ?? 0) +
+      (counters.delivery_failures ?? 0)
+    : 0;
+
   return (
     <>
       <header className="page-head">
@@ -219,10 +227,17 @@ function Overview() {
 
       {error ? <Notice tone="warn">{error}</Notice> : null}
 
-      {!counters ? (
-        <Empty>Loading…</Empty>
-      ) : (
-        <div className="grid-3">
+      {!counters ? <Empty>Loading…</Empty> : null}
+
+      {counters && actionable === 0 ? (
+        <Notice tone="ok">
+          Nothing needs attention. No new enquiries, no pending invitations, no queued email and
+          no dead jobs.
+        </Notice>
+      ) : null}
+
+      {counters ? (
+        <div className="grid-3" style={{ marginTop: 18 }}>
           {tiles.map(([key, label]) => (
             <Card key={key}>
               <p className="stat__value">{counters[key] ?? 0}</p>
@@ -230,7 +245,7 @@ function Overview() {
             </Card>
           ))}
         </div>
-      )}
+      ) : null}
     </>
   );
 }

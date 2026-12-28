@@ -29,6 +29,50 @@ func messageFixture(t *testing.T) (orgID, projectID, sender, recipient, conversa
 	return
 }
 
+// TestListConversationsRequiresPublishedProjectAccess is the regression for a
+// real bug: the list query excluded a conversation when *any* participant row
+// on its project was revoked, instead of checking the caller's own access. A
+// client with valid access saw an empty inbox.
+func TestListConversationsRequiresPublishedProjectAccess(t *testing.T) {
+	orgID, projectID, sender, recipient, conversationID := messageFixture(t)
+	svc := messaging.NewService(db, nil)
+
+	rows, err := svc.ListConversations(context.Background(), platform.Actor{UserID: recipient}, orgID, 50)
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	if len(rows) != 1 || rows[0].ID != conversationID {
+		t.Fatalf("a client with published access saw %d conversations, want the seeded one", len(rows))
+	}
+
+	// Revoke the caller's project access. The conversation must disappear from
+	// their list even though the organization membership still exists.
+	if _, err := admin.Exec(context.Background(), `
+		UPDATE project_participants SET revoked_at = now()
+		 WHERE project_id = $1 AND user_id = $2`, projectID, recipient); err != nil {
+		t.Fatal(err)
+	}
+
+	rows, err = svc.ListConversations(context.Background(), platform.Actor{UserID: recipient}, orgID, 50)
+	if err != nil {
+		t.Fatalf("list after revocation: %v", err)
+	}
+	for _, row := range rows {
+		if row.ID == conversationID {
+			t.Fatal("a conversation remained listed after project access was revoked")
+		}
+	}
+
+	// The other participant is unaffected.
+	rows, err = svc.ListConversations(context.Background(), platform.Actor{UserID: sender}, orgID, 50)
+	if err != nil {
+		t.Fatalf("list for sender: %v", err)
+	}
+	if len(rows) != 1 {
+		t.Fatalf("another participant's list changed: %d conversations", len(rows))
+	}
+}
+
 func TestSendPersistsMessageAndOutboxTogether(t *testing.T) {
 	orgID, _, sender, recipient, conversationID := messageFixture(t)
 	svc := messaging.NewService(db, nil)

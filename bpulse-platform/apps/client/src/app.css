@@ -11,3 +11,47 @@
   font-weight: 650;
   letter-spacing: -0.02em;
 }
+
+.section-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin-bottom: 2px;
+}
+
+.today-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.progress {
+  height: 5px;
+  margin-top: 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--blue) 12%, white);
+  overflow: hidden;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--blue);
+  transition: width 400ms var(--ease);
+}
+
+.progress__label {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--mute);
+}
+
+@media (max-width: 900px) {
+  .today-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

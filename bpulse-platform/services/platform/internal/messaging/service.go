@@ -177,11 +177,14 @@ func (s *Service) ListConversations(ctx context.Context, actor platform.Actor, o
 			     SELECT 1 FROM conversation_participants p
 			      WHERE p.conversation_id = c.id AND p.user_id = $1 AND p.left_at IS NULL)
 			   AND (
-			     $3
-			     OR NOT EXISTS (
+			     $3::boolean
+			     OR c.project_id IS NULL
+			     OR EXISTS (
 			       SELECT 1 FROM project_participants pp
-			        WHERE pp.project_id = c.project_id AND pp.user_id = $1
-			          AND (pp.revoked_at IS NOT NULL OR pp.visibility <> 'published'))
+			        WHERE pp.project_id = c.project_id
+			          AND pp.user_id = $1
+			          AND pp.revoked_at IS NULL
+			          AND pp.visibility = 'published')
 			   )
 			 ORDER BY c.last_message_at DESC NULLS LAST, c.id DESC
 			 LIMIT $4`, actor.UserID, orgID, actor.Staff, limit)
