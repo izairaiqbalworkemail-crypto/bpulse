@@ -35,6 +35,8 @@ export default async function ProjectMilestones({ params }: { params: Promise<{ 
       isEstimate: read("isEstimate") === "on",
       position: Number(read("position")),
       revisionReason: read("revisionReason"),
+      delayReason: read("delayReason"),
+      recoveryPlan: read("recoveryPlan"),
       clientAction: read("clientAction"),
     });
   }
@@ -157,6 +159,18 @@ export default async function ProjectMilestones({ params }: { params: Promise<{ 
             defaultValue={item?.clientAction ?? ""}
           />
         </label>
+        <details className={styles.formGridFull} open={!!(item?.delayReason || item?.recoveryPlan)}>
+          <summary>Delay and recovery · visible to the client</summary>
+          <label className={styles.field}>
+            <span className={styles.fieldLabel}>What caused the delay?</span>
+            <textarea name="delayReason" rows={2} className={styles.textarea} maxLength={600} defaultValue={item?.delayReason ?? ""} />
+          </label>
+          <label className={styles.field}>
+            <span className={styles.fieldLabel}>Recovery plan</span>
+            <textarea name="recoveryPlan" rows={2} className={styles.textarea} maxLength={1000} defaultValue={item?.recoveryPlan ?? ""} />
+          </label>
+          <p className={styles.sectionNote}>Use Target date above when you have a revised date.</p>
+        </details>
       </ActionForm>
     );
   }

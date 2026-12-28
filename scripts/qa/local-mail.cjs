@@ -1,6 +1,9 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Local Node preload for browser tests. */
 if (
-  process.env.DATABASE_URL !== "postgres://postgres@127.0.0.1:55526/m006_dev" ||
+  ![
+    "postgres://postgres@127.0.0.1:55526/m006_dev",
+    "postgres://postgres@127.0.0.1:55526/m007_dev",
+  ].includes(process.env.DATABASE_URL) ||
   process.env.RESEND_API_KEY !== "re_isolated_mail_capture" ||
   !process.env.D ||
   process.env.VERCEL ||

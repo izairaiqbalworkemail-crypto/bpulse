@@ -28,6 +28,9 @@ export function emailAddress(input: unknown) {
 
 export function workspaceOrigin() {
   // Never build a sign-in URL from a caller-controlled Host or Referer.
+  if (process.env.VERCEL_ENV === "preview" && /^[a-z0-9-]+\.vercel\.app$/.test(process.env.VERCEL_URL || "")) {
+    return "https://" + process.env.VERCEL_URL;
+  }
   return production ? brand.url : "http://localhost:" + (process.env.PORT || "3000");
 }
 

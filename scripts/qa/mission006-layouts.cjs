@@ -8,21 +8,29 @@ const { Client } = require("pg");
 const pw = require("playwright");
 const { createSessionToken } = require("../../src/lib/security/studio-auth.ts");
 const dir = process.env.D;
+const launch = process.env.QA_MISSION_007 === "1";
 const db = new URL(process.env.DATABASE_URL);
 if (
   db.hostname !== "127.0.0.1" ||
-  db.pathname !== "/m006_dev" ||
+  db.pathname !== (launch ? "/m007_dev" : "/m006_dev") ||
   process.env.STUDIO_ADMIN_ALLOWLIST !== "staff@example.test"
 )
   throw Error("Use the isolated test environment.");
 const seed = JSON.parse(fs.readFileSync(path.join(dir, "seed.json")));
 const productionBuild = process.argv.includes("--https");
 const origin = productionBuild
-  ? "https://127.0.0.1:3387"
-  : "http://127.0.0.1:3366";
+  ? launch
+    ? "https://127.0.0.1:3393"
+    : "https://127.0.0.1:3387"
+  : launch
+    ? "http://127.0.0.1:3367"
+    : "http://127.0.0.1:3366";
 const mode = process.argv[2] || "smoke";
 const out = path.join(dir, mode);
-const keep = path.resolve("docs/screenshots/mission-006");
+const keep = path.resolve(
+  launch ? "docs/screenshots/mission-007" : "docs/screenshots/mission-006"
+);
+fs.mkdirSync(keep, { recursive: true });
 const widths = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920];
 const routes = {};
 for (const [role, root, paths, sections] of [
@@ -124,6 +132,15 @@ async function fixture(browser) {
       ]
     );
     const id = result.rows[0].id;
+    if (launch)
+      await pg.query(
+        "update milestones set delay_reason=$1,recovery_plan=$2 where engagement_id=$3 and status='active'",
+        [
+          "The payment provider postponed access to its test environment.",
+          "We’ll check each booking against the payment receipt before reopening reservations.",
+          seed.engagementA,
+        ]
+      );
     await pg.query("update engagements set cover_id=$1 where id=$2", [
       id,
       seed.engagementA,
@@ -316,6 +333,20 @@ async function interaction(engine) {
     await page.goto(origin + routes["client-project-deliverables"], {
       waitUntil: "load",
     });
+    if (launch) {
+      const trigger = page
+        .getByRole("button", { name: /View full size/ })
+        .first();
+      await trigger.click();
+      const dialog = page.getByRole("dialog");
+      await dialog.getByRole("img").evaluate((img) => img.decode());
+      await dialog.getByRole("button", { name: "Zoom in" }).click();
+      await dialog.getByRole("button", { name: "Fit image" }).click();
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden" });
+      if (!(await trigger.evaluate((el) => el === document.activeElement)))
+        throw Error("Lost viewer focus");
+    }
     await page.getByRole("button", { name: "Review delivery" }).click();
     await page.getByRole("button", { name: "Request changes" }).click();
     const input = page.locator("dialog[open] textarea");

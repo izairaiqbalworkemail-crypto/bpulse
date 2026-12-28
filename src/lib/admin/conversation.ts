@@ -1,3 +1,4 @@
+import { customerAddress } from "@/lib/platform/record-scope";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
@@ -73,7 +74,7 @@ export async function listStaffConversations(
     .innerJoin(submissions, eq(submissions.id, clientConversations.submissionId))
     .innerJoin(workspaceClients, eq(workspaceClients.id, clientConversations.clientId))
     .leftJoinLateral(latest, sql`true`)
-    .where(submissionId ? eq(clientConversations.submissionId, submissionId) : undefined)
+    .where(and(customerAddress(workspaceClients.email), submissionId ? eq(clientConversations.submissionId, submissionId) : undefined))
     .orderBy(desc(clientConversations.updatedAt));
   const all: StaffConversation[] = rows.map((row) => {
     const sender = row.sender === "studio" || row.sender === "client" ? row.sender : null;
@@ -148,6 +149,7 @@ export async function staffUnreadTotal(): Promise<number> {
   const [row] = await getDb()
     .select({ unread: sql<number>`count(*)::int` })
     .from(clientReplies)
-    .where(and(eq(clientReplies.senderType, "client"), isNull(clientReplies.readAt)));
+    .innerJoin(workspaceClients, eq(workspaceClients.id, clientReplies.clientId))
+    .where(and(customerAddress(workspaceClients.email), eq(clientReplies.senderType, "client"), isNull(clientReplies.readAt)));
   return row?.unread ?? 0;
 }

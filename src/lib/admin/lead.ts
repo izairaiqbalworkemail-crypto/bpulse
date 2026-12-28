@@ -1,3 +1,4 @@
+import { customerAddress } from "@/lib/platform/record-scope";
 import { and, desc, eq, gte, ilike, or, sql, type SQL } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
@@ -243,7 +244,7 @@ export async function getPipeline(windowDays: 30 | 90): Promise<Pipeline> {
       const rows = await db
         .select({ c: sql<number>`count(*)` })
         .from(submissions)
-        .where(gte(submissions.createdAt, since));
+        .where(and(customerAddress(submissions.email), gte(submissions.createdAt, since)));
       return Number(rows[0]?.c ?? 0);
     }),
     stage(async () => {
@@ -251,7 +252,7 @@ export async function getPipeline(windowDays: 30 | 90): Promise<Pipeline> {
         .select({ c: sql<number>`count(*)` })
         .from(submissionLead)
         .innerJoin(submissions, eq(submissions.id, submissionLead.submissionId))
-        .where(and(gte(submissions.createdAt, since), eq(submissionLead.qualification, "qualified")));
+        .where(and(and(customerAddress(submissions.email), gte(submissions.createdAt, since)), eq(submissionLead.qualification, "qualified")));
       return Number(rows[0]?.c ?? 0);
     }),
     stage(async () => {
@@ -259,7 +260,7 @@ export async function getPipeline(windowDays: 30 | 90): Promise<Pipeline> {
         .select({ c: sql<number>`count(*)` })
         .from(submissionLead)
         .innerJoin(submissions, eq(submissions.id, submissionLead.submissionId))
-        .where(and(gte(submissions.createdAt, since), sql`${submissionLead.firstResponseAt} is not null`));
+        .where(and(and(customerAddress(submissions.email), gte(submissions.createdAt, since)), sql`${submissionLead.firstResponseAt} is not null`));
       return Number(rows[0]?.c ?? 0);
     }),
     stage(async () => {
@@ -269,7 +270,7 @@ export async function getPipeline(windowDays: 30 | 90): Promise<Pipeline> {
         .innerJoin(submissions, eq(submissions.id, submissionLead.submissionId))
         .where(
           and(
-            gte(submissions.createdAt, since),
+            and(customerAddress(submissions.email), gte(submissions.createdAt, since)),
             sql`${submissionLead.proposalStatus} in ('sent','accepted')`,
           ),
         );
@@ -279,7 +280,7 @@ export async function getPipeline(windowDays: 30 | 90): Promise<Pipeline> {
       const rows = await db
         .select({ c: sql<number>`count(*)` })
         .from(submissions)
-        .where(and(gte(submissions.createdAt, since), eq(submissions.outcome, "paid")));
+        .where(and(and(customerAddress(submissions.email), gte(submissions.createdAt, since)), eq(submissions.outcome, "paid")));
       return Number(rows[0]?.c ?? 0);
     }),
   ]);
@@ -289,7 +290,7 @@ export async function getPipeline(windowDays: 30 | 90): Promise<Pipeline> {
     const rows = await db
       .select({ v: sql<number>`coalesce(sum(${submissions.valueUsd}),0)` })
       .from(submissions)
-      .where(and(gte(submissions.createdAt, since), eq(submissions.outcome, "paid")));
+      .where(and(and(customerAddress(submissions.email), gte(submissions.createdAt, since)), eq(submissions.outcome, "paid")));
     revenue = Number(rows[0]?.v ?? 0);
   } catch {
     revenue = null;
@@ -402,7 +403,7 @@ export async function queryLeads(filters: LeadFilters = {}): Promise<LeadRow[]> 
   const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   const startOfTomorrow = new Date(startOfToday.getTime() + 86_400_000);
 
-  const conditions: SQL[] = [];
+  const conditions: SQL[] = [customerAddress(submissions.email)];
   if (filters.owner === "unassigned") {
     conditions.push(sql`(${submissionLead.owner} is null or ${submissionLead.owner} = '')`);
   } else if (filters.owner) {

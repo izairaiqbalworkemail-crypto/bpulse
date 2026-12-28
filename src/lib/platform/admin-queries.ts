@@ -1,3 +1,4 @@
+import { customerAddress } from "@/lib/platform/record-scope";
 import { cache } from "react";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 
@@ -60,6 +61,7 @@ export async function listClients(): Promise<ClientRow[]> {
       )`,
     })
     .from(workspaceClients)
+    .where(customerAddress(workspaceClients.email))
     .orderBy(desc(workspaceClients.createdAt))
     .limit(500);
   return rows.map((row) => ({ ...row, engagementCount: Number(row.engagementCount), requestCount: Number(row.requestCount) }));
@@ -70,7 +72,7 @@ export async function getClientRecord(clientId: string) {
   const [client] = await getDb()
     .select()
     .from(workspaceClients)
-    .where(eq(workspaceClients.id, clientId))
+    .where(and(eq(workspaceClients.id, clientId), customerAddress(workspaceClients.email)))
     .limit(1);
   if (!client) return null;
 
@@ -301,7 +303,7 @@ export async function listUnlinkedSubmissions() {
     })
     .from(submissions)
     .leftJoin(engagementRequests, eq(engagementRequests.submissionId, submissions.id))
-    .where(and(sql`${engagementRequests.submissionId} is null`, sql`${submissions.clientId} is not null`))
+    .where(and(customerAddress(submissions.email), sql`${engagementRequests.submissionId} is null`, sql`${submissions.clientId} is not null`))
     .orderBy(desc(submissions.createdAt))
     .limit(50);
 }

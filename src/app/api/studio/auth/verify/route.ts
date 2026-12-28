@@ -3,28 +3,32 @@ import {
   createSessionToken,
   studioNotFound,
   studioSessionCookie,
-  verifyMagicLinkToken,
 } from "@/lib/security/studio-auth";
+import { redeemStaffLink } from "@/lib/security/studio-link";
+import { jsonBody, sameOrigin } from "@/lib/workspace/security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET(request: Request) {
-  const url = new URL(request.url);
-  const token = url.searchParams.get("token") ?? "";
-  const verified = verifyMagicLinkToken(token);
-  if (!verified) {
-    return studioNotFound();
+export async function POST(request: Request) {
+  if (!sameOrigin(request)) return studioNotFound();
+  const body = await jsonBody(request, 4096);
+  if (typeof body?.token !== "string") return studioNotFound();
+  try {
+    const verified = await redeemStaffLink(body.token);
+    if (!verified) return studioNotFound();
+    const sessionToken = createSessionToken(verified.email);
+    if (!sessionToken) return studioNotFound();
+    const response = NextResponse.json(
+      { redirectTo: verified.redirectTo },
+      {
+        headers: { "Cache-Control": "private, no-store" },
+      }
+    );
+    const cookie = studioSessionCookie();
+    response.cookies.set(cookie.name, sessionToken, cookie.options);
+    return response;
+  } catch {
+    return new Response(null, { status: 503 });
   }
-
-  const sessionToken = createSessionToken(verified.email);
-  if (!sessionToken) {
-    return NextResponse.json({ ok: false, error: "Auth is not configured." }, { status: 500 });
-  }
-
-  const destination = new URL(verified.redirectTo, request.url);
-  const response = NextResponse.redirect(destination, { status: 302 });
-  const cookie = studioSessionCookie();
-  response.cookies.set(cookie.name, sessionToken, cookie.options);
-  return response;
 }

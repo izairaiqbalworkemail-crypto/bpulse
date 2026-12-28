@@ -63,8 +63,9 @@ async function remote(
   method: "GET" | "POST" | "DELETE",
   bytes?: Buffer
 ) {
-  const origin = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
-  const token = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const dedicated = process.env.DOCUMENT_STORAGE_URL || process.env.DOCUMENT_STORAGE_SERVICE_KEY;
+  const origin = (dedicated ? process.env.DOCUMENT_STORAGE_URL : process.env.NEXT_PUBLIC_SUPABASE_URL)?.replace(/\/$/, "");
+  const token = dedicated ? process.env.DOCUMENT_STORAGE_SERVICE_KEY : process.env.SUPABASE_SERVICE_ROLE_KEY;
   const bucket = process.env.DOCUMENT_STORAGE_BUCKET;
   if (
     process.env.DOCUMENT_STORAGE_ADAPTER !== "supabase" ||

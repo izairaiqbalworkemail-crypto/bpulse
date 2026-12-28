@@ -1,3 +1,4 @@
+import { DeliveryImage } from "@/components/workspace/DeliveryImage";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 
@@ -21,12 +22,7 @@ type Version = DeliveryData["versions"][number];
 function Screenshot({ id, title }: { id: string; title: string }) {
   const src = `/api/workspace/documents/${id}?preview=1`;
   return (
-    <a
-      href={src}
-      className={styles.image}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
+    <DeliveryImage className={styles.image} src={src} title={title}>
       <Image
         src={src}
         unoptimized
@@ -37,7 +33,7 @@ function Screenshot({ id, title }: { id: string; title: string }) {
       <span>
         View full size <Icon name="external" />
       </span>
-    </a>
+    </DeliveryImage>
   );
 }
 

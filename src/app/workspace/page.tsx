@@ -1,7 +1,8 @@
-import { and, desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import Link from "next/link";
+import { messagePreview } from "@/lib/workspace/message-preview";
 import { currentClient } from "@/lib/workspace/security";
-import { firstName, formatDay } from "@/lib/workspace/format";
+import { firstName, formatDay, formatDateTime } from "@/lib/workspace/format";
 import { listSubmissionRows, readRequests } from "@/lib/workspace/projection";
 import { getProjectOverview, listClientProjects } from "@/lib/platform/queries";
 import { getDb } from "@/lib/db";
@@ -22,14 +23,14 @@ export default async function Overview() {
     getDb()
       .select({
         id: clientReplies.submissionId,
-        subject: clientReplies.subject,
+        sender: clientReplies.senderType,
         body: clientReplies.body,
-        read: clientReplies.readAt,
+        unread: sql<number>`count(*) filter (where ${clientReplies.senderType} = 'studio' and ${clientReplies.readAt} is null) over (partition by ${clientReplies.submissionId})`.mapWith(Number),
         at: clientReplies.createdAt,
       })
       .from(clientReplies)
-      .where(and(eq(clientReplies.clientId, client.id), eq(clientReplies.senderType, "studio")))
-      .orderBy(desc(clientReplies.createdAt))
+      .where(eq(clientReplies.clientId, client.id))
+      .orderBy(desc(clientReplies.createdAt), desc(clientReplies.id))
       .limit(1),
   ]);
   const primary = projects[0];
@@ -41,10 +42,10 @@ export default async function Overview() {
     <Link className={s.inbox} href={"/workspace/requests/" + message.id}>
       <Icon name="message" />
       <span>
-        <strong>{message.read ? "Latest message" : "Unread message"}</strong>
-        <small>{message.subject || message.body}</small>
+        <strong>Latest message{message.unread > 0 && <span className={s.unread}>{message.unread} unread</span>}</strong>
+        <small>{message.sender === "client" ? "You" : "Studio"} · {messagePreview(message.body)}</small>
+        <time dateTime={message.at.toISOString()}>{formatDateTime(message.at)}</time>
       </span>
-      <time>{formatDay(message.at)}</time>
       <Icon name="chevron" />
     </Link>
   );

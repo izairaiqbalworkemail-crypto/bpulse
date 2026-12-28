@@ -21,6 +21,11 @@ function credentials() {
   };
 }
 
+export const studioLinkUses = pgTable("studio_link_uses", {
+  digest: text("digest").primaryKey(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+}, (table) => [index("studio_link_uses_expiry").on(table.expiresAt)]);
+
 export const workspaceLinks = pgTable("workspace_links", credentials());
 export const workspaceSessions = pgTable("workspace_sessions", credentials());
 
@@ -414,6 +419,8 @@ export const milestones = pgTable(
     dependency: text("dependency"),
     previousTargetAt: timestamp("previous_target_at", { withTimezone: true }),
     revisionReason: text("revision_reason"),
+    delayReason: text("delay_reason"),
+    recoveryPlan: text("recovery_plan"),
     clientAction: text("client_action"),
     isEstimate: boolean("is_estimate").notNull().default(false),
     position: bigint("position", { mode: "number" }).notNull().default(0),

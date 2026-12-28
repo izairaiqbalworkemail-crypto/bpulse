@@ -72,6 +72,11 @@ export function ProjectOverview({
               )}
             </div>
             <h3>{next.title}</h3>
+            {(next.delayReason || next.recoveryPlan) && (
+              <Link href={base + "/roadmap#milestone-" + next.id}>
+                {next.recoveryPlan ? "View recovery plan" : "Why this was delayed"}
+              </Link>
+            )}
             {next.clientAction && <p>{next.clientAction}</p>}
           </div>
         )}

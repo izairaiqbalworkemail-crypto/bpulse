@@ -139,13 +139,18 @@ describe.skipIf(!enabled)("Project journal and roadmap", { timeout: 60_000 }, ()
       targetAt: "2027-01-04",
     };
     expect((await saveMilestone(revision)).ok).toBe(false);
-    const change = { ...revision, revisionReason: "Additional payment checks." };
+    const change = {
+      ...revision, revisionReason: "Additional payment checks.",
+      delayReason: "Payment provider outage.", recoveryPlan: "Retest with the provider on Monday.",
+    };
     expect((await saveMilestone(change)).ok).toBe(true);
     expect((await saveMilestone(change)).ok).toBe(false);
     expect(await read()).toMatchObject({
       previousTargetAt: new Date(input.targetAt),
       targetAt: new Date(revision.targetAt),
       revisionReason: change.revisionReason,
+      delayReason: change.delayReason,
+      recoveryPlan: change.recoveryPlan,
     });
   });
 });

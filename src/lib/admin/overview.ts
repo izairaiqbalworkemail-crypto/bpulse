@@ -1,3 +1,4 @@
+import { customerAddress } from "@/lib/platform/record-scope";
 import { sql } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
@@ -64,7 +65,7 @@ export async function getNavCounts(): Promise<{ inbox: number; follow: number; c
       getDb().execute(sql`
         select count(*)::int as n
         from submissions s
-        where s.outcome = 'new' and ${open}
+        where ${customerAddress(sql`s.email`)} and s.outcome = 'new' and ${open}
       `),
     ),
     scalar(
@@ -72,7 +73,7 @@ export async function getNavCounts(): Promise<{ inbox: number; follow: number; c
         select count(*)::int as n
         from submission_lead l
         join submissions s on s.id = l.submission_id
-        where l.next_action_at is not null
+        where ${customerAddress(sql`s.email`)} and l.next_action_at is not null
           and l.next_action_at < ${startOfToday().toISOString()}
           and ${open}
       `),
@@ -90,7 +91,7 @@ export async function getOverview(): Promise<Overview> {
     scalar(
       db.execute(sql`
         select count(*)::int as n from submissions s
-        where s.outcome = 'new' and s.status <> 'closed'
+        where ${customerAddress(sql`s.email`)} and s.outcome = 'new' and s.status <> 'closed'
       `),
     ),
     scalar(
@@ -98,7 +99,7 @@ export async function getOverview(): Promise<Overview> {
         select count(*)::int as n
         from submissions s
         left join submission_lead l on l.submission_id = s.id
-        where s.status <> 'closed'
+        where ${customerAddress(sql`s.email`)} and s.status <> 'closed'
           and (l.owner is null or l.owner = '')
       `),
     ),
@@ -107,7 +108,7 @@ export async function getOverview(): Promise<Overview> {
         select count(*)::int as n
         from submission_lead l
         join submissions s on s.id = l.submission_id
-        where l.next_action_at is not null
+        where ${customerAddress(sql`s.email`)} and l.next_action_at is not null
           and l.next_action_at < ${startOfToday().toISOString()}
           and s.status <> 'closed'
       `),
@@ -117,17 +118,17 @@ export async function getOverview(): Promise<Overview> {
         select count(*)::int as n
         from submission_lead l
         join submissions s on s.id = l.submission_id
-        where l.proposal_status = 'sent' and s.status <> 'closed'
+        where ${customerAddress(sql`s.email`)} and l.proposal_status = 'sent' and s.status <> 'closed'
       `),
     ),
     scalar(
       db.execute(sql`
-        select count(*)::int as n from submissions
-        where outcome = 'paid' and created_at >= ${since.toISOString()}
+        select count(*)::int as n from submissions s
+        where ${customerAddress(sql`s.email`)} and outcome = 'paid' and created_at >= ${since.toISOString()}
       `),
     ),
-    scalar(db.execute(sql`select count(*)::int as n from client_conversations where status = 'open'`)),
-    scalar(db.execute(sql`select count(distinct submission_id)::int as n from conversation_messages where sender_type = 'client' and read_at is null`)),
+    scalar(db.execute(sql`select count(*)::int as n from client_conversations c join submissions s on s.id=c.submission_id where ${customerAddress(sql`s.email`)} and c.status = 'open'`)),
+    scalar(db.execute(sql`select count(distinct submission_id)::int as n from conversation_messages m join submissions s on s.id=m.submission_id where ${customerAddress(sql`s.email`)} and sender_type = 'client' and read_at is null`)),
     db
       .execute(sql`
         select * from (
@@ -137,22 +138,23 @@ export async function getOverview(): Promise<Overview> {
                  s.type as title,
                  coalesce(s.email, s.source) as detail
           from submissions s
-          where s.status <> 'closed'
+          where ${customerAddress(sql`s.email`)} and s.status <> 'closed'
           union all
           select 'reply'::text,
                  r.submission_id::text,
                  r.created_at,
                  r.subject,
                  r.delivery
-          from client_replies r
-          where r.sender_type = 'studio'
+          from conversation_messages r join submissions s on s.id=r.submission_id
+          where ${customerAddress(sql`s.email`)} and r.sender_type = 'studio'
           union all
           select 'lead'::text,
                  l.submission_id::text,
                  l.updated_at,
                  coalesce(l.qualification, 'lead updated'),
                  l.owner
-          from submission_lead l
+          from submission_lead l join submissions s on s.id=l.submission_id
+          where ${customerAddress(sql`s.email`)}
         ) t
         order by at desc
         limit 14

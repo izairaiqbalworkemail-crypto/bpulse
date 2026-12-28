@@ -194,6 +194,8 @@
   flex: none;
 }
 .product {
+  padding: 0;
+  cursor: zoom-in;
   flex: 1.1;
   position: relative;
   align-self: stretch;
@@ -535,3 +537,13 @@
     font-size: 13px;
   }
 }
+.inbox .unread {
+  display: inline-block;
+  margin-inline-start: 10px;
+  border-radius: 12px;
+  padding: 2px 8px;
+  font-size: 12px;
+  color: var(--bp-blue);
+  background: var(--bp-cloud);
+}
+.current a { font-size: 13px; text-decoration: underline; }

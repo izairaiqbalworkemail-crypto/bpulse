@@ -1,3 +1,4 @@
+import { customerAddress } from "@/lib/platform/record-scope";
 import { and, desc, eq, gte, ilike, inArray, isNotNull, lte, or, sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { submissions, clientReplies, submissionLead } from "@/lib/db/schema";
@@ -112,6 +113,7 @@ export async function listRecentSubmissions(limit = 120): Promise<AdminSubmissio
       valueUsd: submissions.valueUsd,
     })
     .from(submissions)
+    .where(customerAddress(submissions.email))
     .orderBy(desc(submissions.createdAt))
     .limit(limit);
 
@@ -185,7 +187,7 @@ export async function getReplyTarget(id: string): Promise<ReplyTarget | null> {
       payload: submissions.payload,
     })
     .from(submissions)
-    .where(eq(submissions.id, id))
+    .where(and(eq(submissions.id, id), customerAddress(submissions.email)))
     .limit(1);
   if (!row) return null;
   return {
@@ -235,7 +237,7 @@ export async function queryInbox(filters: InboxFilters = {}): Promise<AdminInbox
   const limit = Math.min(Math.max(filters.limit ?? 120, 1), 300);
   const term = filters.q?.trim();
 
-  const conditions: SQL[] = [sql`${submissions.status} <> 'closed'`];
+  const conditions: SQL[] = [customerAddress(submissions.email), sql`${submissions.status} <> 'closed'`];
   if (filters.status) conditions.push(eq(submissions.status, filters.status));
   if (filters.outcome) conditions.push(eq(submissions.outcome, filters.outcome));
   if (filters.owner === "unassigned") {
@@ -384,7 +386,7 @@ export async function getInboxDetail(id: string): Promise<InboxDetail | null> {
     })
     .from(submissions)
     .leftJoin(submissionLead, eq(submissionLead.submissionId, submissions.id))
-    .where(eq(submissions.id, id))
+    .where(and(eq(submissions.id, id), customerAddress(submissions.email)))
     .limit(1);
 
   if (!row) return null;
@@ -548,18 +550,18 @@ export async function getFunnelRatios(windowDays: 30 | 90): Promise<FunnelRatios
       .from(submissions)
       .where(
         and(
-          gte(submissions.createdAt, since),
+          and(customerAddress(submissions.email), gte(submissions.createdAt, since)),
           inArray(submissions.type, ["read", "check-intake"]),
         ),
       ),
     getDb()
       .select({ c: sql<number>`count(*)` })
       .from(submissions)
-      .where(and(gte(submissions.createdAt, since), sql`${submissions.outcome} = 'call_booked'`)),
+      .where(and(and(customerAddress(submissions.email), gte(submissions.createdAt, since)), sql`${submissions.outcome} = 'call_booked'`)),
     getDb()
       .select({ c: sql<number>`count(*)` })
       .from(submissions)
-      .where(and(gte(submissions.createdAt, since), sql`${submissions.outcome} = 'paid'`)),
+      .where(and(and(customerAddress(submissions.email), gte(submissions.createdAt, since)), sql`${submissions.outcome} = 'paid'`)),
     getDb()
       .select({ c: sql<number>`count(*)` })
       .from(reportMeta)

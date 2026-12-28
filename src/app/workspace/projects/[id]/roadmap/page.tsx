@@ -89,11 +89,13 @@ export default async function RoadmapPage({ params }: { params: Promise<{ id: st
                 <h2>{item.title}</h2>
                 {item.ownerName && <p className={styles.owner}>Led by {item.ownerName}</p>}
                 {item.detail && <p>{item.detail}</p>}
+                {item.delayReason && <p><strong>Reason for delay</strong> · {item.delayReason}</p>}
+                {!complete && item.recoveryPlan && <p><strong>Recovery plan</strong> · {item.recoveryPlan}</p>}
                 {summary.revised && item.previousTargetAt && (
                   <p className={styles.revised}>
                     <strong>{item.targetAt ? "Revised delivery date" : "Date under review"}</strong>
                     {" · "}Previously {formatLongDay(item.previousTargetAt)}
-                    {item.revisionReason && <span>{item.revisionReason}</span>}
+                    {item.revisionReason && item.revisionReason !== item.delayReason && <span>{item.revisionReason}</span>}
                   </p>
                 )}
                 {!complete && item.dependency && (

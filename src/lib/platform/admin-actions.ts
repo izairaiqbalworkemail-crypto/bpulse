@@ -454,6 +454,8 @@ export async function saveMilestone(input: {
   dependency?: string;
   clientAction?: string;
   revisionReason?: string;
+  delayReason?: string;
+  recoveryPlan?: string;
   isEstimate?: boolean;
   position?: number;
   expectedRevision?: string;
@@ -501,6 +503,8 @@ export async function saveMilestone(input: {
       ownerName: text(input.ownerName, 120),
       dependency: text(input.dependency, 400),
       clientAction: text(input.clientAction, 600),
+      delayReason: input.delayReason === undefined ? current?.delayReason : text(input.delayReason, 600),
+      recoveryPlan: input.recoveryPlan === undefined ? current?.recoveryPlan : text(input.recoveryPlan, 1000),
       isEstimate: Boolean(input.isEstimate),
       position: Number.isSafeInteger(input.position) ? Number(input.position) : 0,
       updatedAt: new Date(Math.max(Date.now(), (current?.updatedAt.getTime() ?? 0) + 1)),

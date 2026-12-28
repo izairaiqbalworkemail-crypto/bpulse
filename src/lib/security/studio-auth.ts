@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import type { NextRequest } from "next/server";
 
 /**
@@ -16,6 +16,7 @@ type SignedPayload = {
   email: string;
   exp: number;
   redirectTo?: string;
+  nonce?: string;
 };
 
 export type StudioSession = {
@@ -51,6 +52,7 @@ export function createMagicLinkToken(email: string, redirectTo?: string): string
 
   const payload: SignedPayload = {
     kind: "magic",
+    nonce: randomUUID(),
     email: normalizeEmail(email),
     exp: nowSeconds() + STUDIO_MAGIC_TTL_SECONDS,
     redirectTo: safeRedirect(redirectTo),
@@ -58,12 +60,13 @@ export function createMagicLinkToken(email: string, redirectTo?: string): string
   return encodeSignedPayload(payload, secret);
 }
 
-export function verifyMagicLinkToken(token: string): { email: string; redirectTo: string } | null {
+export function verifyMagicLinkToken(token: string): { email: string; redirectTo: string; exp: number } | null {
   const payload = verifySignedPayload(token);
   if (!payload || payload.kind !== "magic") return null;
   return {
     email: payload.email,
     redirectTo: safeRedirect(payload.redirectTo),
+    exp: payload.exp,
   };
 }
 
@@ -135,6 +138,7 @@ export function readSessionFromCookieHeader(cookieHeader: string | null): Studio
 function verifySignedPayload(token: string): SignedPayload | null {
   const secret = authSecret();
   if (!secret) return null;
+  if (!/^[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+$/.test(token)) return null;
   const [payloadPart, signaturePart] = token.split(".");
   if (!payloadPart || !signaturePart) return null;
 
@@ -143,7 +147,7 @@ function verifySignedPayload(token: string): SignedPayload | null {
 
   const payload = parsePayload(payloadPart);
   if (!payload) return null;
-  if (payload.exp < nowSeconds()) return null;
+  if (payload.exp <= nowSeconds()) return null;
   if (!payload.email || !isAllowedStudioEmail(payload.email)) return null;
   return payload;
 }

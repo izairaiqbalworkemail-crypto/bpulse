@@ -1,3 +1,4 @@
+import { DeliveryImage } from "./DeliveryImage";
 import Image from "next/image";
 import Link from "next/link";
 import { formatDay } from "@/lib/workspace/format";
@@ -122,7 +123,7 @@ export function ReviewHero({
         )}
       </div>
       {image ? (
-        <a className={s.product} href={image} target="_blank" rel="noopener noreferrer">
+        <DeliveryImage className={s.product} src={image} title={imageId === engagement.coverId ? engagement.name + " project cover" : title}>
           <Image
             unoptimized
             priority
@@ -135,7 +136,7 @@ export function ReviewHero({
             <Icon name="external" />
             View full size
           </span>
-        </a>
+        </DeliveryImage>
       ) : guide ? (
         <div className={s.guide}>
           <Icon name={changes ? "message" : "decisions"} />

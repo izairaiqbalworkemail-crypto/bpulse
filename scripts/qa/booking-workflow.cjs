@@ -5,16 +5,23 @@ const fs = require("node:fs"),
 const { Client } = require("pg"),
   { chromium } = require("playwright");
 const { createSessionToken } = require("../../src/lib/security/studio-auth.ts");
-const origin = "http://localhost:3366",
+const launch = process.env.QA_MISSION_007 === "1";
+const origin = launch ? "http://localhost:3367" : "http://localhost:3366",
   dir = process.env.D;
 assert.equal(
   process.env.DATABASE_URL,
-  "postgres://postgres@127.0.0.1:55526/m006_dev"
+  launch
+    ? "postgres://postgres@127.0.0.1:55526/m007_dev"
+    : "postgres://postgres@127.0.0.1:55526/m006_dev"
 );
 const email = "fieldwork-delivery@example.test",
   title = "Fieldwork visit reservations",
   report = [];
-const shots = path.resolve("docs/screenshots/mission-006/journey");
+const shots = path.resolve(
+  launch
+    ? "docs/screenshots/mission-007/journey"
+    : "docs/screenshots/mission-006/journey"
+);
 const db = new Client({ connectionString: process.env.DATABASE_URL });
 async function first(sql, args) {
   return (await db.query(sql, args)).rows[0];
@@ -98,7 +105,7 @@ async function run() {
       c = await client.newPage(),
       g = await other.newPage();
     a.on("dialog", (d) => d.accept());
-    for (const p of [a, c, g]) p.setDefaultTimeout(10000);
+    for (const p of [a, c, g]) p.setDefaultTimeout(20000);
     const data = {
       type: "contact",
       requestId: "mission006-fieldwork-journal",
@@ -133,7 +140,7 @@ async function run() {
           .map(
             (m) =>
               (m.text ?? "").match(
-                /http:\/\/localhost:3366\/workspace\/verify#[0-9a-f]{64}/
+                /http:\/\/localhost:336[67]\/workspace\/verify#[0-9a-f]{64}/
               )?.[0]
           )
           .find(Boolean)
@@ -143,9 +150,26 @@ async function run() {
         .getByRole("button", { name: "Verify and open workspace" })
         .click();
       await c.waitForURL("**/workspace");
+      if (launch) {
+        assert.equal(
+          (
+            await c.request.post(origin + "/api/workspace/verify", {
+              headers: { origin },
+              data: { token: link.split("#")[1] },
+            })
+          ).status(),
+          400
+        );
+      }
     }
     await login();
     verified("Captured access email redeemed in Chromium");
+    if (launch) {
+      await require("./verify-kept.cjs")(db, id, origin);
+      verified(
+        "Protected sync reconciles the signed Kept project, removes and restores its representative"
+      );
+    }
     let project = await first(
       "select e.id from engagements e join engagement_requests r on r.engagement_id=e.id where r.submission_id=$1",
       [id]
@@ -155,6 +179,9 @@ async function run() {
       await submit(a, "Create project", {
         submissionId: id,
         organizationName: "Fieldwork test studio",
+        ...(launch
+          ? { keptProjectRef: "ad700000-0000-4000-8000-000000000003" }
+          : {}),
         name: title,
         stage: "active",
         summary: "Online reservations for studio visits.",
@@ -165,6 +192,10 @@ async function run() {
     }
     const root = origin + "/admin/projects/" + project.id,
       work = origin + "/workspace/projects/" + project.id;
+    if (launch) {
+      await go(g, work);
+      assert(!(await g.locator("main").innerText()).includes(title));
+    }
     verified("Staff created the project and linked its enquiry");
     await go(a, root + "/people");
     await submit(a, "Save engineers", {
@@ -298,29 +329,46 @@ async function run() {
     );
     await demoPage.close();
     await go(a, root + "/documents");
-    await a
-      .locator("#doc-file")
-      .setInputFiles({
-        name: "Booking calendar.png",
-        mimeType: "image/png",
-        buffer: screenshot,
-      });
+    const previousVersion = (
+      await first(
+        "select max(version) as n from project_documents where engagement_id=$1 and name=$2",
+        [project.id, "Booking calendar.png"]
+      )
+    ).n;
+    await a.locator("#doc-file").setInputFiles({
+      name: "Booking calendar.png",
+      mimeType: "image/png",
+      buffer: screenshot,
+    });
     await a.getByRole("button", { name: "Upload", exact: true }).click();
     const doc = await until(() =>
       first(
-        "select id,status from project_documents where engagement_id=$1 and name=$2 order by version desc limit 1",
-        [project.id, "Booking calendar.png"]
+        "select id,status,version from project_documents where engagement_id=$1 and name=$2 and version>$3 order by version desc limit 1",
+        [project.id, "Booking calendar.png", previousVersion || 0]
       )
     );
     assert.equal(doc.status, "quarantined");
     const file = origin + "/api/workspace/documents/" + doc.id + "?preview=1";
     assert.equal((await c.request.get(file)).status(), 404);
+    await go(a, root + "/documents");
     await a
+      .locator("article")
+      .filter({ hasText: "Version " + doc.version })
+      .filter({ hasText: "Booking calendar.png" })
       .getByRole("button", { name: "Clear for client", exact: true })
       .first()
       .click();
     await until(async () => (await c.request.get(file)).status() === 200);
     assert.equal((await g.request.get(file)).status(), 404);
+    if (launch) {
+      const download = await c.request.get(file.split("?")[0]);
+      assert.equal(download.status(), 200);
+      assert(screenshot.equals(await download.body()));
+      assert.equal((await g.request.get(file.split("?")[0])).status(), 404);
+      verified(
+        "Private download matches original bytes and rejects other customer"
+      );
+    }
     verified(
       "Booking demo confirmed a visit; cleared screenshot is private to the project"
     );
@@ -395,6 +443,10 @@ async function run() {
       await until(async () => (await version()).status === "approved");
     }
     await go(c, work + "/deliverables");
+    await c
+      .getByText(/Approval recorded/)
+      .first()
+      .waitFor();
     await c.screenshot({ path: path.join(shots, "approved-version.png") });
     verified("Customer approved version 2 with version 1 feedback retained");
     await publish(
@@ -443,7 +495,12 @@ async function run() {
     await go(g, work);
     assert(!(await g.locator("main").innerText()).includes(title));
     verified("Second customer denied access");
-    await client.clearCookies();
+    if (launch) {
+      await c.getByRole("button", { name: "Sign out" }).first().click();
+      await c.getByRole("heading", { name: "Open your workspace" }).waitFor();
+      assert.equal((await c.request.get(file)).status(), 401);
+      verified("Signed out and lost access to private file");
+    } else await client.clearCookies();
     await login();
     await go(c, work + "/deliverables");
     await c

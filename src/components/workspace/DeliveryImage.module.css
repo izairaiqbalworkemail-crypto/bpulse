@@ -1,0 +1,68 @@
+.viewer {
+  margin: auto;
+  width: min(96vw, 1440px);
+  max-width: 96vw;
+  max-height: 94dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  color: var(--bp-ink);
+  background: white;
+}
+.viewer[open] {
+  display: flex;
+  flex-direction: column;
+}
+.viewer::backdrop {
+  background: rgb(14 19 36 / 76%);
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+}
+.viewer .toolbar h2 {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  margin: 0;
+  max-height: 16dvh;
+  overflow: auto;
+}
+.toolbar button {
+  cursor: pointer;
+  white-space: nowrap;
+  border-radius: 10px;
+  padding: 0 12px;
+  min-height: 44px;
+  background: var(--bp-cloud);
+  font-size: 14px;
+}
+.toolbar button:last-child {
+  background: var(--bp-blue);
+  color: white;
+}
+.canvas {
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--bp-cloud);
+}
+.canvas p {
+  padding: 24px;
+}
+.viewer .canvas img {
+  display: block;
+  margin: auto;
+  width: 100%;
+  max-height: 76dvh;
+  height: auto;
+  object-fit: contain;
+}
+.viewer .canvas[data-zoom="true"] img {
+  width: max(180%, 960px);
+  max-width: none;
+  max-height: none;
+}

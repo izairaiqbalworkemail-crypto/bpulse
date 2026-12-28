@@ -1,3 +1,4 @@
+import { customerAddress } from "@/lib/platform/record-scope";
 import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, or, sql } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
@@ -76,6 +77,7 @@ export async function enqueueStale(ageSeconds = 3600, limit = 500): Promise<numb
     .where(
       and(
         isNotNull(submissions.clientId),
+        customerAddress(submissions.email),
         or(
           isNull(clientProjectView.syncedAt),
           lt(clientProjectView.syncedAt, sql`now() - make_interval(secs => ${ageSeconds})`),
@@ -112,7 +114,12 @@ export async function runSyncQueue(options?: {
     const rows = await tx
       .select()
       .from(clientSyncQueue)
-      .where(and(lte(clientSyncQueue.nextAttemptAt, sql`now()`), lt(clientSyncQueue.attempts, MAX_ATTEMPTS)))
+      .where(and(
+        lte(clientSyncQueue.nextAttemptAt, sql`now()`),
+        lt(clientSyncQueue.attempts, MAX_ATTEMPTS),
+        inArray(clientSyncQueue.clientId, tx.select({ id: workspaceClients.id }).from(workspaceClients)
+          .where(customerAddress(workspaceClients.email))),
+      ))
       .orderBy(asc(clientSyncQueue.nextAttemptAt))
       .limit(limit)
       .for("update", { skipLocked: true });
@@ -164,7 +171,6 @@ export async function runSyncQueue(options?: {
       console.warn("[sync] reconciliation deferred", {
         reason,
         jobs: jobs.length,
-        cause: error instanceof Error ? error.message : undefined,
       });
       continue;
     }
