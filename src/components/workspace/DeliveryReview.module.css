@@ -331,4 +331,32 @@
   --surface: var(--bp-white);
   width: min(600px, calc(100% - 24px));
 }
-.copy { min-width: 0; }
+.copy {
+  min-width: 0;
+}
+.card {
+  box-shadow: 0 2px 5px #1f315006;
+  border-radius: 16px;
+}
+.card .prose {
+  font-size: 15px;
+  line-height: 1.65;
+}
+.card .notes {
+  margin-block: 18px;
+}
+.card .receipt {
+  padding: 16px;
+  border-radius: 12px;
+  line-height: 1.55;
+}
+.card .history summary {
+  min-height: 46px;
+  align-content: center;
+}
+@container (min-width:780px) {
+  .withImage {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    align-items: center;
+  }
+}

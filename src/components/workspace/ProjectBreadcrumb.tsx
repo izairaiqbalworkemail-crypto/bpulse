@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import styles from "@/app/workspace/workspace.module.css";
 
 export function ProjectBreadcrumb({
@@ -13,6 +13,7 @@ export function ProjectBreadcrumb({
   name: string;
   stage: string;
 }) {
+  const router = useRouter();
   const base = "/workspace/projects/" + projectId;
   const section = usePathname().slice(base.length + 1);
   return (
@@ -26,8 +27,38 @@ export function ProjectBreadcrumb({
           </>
         )}
       </nav>
-      <h1>{section ? section.charAt(0).toUpperCase() + section.slice(1) : name}</h1>
+      <h1>
+        {section ? section.charAt(0).toUpperCase() + section.slice(1) : name}
+      </h1>
       {!section && <span>{stage}</span>}
+      <select
+        className={styles.sectionJump}
+        aria-label="Project section"
+        value="jump"
+        onChange={(event) =>
+          router.push(
+            base + (event.target.value ? "/" + event.target.value : "")
+          )
+        }
+      >
+        <option disabled value="jump">
+          Sections
+        </option>
+        <option value="">Project overview</option>
+        {[
+          "updates",
+          "roadmap",
+          "deliverables",
+          "documents",
+          "decisions",
+          "handbook",
+          "handover",
+        ].map((item) => (
+          <option key={item} value={item}>
+            {item[0].toUpperCase() + item.slice(1)}
+          </option>
+        ))}
+      </select>
     </header>
   );
 }

@@ -1,3 +1,4 @@
+import { DeliveryImage } from "./DeliveryImage";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -50,7 +51,10 @@ export function JournalEntry({
     : null;
   const published = update.publishedAt;
   return (
-    <article className={styles.entry} id={`update-${update.id}-v${update.version}`}>
+    <article
+      className={styles.entry}
+      id={`update-${update.id}-v${update.version}`}
+    >
       <header className={styles.author}>
         {profile ? (
           <Portrait person={profile} sizes="44px" className={styles.avatar} />
@@ -60,7 +64,11 @@ export function JournalEntry({
           </span>
         )}
         <div className={styles.byline}>
-          {profile ? <Link href={`/team/${profile.id}`}>{name}</Link> : <strong>{name}</strong>}
+          {profile ? (
+            <Link href={`/team/${profile.id}`}>{name}</Link>
+          ) : (
+            <strong>{name}</strong>
+          )}
           {engineer?.role && <span>{engineer.role}</span>}
         </div>
         {published && (
@@ -82,7 +90,11 @@ export function JournalEntry({
         <p>{update.changed}</p>
         {update.whyItMatters && <p>{update.whyItMatters}</p>}
         {image && (
-          <a href={image} className={styles.image} target="_blank" rel="noopener noreferrer">
+          <DeliveryImage
+            src={image}
+            title={update.title}
+            className={styles.image}
+          >
             {/* Private image requests must carry the viewer's own session. */}
             <Image
               unoptimized
@@ -92,7 +104,7 @@ export function JournalEntry({
               alt={`Screenshot for ${update.title}. Open full size`}
               loading="lazy"
             />
-          </a>
+          </DeliveryImage>
         )}
         {(update.clientCanTest || demonstration) && (
           <div className={styles.test}>
@@ -103,7 +115,12 @@ export function JournalEntry({
               </div>
             )}
             {demonstration && (
-              <a className={styles.demo} href={demonstration} target="_blank" rel="noopener noreferrer">
+              <a
+                className={styles.demo}
+                href={demonstration}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 Try the latest build <Icon name="external" />
               </a>
             )}
@@ -127,7 +144,9 @@ export function JournalEntry({
             (preview ? (
               <span>{milestone.title}</span>
             ) : (
-              <Link href={`/workspace/projects/${update.engagementId}/roadmap#milestone-${milestone.id}`}>
+              <Link
+                href={`/workspace/projects/${update.engagementId}/roadmap#milestone-${milestone.id}`}
+              >
                 <Icon name="project" />
                 {milestone.title}
               </Link>

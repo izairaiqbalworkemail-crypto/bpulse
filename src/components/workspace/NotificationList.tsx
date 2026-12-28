@@ -31,9 +31,18 @@ const KIND_LABEL: Record<string, string> = {
   account: "Account",
 };
 
-export function NotificationList({ notifications }: { notifications: Notification[] }) {
+export function NotificationList({
+  notifications,
+}: {
+  notifications: Notification[];
+}) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState("all");
+  const visible = notifications.filter(
+    (n) =>
+      filter === "all" || (filter === "unread" ? !n.readAt : n.kind === filter)
+  );
   const router = useRouter();
   const unread = notifications.filter((item) => !item.readAt);
   const recentOnly = notifications.length === 100;
@@ -43,7 +52,9 @@ export function NotificationList({ notifications }: { notifications: Notificatio
     startTransition(async () => {
       const result = await markNotificationsRead(ids).catch(() => null);
       if (!result?.ok) {
-        setError("Couldn’t mark these as read. Check your connection and try again.");
+        setError(
+          "Couldn’t mark these as read. Check your connection and try again."
+        );
         return;
       }
       router.refresh();
@@ -54,7 +65,10 @@ export function NotificationList({ notifications }: { notifications: Notificatio
     return (
       <section className={styles.empty}>
         <h2>No notifications yet</h2>
-        <p>When your team publishes an update or shares work for review, it will appear here.</p>
+        <p>
+          When your team publishes an update or shares work for review, it will
+          appear here.
+        </p>
       </section>
     );
 
@@ -72,14 +86,31 @@ export function NotificationList({ notifications }: { notifications: Notificatio
                 : "All caught up"}
         </p>
         {unread.length > 0 && (
-          <button type="button" onClick={() => markRead(unread.map((item) => item.id))} disabled={pending}>
+          <button
+            type="button"
+            onClick={() => markRead(unread.map((item) => item.id))}
+            disabled={pending}
+          >
             {recentOnly ? "Mark these as read" : "Mark all read"}
           </button>
         )}
       </div>
       {error && <p role="alert">{error}</p>}
+      <label className={styles.filter}>
+        Show{" "}
+        <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+          <option value="all">All activity</option>
+          <option value="unread">Unread</option>
+          {Array.from(new Set(notifications.map((n) => n.kind))).map((k) => (
+            <option key={k} value={k}>
+              {KIND_LABEL[k] ?? k}
+            </option>
+          ))}
+        </select>
+      </label>
+      {!visible.length && <p role="status">You’re up to date.</p>}
       <ul className={styles.list}>
-        {notifications.map((item) => {
+        {visible.map((item) => {
           const link = item.href?.startsWith("/workspace/") ? item.href : null;
           return (
             <li key={item.id} data-unread={!item.readAt}>
@@ -90,7 +121,9 @@ export function NotificationList({ notifications }: { notifications: Notificatio
                 </span>
                 <time dateTime={item.createdAt}>{item.createdLabel}</time>
               </div>
-              <h2>{link ? <Link href={link}>{item.title}</Link> : item.title}</h2>
+              <h2>
+                {link ? <Link href={link}>{item.title}</Link> : item.title}
+              </h2>
               {item.body && <p>{item.body}</p>}
               {!item.readAt && (
                 <button

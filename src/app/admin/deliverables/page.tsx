@@ -53,18 +53,18 @@ export default async function DeliverablesQueue() {
               <tbody>
                 {attention.map((row) => (
                   <tr key={row.id}>
-                    <td className={styles.cellStrong}>{row.title}</td>
-                    <td>{row.engagementName}</td>
-                    <td>{row.current?.version ?? "—"}</td>
-                    <td>
+                    <td data-field="Deliverable" className={styles.cellStrong}>{row.title}</td>
+                    <td data-field="Project">{row.engagementName}</td>
+                    <td data-field="Version">{row.current?.version ?? "—"}</td>
+                    <td data-field="State">
                       <span className={row.status === "changes_requested" ? styles.badgeHot : styles.badge}>
                         {STATUS_LABEL[row.status] ?? row.status}
                       </span>
                     </td>
-                    <td className={styles.cellMute}>
+                    <td data-field="Submitted" className={styles.cellMute}>
                       {row.current?.submittedAt ? displayDate(row.current.submittedAt) : "—"}
                     </td>
-                    <td className={styles.cellActions}>
+                    <td data-field="Action" className={styles.cellActions}>
                       <Link className={styles.link} href={`/admin/projects/${row.engagementId}/deliverables`}>
                         Open
                       </Link>
@@ -103,12 +103,12 @@ export default async function DeliverablesQueue() {
               <tbody>
                 {rows.map((row) => (
                   <tr key={row.id}>
-                    <td className={styles.cellStrong}>{row.title}</td>
-                    <td>{row.engagementName}</td>
-                    <td>{row.current?.version ?? "—"}</td>
-                    <td>{STATUS_LABEL[row.status] ?? row.status}</td>
-                    <td className={styles.cellMute}>{displayDate(row.updatedAt)}</td>
-                    <td className={styles.cellActions}>
+                    <td data-field="Deliverable" className={styles.cellStrong}>{row.title}</td>
+                    <td data-field="Project">{row.engagementName}</td>
+                    <td data-field="Version">{row.current?.version ?? "—"}</td>
+                    <td data-field="State">{STATUS_LABEL[row.status] ?? row.status}</td>
+                    <td data-field="Updated" className={styles.cellMute}>{displayDate(row.updatedAt)}</td>
+                    <td data-field="Action" className={styles.cellActions}>
                       <Link className={styles.link} href={`/admin/projects/${row.engagementId}/deliverables`}>
                         Open
                       </Link>

@@ -1,60 +1,114 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useRef, useState } from "react";
+import s from "./collection.module.css";
 
-import styles from "@/app/workspace/workspace.module.css";
+type Article = {
+  id: string;
+  title: string;
+  category: string;
+  body: string;
+  updated: string;
+};
 
-type Article = { id: string; title: string; category: string; body: string };
-
-/**
- * Client-side search across the articles the server already authorized. It
- * filters the list it was given; it never queries for content.
- */
 export function HandbookSearch({ articles }: { articles: Article[] }) {
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState<string | null>(articles[0]?.id ?? null);
-
-  const filtered = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    if (!term) return articles;
-    return articles.filter(
-      (article) =>
-        article.title.toLowerCase().includes(term) ||
-        article.category.toLowerCase().includes(term) ||
-        article.body.toLowerCase().includes(term),
-    );
-  }, [articles, query]);
-
+  const [active, setActive] = useState(articles[0]?.id);
+  const reading = useRef<HTMLElement>(null);
+  const filtered = articles.filter((a) =>
+    [a.title, a.category, a.body]
+      .join(" ")
+      .toLowerCase()
+      .includes(query.trim().toLowerCase())
+  );
+  const article = filtered.find((a) => a.id === active) ?? filtered[0];
+  const related = filtered
+    .filter((a) => a.category === article?.category && a.id !== article?.id)
+    .slice(0, 3);
+  const sections =
+    article?.body.split(/\r?\n(?=#{1,4} )/).map((part) => {
+      const heading = part.match(/^#{1,4} (.+)\r?\n?/);
+      return {
+        heading: heading?.[1],
+        body: part.slice(heading?.[0].length ?? 0),
+      };
+    }) ?? [];
+  function select(id: string) {
+    setActive(id);
+    requestAnimationFrame(() => {
+      reading.current?.focus({ preventScroll: true });
+      reading.current?.scrollIntoView({ block: "start" });
+    });
+  }
   return (
-    <div className={styles.handbook}>
-      <input
-        type="search"
-        className={styles.handbookSearch}
-        placeholder="Search the handbook"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        aria-label="Search the handbook"
-      />
-      {filtered.length ? (
-        <div>
-          {filtered.map((article) => (
-            <div key={article.id} className={styles.handbookLine}>
-              <button
-                type="button"
-                className={styles.handbookToggle}
-                onClick={() => setOpen(open === article.id ? null : article.id)}
-                aria-expanded={open === article.id}
-              >
-                <span className={styles.handbookTitle}>{article.title}</span>
-                <span className={styles.handbookCategory}>{article.category}</span>
-              </button>
-              {open === article.id ? <p className={styles.handbookBody}>{article.body}</p> : null}
-            </div>
+    <div className={s.book}>
+      <div className={s.index}>
+        <input
+          type="search"
+          placeholder="Search the handbook"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          aria-label="Search the handbook"
+        />
+        <nav aria-label="Handbook articles">
+          {filtered.map((a) => (
+            <button
+              key={a.id}
+              aria-current={a.id === article?.id}
+              onClick={() => select(a.id)}
+            >
+              <small>{a.category}</small>
+              {a.title}
+            </button>
           ))}
-        </div>
-      ) : (
-        <p className={styles.emptyBody}>No article matches “{query}”.</p>
-      )}
+        </nav>
+      </div>
+      <article tabIndex={-1} ref={reading} className={s.article}>
+        {article ? (
+          <>
+            <small>
+              {article.category} · Updated {article.updated}
+            </small>
+            <h2>{article.title}</h2>
+            {sections.filter((x) => x.heading).length > 1 && (
+              <nav aria-label="On this page">
+                <strong>On this page</strong>
+                {sections.map(
+                  (x, i) =>
+                    x.heading && (
+                      <a key={i} href={"#section-" + article.id + "-" + i}>
+                        {x.heading}
+                      </a>
+                    )
+                )}
+              </nav>
+            )}
+            {sections.map((x, i) => (
+              <div key={i}>
+                {x.heading && (
+                  <h3 id={"section-" + article.id + "-" + i}>{x.heading}</h3>
+                )}
+                <p>{x.body}</p>
+              </div>
+            ))}
+            {!!related.length && (
+              <footer>
+                <h3>Related articles</h3>
+                {related.map((a) => (
+                  <button key={a.id} onClick={() => select(a.id)}>
+                    {a.title}
+                  </button>
+                ))}
+              </footer>
+            )}
+          </>
+        ) : (
+          <p role="status">
+            No matching articles.{" "}
+            <button onClick={() => setQuery("")}>Clear search</button>
+          </p>
+        )}
+      </article>
     </div>
   );
 }

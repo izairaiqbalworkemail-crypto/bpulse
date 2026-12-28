@@ -1,48 +1,77 @@
 import { formatDay, formatTime } from "@/lib/workspace/format";
 import type { ConversationMessage } from "@/lib/workspace/conversation";
-import styles from "@/app/workspace/workspace.module.css";
+import s from "./Mailbox.module.css";
 
-/**
- * The request conversation as a flat, chronological timeline — not chat
- * bubbles. Each message names its sender and time; a date rule divides days.
- * `unreadIds` is the snapshot taken before this view marked the thread read,
- * so "New" still shows on the messages that arrived since the last visit.
- */
 export function ConversationThread({
   messages,
   unreadIds,
+  staff = false,
+  clientName,
 }: {
   messages: ConversationMessage[];
   unreadIds: Set<string>;
+  staff?: boolean;
+  clientName?: string | null;
 }) {
-  if (!messages.length) {
+  if (!messages.length)
     return (
-      <p className={styles.threadEmpty}>
-        No messages yet. Send the first message below. The studio replies here.
+      <p className={s.noResults}>
+        {staff
+          ? "Send a reply to start this conversation."
+          : "Send a message to start the conversation."}
       </p>
     );
-  }
-
   return (
-    <ol className={styles.thread}>
+    <ol className={s.thread}>
       {messages.map((message, index) => {
+        const previous = messages[index - 1];
         const date = formatDay(message.createdAt);
-        const showDate = index === 0 || formatDay(messages[index - 1].createdAt) !== date;
-        const mine = message.senderType === "client";
-        const unread = !mine && unreadIds.has(message.id);
+        const showDate = !previous || formatDay(previous.createdAt) !== date;
+        const studio = message.senderType === "studio";
+        const unread = unreadIds.has(message.id);
+        const grouped =
+          !showDate &&
+          previous.senderType === message.senderType &&
+          previous.author === message.author &&
+          unread === unreadIds.has(previous.id) &&
+          new Date(message.createdAt).valueOf() -
+            new Date(previous.createdAt).valueOf() <
+            300000;
+        const sender = studio
+          ? staff
+            ? "Studio · " + message.author
+            : "The studio"
+          : staff
+            ? clientName || "Client"
+            : "You";
         return (
           <li key={message.id}>
-            {showDate ? <p className={styles.threadDate}>{date}</p> : null}
-            <article data-unread={unread ? message.id : undefined} className={`${styles.message} ${mine ? styles.messageMine : styles.messageStudio}`}>
-              <p className={styles.messageMeta}>
-                <span className={styles.messageSender}>{mine ? "You" : "The studio"}</span>
-                <time className={styles.messageTime} dateTime={message.createdAt}>
-                  {formatTime(message.createdAt)}
+            {showDate && <p className={s.day}>{date}</p>}
+            <article
+              data-unread={unread ? message.id : undefined}
+              data-grouped={grouped}
+              className={s.bubble}
+            >
+              {!grouped && (
+                <span
+                  className={s.avatar}
+                  data-studio={studio}
+                  aria-hidden="true"
+                >
+                  {studio
+                    ? "bp"
+                    : (clientName || sender).slice(0, 1).toUpperCase()}
+                </span>
+              )}
+              <header>
+                {!grouped && <strong>{sender}</strong>}
+                <time dateTime={message.createdAt}>
+                  {formatTime(message.createdAt)} UTC
                 </time>
-                {unread ? <span className={styles.messageNew}>New</span> : null}
-              </p>
-              {message.subject ? <p className={styles.messageSubject}>{message.subject}</p> : null}
-              <p className={styles.messageBody}>{message.body}</p>
+                {unread && <span className={s.count}>New</span>}
+              </header>
+              {message.subject && <strong>{message.subject}</strong>}
+              <p>{message.body}</p>
             </article>
           </li>
         );

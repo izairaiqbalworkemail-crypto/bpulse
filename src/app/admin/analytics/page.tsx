@@ -81,20 +81,20 @@ export default async function AdminAnalytics() {
               const later = ninety.stages[index];
               return (
                 <tr key={stage.id}>
-                  <td className={styles.cellStrong}>{stage.label}</td>
-                  <td className={styles.cellMono}>
+                  <td data-field="Stage" className={styles.cellStrong}>{stage.label}</td>
+                  <td data-field="30 days" className={styles.cellMono}>
                     <Value stage={stage} />
                   </td>
-                  <td className={styles.cellMono}>
+                  <td data-field="90 days" className={styles.cellMono}>
                     {later ? <Value stage={later} /> : "—"}
                   </td>
-                  <td className={styles.cellMute}>{stage.note}</td>
+                  <td data-field="What it counts" className={styles.cellMute}>{stage.note}</td>
                 </tr>
               );
             })}
             <tr>
-              <td className={styles.cellStrong}>Revenue, won</td>
-              <td className={styles.cellMono}>
+              <td data-field="Stage" className={styles.cellStrong}>Revenue, won</td>
+              <td data-field="30 days" className={styles.cellMono}>
                 {thirty.revenueUsd === null ? (
                   <span style={{ color: "var(--bp-coral)" }}>Unavailable</span>
                 ) : thirty.revenueUsd === 0 ? (
@@ -105,7 +105,7 @@ export default async function AdminAnalytics() {
                   </span>
                 )}
               </td>
-              <td className={styles.cellMono}>
+              <td data-field="90 days" className={styles.cellMono}>
                 {ninety.revenueUsd === null ? (
                   <span style={{ color: "var(--bp-coral)" }}>Unavailable</span>
                 ) : ninety.revenueUsd === 0 ? (
@@ -116,7 +116,7 @@ export default async function AdminAnalytics() {
                   </span>
                 )}
               </td>
-              <td className={styles.cellMute}>
+              <td data-field="What it counts" className={styles.cellMute}>
                 Sum of the commercial value on won enquiries in the window.
               </td>
             </tr>

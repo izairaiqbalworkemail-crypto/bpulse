@@ -1,3 +1,4 @@
+import { formatDay } from "@/lib/workspace/format";
 import { notFound } from "next/navigation";
 
 import { currentClient } from "@/lib/workspace/security";
@@ -17,7 +18,11 @@ const CATEGORY_LABEL: Record<string, string> = {
   question: "Common question",
 };
 
-export default async function HandbookPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function HandbookPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const client = await currentClient();
   if (!client) return <Access />;
 
@@ -28,7 +33,7 @@ export default async function HandbookPage({ params }: { params: Promise<{ id: s
   // The handbook is studio-wide plus the articles published for this project.
   // An article for another project is never in the list.
   const articles = data.articles.filter(
-    (article) => article.engagementId === null || article.engagementId === id,
+    (article) => article.engagementId === null || article.engagementId === id
   );
 
   return (
@@ -44,6 +49,7 @@ export default async function HandbookPage({ params }: { params: Promise<{ id: s
             title: article.title,
             category: CATEGORY_LABEL[article.category] ?? article.category,
             body: article.body,
+            updated: formatDay(article.updatedAt),
           }))}
         />
       ) : (

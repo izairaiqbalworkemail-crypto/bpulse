@@ -1,3 +1,4 @@
+import { ProjectCollection } from "@/components/workspace/ProjectCollection";
 import { notFound } from "next/navigation";
 
 import { currentClient } from "@/lib/workspace/security";
@@ -25,9 +26,16 @@ export default async function DocumentsPage({
   return (
     <div>
       {documents.length ? (
-        documents.map((document) => (
-          <FileRecord key={document.id} file={document} />
-        ))
+        <ProjectCollection
+          kind="files"
+          entries={documents.map((document) => ({
+            id: document.id,
+            name: document.name,
+            category: document.category,
+            keywords: "version " + document.version,
+            content: <FileRecord key={document.id} file={document} />,
+          }))}
+        />
       ) : (
         <p className={styles.entryText} style={{ padding: "18px 0" }}>
           When your team shares a document or screenshot, you can download it

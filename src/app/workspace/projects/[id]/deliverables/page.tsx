@@ -19,10 +19,23 @@ type DeliveryData = NonNullable<
 >;
 type Version = DeliveryData["versions"][number];
 
-function Screenshot({ id, title }: { id: string; title: string }) {
+function Screenshot({
+  id,
+  title,
+  gallery,
+}: {
+  id: string;
+  title: string;
+  gallery?: { src: string; title: string }[];
+}) {
   const src = `/api/workspace/documents/${id}?preview=1`;
   return (
-    <DeliveryImage className={styles.image} src={src} title={title}>
+    <DeliveryImage
+      className={styles.image}
+      gallery={gallery}
+      src={src}
+      title={title}
+    >
       <Image
         src={src}
         unoptimized
@@ -99,9 +112,12 @@ export default async function DeliverablesPage({
 
   const { deliverables, versions, engagement } = data;
   const visible = deliverables
-    .filter((entry) =>
-      ["ready", "approved", "changes_requested"].includes(entry.status) &&
-      versions.some((v) => v.deliverableId === entry.id && v.status !== "withdrawn")
+    .filter(
+      (entry) =>
+        ["ready", "approved", "changes_requested"].includes(entry.status) &&
+        versions.some(
+          (v) => v.deliverableId === entry.id && v.status !== "withdrawn"
+        )
     )
     .sort(
       (a, b) => Number(b.status === "ready") - Number(a.status === "ready")
@@ -241,7 +257,23 @@ export default async function DeliverablesPage({
                 </div>
               </div>
               {current.screenshotId && (
-                <Screenshot id={current.screenshotId} title={title} />
+                <Screenshot
+                  id={current.screenshotId}
+                  title={title}
+                  gallery={own.flatMap((v) =>
+                    v.screenshotId
+                      ? [
+                          {
+                            src:
+                              "/api/workspace/documents/" +
+                              v.screenshotId +
+                              "?preview=1",
+                            title: delivery.title + ", version " + v.version,
+                          },
+                        ]
+                      : []
+                  )}
+                />
               )}
             </div>
             <History versions={own} title={delivery.title} />

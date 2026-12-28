@@ -8,16 +8,27 @@ export function DeliveryImage({
   src,
   title,
   className,
+  caption,
+  gallery = [],
   children,
 }: {
   src: string;
   title: string;
   className: string;
+  caption?: string;
+  gallery?: { src: string; title: string }[];
   children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const heading = useId();
+  const [index, setIndex] = useState(0);
+  const image = gallery[index] ?? { src, title };
+  function move(delta: number) {
+    setFailed(false);
+    setZoom(false);
+    setIndex((index + delta + gallery.length) % gallery.length);
+  }
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
   const [zoom, setZoom] = useState(false);
@@ -29,10 +40,11 @@ export function DeliveryImage({
         className={className}
         ref={trigger}
         aria-haspopup="dialog"
-        aria-label={"View full size · " + title}
+        aria-label={caption ? undefined : "View full size · " + title}
         onClick={() => {
           setFailed(false);
           setZoom(false);
+          setIndex(0);
           setOpen(true);
           dialog.current?.showModal();
         }}
@@ -43,6 +55,11 @@ export function DeliveryImage({
         ref={dialog}
         className={styles.viewer}
         aria-labelledby={heading}
+        onKeyDown={(event) => {
+          if (gallery.length < 2 || zoom) return;
+          if (event.key === "ArrowLeft") move(-1);
+          if (event.key === "ArrowRight") move(1);
+        }}
         onClose={() => {
           setOpen(false);
           trigger.current?.focus();
@@ -52,7 +69,22 @@ export function DeliveryImage({
         }}
       >
         <div className={styles.toolbar}>
-          <h2 id={heading}>{title}</h2>
+          <h2 id={heading} aria-live="polite">
+            {image.title}
+          </h2>
+          {gallery.length > 1 && (
+            <>
+              <button onClick={() => move(-1)} aria-label="Previous screenshot">
+                ←
+              </button>
+              <span>
+                {index + 1} / {gallery.length}
+              </span>
+              <button onClick={() => move(1)} aria-label="Next screenshot">
+                →
+              </button>
+            </>
+          )}
           {!failed && (
             <button type="button" onClick={() => setZoom(!zoom)}>
               {zoom ? "Fit image" : "Zoom in"}
@@ -76,8 +108,8 @@ export function DeliveryImage({
           ) : (
             open && (
               <Image
-                src={src}
-                alt={title}
+                src={image.src}
+                alt={image.title}
                 width={1600}
                 height={1000}
                 loading="eager"

@@ -132,7 +132,7 @@ export default async function AdminInbox({
         ) : null}
       </form>
 
-      <div className={styles.split}>
+      <div className={styles.split} data-selected={!!selectedId}>
         <div className={styles.tableWrap}>
           {rows.length === 0 ? (
             <div className={styles.empty}>
@@ -150,7 +150,7 @@ export default async function AdminInbox({
                 return (
                   <Link
                     key={row.id}
-                    href={buildHref(base, { id: row.id })}
+                    href={buildHref(base, { id: row.id })+"#details"}
                     className={`${styles.listItem} ${active ? styles.listItemActive : ""}`}
                     aria-current={active ? "true" : undefined}
                   >
@@ -181,7 +181,7 @@ export default async function AdminInbox({
           )}
         </div>
 
-        <aside className={styles.detail} aria-label="Enquiry detail">
+        <aside id="details" className={styles.detail} aria-label="Enquiry detail">
           {!detail ? (
             <div className={styles.empty}>
               <p className={styles.emptyTitle}>Select an enquiry</p>

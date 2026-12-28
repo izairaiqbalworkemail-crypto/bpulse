@@ -3,14 +3,30 @@ import Link from "next/link";
 import { AdminPageHead } from "@/components/admin/AdminPageHead";
 import { LeadEditor } from "@/components/admin/LeadEditor";
 import { displayDate, plural, timeAgo } from "@/lib/admin/format";
-import { getLead, listOwners, queryLeads, summariseLeads } from "@/lib/admin/lead";
+import {
+  getLead,
+  listOwners,
+  queryLeads,
+  summariseLeads,
+} from "@/lib/admin/lead";
 
 import styles from "../admin.module.css";
 
 export const dynamic = "force-dynamic";
 
-const qualificationOptions = ["unqualified", "contacted", "qualified", "disqualified"] as const;
-const proposalOptions = ["none", "draft", "sent", "accepted", "declined"] as const;
+const qualificationOptions = [
+  "unqualified",
+  "contacted",
+  "qualified",
+  "disqualified",
+] as const;
+const proposalOptions = [
+  "none",
+  "draft",
+  "sent",
+  "accepted",
+  "declined",
+] as const;
 const dueOptions = ["overdue", "today", "upcoming", "scheduled"] as const;
 
 type PipelineParams = {
@@ -20,6 +36,7 @@ type PipelineParams = {
   proposal?: string;
   due?: string;
   lead?: string;
+  sort?: string;
 };
 
 function href(base: PipelineParams, patch: Partial<PipelineParams>): string {
@@ -37,6 +54,9 @@ export default async function AdminPipeline({
 }: Readonly<{ searchParams: Promise<PipelineParams> }>) {
   const params = await searchParams;
   const filters: PipelineParams = {
+    sort: ["owner", "recent", "due"].includes(params.sort ?? "")
+      ? params.sort
+      : "",
     q: params.q?.slice(0, 120) ?? "",
     owner: params.owner?.slice(0, 120) ?? "",
     qualification: params.qualification ?? "",
@@ -58,6 +78,19 @@ export default async function AdminPipeline({
     selectedId ? getLead(selectedId) : Promise.resolve(null),
   ]);
 
+  if (filters.sort === "owner")
+    rows.sort((a, b) => (a.owner || "~").localeCompare(b.owner || "~"));
+  if (filters.sort === "recent")
+    rows.sort(
+      (a, b) =>
+        Date.parse(String(b.createdAt)) - Date.parse(String(a.createdAt))
+    );
+  if (filters.sort === "due")
+    rows.sort(
+      (a, b) =>
+        (a.nextActionAt ? Date.parse(String(a.nextActionAt)) : Infinity) -
+        (b.nextActionAt ? Date.parse(String(b.nextActionAt)) : Infinity)
+    );
   const summary = summariseLeads(rows);
   const activeFilters = Object.values(filters).filter(Boolean).length;
 
@@ -66,15 +99,21 @@ export default async function AdminPipeline({
       <AdminPageHead
         eyebrow="Operations"
         title="Pipeline"
-        lede="Every lead with an owner, a qualification and a next action. The count is the filtered set, not the whole book."
+        lede="Track ownership and the next step for each lead. Sorting applies to the first 120 matches."
         actions={
           <span className={styles.sectionNote}>
-            {plural(summary.total, "lead")} · {summary.overdue} overdue · {summary.unassigned} unassigned
+            {plural(summary.total, "lead")} · {summary.overdue} overdue ·{" "}
+            {summary.unassigned} unassigned
           </span>
         }
       />
 
-      <form method="get" action="/admin/pipeline" className={styles.filters} role="search">
+      <form
+        method="get"
+        action="/admin/pipeline"
+        className={styles.filters}
+        role="search"
+      >
         <label className={styles.field}>
           <span className={styles.fieldLabel}>Search</span>
           <input
@@ -107,7 +146,11 @@ export default async function AdminPipeline({
 
         <label className={styles.field}>
           <span className={styles.fieldLabel}>Qualification</span>
-          <select className={styles.select} name="qualification" defaultValue={filters.qualification}>
+          <select
+            className={styles.select}
+            name="qualification"
+            defaultValue={filters.qualification}
+          >
             <option value="">any</option>
             {qualificationOptions.map((value) => (
               <option key={value} value={value}>
@@ -119,7 +162,11 @@ export default async function AdminPipeline({
 
         <label className={styles.field}>
           <span className={styles.fieldLabel}>Proposal</span>
-          <select className={styles.select} name="proposal" defaultValue={filters.proposal}>
+          <select
+            className={styles.select}
+            name="proposal"
+            defaultValue={filters.proposal}
+          >
             <option value="">any</option>
             {proposalOptions.map((value) => (
               <option key={value} value={value}>
@@ -131,7 +178,11 @@ export default async function AdminPipeline({
 
         <label className={styles.field}>
           <span className={styles.fieldLabel}>Next action</span>
-          <select className={styles.select} name="due" defaultValue={filters.due}>
+          <select
+            className={styles.select}
+            name="due"
+            defaultValue={filters.due}
+          >
             <option value="">any</option>
             {dueOptions.map((value) => (
               <option key={value} value={value}>
@@ -141,6 +192,19 @@ export default async function AdminPipeline({
           </select>
         </label>
 
+        <label className={styles.field}>
+          <span className={styles.fieldLabel}>Sort visible leads</span>
+          <select
+            className={styles.select}
+            name="sort"
+            defaultValue={filters.sort}
+          >
+            <option value="">Default order</option>
+            <option value="due">Next action</option>
+            <option value="recent">Newest enquiry</option>
+            <option value="owner">Owner</option>
+          </select>
+        </label>
         <button type="submit" className={styles.button}>
           Apply
         </button>
@@ -151,7 +215,7 @@ export default async function AdminPipeline({
         ) : null}
       </form>
 
-      <div className={styles.split}>
+      <div className={styles.split} data-selected={!!selectedId}>
         <div className={styles.tableWrap}>
           {rows.length === 0 ? (
             <div className={styles.empty}>
@@ -180,29 +244,39 @@ export default async function AdminPipeline({
                   const active = row.submissionId === selectedId;
                   return (
                     <tr key={row.submissionId}>
-                      <td>
+                      <td data-field="Enquiry">
                         <Link
-                          href={href(filters, { lead: row.submissionId })}
+                          href={href(filters, { lead: row.submissionId })+"#details"}
                           className={active ? styles.cellStrong : styles.link}
                         >
                           {row.email ?? row.type}
                         </Link>
-                        <div className={`${styles.cellMono} ${styles.cellMute} ${styles.cellTight}`}>
+                        <div
+                          className={`${styles.cellMono} ${styles.cellMute} ${styles.cellTight}`}
+                        >
                           {row.type} · {displayDate(row.createdAt)}
                         </div>
                       </td>
-                      <td className={row.owner ? styles.cellStrong : styles.cellMute}>
+                      <td data-field="Owner"
+                        className={
+                          row.owner ? styles.cellStrong : styles.cellMute
+                        }
+                      >
                         {row.owner ?? "unassigned"}
                       </td>
-                      <td>
+                      <td data-field="Qualification">
                         {row.qualification ? (
-                          <span className={styles.badge}>{row.qualification}</span>
+                          <span className={styles.badge}>
+                            {row.qualification}
+                          </span>
                         ) : (
                           <span className={styles.cellMute}>not set</span>
                         )}
                       </td>
-                      <td>
-                        {row.nextAction ?? <span className={styles.cellMute}>none</span>}
+                      <td data-field="Next action">
+                        {row.nextAction ?? (
+                          <span className={styles.cellMute}>none</span>
+                        )}
                         {row.nextActionAt ? (
                           <div
                             className={`${styles.cellMono} ${styles.cellTight}`}
@@ -217,11 +291,13 @@ export default async function AdminPipeline({
                           </div>
                         ) : null}
                       </td>
-                      <td>
+                      <td data-field="Proposal">
                         {row.proposalStatus && row.proposalStatus !== "none" ? (
                           <span
                             className={`${styles.badge} ${
-                              row.proposalStatus === "accepted" ? styles.badgeGood : ""
+                              row.proposalStatus === "accepted"
+                                ? styles.badgeGood
+                                : ""
                             }`}
                           >
                             {row.proposalStatus}
@@ -230,10 +306,10 @@ export default async function AdminPipeline({
                           <span className={styles.cellMute}>none</span>
                         )}
                       </td>
-                      <td className={styles.cellMono}>{row.outcome}</td>
-                      <td className={styles.cellActions}>
+                      <td data-field="Outcome" className={styles.cellMono}>{row.outcome}</td>
+                      <td data-field="Action" className={styles.cellActions}>
                         <Link
-                          href={href(filters, { lead: row.submissionId })}
+                          href={href(filters, { lead: row.submissionId })+"#details"}
                           className={styles.link}
                         >
                           {active ? "Editing" : "Edit"}
@@ -247,25 +323,31 @@ export default async function AdminPipeline({
           )}
         </div>
 
-        <aside className={styles.detail} aria-label="Lead editor">
+        <aside id="details" className={styles.detail} aria-label="Lead editor">
           {!selected ? (
             <div className={styles.empty}>
               <p className={styles.emptyTitle}>Select a lead</p>
               <p className={styles.emptyBody}>
-                The editor opens here, so the list stays in view while a record is changed.
+                The editor opens here, so the list stays in view while a record
+                is changed.
               </p>
             </div>
           ) : (
             <>
               <div className={styles.detailHead}>
                 <div>
-                  <h2 className={styles.detailTitle}>{selected.email ?? selected.type}</h2>
+                  <h2 className={styles.detailTitle}>
+                    {selected.email ?? selected.type}
+                  </h2>
                   <p className={styles.detailMeta}>
-                    {selected.type} · {displayDate(selected.createdAt)} · {selected.outcome}
+                    {selected.type} · {displayDate(selected.createdAt)} ·{" "}
+                    {selected.outcome}
                   </p>
                 </div>
                 {selected.due === "overdue" ? (
-                  <span className={`${styles.badge} ${styles.badgeHot}`}>overdue</span>
+                  <span className={`${styles.badge} ${styles.badgeHot}`}>
+                    overdue
+                  </span>
                 ) : null}
               </div>
               <div className={styles.detailBody}>
@@ -283,7 +365,10 @@ export default async function AdminPipeline({
                 />
                 <p className={styles.sectionNote}>
                   Updated {timeAgo(selected.updatedAt)} ·{" "}
-                  <Link className={styles.link} href={`/admin/inbox?id=${selected.submissionId}`}>
+                  <Link
+                    className={styles.link}
+                    href={`/admin/inbox?id=${selected.submissionId}`}
+                  >
                     Open in inbox
                   </Link>
                 </p>

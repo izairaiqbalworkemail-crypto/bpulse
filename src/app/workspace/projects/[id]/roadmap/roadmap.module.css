@@ -221,3 +221,45 @@
     gap: 4px 8px;
   }
 }
+.detail summary {
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--bp-blue-deep);
+  padding-block: 10px;
+}
+.card {
+  border-radius: 13px;
+  min-width: 0;
+}
+.step[data-state="attention"] .card {
+  border-color: #efbcad;
+  border-inline-start: 3px solid #dc6748;
+}
+.step[data-state="active"] .card {
+  border-color: #afc0ff;
+  border-inline-start: 3px solid var(--bp-blue);
+}
+.step[data-state="done"] .card {
+  background: transparent;
+  border-color: transparent;
+}
+.step[data-state="done"] .links {
+  margin-top: 0;
+}
+.date {
+  font-variant-numeric: tabular-nums;
+  font-weight: 550;
+  color: #404d65;
+}
+.overview {
+  background: white;
+  border: 1px solid var(--bp-line);
+  border-radius: 12px;
+  padding: 18px;
+}
+.links a {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}

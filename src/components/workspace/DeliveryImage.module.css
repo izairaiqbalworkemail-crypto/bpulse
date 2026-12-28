@@ -66,3 +66,18 @@
   max-width: none;
   max-height: none;
 }
+.toolbar {
+  flex-wrap: wrap;
+}
+@media (max-width: 660px) {
+  .viewer .toolbar h2 {
+    flex: 1 0 100%;
+  }
+  .toolbar {
+    gap: 6px;
+    padding: 10px;
+  }
+  .toolbar button {
+    padding-inline: 10px;
+  }
+}

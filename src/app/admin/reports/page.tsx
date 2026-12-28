@@ -42,8 +42,8 @@ export default async function AdminReports() {
             <tbody>
               {reports.map((row) => (
                 <tr key={row.slug}>
-                  <td className={styles.cellStrong}>{row.company}</td>
-                  <td className={styles.cellMono}>
+                  <td data-field="Company" className={styles.cellStrong}>{row.company}</td>
+                  <td data-field="Report" className={styles.cellMono}>
                     <a
                       href={`https://report.bpulse.dev/${row.slug}`}
                       className={styles.link}
@@ -52,10 +52,10 @@ export default async function AdminReports() {
                       {row.slug}
                     </a>
                   </td>
-                  <td className={styles.cellMono}>{displayDate(row.sentAt)}</td>
-                  <td className={styles.cellMono}>{row.openCount}</td>
-                  <td className={styles.cellMono}>{displayDate(row.lastOpenedAt)}</td>
-                  <td>
+                  <td data-field="Sent" className={styles.cellMono}>{displayDate(row.sentAt)}</td>
+                  <td data-field="Opens" className={styles.cellMono}>{row.openCount}</td>
+                  <td data-field="Last opened" className={styles.cellMono}>{displayDate(row.lastOpenedAt)}</td>
+                  <td data-field="Status">
                     <span
                       className={`${styles.badge} ${
                         row.status === "sent" ? styles.badgeGood : styles.badgeQuiet

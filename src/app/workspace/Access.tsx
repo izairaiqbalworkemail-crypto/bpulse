@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Logo } from "@/components/Logo";
 import styles from "./workspace.module.css";
 
 export default function Access({ verify = false }: { verify?: boolean }) {
-  const [state, setState] = useState<"ready" | "working" | "sent" | "invalid" | "error">("ready");
+  const [state, setState] = useState<
+    "ready" | "working" | "sent" | "invalid" | "error"
+  >("ready");
   const token = useRef("");
   useEffect(() => {
     if (verify && location.hash) {
@@ -15,15 +18,25 @@ export default function Access({ verify = false }: { verify?: boolean }) {
 
   return (
     <section className={styles.access}>
-      <p className={styles.eyebrow}>Email verification</p>
+      <div className={styles.accessBrand}>
+        <Logo />
+        bpulse
+      </div>
       <h1>{verify ? "Confirm your email" : "Open your workspace"}</h1>
       {state === "sent" ? (
-        <p role="status">
-          Check your inbox and spam folder for a sign-in link. If it doesn’t arrive, contact the studio.
-        </p>
+        <div>
+          <p role="status">
+            Check your inbox and spam folder. Open the email within 15 minutes
+            to sign in.
+          </p>
+          <button className={styles.primary} onClick={() => setState("ready")}>
+            Request another link
+          </button>
+        </div>
       ) : state === "invalid" ? (
         <p role="alert">
-          This link has expired or was already used. <a href="/workspace">Request a new link</a>.
+          This link has expired or was already used.{" "}
+          <a href="/workspace">Request a new link</a>.
         </p>
       ) : (
         <form
@@ -39,16 +52,21 @@ export default function Access({ verify = false }: { verify?: boolean }) {
                   method: "POST",
                   headers: { "content-type": "application/json" },
                   body: JSON.stringify(
-                    verify ? { token: token.current } : Object.fromEntries(values),
+                    verify
+                      ? { token: token.current }
+                      : Object.fromEntries(values)
                   ),
-                },
+                }
               );
               if (response.ok && verify) {
                 location.replace("/workspace");
                 return;
               }
               if (response.ok) setState("sent");
-              else setState(verify && response.status === 400 ? "invalid" : "error");
+              else
+                setState(
+                  verify && response.status === 400 ? "invalid" : "error"
+                );
             } catch {
               setState("error");
             }
@@ -70,7 +88,13 @@ export default function Access({ verify = false }: { verify?: boolean }) {
                 required
                 maxLength={254}
               />
-              <input name="website" type="text" hidden tabIndex={-1} autoComplete="off" />
+              <input
+                name="website"
+                type="text"
+                hidden
+                tabIndex={-1}
+                autoComplete="off"
+              />
             </>
           )}
           <button className={styles.primary} disabled={state === "working"}>
@@ -82,7 +106,8 @@ export default function Access({ verify = false }: { verify?: boolean }) {
           </button>
           {state === "error" && (
             <p role="alert">
-              We couldn’t complete that request. Check your details and try again shortly.
+              We couldn’t complete that request. Check your details and try
+              again shortly.
             </p>
           )}
         </form>

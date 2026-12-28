@@ -237,8 +237,9 @@ export async function queryInbox(filters: InboxFilters = {}): Promise<AdminInbox
   const limit = Math.min(Math.max(filters.limit ?? 120, 1), 300);
   const term = filters.q?.trim();
 
-  const conditions: SQL[] = [customerAddress(submissions.email), sql`${submissions.status} <> 'closed'`];
+  const conditions: SQL[] = [customerAddress(submissions.email)];
   if (filters.status) conditions.push(eq(submissions.status, filters.status));
+  else conditions.push(sql`${submissions.status} <> 'closed'`);
   if (filters.outcome) conditions.push(eq(submissions.outcome, filters.outcome));
   if (filters.owner === "unassigned") {
     conditions.push(sql`(${submissionLead.owner} is null or ${submissionLead.owner} = '')`);

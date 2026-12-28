@@ -546,4 +546,140 @@
   color: var(--bp-blue);
   background: var(--bp-cloud);
 }
-.current a { font-size: 13px; text-decoration: underline; }
+.current a {
+  font-size: 13px;
+  text-decoration: underline;
+}
+.dashboard {
+  gap: 20px;
+}
+.dashboard :is(.feature, .block, .progress, .inbox) {
+  box-shadow: 0 2px 4px #1f315005;
+  border-color: #dde3ee;
+  border-radius: 16px;
+}
+.dashboard .feature {
+  gap: 32px;
+  padding: clamp(22px, 2.1vw, 34px);
+}
+.dashboard .meta {
+  font-size: 13px;
+}
+.dashboard .ready {
+  background: #edf1ff;
+  color: #1637ce;
+}
+.dashboard .ready:before {
+  background: #2445e9;
+}
+.dashboard .summary,
+.dashboard .change {
+  font-size: 15px;
+  line-height: 1.58;
+}
+.dashboard .product {
+  flex: 1.38;
+  background: #f2f5fa;
+  border: 1px solid #dce2ef;
+}
+.dashboard .product span {
+  opacity: 1;
+  color: #1e314d;
+}
+.dashboard .progress {
+  padding-block: 23px;
+}
+@media (max-width: 760px) {
+  .dashboard .feature {
+    gap: 18px;
+    padding: 18px;
+  }
+  .dashboard .product {
+    flex: auto;
+  }
+  .dashboard .product span {
+    bottom: 6px;
+    right: 6px;
+  }
+  .dashboard .copy h2 {
+    font-size: 24px;
+  }
+  .dashboard {
+    gap: 14px;
+  }
+}
+.archive {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px;
+  background: #e5edff;
+  border-radius: 12px;
+  color: #1335ba;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+.archive svg {
+  width: 20px;
+}
+.feature[data-review="true"] {
+  border-color: #cdd8f1;
+}
+.dashboard .feature[data-review="true"] .copy {
+  padding: 4px 0;
+}
+.dashboard .feature[data-review="true"] .change strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+.dashboard .feature[data-review="true"] .change {
+  margin-top: 16px;
+}
+.feature .product {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  position: relative;
+  background: #f7f9fd;
+}
+.product .caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 14px;
+  text-align: left;
+  color: #475572;
+  border-bottom: 1px solid #e2e7f0;
+  background: white;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.4;
+}
+.caption strong {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 560;
+  color: #193dc3;
+}
+.product img {
+  flex: 1;
+  min-height: 0;
+}
+@media (max-width: 540px) {
+  .product .caption {
+    padding: 8px 10px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .product .caption > svg {
+    display: none;
+  }
+  .feature .product img {
+    flex: auto;
+  }
+}

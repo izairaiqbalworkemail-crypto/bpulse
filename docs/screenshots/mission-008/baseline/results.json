@@ -1,0 +1,69 @@
+{
+  "failures": [],
+  "findings": {},
+  "reviews": [
+    {
+      "engine": "chromium",
+      "key": "admin-clients",
+      "width": 320,
+      "height": 1183,
+      "load": 273
+    },
+    {
+      "engine": "chromium",
+      "key": "admin-clients",
+      "width": 360,
+      "height": 1183,
+      "load": 273
+    },
+    {
+      "engine": "chromium",
+      "key": "admin-clients",
+      "width": 390,
+      "height": 1183,
+      "load": 273
+    },
+    {
+      "engine": "chromium",
+      "key": "admin-clients",
+      "width": 430,
+      "height": 1145,
+      "load": 273
+    },
+    {
+      "engine": "chromium",
+      "key": "admin-clients",
+      "width": 768,
+      "height": 937,
+      "load": 273
+    },
+    {
+      "engine": "chromium",
+      "key": "admin-clients",
+      "width": 1024,
+      "height": 960,
+      "load": 273
+    },
+    {
+      "engine": "chromium",
+      "key": "admin-clients",
+      "width": 1280,
+      "height": 960,
+      "load": 273
+    },
+    {
+      "engine": "chromium",
+      "key": "admin-clients",
+      "width": 1440,
+      "height": 960,
+      "load": 273
+    },
+    {
+      "engine": "chromium",
+      "key": "admin-clients",
+      "width": 1920,
+      "height": 960,
+      "load": 273
+    }
+  ]
+}

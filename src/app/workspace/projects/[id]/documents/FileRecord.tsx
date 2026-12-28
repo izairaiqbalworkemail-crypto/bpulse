@@ -27,6 +27,16 @@ export function FileRecord({
   const shared = file.status === "available";
   return (
     <article className={styles.file}>
+      {!staff && preview && shared && (
+        <Image
+          className={styles.thumbnail}
+          unoptimized
+          src={href + "?preview=1"}
+          alt=""
+          width={420}
+          height={250}
+        />
+      )}
       <div className={styles.row}>
         <span className={styles.icon} aria-hidden="true">
           {file.name.split(".").at(-1)?.slice(0, 5)}
@@ -73,7 +83,9 @@ export function FileRecord({
       </div>
       {preview ? (
         <details className={styles.preview}>
-          <summary aria-label={`Preview image of ${file.name}, version ${file.version}`}>
+          <summary
+            aria-label={`Preview image of ${file.name}, version ${file.version}`}
+          >
             Preview image
           </summary>
           <Image

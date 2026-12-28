@@ -47,22 +47,22 @@ export default async function ProjectsPage() {
             <tbody>
               {projects.map((project) => (
                 <tr key={project.id}>
-                  <td className={styles.cellStrong}>{project.name}</td>
-                  <td>{project.organizationName}</td>
-                  <td>{STAGE_LABEL[project.stage] ?? project.stage}</td>
-                  <td>
+                  <td data-field="Project" className={styles.cellStrong}>{project.name}</td>
+                  <td data-field="Organization">{project.organizationName}</td>
+                  <td data-field="Stage">{STAGE_LABEL[project.stage] ?? project.stage}</td>
+                  <td data-field="Visibility">
                     {project.visibility === "internal" ? (
                       <span className={styles.badgeHot}>Internal</span>
                     ) : (
                       <span className={styles.badgeGood}>Published</span>
                     )}
                   </td>
-                  <td>{project.participants}</td>
-                  <td>{project.updates}</td>
-                  <td>{project.ready ? <span className={styles.badgeHot}>{project.ready}</span> : 0}</td>
-                  <td>{project.openMilestones}</td>
-                  <td className={styles.cellMute}>{project.targetAt ? displayDate(project.targetAt) : "—"}</td>
-                  <td className={styles.cellActions}>
+                  <td data-field="People">{project.participants}</td>
+                  <td data-field="Updates">{project.updates}</td>
+                  <td data-field="Ready">{project.ready ? <span className={styles.badgeHot}>{project.ready}</span> : 0}</td>
+                  <td data-field="Open milestones">{project.openMilestones}</td>
+                  <td data-field="Target" className={styles.cellMute}>{project.targetAt ? displayDate(project.targetAt) : "—"}</td>
+                  <td data-field="Action" className={styles.cellActions}>
                     <Link className={styles.link} href={"/admin/projects/" + project.id}>
                       Open
                     </Link>

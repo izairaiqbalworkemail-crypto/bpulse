@@ -52,18 +52,18 @@ export default async function AdminCandidates() {
             <tbody>
               {sorted.map((row) => (
                 <tr key={row.id}>
-                  <td className={styles.cellStrong}>{row.name}</td>
-                  <td>{row.role}</td>
-                  <td className={styles.cellMono}>{row.gateName}</td>
-                  <td className={styles.cellMono}>
+                  <td data-field="Name" className={styles.cellStrong}>{row.name}</td>
+                  <td data-field="Role">{row.role}</td>
+                  <td data-field="Gate" className={styles.cellMono}>{row.gateName}</td>
+                  <td data-field="Days in gate" className={styles.cellMono}>
                     {row.flagged ? (
                       <span className={`${styles.badge} ${styles.badgeHot}`}>{row.daysInGate} days</span>
                     ) : (
                       row.daysInGate
                     )}
                   </td>
-                  <td className={styles.cellMono}>{displayDate(row.updatedAt)}</td>
-                  <td className={styles.cellActions}>
+                  <td data-field="Updated" className={styles.cellMono}>{displayDate(row.updatedAt)}</td>
+                  <td data-field="Action" className={styles.cellActions}>
                     {row.diagnosticToken ? (
                       <Link
                         href={`/studio/careers?token=${row.diagnosticToken}`}

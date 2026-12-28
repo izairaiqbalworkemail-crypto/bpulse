@@ -1,5 +1,6 @@
 "use client";
 
+import { useDraft } from "./Drafts";
 import { useId, useRef, useState, useTransition } from "react";
 
 import { decideDeliverable } from "@/lib/platform/client-actions";
@@ -25,7 +26,10 @@ export function DeliveryDecision({
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const [step, setStep] = useState<Step>("review");
-  const [feedback, setFeedback] = useState("");
+  const [feedback, setFeedback, , clear] = useDraft(
+    "review:" + versionId,
+    () => versionId
+  );
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -49,6 +53,7 @@ export function DeliveryDecision({
           setError(result.error);
           return;
         }
+        clear();
         // revalidatePath replaces this control with the saved decision.
         dialog.current?.close();
       } catch {

@@ -20,6 +20,7 @@ import {
   projectDocuments,
   projectUpdates,
   submissionLead,
+  clientConversations,
   submissions,
   workspaceClients,
 } from "@/lib/db/schema";
@@ -95,11 +96,13 @@ export async function getClientRecord(clientId: string) {
         type: submissions.type,
         status: submissions.status,
         outcome: submissions.outcome,
+        conversation: clientConversations.submissionId,
         qualification: submissionLead.qualification,
         owner: submissionLead.owner,
       })
       .from(submissions)
       .leftJoin(submissionLead, eq(submissionLead.submissionId, submissions.id))
+      .leftJoin(clientConversations, and(eq(clientConversations.submissionId,submissions.id),eq(clientConversations.clientId,clientId)))
       .where(eq(submissions.clientId, clientId))
       .orderBy(desc(submissions.createdAt))
       .limit(50),

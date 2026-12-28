@@ -42,6 +42,7 @@ export function ReviewHero({
     ? data.updates.find((u) => ["published", "corrected"].includes(u.status))
     : undefined;
   const imageId = current?.screenshotId || update?.screenshotId || engagement.coverId;
+  const caption = imageId === engagement.coverId ? "Project cover" : current ? "Delivery preview" : "Update preview";
   const image =
     imageId && (!("documents" in data) || data.documents.some((d) => d.id === imageId && deliveryImage(d)))
       ? `/api/${preview ? "admin" : "workspace"}/documents/${imageId}?preview=1`
@@ -75,7 +76,7 @@ export function ReviewHero({
         ? "Read update"
         : "View roadmap";
   return (
-    <article className={`${s.feature} ${image ? s.illustrated : ""}`}>
+    <article data-review={review} className={`${s.feature} ${image ? s.illustrated : ""}`}>
       <div className={s.copy}>
         <div className={s.meta}>
           <span className={review ? s.ready : s.state}>{status}</span>
@@ -91,7 +92,7 @@ export function ReviewHero({
         )}
         {image && guide && (
           <p className={s.change}>
-            <strong>{changes ? "Your feedback" : review ? "Check" : "Try"}</strong> {guide}
+            <strong>{changes ? "Your feedback" : review ? "Review focus" : "Try"}</strong> {guide}
           </p>
         )}
         {!preview && (
@@ -123,7 +124,8 @@ export function ReviewHero({
         )}
       </div>
       {image ? (
-        <DeliveryImage className={s.product} src={image} title={imageId === engagement.coverId ? engagement.name + " project cover" : title}>
+        <DeliveryImage caption={caption} className={s.product} src={image} title={imageId === engagement.coverId ? engagement.name + " project cover" : title}>
+          <div className={s.caption}><Icon name="delivery"/>{caption} <strong>View full size <Icon name="external"/></strong></div>
           <Image
             unoptimized
             priority
@@ -132,10 +134,7 @@ export function ReviewHero({
             src={image}
             alt={imageId === engagement.coverId ? engagement.name + " project cover" : title + " preview"}
           />
-          <span>
-            <Icon name="external" />
-            View full size
-          </span>
+
         </DeliveryImage>
       ) : guide ? (
         <div className={s.guide}>

@@ -6,6 +6,8 @@ import { transactionalMail } from "@/lib/db/schema";
 import { env } from "@/lib/env";
 import { noteEmailOutcome } from "@/lib/ops/email-status";
 
+import { emailAction, emailFrame, escapeHtml, signInContent } from "./email-template";
+
 const resend = env.RESEND_API_KEY ? new Resend(env.RESEND_API_KEY) : null;
 
 const LABELS: Record<string, string> = {
@@ -63,14 +65,6 @@ function fieldRows(payload: Record<string, unknown>): string {
     .join("\n");
 }
 
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
 export type SubmissionEmailInput = {
   type: string;
   payload: Record<string, unknown>;
@@ -120,10 +114,11 @@ export async function sendWithRetry(
 async function deliver(input: Delivery): Promise<void> {
   if (!resend) throw new Error("Email is not configured.");
   try {
+    const message = { ...input, html: emailFrame(input.html) };
     const idempotencyKey = crypto.randomUUID();
     let providerId = "";
     await sendWithRetry(async () => {
-      const result = await resend.emails.send(input, { idempotencyKey });
+      const result = await resend.emails.send(message, { idempotencyKey });
       if (result.data) providerId = result.data.id;
       return result;
     });
@@ -139,15 +134,14 @@ async function deliver(input: Delivery): Promise<void> {
 }
 
 function workspaceButton(link?: string) {
-  return link ? `<p><a href="${escapeHtml(link)}">Verify email and open your requests</a></p>
+  return link ? `${emailAction(link, "Open your workspace")}
     <p>This single-use link expires in 15 minutes. If you did not request it, ignore this email.</p>` : "";
 }
 
 export async function sendWorkspaceLink(email: string, link: string) {
   await deliver({
     from: env.RESEND_FROM, to:email, subject:"Open your Breakthrough Pulse workspace",
-    html: workspaceButton(link),
-    text: "Verify email and open your requests within 15 minutes. Ignore this message if you did not request it.\n" + link,
+    ...signInContent(link, "workspace"),
   });
 }
 
@@ -339,19 +333,11 @@ export async function sendStudioMagicLinkEmail(input: {
     throw new Error("Email is not configured.");
   }
 
-  const safeLink = escapeHtml(input.link);
   await deliver({
     from: env.RESEND_FROM,
     to: input.email,
     subject: "bpulse studio sign in",
-    html: `
-      <div style="font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:560px;">
-        <p style="font-size:17px;line-height:1.45;">Use this sign in link to access the studio.</p>
-        <p><a href="${safeLink}">${safeLink}</a></p>
-        <p style="font-size:13px;color:#5a5a5a;">This link expires in 10 minutes. If you did not request it, ignore this email.</p>
-      </div>
-    `,
-    text: `Use this sign in link to access the studio:\n${input.link}\n\nThis link expires in 10 minutes.`,
+    ...signInContent(input.link, "studio"),
   });
 }
 
@@ -396,7 +382,6 @@ export async function sendClientMessageNotification(input: {
     throw new Error("Email is not configured.");
   }
 
-  const link = escapeHtml(input.adminUrl);
   await deliver({
     from: env.RESEND_FROM,
     to: input.to,
@@ -406,7 +391,7 @@ export async function sendClientMessageNotification(input: {
         <p style="font-size:16px;line-height:1.5;"><strong>${escapeHtml(input.clientEmail)}</strong> sent a new message on ${escapeHtml(
           input.requestType,
         )} (${escapeHtml(input.reference)}).</p>
-        <p style="margin-top:18px;"><a href="${link}">Open the studio desk to read and reply</a></p>
+        ${emailAction(input.adminUrl, "Read and reply in the studio")}
         <p style="margin-top:18px;font-size:13px;color:#5a5a5a;">The message is in the client workspace. Message bodies are not included in this email.</p>
       </div>
     `,
@@ -427,7 +412,8 @@ export async function sendNotificationEmail(input: {
   if (!resend) throw new Error("Email is not configured.");
   const origin = new URL(brand.url).origin;
   const url = input.href?.startsWith("/workspace") || input.href?.startsWith(origin+"/admin/") ? new URL(input.href, origin) : null;
-  const link = url?.origin === origin ? escapeHtml(url.href) : null;
+  const link = url?.origin === origin ? url.href : null;
+  const action = url?.pathname.startsWith("/admin/") ? "Open the studio" : "Open your workspace";
   await deliver({
     from: env.RESEND_FROM,
     to: input.to,
@@ -435,10 +421,10 @@ export async function sendNotificationEmail(input: {
     html: `
       <div style="font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:560px;">
         <p style="font-size:16px;line-height:1.5;">${escapeHtml(input.body)}</p>
-        ${link ? `<p style="margin-top:18px;"><a href="${link}">Open your workspace</a></p>` : ""}
-        <p style="margin-top:18px;font-size:13px;color:#5a5a5a;">Breakthrough Pulse</p>
+        ${link ? emailAction(link, action) : ""}
+
       </div>
     `,
-    text: link ? `${input.body}\n\nOpen your workspace: ${url?.href}` : input.body,
+    text: link ? `${input.body}\n\n${action}: ${link}` : input.body,
   });
 }

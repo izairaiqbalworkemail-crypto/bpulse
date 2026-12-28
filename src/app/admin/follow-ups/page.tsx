@@ -82,29 +82,29 @@ export default async function AdminFollowUps({
               <tbody>
                 {leads.map((lead) => (
                   <tr key={lead.submissionId}>
-                    <td>
+                    <td data-field="Enquiry">
                       <span className={styles.cellStrong}>{lead.email ?? lead.type}</span>
                       <div className={styles.cellMono + " " + styles.cellMute}>{lead.type}</div>
                     </td>
-                    <td className={lead.owner ? styles.cellStrong : styles.cellMute}>
+                    <td data-field="Owner" className={lead.owner ? styles.cellStrong : styles.cellMute}>
                       {lead.owner ?? "unassigned"}
                     </td>
-                    <td>{lead.nextAction ?? <span className={styles.cellMute}>none</span>}</td>
-                    <td
+                    <td data-field="Next action">{lead.nextAction ?? <span className={styles.cellMute}>none</span>}</td>
+                    <td data-field="Due"
                       className={styles.cellMono}
                       style={lead.due === "overdue" ? { color: "var(--bp-coral)" } : undefined}
                     >
                       {lead.due === "overdue" ? "overdue · " : ""}
                       {displayDate(lead.nextActionAt)}
                     </td>
-                    <td>
+                    <td data-field="Qualification">
                       {lead.qualification ? (
                         <span className={styles.badge}>{lead.qualification}</span>
                       ) : (
                         <span className={styles.cellMute}>not set</span>
                       )}
                     </td>
-                    <td className={styles.cellActions}>
+                    <td data-field="Action" className={styles.cellActions}>
                       <Link href={`/admin/pipeline?lead=${lead.submissionId}`} className={styles.link}>
                         Edit
                       </Link>
@@ -150,13 +150,13 @@ export default async function AdminFollowUps({
               <tbody>
                 {reports.map((row) => (
                   <tr key={row.slug}>
-                    <td className={styles.cellStrong}>{row.company}</td>
-                    <td>{row.sentTo ?? <span className={styles.cellMute}>not logged</span>}</td>
-                    <td className={styles.cellMono}>{displayDate(row.sentAt)}</td>
-                    <td className={styles.cellMono}>{row.daysSinceSent}</td>
-                    <td className={styles.cellMono}>{row.openCount}</td>
-                    <td className={styles.cellMono}>{row.status}</td>
-                    <td className={styles.cellActions}>
+                    <td data-field="Company" className={styles.cellStrong}>{row.company}</td>
+                    <td data-field="Sent to">{row.sentTo ?? <span className={styles.cellMute}>not logged</span>}</td>
+                    <td data-field="Sent" className={styles.cellMono}>{displayDate(row.sentAt)}</td>
+                    <td data-field="Days" className={styles.cellMono}>{row.daysSinceSent}</td>
+                    <td data-field="Opens" className={styles.cellMono}>{row.openCount}</td>
+                    <td data-field="Status" className={styles.cellMono}>{row.status}</td>
+                    <td data-field="Action" className={styles.cellActions}>
                       {row.sentTo ? (
                         <ReplyComposer
                           to={row.sentTo}

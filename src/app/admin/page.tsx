@@ -1,154 +1,264 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { and, asc, count, eq, inArray, ne, sql } from "drizzle-orm";
 
 import { AdminPageHead } from "@/components/admin/AdminPageHead";
+import { AdminIcon, type AdminIconName } from "@/components/admin/AdminIcon";
 import { legacyAdminViews } from "@/components/admin/navItems";
 import { getOverview } from "@/lib/admin/overview";
-import { countLabel, plural, timeAgo } from "@/lib/admin/format";
+import { countLabel, timeAgo } from "@/lib/admin/format";
+import { getDb } from "@/lib/db";
+import { milestones, engagements, deliverables } from "@/lib/db/schema";
+import { milestoneSummary } from "@/lib/platform/milestone-summary";
 
 import styles from "./admin.module.css";
 
 export const dynamic = "force-dynamic";
 
-const kindLabel: Record<string, string> = {
-  enquiry: "Enquiry",
-  reply: "Reply published",
-  lead: "Lead updated",
+const actions: Record<
+  string,
+  { icon: AdminIconName; label: string; href?: string }
+> = {
+  unreadConversations: { icon: "conversations", label: "Unread conversations" },
+  overdue: { icon: "follow", label: "Overdue follow-ups" },
+  new: { icon: "inbox", label: "New enquiries" },
+  unassigned: {
+    icon: "clients",
+    label: "Unassigned leads",
+    href: "/admin/inbox?owner=unassigned",
+  },
 };
+const events = {
+  enquiry: { icon: "inbox", label: "Enquiry received" },
+  reply: { icon: "conversations", label: "Reply published" },
+  lead: { icon: "pipeline", label: "Lead updated" },
+} as const;
+
+async function deliveryOverview() {
+  const db = getDb();
+  const [dates, totals, [active]] = await Promise.all([
+    db
+      .select({
+        id: milestones.id,
+        projectId: engagements.id,
+        project: engagements.name,
+        zone: engagements.timeZone,
+        title: milestones.title,
+        status: milestones.status,
+        targetAt: milestones.targetAt,
+        isEstimate: milestones.isEstimate,
+      })
+      .from(milestones)
+      .innerJoin(engagements, eq(engagements.id, milestones.engagementId))
+      .where(
+        and(
+          inArray(engagements.stage, ["active", "scoping", "paused"]),
+          ne(milestones.status, "completed")
+        )
+      )
+      .orderBy(
+        sql`case when ${milestones.status} = 'blocked' then 0 else 1 end`,
+        asc(milestones.targetAt),
+        asc(milestones.id)
+      )
+      .limit(5),
+    db
+      .select({ status: deliverables.status, total: count() })
+      .from(deliverables)
+      .where(
+        inArray(deliverables.status, ["ready", "changes_requested", "approved"])
+      )
+      .groupBy(deliverables.status),
+    db
+      .select({ total: count() })
+      .from(engagements)
+      .where(eq(engagements.stage, "active")),
+  ]);
+  return {
+    dates,
+    totals: Object.fromEntries(totals.map((row) => [row.status, row.total])),
+    active: active.total,
+  };
+}
 
 export default async function AdminOverview({
   searchParams,
 }: Readonly<{ searchParams: Promise<{ view?: string }> }>) {
-  // A bookmark from the single-page desk still lands on the right section.
-  const params = await searchParams;
-  if (params.view) {
-    const target = legacyAdminViews[params.view];
-    if (target) redirect(target);
-  }
-
-  const overview = await getOverview();
-  const attention = overview.stats.filter((stat) => stat.hot);
-  const failures = overview.stats.filter((stat) => stat.id === "sync")[0];
-
+  const { view } = await searchParams;
+  if (view && legacyAdminViews[view]) redirect(legacyAdminViews[view]);
+  const [overview, delivery] = await Promise.all([
+    getOverview(),
+    deliveryOverview().catch(() => null),
+  ]);
+  const queues = Object.entries(actions).flatMap(([id, action]) => {
+    const stat = overview.stats.find((item) => item.id === id);
+    return stat ? [{ ...stat, ...action }] : [];
+  });
+  const secondary = overview.stats.filter((item) => !actions[item.id]);
   return (
     <>
       <AdminPageHead
         eyebrow="Operations"
         title="Overview"
-        lede="What needs a person today, in the order it needs them. Every figure is counted from the live database on this request."
         actions={
-          <Link href="/admin/inbox" className={styles.button}>
-            Open inbox
-          </Link>
+          <>
+            <Link href="/admin/projects" className={styles.buttonQuiet}>
+              Projects
+            </Link>
+            <Link href="/admin/inbox" className={styles.button}>
+              <AdminIcon name="inbox" />
+              Open inbox
+            </Link>
+          </>
         }
       />
-
-      {attention.length > 0 ? (
-        <section className={styles.section} aria-labelledby="attention">
-          <div className={styles.sectionHead}>
-            <h2 className={styles.sectionTitle} id="attention">
-              Needs attention
-            </h2>
-            <span className={styles.sectionNote}>
-              {plural(attention.length, "item")} requiring a human decision
+      <section className={styles.queue} aria-label="Work queues">
+        {queues.map((item) => (
+          <Link
+            className={styles.queueItem}
+            key={item.id}
+            href={item.href}
+            data-hot={item.hot}
+            data-late={item.id === "overdue" && item.hot}
+          >
+            <span>
+              <AdminIcon name={item.icon} />
+              {item.label}
             </span>
-          </div>
-          <div className={styles.stats}>
-            {attention.map((stat) => (
-              <Link key={stat.id} href={stat.href} className={`${styles.stat} ${styles.statHot}`}>
-                <span className={styles.statLabel}>{stat.label}</span>
-                <span className={styles.statValue}>{countLabel(stat.value)}</span>
-                <span className={styles.statNote}>{stat.note}</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      ) : (
-        <div className={styles.empty}>
-          <p className={styles.emptyTitle}>Nothing is waiting on a person</p>
-          <p className={styles.emptyBody}>
-            No unassigned lead, no overdue follow-up and no unanswered new enquiry.
-          </p>
-        </div>
-      )}
-
-      <section className={styles.section} aria-labelledby="all">
-        <div className={styles.sectionHead}>
-          <h2 className={styles.sectionTitle} id="all">
-            Everything else
-          </h2>
-          <span className={styles.sectionNote}>
-            Counted at {timeAgo(overview.checkedAt)}
-          </span>
-        </div>
-        <div className={styles.stats}>
-          {overview.stats
-            .filter((stat) => !stat.hot)
-            .map((stat) => (
-              <Link key={stat.id} href={stat.href} className={styles.stat}>
-                <span className={styles.statLabel}>{stat.label}</span>
-                <span className={styles.statValue}>{countLabel(stat.value)}</span>
-                <span className={styles.statNote}>{stat.note}</span>
-              </Link>
-            ))}
-        </div>
+            <strong>{countLabel(item.value, "Unavailable")}</strong>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 20 20"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            >
+              <path d="M4 10h12m-5-5 5 5-5 5" />
+            </svg>
+          </Link>
+        ))}
       </section>
-
-      <section className={styles.section} aria-labelledby="activity">
-        <div className={styles.sectionHead}>
-          <h2 className={styles.sectionTitle} id="activity">
-            Recent operational activity
-          </h2>
-          <span className={styles.sectionNote}>
-            Enquiries, published replies and lead changes, newest first
-          </span>
-        </div>
-        {overview.activity.length === 0 ? (
-          <div className={styles.empty}>
-            <p className={styles.emptyTitle}>No activity yet</p>
-            <p className={styles.emptyBody}>
-              The first enquiry will appear here the moment it is stored.
-            </p>
-          </div>
-        ) : (
-          <div className={styles.tableWrap}>
-            <div className={styles.feed}>
-              {overview.activity.map((item) => (
-                <div className={styles.feedItem} key={`${item.kind}-${item.id}-${item.at}`}>
-                  <span
-                    className={`${styles.feedDot} ${item.kind === "enquiry" ? styles.feedDotHot : ""}`}
-                    aria-hidden="true"
-                  />
-                  <div className={styles.feedBody}>
-                    <p className={styles.feedText}>
-                      <strong>{kindLabel[item.kind] ?? item.kind}</strong>
-                      {item.title ? ` · ${item.title}` : ""}
-                      {item.detail ? ` · ${item.detail}` : ""}
-                    </p>
-                    <p className={styles.feedMeta}>
-                      {timeAgo(item.at)}
-                      {item.id ? (
-                        <>
-                          {" · "}
-                          <Link className={styles.link} href={`/admin/pipeline?lead=${item.id}`}>
-                            Open lead
-                          </Link>
-                        </>
-                      ) : null}
-                    </p>
-                  </div>
-                </div>
-              ))}
+      <div className={styles.desk}>
+        <div>
+          <section className={styles.section}>
+            <div className={styles.sectionHead}>
+              <h2 className={styles.sectionTitle}>Delivery schedule</h2>
+              <Link href="/admin/projects" className={styles.link}>
+                {delivery
+                  ? delivery.active + " active projects"
+                  : "All projects"}
+              </Link>
             </div>
+            <div className={styles.tableWrap}>
+              {!delivery ? (
+                <p className={styles.empty}>
+                  Schedule unavailable. Open Projects to check milestones.
+                </p>
+              ) : (
+                <>
+                  {delivery.dates.length ? (
+                    delivery.dates.map((row) => {
+                      const status = milestoneSummary(row, row.zone);
+                      return (
+                        <Link
+                          className={styles.commitment}
+                          key={row.id}
+                          href={`/admin/projects/${row.projectId}/milestones`}
+                        >
+                          <span
+                            className={`${styles.badge} ${status.delayed || row.status === "blocked" ? styles.badgeHot : ""}`}
+                          >
+                            {status.label}
+                          </span>
+                          <span>
+                            <strong>{row.title}</strong>
+                            <small>{row.project}</small>
+                          </span>
+                          <span>{status.date ?? "No target date"}</span>
+                        </Link>
+                      );
+                    })
+                  ) : (
+                    <p className={styles.empty}>
+                      No open milestones in current projects.
+                    </p>
+                  )}
+                  <Link href="/admin/deliverables" className={styles.reviewBar}>
+                    <span>
+                      <strong>{delivery.totals.ready ?? 0}</strong> In review
+                    </span>
+                    <span>
+                      <strong>{delivery.totals.changes_requested ?? 0}</strong>{" "}
+                      Changes requested
+                    </span>
+                    <span>
+                      <strong>{delivery.totals.approved ?? 0}</strong> Approved
+                    </span>
+                  </Link>
+                </>
+              )}
+            </div>
+          </section>
+          <section className={styles.section}>
+            <div className={styles.sectionHead}>
+              <h2 className={styles.sectionTitle}>Studio activity</h2>
+              <span className={styles.sectionNote}>Newest first</span>
+            </div>
+            <div className={styles.tableWrap}>
+              {!overview.activity.length ? (
+                <p className={styles.empty}>No recent activity to show.</p>
+              ) : (
+                overview.activity.map((item) => (
+                  <Link
+                    className={styles.activity}
+                    key={item.kind + item.id + item.at}
+                    href={
+                      item.kind === "lead"
+                        ? `/admin/pipeline?lead=${item.id}`
+                        : `/admin/inbox?id=${item.id}`
+                    }
+                  >
+                    <AdminIcon name={events[item.kind].icon} />
+                    <span>
+                      <strong>{events[item.kind].label}</strong>
+                      <small>
+                        {[item.title, item.detail].filter(Boolean).join(" · ")}
+                      </small>
+                    </span>
+                    <time dateTime={item.at}>{timeAgo(item.at)}</time>
+                  </Link>
+                ))
+              )}
+            </div>
+          </section>
+        </div>
+        <section className={styles.section}>
+          <div className={styles.sectionHead}>
+            <h2 className={styles.sectionTitle}>Operations</h2>
           </div>
-        )}
-      </section>
-
-      {failures && !overview.syncAvailable ? (
-        <p className={styles.sectionNote} style={{ marginTop: 14 }}>
-          Synchronization failures cannot be read on this deployment. That is not the same as zero.
-        </p>
-      ) : null}
+          <div className={styles.tableWrap}>
+            {[...secondary]
+              .sort((a, b) => Number(b.hot) - Number(a.hot))
+              .map((item) => (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  className={styles.metric}
+                  data-hot={item.hot}
+                >
+                  <span>{item.label}</span>
+                  <strong>{countLabel(item.value, "Unavailable")}</strong>
+                </Link>
+              ))}
+          </div>
+          <p className={styles.asOf}>
+            Updated {new Date(overview.checkedAt).toISOString().slice(11, 16)}{" "}
+            UTC
+          </p>
+        </section>
+      </div>
     </>
   );
 }

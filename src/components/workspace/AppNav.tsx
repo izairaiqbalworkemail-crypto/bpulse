@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useRef } from "react";
+
 import { Icon, type IconName } from "./Icon";
-import { SignOut } from "@/app/workspace/SignOut";
+
 import s from "@/app/workspace/workspace.module.css";
 
 type Project = { id: string; name: string; readyDeliverables: number };
-type Props = { projects: Project[]; unread: number; notifications: number; mobile?: boolean };
+type Props = { projects: Project[]; unread: number; notifications: number };
 const sections: [string, string, IconName][] = [
   ["", "Project overview", "project"],
   ["updates", "Updates", "updates"],
@@ -20,19 +20,24 @@ const sections: [string, string, IconName][] = [
   ["handover", "Handover", "handover"],
 ];
 
-export function AppNav({ projects, unread, notifications, mobile }: Props) {
+export function AppNav({ projects, unread, notifications }: Props) {
   const path = usePathname();
-  const dialog = useRef<HTMLDialogElement>(null);
+
   const router = useRouter();
-  const project = projects.find((item) => path.startsWith("/workspace/projects/" + item.id)) || projects[0];
+  const project =
+    projects.find((item) =>
+      path.startsWith("/workspace/projects/" + item.id)
+    ) || projects[0];
   const base = project && "/workspace/projects/" + project.id;
   function entry(href: string, label: string, icon: IconName, count = 0) {
-    const active = path === href || (href === "/workspace/requests" && path.startsWith(href + "/"));
+    const active =
+      path === href ||
+      (href === "/workspace/requests" && path.startsWith(href + "/"));
     return (
       <Link
         key={href}
         href={href}
-        onClick={() => dialog.current?.close()}
+
         aria-current={active ? "page" : undefined}
         className={`${s.navItem} ${active ? s.navItemActive : ""}`}
       >
@@ -48,19 +53,25 @@ export function AppNav({ projects, unread, notifications, mobile }: Props) {
       {entry("/workspace", "Overview", "overview")}
       {entry("/workspace/projects", "Projects", "project")}
       {entry("/workspace/requests", "Requests", "message", unread)}
-      {entry("/workspace/notifications", "Notifications", "bell", notifications)}
+      {entry(
+        "/workspace/notifications",
+        "Notifications",
+        "bell",
+        notifications
+      )}
       {project && (
         <details open className={s.navGroup}>
           <summary>
             Current project <Icon name="chevron" />
           </summary>
-          {projects.length > 1 && (
+          {projects.length === 1 ? (
+            <p className={s.singleProject}>{project.name}</p>
+          ) : (
             <select
               aria-label="Switch project"
               className={s.switcher}
               value={project.id}
               onChange={(event) => {
-                dialog.current?.close();
                 router.push("/workspace/projects/" + event.target.value);
               }}
             >
@@ -96,30 +107,5 @@ export function AppNav({ projects, unread, notifications, mobile }: Props) {
       </a>
     </nav>
   );
-  if (!mobile) return nav;
-  return (
-    <>
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        className={s.menuTrigger}
-        onClick={() => dialog.current?.showModal()}
-      >
-        {unread + notifications > 0 && <span className={s.navItemUnread}>{unread + notifications}</span>}
-        Menu
-        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-          <path stroke="currentColor" strokeWidth="1.6" d="M1 4h16M1 9h16M1 14h16" />
-        </svg>
-      </button>
-      <dialog ref={dialog} aria-label="Workspace navigation" className={s.mobileDrawer}>
-        <div>
-          <SignOut />
-          <button type="button" className={s.menuTrigger} onClick={() => dialog.current?.close()}>
-            Close ×
-          </button>
-        </div>
-        {nav}
-      </dialog>
-    </>
-  );
+  return nav;
 }

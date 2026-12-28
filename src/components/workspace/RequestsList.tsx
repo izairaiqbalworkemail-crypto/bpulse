@@ -1,83 +1,142 @@
+"use client";
+
 import Link from "next/link";
-import type { ReactNode } from "react";
-
-import { formatDay } from "@/lib/workspace/format";
-import type { RequestView } from "@/lib/workspace/projection";
+import { useState } from "react";
 import { Icon } from "./Icon";
-import { StatusPill } from "./StatusPill";
-import styles from "@/app/workspace/workspace.module.css";
+import s from "./Mailbox.module.css";
 
-function engineerLabel(request: RequestView) {
-  return request.representativeName ?? "Unassigned";
-}
+export type InboxItem = {
+  id: string;
+  title: string;
+  reference: string;
+  context: string;
+  preview: string;
+  date: string;
+  unread: number;
+  status: string;
+  search?: string;
+};
 
-/**
- * The request list: a dense table on desktop, cards on mobile. The whole row
- * is one link, so the target is as large as the row.
- */
-export function RequestsList({ requests, empty }: { requests: RequestView[]; empty?: ReactNode }) {
-  if (!requests.length) return <>{empty ?? <p className={styles.feedEmpty}>No requests yet.</p>}</>;
-
+export function RequestsList({
+  items,
+  staff = false,
+  current,
+  empty = "No requests in this view.",
+}: {
+  items: InboxItem[];
+  staff?: boolean;
+  current?: string;
+  empty?: string;
+}) {
+  const [query, setQuery] = useState("");
+  const [onlyUnread, setOnlyUnread] = useState(false);
+  const search = query.trim().toLowerCase();
+  const matched = items.filter(
+    (row) =>
+      (!onlyUnread || row.unread > 0) &&
+      [
+        row.title,
+        row.reference,
+        row.context,
+        row.preview,
+        row.status,
+        row.search,
+      ].some((field) => field?.toLowerCase().includes(search))
+  );
+  const root = staff ? "/admin/conversations/" : "/workspace/requests/";
+  const heading = staff ? "Conversations" : "Requests";
   return (
-    <>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th scope="col">Request</th>
-            <th scope="col">Status</th>
-            <th scope="col">Engineer</th>
-            <th scope="col">Updated</th>
-            <th scope="col">
-              <span className={styles.srOnly}>Open</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {requests.map((request) => (
-            <tr key={request.id} className={styles.tableRow}>
-              <td>
-                <span className={styles.cellRef}>{request.reference}</span>
-                <Link className={styles.cellTitle} href={"/workspace/requests/" + request.id}>
-                  {request.title}
-                </Link>
-              </td>
-              <td>
-                <span className={styles.convSide}>
-                  {request.unread ? <span className={styles.unreadBadge}>{request.unread}</span> : null}
-                  <StatusPill status={request.status} label={request.line.label} />
-                </span>
-              </td>
-              <td className={styles.cellMute}>{engineerLabel(request)}</td>
-              <td className={styles.cellMute}>{formatDay(request.updatedAt)}</td>
-              <td className={styles.cellRight}>
-                <Icon name="chevron" />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <div className={styles.cardList}>
-        {requests.map((request) => (
-          <Link
-            key={request.id}
-            className={styles.cardRow}
-            href={"/workspace/requests/" + request.id}
+    <section className={s.inbox} data-compact={!!current} aria-label={heading}>
+      {current && <h2>{heading}</h2>}
+      {items.length > 0 && (
+        <div className={s.tools}>
+          <label className={s.search}>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+            >
+              <circle cx="10" cy="10" r="6.75" />
+              <path d="m15 15 6 6" />
+            </svg>
+            <input
+              type="search"
+              value={query}
+              aria-label="Search conversations"
+              placeholder={
+                current ? "Search" : "Search names, references or previews"
+              }
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
+          <button
+            type="button"
+            aria-pressed={onlyUnread}
+            onClick={() => setOnlyUnread(!onlyUnread)}
           >
-            <span className={styles.cardRowTop}>
-              <span className={styles.cellRef}>{request.reference}</span>
-              <span className={styles.convSide}>
-                {request.unread ? <span className={styles.unreadBadge}>{request.unread}</span> : null}
-                <StatusPill status={request.status} label={request.line.label} />
-              </span>
-            </span>
-            <span className={styles.cardRowTitle}>{request.title}</span>
-            <span className={styles.cardRowMeta}>
-              {engineerLabel(request)} · updated {formatDay(request.updatedAt)}
-            </span>
-          </Link>
-        ))}
-      </div>
-    </>
+            Unread
+          </button>
+        </div>
+      )}
+      {matched.length === 0 ? (
+        <div className={s.noResults} role="status">
+          {!items.length ? (
+            empty
+          ) : (
+            <>
+              No matches.{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setOnlyUnread(false);
+                }}
+              >
+                Clear filters
+              </button>
+            </>
+          )}
+        </div>
+      ) : (
+        <ul>
+          {matched.map((item) => (
+            <li key={item.id}>
+              <Link
+                prefetch={false}
+                href={root + item.id}
+                aria-current={current === item.id ? "page" : undefined}
+                className={s.row}
+              >
+                <span className={s.symbol} aria-hidden="true">
+                  {staff ? (
+                    item.title.slice(0, 1).toUpperCase()
+                  ) : (
+                    <Icon name="message" />
+                  )}
+                </span>
+                <span className={s.summary}>
+                  <span className={s.title}>
+                    {item.title}
+                    {item.unread > 0 && (
+                      <span className={s.count}>{item.unread} unread</span>
+                    )}
+                  </span>
+                  <span className={s.snippet}>{item.preview}</span>
+                  <span className={s.ref}>
+                    {item.reference} · {item.context}
+                  </span>
+                </span>
+                <span className={s.side}>
+                  <span>{item.date}</span>
+                  <strong>{item.status}</strong>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

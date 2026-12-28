@@ -97,17 +97,17 @@ export default async function ProjectPeople({ params }: { params: Promise<{ id: 
               <tbody>
                 {project.people.map((person) => (
                   <tr key={person.clientId}>
-                    <td className={styles.cellStrong}>{person.displayName ?? "—"}</td>
-                    <td className={styles.cellMono}>{person.email}</td>
-                    <td>{person.role}</td>
-                    <td>
+                    <td data-field="Name" className={styles.cellStrong}>{person.displayName ?? "—"}</td>
+                    <td data-field="Email" className={styles.cellMono}>{person.email}</td>
+                    <td data-field="Role">{person.role}</td>
+                    <td data-field="Verified">
                       {person.verifiedAt ? (
                         displayDate(person.verifiedAt)
                       ) : (
                         <span className={styles.cellMute}>Not verified</span>
                       )}
                     </td>
-                    <td className={styles.cellActions}>
+                    <td data-field="Action" className={styles.cellActions}>
                       <ActionButton
                         action={remove.bind(null, person.clientId)}
                         label="Remove"

@@ -1,9 +1,7 @@
 import Link from "next/link";
 
 import { currentClient } from "@/lib/workspace/security";
-import { listSubmissionRows, readRequests, withReplyTimes, withUnread } from "@/lib/workspace/projection";
-import { listRepliesFor } from "@/lib/workspace/replies";
-import { clientUnreadBySubmission } from "@/lib/workspace/conversation";
+import { requestItems } from "./items";
 import { RequestsList } from "@/components/workspace/RequestsList";
 import Access from "../Access";
 import styles from "../workspace.module.css";
@@ -16,10 +14,6 @@ const filters = [
   { id: "closed", label: "Closed" },
 ] as const;
 
-function isOpen(status: string) {
-  return !["closed", "completed", "archived"].includes(status);
-}
-
 export default async function RequestsPage({
   searchParams,
 }: {
@@ -28,26 +22,22 @@ export default async function RequestsPage({
   const client = await currentClient();
   if (!client) return <Access />;
 
-  const filter = (await searchParams).status ?? "all";
-  const rows = await listSubmissionRows(client.id, 100, 0);
-  const [replies, unread] = await Promise.all([
-    listRepliesFor(client.id, rows.map((row) => row.id)),
-    clientUnreadBySubmission(client.id),
-  ]);
-  const views = withUnread(withReplyTimes(await readRequests(client.id, rows), replies), unread);
-
-  const open = views.filter((view) => isOpen(view.status));
-  const closed = views.filter((view) => !isOpen(view.status));
-  const filtered = filter === "open" ? open : filter === "closed" ? closed : views;
+  const choice = (await searchParams).status;
+  const filter = filters.find((item) => item.id === choice)?.id ?? "all";
+  const views = await requestItems(client.id);
+  const open = views.filter((view) => view.open);
+  const closed = views.filter((view) => !view.open);
+  const filtered =
+    filter === "open" ? open : filter === "closed" ? closed : views;
 
   return (
     <>
       <div className={styles.pageHead}>
         <div>
-          <p className={styles.eyebrow}>Requests</p>
-          <h1 className={styles.pageTitle}>All requests</h1>
+          <h1 className={styles.pageTitle}>Requests</h1>
           <p className={styles.pageSub}>
-            {views.length} total · {open.length} open
+            {views.length === 100 ? "Latest 100" : views.length + " total"} ·{" "}
+            {open.length} open
           </p>
         </div>
       </div>
@@ -55,7 +45,11 @@ export default async function RequestsPage({
       <nav className={styles.tabs} aria-label="Filter requests">
         {filters.map((item) => {
           const count =
-            item.id === "all" ? views.length : item.id === "open" ? open.length : closed.length;
+            item.id === "all"
+              ? views.length
+              : item.id === "open"
+                ? open.length
+                : closed.length;
           const active = filter === item.id;
           return (
             <Link
@@ -71,20 +65,14 @@ export default async function RequestsPage({
         })}
       </nav>
 
-      <section className={styles.panel}>
-        <RequestsList
-          requests={filtered}
-          empty={
-            <div className={styles.panelBody}>
-              <p className={styles.statusCardEmpty}>
-                {filter === "all"
-                  ? "No requests yet. Start one and it will appear here."
-                  : `No ${filter} requests.`}
-              </p>
-            </div>
-          }
-        />
-      </section>
+      <RequestsList
+        items={filtered}
+        empty={
+          filter === "all"
+            ? "Your conversations will appear here when you send a request."
+            : "No " + filter + " requests."
+        }
+      />
     </>
   );
 }

@@ -89,17 +89,17 @@ export default async function AdminSync() {
                   <tbody>
                     {overview.recent.map((row) => (
                       <tr key={row.submissionId}>
-                        <td className={styles.cellMono}>{row.reference}</td>
-                        <td className={styles.cellMono}>{row.attempts}</td>
-                        <td>
+                        <td data-field="Reference" className={styles.cellMono}>{row.reference}</td>
+                        <td data-field="Attempts" className={styles.cellMono}>{row.attempts}</td>
+                        <td data-field="Reason">
                           {row.reason ? (
                             <span className={`${styles.badge} ${styles.badgeHot}`}>{row.reason}</span>
                           ) : (
                             <span className={styles.cellMute}>no reason recorded</span>
                           )}
                         </td>
-                        <td className={styles.cellMono}>{displayDate(row.nextAttemptAt)}</td>
-                        <td className={styles.cellActions}>
+                        <td data-field="Next attempt" className={styles.cellMono}>{displayDate(row.nextAttemptAt)}</td>
+                        <td data-field="Action" className={styles.cellActions}>
                           <a
                             href={`/admin/pipeline?lead=${row.submissionId}`}
                             className={styles.link}

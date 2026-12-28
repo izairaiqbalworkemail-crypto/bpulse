@@ -2,7 +2,7 @@
 
 import { type FormEvent, useState, useEffect, useRef } from "react";
 
-export function AdminAccessForm({ verify = false }: { verify?: boolean } ) {
+export function AdminAccessForm({ verify = false }: { verify?: boolean }) {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -24,10 +24,12 @@ export function AdminAccessForm({ verify = false }: { verify?: boolean } ) {
         body: JSON.stringify({ token: token.current }),
       });
       if (!response.ok) throw new Error();
-      const {redirectTo} = await response.json();
+      const { redirectTo } = await response.json();
       location.replace(redirectTo);
     } catch {
-      setMessage("This link is unavailable, expired or already used. Request a new link.");
+      setMessage(
+        "This link is unavailable, expired or already used. Request a new link."
+      );
       setConfirm(false);
       setBusy(false);
     }
@@ -51,7 +53,9 @@ export function AdminAccessForm({ verify = false }: { verify?: boolean } ) {
       if (!response.ok || data.ok === false) {
         setMessage(data.error ?? "Could not request sign in link.");
       } else {
-        setMessage("If this address has access, check your inbox for a link valid for 10 minutes.");
+        setMessage(
+          "If this address has access, check your inbox for a link valid for 10 minutes."
+        );
       }
     } catch {
       setMessage("Could not request sign in link.");
@@ -60,26 +64,34 @@ export function AdminAccessForm({ verify = false }: { verify?: boolean } ) {
     }
   }
 
-  if (confirm) return (
-    <>
-      <h1 className="font-newsreader text-[38px] text-ink">Open the studio</h1>
-      <p className="my-5">Continue only if you requested this sign-in link.</p>
-      <button type="button" disabled={busy} onClick={openStudio} className="rounded-full bg-ink px-6 py-3 text-paper">
-        {busy ? "Checking…" : "Verify and open studio"}
-      </button>
-    </>
-  );
+  if (confirm)
+    return (
+      <>
+        <h1 className="font-newsreader text-[38px] text-ink">
+          Open the studio
+        </h1>
+        <p className="my-5">
+          Continue only if you requested this sign-in link.
+        </p>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={openStudio}
+          className="rounded-full bg-ink px-6 py-3 text-paper"
+        >
+          {busy ? "Checking…" : "Verify and open studio"}
+        </button>
+      </>
+    );
 
   return (
     <>
-      <p className="font-plex-mono text-[12px] uppercase tracking-[0.08em] text-quill/70">
-        Sign in
-      </p>
       <h1 className="mt-3 font-newsreader text-[38px] leading-[1.08] text-ink">
-        Studio
+        Sign in to the studio
       </h1>
       <p className="mt-4 max-w-[52ch] font-plex-sans text-[16px] leading-[1.6] text-quill">
-        Enter your work email. If it is on the list, a one-time link is sent.
+        Use your studio email to request a one-time sign-in link. It expires in
+        10 minutes.
       </p>
 
       <form className="mt-8 max-w-[28rem]" onSubmit={requestLink}>
@@ -108,7 +120,9 @@ export function AdminAccessForm({ verify = false }: { verify?: boolean } ) {
       </form>
 
       {message ? (
-        <p className="mt-4 font-plex-sans text-[14px] text-quill">{message}</p>
+        <p role="status" className="mt-4 font-plex-sans text-[14px] text-quill">
+          {message}
+        </p>
       ) : null}
     </>
   );

@@ -58,13 +58,13 @@ export default async function ClientsPage() {
               <tbody>
                 {clients.map((client) => (
                   <tr key={client.id}>
-                    <td className={styles.cellStrong}>{client.displayName ?? "—"}</td>
-                    <td className={styles.cellMono}>{client.email}</td>
-                    <td>{client.organization ?? <span className={styles.cellMute}>None</span>}</td>
-                    <td>{client.engagementCount}</td>
-                    <td>{client.requestCount}</td>
-                    <td>{client.verifiedAt ? displayDate(client.verifiedAt) : <span className={styles.cellMute}>Not verified</span>}</td>
-                    <td className={styles.cellActions}>
+                    <td data-field="Name" className={styles.cellStrong}>{client.displayName ?? "—"}</td>
+                    <td data-field="Email" className={styles.cellMono}>{client.email}</td>
+                    <td data-field="Organization">{client.organization ?? <span className={styles.cellMute}>None</span>}</td>
+                    <td data-field="Projects">{client.engagementCount}</td>
+                    <td data-field="Requests">{client.requestCount}</td>
+                    <td data-field="Verified">{client.verifiedAt ? displayDate(client.verifiedAt) : <span className={styles.cellMute}>Not verified</span>}</td>
+                    <td data-field="Action" className={styles.cellActions}>
                       <Link className={styles.link} href={"/admin/clients/" + client.id}>
                         Open
                       </Link>

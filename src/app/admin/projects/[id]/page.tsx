@@ -145,10 +145,10 @@ export default async function ProjectOverview({ params }: { params: Promise<{ id
                 <tbody>
                   {requests.map((request) => (
                     <tr key={request.submissionId}>
-                      <td className={styles.cellMono}>{request.type}</td>
-                      <td>{request.status}</td>
-                      <td>{request.outcome}</td>
-                      <td className={styles.cellMute}>{displayDate(request.createdAt)}</td>
+                      <td data-field="Request" className={styles.cellMono}>{request.type}</td>
+                      <td data-field="Status">{request.status}</td>
+                      <td data-field="Outcome">{request.outcome}</td>
+                      <td data-field="Linked" className={styles.cellMute}>{displayDate(request.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>

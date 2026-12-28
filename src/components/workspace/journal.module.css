@@ -198,3 +198,23 @@
     justify-content: center;
   }
 }
+.image {
+  cursor: zoom-in;
+}
+.entry {
+  border-radius: 14px;
+}
+.test {
+  border-inline-start: 3px solid var(--bp-blue);
+}
+@media (min-width: 1080px) {
+  .entry {
+    padding-left: 100px;
+    position: relative;
+  }
+  .entry .avatar {
+    position: absolute;
+    left: 30px;
+    top: var(--pad);
+  }
+}

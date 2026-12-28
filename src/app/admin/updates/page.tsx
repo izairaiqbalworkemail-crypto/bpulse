@@ -50,16 +50,16 @@ export default async function UpdatesQueue() {
               <tbody>
                 {drafts.map((update) => (
                   <tr key={update.id}>
-                    <td className={styles.cellStrong}>{update.title}</td>
-                    <td>{update.engagementName}</td>
-                    <td>
+                    <td data-field="Update" className={styles.cellStrong}>{update.title}</td>
+                    <td data-field="Project">{update.engagementName}</td>
+                    <td data-field="State">
                       <span className={update.status === "review" ? styles.badgeHot : styles.badge}>
                         {STATUS_LABEL[update.status] ?? update.status}
                       </span>
                     </td>
-                    <td>{update.engineerName ?? "—"}</td>
-                    <td className={styles.cellMute}>{displayDate(update.createdAt)}</td>
-                    <td className={styles.cellActions}>
+                    <td data-field="Engineer">{update.engineerName ?? "—"}</td>
+                    <td data-field="Written" className={styles.cellMute}>{displayDate(update.createdAt)}</td>
+                    <td data-field="Action" className={styles.cellActions}>
                       <Link className={styles.link} href={`/admin/projects/${update.engagementId}/updates`}>
                         Open
                       </Link>
@@ -97,11 +97,11 @@ export default async function UpdatesQueue() {
               <tbody>
                 {published.map((update) => (
                   <tr key={update.id}>
-                    <td className={styles.cellStrong}>{update.title}</td>
-                    <td>{update.engagementName}</td>
-                    <td>{update.version}</td>
-                    <td className={styles.cellMute}>{update.publishedAt ? displayDate(update.publishedAt) : "—"}</td>
-                    <td className={styles.cellActions}>
+                    <td data-field="Update" className={styles.cellStrong}>{update.title}</td>
+                    <td data-field="Project">{update.engagementName}</td>
+                    <td data-field="Version">{update.version}</td>
+                    <td data-field="Published" className={styles.cellMute}>{update.publishedAt ? displayDate(update.publishedAt) : "—"}</td>
+                    <td data-field="Action" className={styles.cellActions}>
                       <Link className={styles.link} href={`/admin/projects/${update.engagementId}/updates`}>
                         Open
                       </Link>

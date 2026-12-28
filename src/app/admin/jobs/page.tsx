@@ -53,15 +53,15 @@ export default async function AdminJobs() {
               <tbody>
                 {jobs.map((job) => (
                   <tr key={job.id}>
-                    <td>
+                    <td data-field="Role">
                       <span className={styles.cellStrong}>{job.title}</span>
                       <div className={styles.cellMute}>{job.summary}</div>
                     </td>
-                    <td className={styles.cellMono}>{job.status}</td>
-                    <td className={styles.cellMono}>{job.candidates.length}</td>
-                    <td>{job.location}</td>
-                    <td>{job.band}</td>
-                    <td className={styles.cellActions}>
+                    <td data-field="Status" className={styles.cellMono}>{job.status}</td>
+                    <td data-field="Applicants" className={styles.cellMono}>{job.candidates.length}</td>
+                    <td data-field="Location">{job.location}</td>
+                    <td data-field="Band">{job.band}</td>
+                    <td data-field="Action" className={styles.cellActions}>
                       <JobStatusPicker
                         id={job.id}
                         title={job.title}
@@ -110,11 +110,11 @@ export default async function AdminJobs() {
                 <tbody>
                   {job.candidates.map((candidate) => (
                     <tr key={candidate.id}>
-                      <td className={styles.cellStrong}>{candidate.name}</td>
-                      <td>{candidate.email}</td>
-                      <td className={styles.cellMono}>{candidate.gate}</td>
-                      <td className={styles.cellMono}>{displayDate(candidate.submittedAt)}</td>
-                      <td className={styles.cellActions}>
+                      <td data-field="Name" className={styles.cellStrong}>{candidate.name}</td>
+                      <td data-field="Email">{candidate.email}</td>
+                      <td data-field="Gate" className={styles.cellMono}>{candidate.gate}</td>
+                      <td data-field="Submitted" className={styles.cellMono}>{displayDate(candidate.submittedAt)}</td>
+                      <td data-field="Action" className={styles.cellActions}>
                         <a href={`/careers/status/${candidate.statusToken}`} className={styles.link}>
                           Open
                         </a>

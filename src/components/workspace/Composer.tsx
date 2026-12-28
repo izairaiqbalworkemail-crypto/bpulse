@@ -1,5 +1,6 @@
 "use client";
 
+import { useDraft } from "./Drafts";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -9,7 +10,9 @@ const MIN = 2;
 const MAX = 4000;
 
 function newDraftId() {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : "";
+  return typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : "";
 }
 
 /**
@@ -19,13 +22,17 @@ function newDraftId() {
  */
 export function Composer({ submissionId }: { submissionId: string }) {
   const router = useRouter();
-  const [text, setText] = useState("");
+  const [text, setText, draftId, clear] = useDraft(
+    "client:" + submissionId,
+    newDraftId
+  );
   const [state, setState] = useState<"idle" | "sending" | "error">("idle");
-  const [draftId, setDraftId] = useState(newDraftId);
+
   const endRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (location.hash === "#message") document.getElementById("message")?.focus();
+    if (location.hash === "#message")
+      document.getElementById("message")?.focus();
   }, [submissionId]);
 
   function insertTopic() {
@@ -54,11 +61,17 @@ export function Composer({ submissionId }: { submissionId: string }) {
         body: JSON.stringify({ submissionId, messageId: draftId, body: text }),
       });
       if (!response.ok) throw new Error("send failed");
-      setText("");
-      setDraftId(newDraftId());
+      clear();
       setState("idle");
       router.refresh();
-      setTimeout(() => endRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 250);
+      setTimeout(
+        () =>
+          endRef.current?.scrollIntoView({
+            block: "nearest",
+            behavior: "smooth",
+          }),
+        250
+      );
     } catch {
       setState("error");
     }
@@ -92,13 +105,19 @@ export function Composer({ submissionId }: { submissionId: string }) {
             ? "Not sent — your text is still here."
             : "Ctrl/⌘ + Enter to send · replies appear here"}
         </span>
-        <button type="button" className={styles.primary} onClick={() => void send()} disabled={!canSend}>
+        <button
+          type="button"
+          className={styles.primary}
+          onClick={() => void send()}
+          disabled={!canSend}
+        >
           {state === "sending" ? "Sending…" : "Send message"}
         </button>
       </div>
       {state === "error" ? (
         <p className={styles.composerError} role="alert">
-          Your message was not sent. Nothing was lost — press Send message again.
+          Your message was not sent. Nothing was lost — press Send message
+          again.
         </p>
       ) : null}
     </div>

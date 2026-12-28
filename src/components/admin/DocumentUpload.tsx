@@ -16,6 +16,7 @@ export function DocumentUpload({
   engagementId: string;
   limitMiB: number;
 }) {
+  const [progress, setProgress] = useState(0);
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -44,22 +45,46 @@ export function DocumentUpload({
         setError(null);
         startTransition(async () => {
           try {
-            const response = await fetch("/api/admin/documents", {
-              method: "POST",
-              body: data,
-            });
+            setProgress(0);
+            const response = await new Promise<XMLHttpRequest>(
+              (resolve, reject) => {
+                const request = new XMLHttpRequest();
+                request.open("POST", "/api/admin/documents");
+                request.timeout = 120000;
+                request.upload.onprogress = (event) => {
+                  if (event.lengthComputable && event.total)
+                    setProgress(Math.floor((event.loaded * 100) / event.total));
+                };
+                request.onload = () => resolve(request);
+                request.onerror =
+                  request.onabort =
+                  request.ontimeout =
+                    () => reject(new Error("Upload interrupted"));
+                request.send(data);
+              }
+            );
+            if ([401, 403, 404].includes(response.status)) {
+              setError(
+                "Check your studio access and sign in again before uploading."
+              );
+              return;
+            }
             if (response.status === 413) {
               setError(
                 "The upload was too large for this server. Choose a smaller file."
               );
               return;
             }
-            const payload = (await response.json()) as {
+            const payload = JSON.parse(response.responseText) as {
               ok: boolean;
               message?: string;
               error?: string;
             };
-            if (!response.ok || !payload.ok) {
+            if (
+              response.status < 200 ||
+              response.status >= 300 ||
+              !payload.ok
+            ) {
               setError(payload.error ?? "The upload failed.");
               return;
             }
@@ -123,6 +148,12 @@ export function DocumentUpload({
         >
           {pending ? "Uploading…" : "Upload"}
         </button>
+        {pending && (
+          <span className={styles.sectionNote} role="status">
+            <progress aria-label="File upload" max="100" value={progress} />{" "}
+            {progress === 100 ? "Saving privately…" : progress + "%"}
+          </span>
+        )}
         {message ? (
           <span className={styles.sectionNote} role="status">
             {message}
