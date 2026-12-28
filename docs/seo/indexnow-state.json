@@ -1,7 +1,7 @@
 {
   "version": 1,
   "host": "www.bpulse.dev",
-  "updated": "2026-12-27T11:12:59.326Z",
+  "updated": "2026-12-28T13:16:33.216Z",
   "urls": {
     "/": {
       "hash": "34353ac44e0be57e35a4b419b327fe13514dce89ab1706565c1cb318999a75ee",
@@ -276,8 +276,8 @@
       "submittedAt": "2026-12-27T11:12:59.326Z"
     },
     "/team/aneeb": {
-      "hash": "eeae2c15fc834bd7381737c8d671dd1b1a580df67df75e807813b8f4066972a6",
-      "submittedAt": "2026-12-27T11:12:59.326Z"
+      "hash": "6321e1f20fea898cd72b98fbbddb894b82ecae685b109f52c515440603cd7138",
+      "submittedAt": "2026-12-28T13:16:33.216Z"
     },
     "/team/fizza": {
       "hash": "c6b9f1b2c9853f9fc8855d3a51d3314e57382eabd22c86505e171d4dad1bfabe",
@@ -512,8 +512,8 @@
       "submittedAt": "2026-12-27T11:12:59.326Z"
     },
     "/match": {
-      "hash": "1366a2ab3068f30d3e3fa49e98c24e381ed7ae620b45c76196836d58caf7a0df",
-      "submittedAt": "2026-12-27T11:12:59.326Z"
+      "hash": "d2d94251fb894cbb39a4a19b4bf604a65236a4f67cc8ef94ed089b88563e73cb",
+      "submittedAt": "2026-12-28T13:16:33.216Z"
     },
     "/read": {
       "hash": "8f9537547e2d697720ff424e412c2e13060bbe8b7a9a4f76b03477ba7b8752f9",
