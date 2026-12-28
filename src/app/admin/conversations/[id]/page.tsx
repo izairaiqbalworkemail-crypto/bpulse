@@ -1,10 +1,11 @@
+import { ReadReceipts } from "@/components/workspace/ReadReceipts";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { AdminPageHead } from "@/components/admin/AdminPageHead";
 import { ConversationControls } from "@/components/admin/ConversationControls";
 import { ReplyComposer, type PublishedReply } from "@/components/admin/ReplyComposer";
-import { getStaffConversation, markStaffRead } from "@/lib/admin/conversation";
+import { getStaffConversation } from "@/lib/admin/conversation";
 import { formatDay, formatTime } from "@/lib/workspace/format";
 
 import styles from "@/app/admin/admin.module.css";
@@ -24,10 +25,6 @@ export default async function ConversationDetail({
   const data = await getStaffConversation(id);
   if (!data) notFound();
   const { conversation, messages } = data;
-
-  // Reading the desk conversation marks the client's messages read. The unread
-  // count in the header was captured before this write.
-  await markStaffRead(id);
 
   const studioReplies: PublishedReply[] = messages
     .filter((message) => message.senderType === "studio")
@@ -68,30 +65,31 @@ export default async function ConversationDetail({
               <p className={styles.emptyBody}>The first reply will appear here and in the client workspace.</p>
             </div>
           ) : (
-            <ol className="space-y-5">
+            <ReadReceipts audience="staff" submissionId={id} unreadKey={messages.filter(m => m.senderType === "client" && !m.readAt).map(m => m.id).join(",")}>
+            <ol className={styles.timeline}>
               {messages.map((message) => (
                 <li
                   key={message.id}
-                  className={`border-l-2 pl-4 ${
-                    message.senderType === "client" ? "border-ink/30" : "border-gold/60"
-                  }`}
+                  data-unread={message.senderType === "client" && !message.readAt ? message.id : undefined}
+                  className={styles.timelineMessage}
                 >
-                  <p className="font-plex-mono text-[10.5px] uppercase tracking-[0.08em] text-quill/60">
+                  <p className={styles.timelineMeta}>
                     {message.senderType === "client" ? "Client" : `Studio · ${message.author}`}
                     {" · "}
                     {formatDay(message.createdAt)} {formatTime(message.createdAt)}
                   </p>
                   {message.subject ? (
-                    <p className="mt-1 font-newsreader text-[15px] font-semibold text-ink">
+                    <p className={styles.cellStrong}>
                       {message.subject}
                     </p>
                   ) : null}
-                  <p className="mt-1 whitespace-pre-line font-newsreader text-[15px] leading-relaxed text-ink/85">
+                  <p className={styles.timelineText}>
                     {message.body}
                   </p>
                 </li>
               ))}
             </ol>
+            </ReadReceipts>
           )}
         </div>
 
@@ -101,7 +99,7 @@ export default async function ConversationDetail({
           </div>
           <div className={styles.detailBody}>
             <p className={styles.detailValue}>
-              Publishing stores the reply in the workspace before emailing it.
+              Replies appear in the client workspace. Email status is shown separately.
             </p>
             <ReplyComposer
               to={conversation.clientEmail}
@@ -133,7 +131,7 @@ export default async function ConversationDetail({
               </span>
             </div>
             <p>
-              <Link className={styles.link} href="/admin/inbox">
+              <Link className={styles.link} href={`/admin/inbox?id=${id}`}>
                 Open the intake inbox
               </Link>
             </p>

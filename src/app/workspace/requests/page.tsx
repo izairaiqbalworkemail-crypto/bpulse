@@ -52,7 +52,7 @@ export default async function RequestsPage({
         </div>
       </div>
 
-      <div className={styles.tabs} role="tablist" aria-label="Filter requests">
+      <nav className={styles.tabs} aria-label="Filter requests">
         {filters.map((item) => {
           const count =
             item.id === "all" ? views.length : item.id === "open" ? open.length : closed.length;
@@ -69,7 +69,7 @@ export default async function RequestsPage({
             </Link>
           );
         })}
-      </div>
+      </nav>
 
       <section className={styles.panel}>
         <RequestsList

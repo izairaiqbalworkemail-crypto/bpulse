@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import styles from "@/app/admin/admin.module.css";
@@ -7,6 +8,7 @@ import styles from "@/app/admin/admin.module.css";
 const statuses = ["open", "pipeline", "closed"] as const;
 
 export function JobComposer() {
+  const router = useRouter();
   const [title, setTitle] = useState("");
   const [pod, setPod] = useState("Delivery");
   const [status, setStatus] = useState<(typeof statuses)[number]>("open");
@@ -33,7 +35,7 @@ export function JobComposer() {
       setTitle("");
       setBand("");
       setSummary("");
-      window.location.reload();
+      router.refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Job save failed.");
     } finally {
@@ -42,15 +44,14 @@ export function JobComposer() {
   }
 
   return (
-    <div>
-      <p className={styles.fieldLabel} style={{ marginBottom: 8 }}>
-        Post a role
-      </p>
+    <form onSubmit={event => { event.preventDefault(); void submit(); }}>
+      <h2 className={styles.sectionTitle}>Post a role</h2>
       <div className={styles.formGrid}>
         <label className={styles.field}>
           <span className={styles.fieldLabel}>Role title</span>
           <input
             className={styles.input}
+            required
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             placeholder="Forward-Deployed Engineer"
@@ -62,6 +63,7 @@ export function JobComposer() {
           <span className={styles.fieldLabel}>Pod</span>
           <input
             className={styles.input}
+            required
             value={pod}
             onChange={(event) => setPod(event.target.value)}
             placeholder="Delivery"
@@ -73,6 +75,7 @@ export function JobComposer() {
           <span className={styles.fieldLabel}>Status</span>
           <select
             className={styles.select}
+            required
             value={status}
             onChange={(event) => setStatus(event.target.value as (typeof statuses)[number])}
             disabled={saving}
@@ -89,6 +92,7 @@ export function JobComposer() {
           <span className={styles.fieldLabel}>Location</span>
           <input
             className={styles.input}
+            required
             value={location}
             onChange={(event) => setLocation(event.target.value)}
             placeholder="Remote"
@@ -100,6 +104,7 @@ export function JobComposer() {
           <span className={styles.fieldLabel}>Band</span>
           <input
             className={styles.input}
+            required
             value={band}
             onChange={(event) => setBand(event.target.value)}
             placeholder="$2,600–$3,600 / month"
@@ -111,6 +116,7 @@ export function JobComposer() {
           <span className={styles.fieldLabel}>What this role owns</span>
           <textarea
             className={styles.textarea}
+            required
             value={summary}
             onChange={(event) => setSummary(event.target.value)}
             placeholder="The work this person is hired to own, in one or two sentences."
@@ -121,7 +127,7 @@ export function JobComposer() {
       </div>
 
       <div className={styles.formActions}>
-        <button type="button" onClick={() => void submit()} disabled={saving} className={styles.button}>
+        <button type="submit" disabled={saving} className={styles.button}>
           {saving ? "Posting…" : "Post role"}
         </button>
         {message ? (
@@ -130,6 +136,6 @@ export function JobComposer() {
           </span>
         ) : null}
       </div>
-    </div>
+    </form>
   );
 }

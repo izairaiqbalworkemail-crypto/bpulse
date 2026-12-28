@@ -59,7 +59,7 @@ export function Conversation({
 export function EmptyLetters() {
   return (
     <p className={styles.emptyLetters}>
-      No letters yet. When the studio writes, it appears here and in your inbox.
+      No letters yet. When the studio writes, it appears here.
     </p>
   );
 }

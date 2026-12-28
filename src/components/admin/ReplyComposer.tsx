@@ -1,5 +1,7 @@
 "use client";
 
+import styles from "@/app/admin/admin.module.css";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export type PublishedReply = {
@@ -19,8 +21,8 @@ type Props = {
 };
 
 const deliveryLabel: Record<string, string> = {
-  sent: "Delivered",
-  pending: "Publishing",
+  sent: "Email accepted",
+  pending: "Email pending",
   failed: "Email failed",
 };
 
@@ -32,13 +34,14 @@ const deliveryLabel: Record<string, string> = {
  * email fails the text stays published and this panel offers a retry.
  */
 export function ReplyComposer({ to, subject, submissionId, replies = [] }: Readonly<Props>) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState(
-    "Thanks for the note. We reviewed what you sent and can reply with next steps if you share one blocker in detail.",
+    "",
   );
   const [status, setStatus] = useState("");
-  const [replyId] = useState(() =>
+  const [replyId, setReplyId] = useState(() =>
     typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : "",
   );
 
@@ -66,12 +69,13 @@ export function ReplyComposer({ to, subject, submissionId, replies = [] }: Reado
       if (!response.ok) {
         throw new Error(data.error ?? "Reply failed.");
       }
-      if (data.delivery === "failed") {
-        setStatus("Published to the workspace. Email failed — use Retry.");
-        return;
-      }
-      setStatus(data.duplicate ? "Already published and delivered." : "Published and delivered.");
-      window.location.reload();
+      setStatus(submissionId
+        ? `Published to the workspace. ${deliveryLabel[data.delivery ?? "pending"]}.`
+        : "Email accepted.");
+      setMessage("");
+      setReplyId(crypto.randomUUID());
+      setOpen(false);
+      router.refresh();
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Reply failed.");
     } finally {
@@ -92,8 +96,8 @@ export function ReplyComposer({ to, subject, submissionId, replies = [] }: Reado
       if (!response.ok || !data.ok) {
         throw new Error(data.error ?? "Retry failed.");
       }
-      setStatus("Delivered.");
-      window.location.reload();
+      setStatus("Email accepted.");
+      router.refresh();
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Retry failed.");
     } finally {
@@ -103,58 +107,36 @@ export function ReplyComposer({ to, subject, submissionId, replies = [] }: Reado
 
   return (
     <div>
-      {replies.length > 0 ? (
-        <ul className="mb-2 space-y-1.5">
-          {replies.map((reply) => (
-            <li key={reply.id} className="border border-ink/15 bg-paper px-2 py-1.5">
-              <div className="flex items-center gap-2">
-                <span className="font-plex-mono text-[10px] uppercase tracking-[0.08em] text-quill/65">
-                  {reply.delivery === "sent" ? "Delivered" : deliveryLabel[reply.delivery] ?? reply.delivery}
-                </span>
-                {reply.delivery !== "sent" && submissionId ? (
-                  <button
-                    type="button"
-                    onClick={() => void retry(reply.id)}
-                    disabled={pending}
-                    className="ml-auto border border-ink/25 px-1.5 py-0.5 font-plex-mono text-[10px] uppercase tracking-[0.08em] text-ink hover:border-ink disabled:opacity-60"
-                  >
-                    Retry
-                  </button>
-                ) : null}
-              </div>
-              <p className="mt-1 font-plex-sans text-[12px] text-quill/80">{reply.subject ?? "Message"}</p>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      <button
-        type="button"
-        onClick={() => setOpen((value) => !value)}
-        className="border border-ink/25 px-2.5 py-1 font-plex-mono text-[11px] uppercase tracking-[0.08em] text-ink hover:border-ink"
-      >
-        {open ? "Close reply" : replies.length > 0 ? "Reply again" : "Reply"}
+      {replies.length > 0 && (
+        <details>
+          <summary className={styles.link}>Email notifications ({replies.length})</summary>
+          <ul>
+            {replies.map(reply => (
+              <li key={reply.id} className={styles.formActions}>
+                <span className={styles.sectionNote}>{reply.subject} · {deliveryLabel[reply.delivery]}</span>
+                {reply.delivery === "failed" && submissionId && (
+                  <button type="button" className={styles.buttonQuiet} onClick={() => void retry(reply.id)} disabled={pending}>Retry email</button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <button type="button" className={styles.buttonQuiet} aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? "Close reply" : replies.length ? "Reply again" : "Reply"}
       </button>
-      {open ? (
-        <div className="mt-2 w-[24rem] max-w-[68vw] border border-ink/20 bg-paper p-3">
-          <p className="font-plex-mono text-[11px] uppercase tracking-[0.08em] text-quill/65">To {to}</p>
-          <p className="mt-1 font-plex-mono text-[11px] uppercase tracking-[0.08em] text-quill/65">{subject}</p>
-          <textarea
-            value={message}
-            onChange={(event) => setMessage(event.target.value)}
-            rows={5}
-            className="mt-2 w-full border border-ink/25 bg-paper px-2 py-1 font-newsreader text-[15px] text-quill"
-          />
-          <button
-            type="button"
-            onClick={() => void send()}
-            disabled={pending}
-            className="mt-2 bg-gold px-3 py-1.5 font-plex-sans text-[13px] text-ink disabled:opacity-70"
-          >
-            {pending ? "Publishing" : submissionId ? "Publish and send" : "Send"}
+      {open && (
+        <form onSubmit={event => { event.preventDefault(); void send(); }}>
+          <label className={styles.field}>
+            <span className={styles.fieldLabel}>Reply to {to}</span>
+            <textarea className={styles.textarea} value={message} onChange={event => setMessage(event.target.value)} rows={5} minLength={10} required disabled={pending} />
+          </label>
+          <button type="submit" className={styles.button} disabled={pending || message.trim().length < 10}>
+            {pending ? "Saving…" : submissionId ? "Publish reply" : "Send email"}
           </button>
-          {status ? <p className="mt-1 font-plex-sans text-[12px] text-quill/70">{status}</p> : null}
-        </div>
-      ) : null}
+        </form>
+      )}
+      {status && <p role="status" className={styles.sectionNote}>{status}</p>}
     </div>
   );
 }

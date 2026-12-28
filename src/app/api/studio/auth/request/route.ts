@@ -47,10 +47,6 @@ export async function POST(request: Request) {
       link: url.toString(),
     });
   } catch (error) {
-    if (process.env.NODE_ENV !== "production") {
-      console.info("[studio-auth] magic link", url.toString());
-      return NextResponse.json({ ok: true });
-    }
     console.error("[studio-auth] failed to send magic link", { message: safeDbError(error) });
     return NextResponse.json({ ok: false, error: "Email failed to send." }, { status: 500 });
   }

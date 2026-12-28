@@ -26,7 +26,7 @@ export async function listClientReplies(clientId: string): Promise<ClientReplyVi
       body: clientReplies.body,
     })
     .from(clientReplies)
-    .where(eq(clientReplies.clientId, clientId))
+    .where(and(eq(clientReplies.clientId, clientId), eq(clientReplies.senderType, "studio")))
     .orderBy(asc(clientReplies.createdAt), asc(clientReplies.id));
 
   return rows.map((row) => ({
@@ -57,6 +57,7 @@ export async function listRepliesFor(
       and(
         eq(clientReplies.clientId, clientId),
         inArray(clientReplies.submissionId, submissionIds),
+        eq(clientReplies.senderType, "studio"),
       ),
     )
     .orderBy(asc(clientReplies.createdAt), asc(clientReplies.id));

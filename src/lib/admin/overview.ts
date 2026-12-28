@@ -86,7 +86,7 @@ export async function getOverview(): Promise<Overview> {
   const db = getDb();
   const since = new Date(Date.now() - 30 * 86_400_000);
 
-  const [newEnquiries, unassigned, overdue, proposals, won, activity] = await Promise.all([
+  const [newEnquiries, unassigned, overdue, proposals, won, openConversations, unreadConversations, activity] = await Promise.all([
     scalar(
       db.execute(sql`
         select count(*)::int as n from submissions s
@@ -126,6 +126,8 @@ export async function getOverview(): Promise<Overview> {
         where outcome = 'paid' and created_at >= ${since.toISOString()}
       `),
     ),
+    scalar(db.execute(sql`select count(*)::int as n from client_conversations where status = 'open'`)),
+    scalar(db.execute(sql`select count(distinct submission_id)::int as n from conversation_messages where sender_type = 'client' and read_at is null`)),
     db
       .execute(sql`
         select * from (
@@ -139,11 +141,11 @@ export async function getOverview(): Promise<Overview> {
           union all
           select 'reply'::text,
                  r.submission_id::text,
-                 r.sent_at,
+                 r.created_at,
                  r.subject,
                  r.delivery
           from client_replies r
-          where r.sent_at is not null
+          where r.sender_type = 'studio'
           union all
           select 'lead'::text,
                  l.submission_id::text,
@@ -211,6 +213,10 @@ export async function getOverview(): Promise<Overview> {
       href: "/admin/analytics",
       hot: false,
     },
+    { id: "openConversations", label: "Open conversations", value: openConversations,
+      note: "Across client requests", href: "/admin/conversations?filter=open", hot: false },
+    { id: "unreadConversations", label: "Unread conversations", value: unreadConversations,
+      note: "With unread client messages", href: "/admin/conversations?filter=unread", hot: (unreadConversations ?? 0) > 0 },
     {
       id: "sync",
       label: "Synchronization failures",
@@ -219,7 +225,7 @@ export async function getOverview(): Promise<Overview> {
         ? "Not available on this deployment"
         : (syncFailures ?? 0) > 0
           ? "Kept projection needs attention"
-          : "Nothing is waiting to be reconciled",
+          : "No failed projections",
       href: "/admin/sync",
       hot: (syncFailures ?? 0) > 0,
     },

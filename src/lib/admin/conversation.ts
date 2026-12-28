@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
 import {
@@ -31,6 +31,7 @@ export type StaffConversation = {
 };
 
 export type ConversationFilter =
+  | "open"
   | "all"
   | "unread"
   | "awaiting_studio"
@@ -44,9 +45,15 @@ export type ConversationFilter =
  */
 export async function listStaffConversations(
   filter: ConversationFilter = "all",
-  limit = 200,
+  submissionId?: string,
 ): Promise<StaffConversation[]> {
   const db = getDb();
+  const latest = db.select({
+    sender: clientReplies.senderType,
+    body: sql<string>`left(${clientReplies.body}, 121)`.as("preview"),
+  }).from(clientReplies)
+    .where(eq(clientReplies.submissionId, clientConversations.submissionId))
+    .orderBy(desc(clientReplies.createdAt), desc(clientReplies.id)).limit(1).as("latest");
   const rows = await db
     .select({
       submissionId: clientConversations.submissionId,
@@ -56,40 +63,20 @@ export async function listStaffConversations(
       requestType: submissions.type,
       clientEmail: workspaceClients.email,
       clientName: workspaceClients.displayName,
+      sender: latest.sender,
+      preview: latest.body,
+      unread: sql<number>`(select count(*)::int from ${clientReplies}
+        where ${clientReplies.submissionId} = ${clientConversations.submissionId}
+          and ${clientReplies.senderType} = 'client' and ${clientReplies.readAt} is null)`,
     })
     .from(clientConversations)
     .innerJoin(submissions, eq(submissions.id, clientConversations.submissionId))
     .innerJoin(workspaceClients, eq(workspaceClients.id, clientConversations.clientId))
-    .orderBy(desc(clientConversations.updatedAt))
-    .limit(limit);
-
-  const ids = rows.map((row) => row.submissionId);
-  const messages = ids.length
-    ? await db
-        .select({
-          submissionId: clientReplies.submissionId,
-          senderType: clientReplies.senderType,
-          body: clientReplies.body,
-          readAt: clientReplies.readAt,
-        })
-        .from(clientReplies)
-        .where(inArray(clientReplies.submissionId, ids))
-        .orderBy(asc(clientReplies.createdAt), asc(clientReplies.id))
-    : [];
-
-  const last = new Map<string, (typeof messages)[number]>();
-  const unread = new Map<string, number>();
-  for (const message of messages) {
-    last.set(message.submissionId, message);
-    if (message.senderType === "client" && !message.readAt) {
-      unread.set(message.submissionId, (unread.get(message.submissionId) ?? 0) + 1);
-    }
-  }
-
+    .leftJoinLateral(latest, sql`true`)
+    .where(submissionId ? eq(clientConversations.submissionId, submissionId) : undefined)
+    .orderBy(desc(clientConversations.updatedAt));
   const all: StaffConversation[] = rows.map((row) => {
-    const latest = last.get(row.submissionId);
-    const sender =
-      latest === undefined ? null : latest.senderType === "client" ? "client" : "studio";
+    const sender = row.sender === "studio" || row.sender === "client" ? row.sender : null;
     return {
       submissionId: row.submissionId,
       clientId: row.clientId,
@@ -100,8 +87,8 @@ export async function listStaffConversations(
       status: row.status === "resolved" ? "resolved" : "open",
       lastMessageAt: row.lastMessageAt ? row.lastMessageAt.toISOString() : null,
       lastSenderType: sender,
-      lastBody: latest?.body ?? null,
-      unread: unread.get(row.submissionId) ?? 0,
+      lastBody: row.preview,
+      unread: row.unread,
       awaiting: sender === "client" ? "studio" : sender === "studio" ? "client" : "none",
     };
   });
@@ -114,22 +101,22 @@ export async function listStaffConversations(
     return all.filter((row) => row.status === "open" && row.awaiting === "client");
   }
   if (filter === "resolved") return all.filter((row) => row.status === "resolved");
-  return all;
+  return filter === "open" ? all.filter(row => row.status === "open") : all;
 }
 
 /** One conversation with its full message history, for the staff detail view. */
 export async function getStaffConversation(
   submissionId: string,
 ): Promise<{ conversation: StaffConversation; messages: ConversationMessage[] } | null> {
-  const all = await listStaffConversations("all", 500);
-  const conversation = all.find((row) => row.submissionId === submissionId);
+  const [conversation] = await listStaffConversations("all", submissionId);
   if (!conversation) return null;
   const messages = await listConversation(conversation.clientId, submissionId);
   return { conversation, messages };
 }
 
 /** Mark the client's messages read by staff. */
-export async function markStaffRead(submissionId: string): Promise<void> {
+export async function markStaffRead(submissionId: string, ids: string[]): Promise<void> {
+  if (!ids.length) return;
   await getDb()
     .update(clientReplies)
     .set({ readAt: sql`now()` })
@@ -138,6 +125,7 @@ export async function markStaffRead(submissionId: string): Promise<void> {
         eq(clientReplies.submissionId, submissionId),
         eq(clientReplies.senderType, "client"),
         isNull(clientReplies.readAt),
+        inArray(clientReplies.id, ids),
       ),
     );
 }

@@ -53,6 +53,7 @@ export function OutcomePicker({ id, current, valueUsd }: Readonly<Props>) {
     <div>
       <div className={styles.pickerRow}>
         <select
+          aria-label="Commercial outcome"
           value={outcome}
           onChange={(event) => setOutcome(event.target.value as SubmissionOutcome)}
           disabled={pending}
@@ -67,19 +68,22 @@ export function OutcomePicker({ id, current, valueUsd }: Readonly<Props>) {
         <button
           type="button"
           onClick={() => void save()}
-          disabled={pending}
+          disabled={pending || (outcome === current && value === (valueUsd ?? ""))}
           className={styles.pickerButton}
         >
-          Save
+          Save outcome
         </button>
       </div>
+      <label className={styles.field}>
+        <span className={styles.fieldLabel}>Value (USD)</span>
       <input
         value={value}
         onChange={(event) => setValue(event.target.value)}
-        placeholder="value usd"
+        inputMode="decimal"
         disabled={pending}
         className={styles.pickerInput}
       />
+      </label>
       {status ? (
         <p className={styles.sectionNote} role="status" aria-live="polite">
           {status}

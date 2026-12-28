@@ -270,7 +270,7 @@ export function BriefIntake({
             ? "The Check is on Aneeb's desk."
             : `On ${first}'s desk.`
         }
-        body="A person replies from a real inbox, within one business day."
+        body="Check your workspace for the studio’s reply."
         referenceId={done.id}
         emailed={done.emailed}
       />

@@ -71,7 +71,7 @@ export function Composer({ submissionId }: { submissionId: string }) {
         <span className={styles.composerHint} id="composer-hint">
           {state === "error"
             ? "Not sent — your text is still here."
-            : "Ctrl/⌘ + Enter to send · replies appear here and by email"}
+            : "Ctrl/⌘ + Enter to send · replies appear here"}
         </span>
         <button type="button" className={styles.primary} onClick={() => void send()} disabled={!canSend}>
           {state === "sending" ? "Sending…" : "Send message"}

@@ -27,7 +27,7 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
   const session = readSessionFromCookieHeader(cookieHeader);
 
   // The sign-in screen has no identity yet, so it gets a bare shell.
-  if (!session) return children;
+  if (!session) return <main id="main">{children}</main>;
 
   let counts: NavCounts = null;
   try {

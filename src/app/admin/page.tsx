@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 const kindLabel: Record<string, string> = {
   enquiry: "Enquiry",
-  reply: "Reply sent",
+  reply: "Reply published",
   lead: "Lead updated",
 };
 
@@ -100,7 +100,7 @@ export default async function AdminOverview({
             Recent operational activity
           </h2>
           <span className={styles.sectionNote}>
-            Enquiries, replies sent and lead changes, newest first
+            Enquiries, published replies and lead changes, newest first
           </span>
         </div>
         {overview.activity.length === 0 ? (

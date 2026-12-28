@@ -19,8 +19,7 @@ export default function Access({ verify = false }: { verify?: boolean }) {
       <h1>{verify ? "Confirm your email" : "Open your workspace"}</h1>
       {state === "sent" ? (
         <p role="status">
-          If that address has a request on file, a sign-in link will arrive shortly. Check your
-          spam folder too.
+          Check your inbox and spam folder for a sign-in link. If it doesn’t arrive, contact the studio.
         </p>
       ) : state === "invalid" ? (
         <p role="alert">
@@ -58,7 +57,7 @@ export default function Access({ verify = false }: { verify?: boolean }) {
           <p>
             {verify
               ? "Continue to see your requests. Only open this link if you asked for it."
-              : "Use the email address you gave the studio. We’ll send a single-use link that expires in 15 minutes."}
+              : "Use the email address you gave the studio. Request a single-use sign-in link valid for 15 minutes."}
           </p>
           {!verify && (
             <>

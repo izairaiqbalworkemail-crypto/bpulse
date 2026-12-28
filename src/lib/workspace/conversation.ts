@@ -126,23 +126,10 @@ export async function appendClientMessage(input: {
       const [existing] = await tx
         .select(columns)
         .from(clientReplies)
-        .where(eq(clientReplies.id, input.id))
+        .where(and(eq(clientReplies.id, input.id), eq(clientReplies.clientId, input.clientId), eq(clientReplies.submissionId, input.submissionId), eq(clientReplies.senderType, "client")))
         .limit(1);
       return existing ? { state: "existing" as const, message: toMessage(existing) } : null;
     }
-
-    await tx
-      .insert(clientConversations)
-      .values({
-        submissionId: input.submissionId,
-        clientId: input.clientId,
-        status: "open",
-        lastMessageAt: sql`now()`,
-      })
-      .onConflictDoUpdate({
-        target: clientConversations.submissionId,
-        set: { status: "open", lastMessageAt: sql`now()`, updatedAt: sql`now()` },
-      });
 
     return { state: "created" as const, message: toMessage(created) };
   });
@@ -152,7 +139,9 @@ export async function appendClientMessage(input: {
 export async function markConversationReadByClient(
   clientId: string,
   submissionId: string,
+  ids: string[],
 ): Promise<void> {
+  if (!ids.length) return;
   await getDb()
     .update(clientReplies)
     .set({ readAt: sql`now()` })
@@ -162,6 +151,7 @@ export async function markConversationReadByClient(
         eq(clientReplies.submissionId, submissionId),
         eq(clientReplies.senderType, "studio"),
         isNull(clientReplies.readAt),
+        inArray(clientReplies.id, ids),
       ),
     );
 }

@@ -119,9 +119,9 @@ export async function POST(request: Request) {
     );
   }
 
-  // Same idempotency key and already delivered: nothing to publish or resend.
-  if (published.state === "existing" && published.reply.delivery === "sent") {
-    return NextResponse.json({ ok: true, delivery: "sent", duplicate: true });
+  // A duplicate observes the stored outcome. Only the retry endpoint resends.
+  if (published.state === "existing") {
+    return NextResponse.json({ ok: true, delivery: published.reply.delivery, duplicate: true });
   }
 
   let delivery: "sent" | "failed" = "sent";
@@ -161,7 +161,7 @@ export async function POST(request: Request) {
   return NextResponse.json({
     ok: delivery === "sent",
     delivery,
-    duplicate: published.state === "existing",
+    duplicate: false,
     audited,
     replyId: published.reply.id,
   });

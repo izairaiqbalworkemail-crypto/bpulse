@@ -54,6 +54,7 @@ export function StatusPicker({ id, current }: Readonly<Props>) {
     <div>
       <div className={styles.pickerRow}>
         <select
+          aria-label="Workflow status"
           value={status}
           onChange={(event) => setStatus(event.target.value as SubmissionStatus)}
           disabled={pending}
@@ -68,10 +69,10 @@ export function StatusPicker({ id, current }: Readonly<Props>) {
         <button
           type="button"
           onClick={() => void save()}
-          disabled={pending}
+          disabled={pending || status === current}
           className={styles.pickerButton}
         >
-          Save
+          Save status
         </button>
       </div>
       {notice ? (

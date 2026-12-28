@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { markStaffRead, setConversationStatus } from "@/lib/admin/conversation";
+import { setConversationStatus } from "@/lib/admin/conversation";
 import { recordAuditEvent } from "@/lib/security/audit-log";
 import { extractClientIp, readSessionFromRequest, studioNotFound } from "@/lib/security/studio-auth";
 
@@ -33,9 +33,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
   }
 
-  if (action === "read") {
-    await markStaffRead(submissionId);
-  } else if (action === "resolve" || action === "reopen") {
+  if (action === "resolve" || action === "reopen") {
     const ok = await setConversationStatus(submissionId, action === "resolve" ? "resolved" : "open");
     if (!ok) return NextResponse.json({ ok: false, error: "Not found." }, { status: 404 });
   } else {

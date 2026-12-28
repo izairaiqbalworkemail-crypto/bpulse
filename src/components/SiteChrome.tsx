@@ -28,6 +28,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     pathname === "/admin" ||
     pathname.startsWith("/admin/") ||
     pathname === "/access";
+  const hasPrivateShell = /^\/(workspace|admin)(\/|$)/.test(pathname);
   const home = pathname === "/";
   const bleed = !report && !home && !app;
   const strip =
@@ -54,6 +55,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   }, [bleed, home]);
 
   useLayoutEffect(() => {
+    if (hasPrivateShell) return;
     if ("scrollRestoration" in history) {
       history.scrollRestoration = "manual";
     }
@@ -90,7 +92,9 @@ export function SiteChrome({ children }: { children: ReactNode }) {
 
     window.addEventListener("pageshow", pinTop);
     return () => window.removeEventListener("pageshow", pinTop);
-  }, [pathname]);
+  }, [pathname, hasPrivateShell]);
+
+  if (hasPrivateShell) return children;
 
   return (
     <>

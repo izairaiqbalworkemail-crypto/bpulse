@@ -1,7 +1,7 @@
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
-import { clientConversations, clientReplies, type ClientReply } from "@/lib/db/schema";
+import { clientReplies, type ClientReply } from "@/lib/db/schema";
 import { env } from "@/lib/env";
 
 export type PublishReplyInput = {
@@ -26,8 +26,7 @@ export type PublishOutcome =
  * reply already exists instead of publishing it twice.
  *
  * The reply is also a conversation message: this creates or reopens the
- * request's conversation and marks the client's messages read, because a staff
- * reply means the studio has seen them.
+ * request's conversation.
  */
 export async function publishReply(input: PublishReplyInput): Promise<PublishOutcome | null> {
   if (!env.DATABASE_URL) return null;
@@ -53,34 +52,10 @@ export async function publishReply(input: PublishReplyInput): Promise<PublishOut
       const [existing] = await tx
         .select()
         .from(clientReplies)
-        .where(eq(clientReplies.id, input.id ?? ""))
+        .where(and(eq(clientReplies.id, input.id ?? ""), eq(clientReplies.clientId, input.clientId), eq(clientReplies.submissionId, input.submissionId), eq(clientReplies.senderType, "studio")))
         .limit(1);
       return existing ? { state: "existing" as const, reply: existing } : null;
     }
-
-    await tx
-      .insert(clientConversations)
-      .values({
-        submissionId: input.submissionId,
-        clientId: input.clientId,
-        status: "open",
-        lastMessageAt: sql`now()`,
-      })
-      .onConflictDoUpdate({
-        target: clientConversations.submissionId,
-        set: { status: "open", lastMessageAt: sql`now()`, updatedAt: sql`now()` },
-      });
-
-    await tx
-      .update(clientReplies)
-      .set({ readAt: sql`now()` })
-      .where(
-        and(
-          eq(clientReplies.submissionId, input.submissionId),
-          eq(clientReplies.senderType, "client"),
-          isNull(clientReplies.readAt),
-        ),
-      );
 
     return { state: "created" as const, reply: created };
   });
@@ -88,7 +63,7 @@ export async function publishReply(input: PublishReplyInput): Promise<PublishOut
 
 export async function getReplyById(id: string): Promise<ClientReply | null> {
   if (!env.DATABASE_URL) return null;
-  const [row] = await getDb().select().from(clientReplies).where(eq(clientReplies.id, id)).limit(1);
+  const [row] = await getDb().select().from(clientReplies).where(and(eq(clientReplies.id, id), eq(clientReplies.senderType, "studio"))).limit(1);
   return row ?? null;
 }
 
@@ -100,7 +75,7 @@ export async function setReplyDelivery(
   const updated = await getDb()
     .update(clientReplies)
     .set({ delivery, sentAt: delivery === "sent" ? new Date() : null })
-    .where(eq(clientReplies.id, id))
+    .where(and(eq(clientReplies.id, id), eq(clientReplies.senderType, "studio")))
     .returning({ id: clientReplies.id });
   return updated.length > 0;
 }

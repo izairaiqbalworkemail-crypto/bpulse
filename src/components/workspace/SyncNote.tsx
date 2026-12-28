@@ -10,8 +10,7 @@ export function SyncNote({ sync }: { sync: SyncHealth }) {
   if (sync.state === "failed") {
     return (
       <p className={`${styles.syncNote} ${styles.syncWarn}`} role="status">
-        We couldn’t refresh your delivery details just now. What you see is the last confirmed
-        information.
+        We couldn’t refresh your delivery details just now. {sync.syncedAt ? "Showing the last confirmed details." : "Your enquiry is saved. Delivery details are awaiting confirmation."}
       </p>
     );
   }

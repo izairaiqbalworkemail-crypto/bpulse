@@ -229,23 +229,25 @@ export default async function AdminInbox({
 
                 <div className={styles.detailRow}>
                   <span className={styles.detailLabel}>Workflow status</span>
-                  <span className={styles.detailValue} style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <div className={styles.formActions}>
                     <StatusPicker id={detail.id} current={detail.status} />
-                    <TriageButton id={detail.id} />
-                  </span>
+                    {detail.status === "received" && <TriageButton id={detail.id} />}
+                  </div>
                 </div>
 
                 <div className={styles.detailRow}>
                   <span className={styles.detailLabel}>Commercial outcome</span>
-                  <span className={styles.detailValue}>
+                  <div className={styles.detailValue}>
                     <OutcomePicker
                       id={detail.id}
                       current={detail.outcome}
                       valueUsd={detail.valueUsd}
                     />
-                  </span>
+                  </div>
                 </div>
 
+                <details key={detail.id}>
+                  <summary className={styles.link}>Lead assignment and next action</summary>
                 <LeadEditor
                   submissionId={detail.id}
                   initial={{
@@ -258,6 +260,8 @@ export default async function AdminInbox({
                     internalNotes: detail.internalNotes ?? "",
                   }}
                 />
+
+                </details>
 
                 {detail.email ? (
                   <ReplyComposer

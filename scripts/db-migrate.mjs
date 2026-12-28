@@ -24,6 +24,7 @@ try {
     client = createClient(true);
     await client.connect();
   }
+  await client.query("select pg_advisory_lock(180045)");
   await client.query(`
     create table if not exists "_bpulse_migrations" (
       "name" text primary key,
@@ -51,6 +52,10 @@ try {
     if (row.rows[0]?.checksum === checksum) {
       console.log(`[db:migrate] skip ${file}`);
       continue;
+    }
+
+    if (row.rowCount) {
+      throw new Error(`Previously applied migration has changed: ${file}`);
     }
 
     console.log(`[db:migrate] apply ${file}`);

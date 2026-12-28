@@ -1,3 +1,4 @@
+import { ReadReceipts } from "@/components/workspace/ReadReceipts";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -6,7 +7,6 @@ import { readRequest, readRequests, withReplyTimes } from "@/lib/workspace/proje
 import {
   clientConversationStatus,
   listConversation,
-  markConversationReadByClient,
 } from "@/lib/workspace/conversation";
 import { currentClient } from "@/lib/workspace/security";
 import { Composer } from "@/components/workspace/Composer";
@@ -47,7 +47,6 @@ export default async function RequestDetail({ params }: { params: Promise<{ id: 
       .map((message) => message.id),
   );
   const status = await clientConversationStatus(client.id, row.id);
-  await markConversationReadByClient(client.id, row.id);
 
   return (
     <>
@@ -94,7 +93,9 @@ export default async function RequestDetail({ params }: { params: Promise<{ id: 
               </span>
             </div>
             <div className={styles.panelBody}>
-              <ConversationThread messages={messages} unreadIds={unreadIds} />
+              <ReadReceipts audience="client" submissionId={row.id} unreadKey={[...unreadIds].join(",")}>
+                <ConversationThread messages={messages} unreadIds={unreadIds} />
+              </ReadReceipts>
               {status === "resolved" ? (
                 <p className={styles.emptyLetters} role="status">
                   This conversation was marked resolved. Send a message and it reopens.

@@ -22,7 +22,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
   if (!client) {
     return (
       <div className={styles.page}>
-        <div className={styles.authShell}>{children}</div>
+        <main id="main" className={styles.authShell}>{children}</main>
       </div>
     );
   }

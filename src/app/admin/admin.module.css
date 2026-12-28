@@ -648,3 +648,8 @@ a.stat:hover { background: var(--bp-tint); }
   color: var(--ink);
   outline: none;
 }
+
+.timeline { display: grid; gap: 20px; list-style: none; padding: 0; margin: 0; }
+.timelineMessage { border-inline-start: 2px solid var(--line); padding-inline-start: 14px; overflow-wrap: anywhere; }
+.timelineMeta { font-size: 12px; font-weight: 600; color: var(--soft); margin-bottom: 6px; }
+.timelineText { font-size: 14px; line-height: 1.6; white-space: pre-wrap; max-width: 68ch; }

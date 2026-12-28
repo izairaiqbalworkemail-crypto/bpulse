@@ -9,12 +9,12 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminSync() {
   let overview: Awaited<ReturnType<typeof syncOverview>> | null = null;
-  let failure: string | null = null;
+
 
   try {
     overview = await syncOverview(40);
-  } catch (error) {
-    failure = error instanceof Error ? error.message : "unknown error";
+  } catch {
+    // Keep database diagnostics off the rendered page.
   }
 
   return (
@@ -30,12 +30,9 @@ export default async function AdminSync() {
         <div className={styles.empty} role="status">
           <p className={styles.emptyTitle}>Synchronization is not available on this deployment</p>
           <p className={styles.emptyBody}>
-            The projection tables are not present in this database, so nothing here is a real count.
-            That is not the same as zero queued or zero failed.
+            Queue counts could not be loaded. Check database availability and migration status.
           </p>
-          <p className={styles.sectionNote} style={{ marginTop: 8 }}>
-            Reason: {failure ?? "unknown"}
-          </p>
+
         </div>
       ) : (
         <>

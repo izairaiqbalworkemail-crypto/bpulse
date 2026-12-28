@@ -361,10 +361,6 @@ export async function sendAdminReplyEmail(input: {
   fromActor: string;
 }): Promise<void> {
   if (!resend) {
-    if (process.env.NODE_ENV !== "production") {
-      console.info("[admin-reply] email not configured, local preview", input);
-      return;
-    }
     throw new Error("Email is not configured.");
   }
 
@@ -396,10 +392,6 @@ export async function sendClientMessageNotification(input: {
   adminUrl: string;
 }): Promise<void> {
   if (!resend) {
-    if (process.env.NODE_ENV !== "production") {
-      console.info("[client-message] email not configured, local preview", input);
-      return;
-    }
     throw new Error("Email is not configured.");
   }
 

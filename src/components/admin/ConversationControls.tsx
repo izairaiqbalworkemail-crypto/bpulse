@@ -40,14 +40,6 @@ export function ConversationControls({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <button
-        type="button"
-        className={styles.buttonQuiet}
-        onClick={() => void act("read")}
-        disabled={busy !== null}
-      >
-        {busy === "read" ? "Saving…" : "Mark read"}
-      </button>
       {status === "resolved" ? (
         <button
           type="button"

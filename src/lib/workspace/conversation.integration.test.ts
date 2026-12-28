@@ -106,7 +106,7 @@ describe.skipIf(!enabled)("Mission 004 — two-way conversations", { timeout: 60
     expect(await clientUnreadTotal(clientA)).toBe(2);
     expect((await clientUnreadBySubmission(clientA)).get(subA)).toBe(2);
 
-    await markConversationReadByClient(clientA, subA);
+    await markConversationReadByClient(clientA, subA, (await listConversation(clientA, subA)).map(m => m.id));
     expect(await clientUnreadTotal(clientA)).toBe(0);
   });
 
@@ -116,7 +116,9 @@ describe.skipIf(!enabled)("Mission 004 — two-way conversations", { timeout: 60
     expect(before[0].senderType).toBe("studio");
     expect(before[0].readAt).toBeNull();
 
-    await markConversationReadByClient(clientA, subA);
+    await publishReply({ submissionId: subA, clientId: clientA, author: "studio@example.com", subject: "Later", body: "Arrived after rendering." });
+    await markConversationReadByClient(clientA, subA, before.map(m => m.id));
+    expect(await clientUnreadTotal(clientA)).toBe(1);
     const after = await listConversation(clientA, subA);
     expect(after[0].readAt).not.toBeNull();
   });
@@ -136,7 +138,10 @@ describe.skipIf(!enabled)("Mission 004 — two-way conversations", { timeout: 60
     expect(staff?.conversation.clientEmail).toBe(`${TAG}-a@example.com`);
     expect(staff?.conversation.awaiting).toBe("studio");
 
-    await markStaffRead(subA);
+    const seen = (await listConversation(clientA, subA)).map(m => m.id);
+    await appendClientMessage({ id: id(), submissionId: subA, clientId: clientA, author: "a@example.test", body: "Unseen" });
+    await markStaffRead(subA, seen);
+    expect((await listConversation(clientA, subA))[1].readAt).toBeNull();
     const after = await listConversation(clientA, subA);
     expect(after[0].readAt).not.toBeNull();
   });

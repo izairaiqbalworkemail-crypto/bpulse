@@ -296,7 +296,7 @@ export async function queryInbox(filters: InboxFilters = {}): Promise<AdminInbox
           sentAt: clientReplies.sentAt,
         })
         .from(clientReplies)
-        .where(inArray(clientReplies.submissionId, ids))
+        .where(and(inArray(clientReplies.submissionId, ids), eq(clientReplies.senderType, "studio")))
         .orderBy(clientReplies.createdAt)
     : [];
 
@@ -399,7 +399,7 @@ export async function getInboxDetail(id: string): Promise<InboxDetail | null> {
       sentAt: clientReplies.sentAt,
     })
     .from(clientReplies)
-    .where(eq(clientReplies.submissionId, id))
+    .where(and(eq(clientReplies.submissionId, id), eq(clientReplies.senderType, "studio")))
     .orderBy(clientReplies.createdAt);
 
   return {

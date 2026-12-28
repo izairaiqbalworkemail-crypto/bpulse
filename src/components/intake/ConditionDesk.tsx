@@ -209,7 +209,7 @@ export function ConditionDesk({
       <DocketFiled
         kicker="Docket filed"
         heading="The Check is on Aneeb's desk."
-        body="He reads it tomorrow. A person replies from a real inbox, within one business day."
+        body="Check your workspace for the studio’s reply."
         referenceId={done.id}
         emailed={done.emailed}
       />

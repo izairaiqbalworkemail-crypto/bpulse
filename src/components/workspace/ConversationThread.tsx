@@ -18,7 +18,7 @@ export function ConversationThread({
   if (!messages.length) {
     return (
       <p className={styles.threadEmpty}>
-        No messages yet. Send the first one below — the studio replies here and by email.
+        No messages yet. Send the first message below. The studio replies here.
       </p>
     );
   }
@@ -33,7 +33,7 @@ export function ConversationThread({
         return (
           <li key={message.id}>
             {showDate ? <p className={styles.threadDate}>{date}</p> : null}
-            <article className={`${styles.message} ${mine ? styles.messageMine : styles.messageStudio}`}>
+            <article data-unread={unread ? message.id : undefined} className={`${styles.message} ${mine ? styles.messageMine : styles.messageStudio}`}>
               <p className={styles.messageMeta}>
                 <span className={styles.messageSender}>{mine ? "You" : "The studio"}</span>
                 <time className={styles.messageTime} dateTime={message.createdAt}>

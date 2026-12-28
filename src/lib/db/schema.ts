@@ -65,7 +65,7 @@ export type NewSubmission = typeof submissions.$inferInsert;
  * delivery failure never removes what the client may read. The composite FK
  * (migration 0009) ties it to a submission owned by the same client.
  */
-export const clientReplies = pgTable("client_replies", {
+export const clientReplies = pgTable("conversation_messages", {
   id: uuid("id").primaryKey().defaultRandom(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   submissionId: uuid("submission_id").notNull(),
