@@ -1,8 +1,9 @@
 # MISSION 001 — Phase 01: client workspace and Kept integration
 
-**Status:** Phase 01 implemented and demonstrated end to end locally, with both
-production databases migrated. Production deployment and two owner actions are
-recorded below.
+**Status:** Phase 01 implemented, demonstrated end to end in a real browser,
+deployed to `https://www.bpulse.dev`, with both production databases migrated.
+Two owner actions remain before the last mile is closed (email delivery and the
+Kept production redeploy); they are recorded in §5.
 
 **Release SHAs**
 - `bpulse` — `35a9283` (`mission/001-client-workspace`)
@@ -119,9 +120,25 @@ typecheck pass.
 | Item | State |
 |---|---|
 | bpulse database | migration `0008` applied, backfill verified |
-| kept database | migration `023` applied |
-| bpulse Vercel | `KEPT_ORIGIN`, `KEPT_INTEGRATION_KEY`, `KEPT_INTEGRATION_SECRET` set for Production; redeployed from `35a9283` |
+| kept database | migration `023` applied, integration tables empty and ready |
+| bpulse Vercel | deployed from `35a9283`; `KEPT_ORIGIN`, `KEPT_INTEGRATION_KEY`, `KEPT_INTEGRATION_SECRET` set for Production |
+| Production deployment | `bpulse-2jtza3l3f-zairaiqbals-projects.vercel.app`, aliased to `https://www.bpulse.dev`, `READY` |
 | kept production (`https://kept.bpulse.dev`) | **still the previous release** — see §5.2 |
+
+### Production checks (live)
+
+| Check | Result |
+|---|---|
+| `GET /workspace` | `200`, `noindex, nofollow, noarchive`, `no-store`, `no-referrer` |
+| `GET /api/status` | `database:true`, `redis:true`, `emailConfigured:true`, `emailDelivered:false`, `emailReason:domain_unverified`, `intake:true` |
+| `POST /api/contact` | `200`, `stored:"database"`; row present with a `workspace_clients` id |
+| `POST /api/workspace/request` | `202`, identical response for known and unknown addresses |
+| `POST /api/workspace/verify` (minted test link) | `200`, sets `__Host-pulse-client` (Secure, HttpOnly, SameSite=Lax) |
+| `GET /workspace` with that session | `200`, shows the real enquiry and `Received` |
+| `robots.txt` / sitemap | `/workspace` disallowed; 0 workspace URLs in the sitemap |
+
+All production test rows (the bpulse enquiry/client/session and the Kept
+local-E2E bindings) were deleted afterwards.
 
 ---
 
@@ -153,11 +170,11 @@ reach. To finish the integration:
    `{"bpulse":{"orgId":"a0000000-0000-0000-0000-000000000001","secret":"<the same secret as bpulse KEPT_INTEGRATION_SECRET>"}}`.
 3. Redeploy bpulse so `KEPT_ORIGIN` resolves to the updated app.
 
-### 5.3 Shared rate limiting needs Redis (owner action)
+### 5.3 Shared rate limiting (verified)
 
-`UPSTASH_REDIS_REST_URL` still points at a deleted instance. The limiter falls
-back to a per-instance window, and `/api/status` reports `intake:false` until
-Redis is restored (`OWNER-BLOCKERS.md` §0.3).
+`/api/status` reports `redis:true` in production, so the shared limiter is
+reaching Upstash. The local `.env.local` still points at an old host; only the
+Vercel Production value matters and it is correct.
 
 ### 5.4 Security notes found during the audit
 
