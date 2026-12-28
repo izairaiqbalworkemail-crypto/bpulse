@@ -1,14 +1,6 @@
-/**
- * Public measurement skips private, token and diagnostic routes. The same
- * rule applies to Umami page events and to Google Analytics 4.
- */
+/** Shared with the consent bootstrap that runs before React hydration. */
+export const privateAnalyticsPath = /^\/(?:admin|studio|workspace|portal|(?:brief|report|read|match|careers\/(?:diagnostic|status))\/)/;
+
 export function isPublicAnalyticsPath(pathname: string): boolean {
-  if (/^\/(?:brief|report|read|match|careers\/(?:diagnostic|status))\//.test(pathname)) {
-    return false;
-  }
-  if (pathname.startsWith("/admin")) return false;
-  if (pathname.startsWith("/studio")) return false;
-  if (pathname.startsWith("/workspace")) return false;
-  if (pathname.startsWith("/portal")) return false;
-  return true;
+  return !privateAnalyticsPath.test(pathname);
 }

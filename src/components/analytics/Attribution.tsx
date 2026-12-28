@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { isPublicAnalyticsPath } from "@/lib/analytics/paths";
 
 /**
  * First-party attribution, written once per visit.
@@ -22,7 +23,7 @@ function ownHost(): string {
 
 export function Attribution() {
   useEffect(() => {
-    if (window.location.pathname.startsWith("/workspace")) return;
+    if (!isPublicAnalyticsPath(window.location.pathname)) return;
     try {
       if (document.cookie.split("; ").some((part) => part.startsWith(`${COOKIE}=`))) return;
 

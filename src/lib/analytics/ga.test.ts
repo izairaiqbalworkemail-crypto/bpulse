@@ -1,3 +1,4 @@
+import { runInNewContext } from "node:vm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   BPULSE_GA_MEASUREMENT_ID,
@@ -40,6 +41,34 @@ describe("GA4 measurement id", () => {
 });
 
 describe("GA4 privacy filters", () => {
+  it("blocks private page views, clicks and referrers", () => {
+    const gtag = vi.fn();
+    vi.stubGlobal("window", { location: { pathname: "/workspace" }, gtag });
+    expect(trackGaPageView("/admin/projects/private")).toBe(false);
+    expect(trackGaEvent("contact_click")).toBe(false);
+    expect(gtag).not.toHaveBeenCalled();
+    expect(stripAnalyticsUrl("https://www.bpulse.dev/workspace/private")).toBe("https://www.bpulse.dev");
+  });
+
+  it("keeps private routes out of the consent queue across navigation", () => {
+    const location = new URL("https://www.bpulse.dev/workspace/verify#private");
+    const win = { addEventListener: vi.fn(), dataLayer: [] };
+    const history = {
+      pushState: (_: unknown, title: string, url: string) => { location.href = new URL(url, location).href; },
+      replaceState: vi.fn(),
+    };
+    runInNewContext(gaConsentInitScript(BPULSE_GA_MEASUREMENT_ID), {
+      URL, window: win, location, history, navigator: {},
+    });
+    const key = "ga-disable-" + BPULSE_GA_MEASUREMENT_ID;
+    expect(Reflect.get(win, key)).toBe(true);
+    history.pushState(null, "", "/contact");
+    expect(Reflect.get(win, key)).toBe(false);
+    history.pushState(null, "", "/admin/projects/private");
+    expect(Reflect.get(win, key)).toBe(true);
+    expect(JSON.stringify(win.dataLayer)).not.toMatch(/workspace|admin|private/);
+  });
+
   it("strips query strings and rejects personal data in the path", () => {
     expect(publicPagePath("/thank-you?id=8e3db809-3cd2-40df-ab56-adc1f738ffd1")).toBe(
       "/thank-you",
