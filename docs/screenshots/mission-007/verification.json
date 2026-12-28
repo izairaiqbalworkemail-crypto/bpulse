@@ -1,0 +1,807 @@
+{
+  "application": "87eab136370eeb58f2c4ca7a6d114fb656c42173",
+  "kept": "cd85b2688154b8c603016cfc3d118fd790004a8b",
+  "deployment": "dpl_5PmxDGkD5LB22nosbuWJwcpvepsf",
+  "hostedPreview": {
+    "anonymousProtection": 302,
+    "workspace": 200,
+    "studioLogin": 200,
+    "anonymousAdmin": 404,
+    "isolatedCron": 429
+  },
+  "localProductionBuild": {
+    "layouts": 494,
+    "layoutFailures": 0,
+    "axeFindings": 0,
+    "widthsByRoute": {
+      "chromium": {
+        "client-requests": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "client-home": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "client-projects": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "client-notifications": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "client-account": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "client-thread": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "client-project-overview": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "client-project-updates": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "client-project-roadmap": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "client-project-deliverables": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "client-project-documents": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "client-project-decisions": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "client-project-handover": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-home": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "client-project-handbook": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-inbox": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-pipeline": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-follow-ups": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-reports": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-jobs": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-candidates": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-sync": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-analytics": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-conversations": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-clients": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-projects": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-updates": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-deliverables": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-thread": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-project-overview": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-project-updates": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-project-milestones": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-project-deliverables": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-project-documents": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-project-decisions": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-project-handbook": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-project-handover": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ],
+        "admin-project-people": [
+          320,
+          360,
+          390,
+          430,
+          768,
+          1024,
+          1280,
+          1440,
+          1920
+        ]
+      },
+      "firefox": {
+        "client-requests": [
+          390,
+          1440
+        ],
+        "client-projects": [
+          390,
+          1440
+        ],
+        "client-home": [
+          390,
+          1440
+        ],
+        "client-notifications": [
+          390,
+          1440
+        ],
+        "client-account": [
+          390,
+          1440
+        ],
+        "client-thread": [
+          390,
+          1440
+        ],
+        "client-project-overview": [
+          390,
+          1440
+        ],
+        "client-project-updates": [
+          390,
+          1440
+        ],
+        "client-project-roadmap": [
+          390,
+          1440
+        ],
+        "client-project-documents": [
+          390,
+          1440
+        ],
+        "client-project-deliverables": [
+          390,
+          1440
+        ],
+        "client-project-decisions": [
+          390,
+          1440
+        ],
+        "client-project-handover": [
+          390,
+          1440
+        ],
+        "client-project-handbook": [
+          390,
+          1440
+        ],
+        "admin-home": [
+          390,
+          1440
+        ],
+        "admin-inbox": [
+          390,
+          1440
+        ],
+        "admin-pipeline": [
+          390,
+          1440
+        ],
+        "admin-follow-ups": [
+          390,
+          1440
+        ],
+        "admin-reports": [
+          390,
+          1440
+        ],
+        "admin-candidates": [
+          390,
+          1440
+        ],
+        "admin-jobs": [
+          390,
+          1440
+        ],
+        "admin-analytics": [
+          390,
+          1440
+        ],
+        "admin-sync": [
+          390,
+          1440
+        ],
+        "admin-conversations": [
+          390,
+          1440
+        ],
+        "admin-clients": [
+          390,
+          1440
+        ],
+        "admin-projects": [
+          390,
+          1440
+        ],
+        "admin-updates": [
+          390,
+          1440
+        ],
+        "admin-thread": [
+          390,
+          1440
+        ],
+        "admin-deliverables": [
+          390,
+          1440
+        ],
+        "admin-project-overview": [
+          390,
+          1440
+        ],
+        "admin-project-milestones": [
+          390,
+          1440
+        ],
+        "admin-project-updates": [
+          390,
+          1440
+        ],
+        "admin-project-deliverables": [
+          390,
+          1440
+        ],
+        "admin-project-documents": [
+          390,
+          1440
+        ],
+        "admin-project-decisions": [
+          390,
+          1440
+        ],
+        "admin-project-handbook": [
+          390,
+          1440
+        ],
+        "admin-project-handover": [
+          390,
+          1440
+        ],
+        "admin-project-people": [
+          390,
+          1440
+        ]
+      },
+      "webkit": {
+        "client-projects": [
+          390,
+          1440
+        ],
+        "client-requests": [
+          390,
+          1440
+        ],
+        "client-home": [
+          390,
+          1440
+        ],
+        "client-notifications": [
+          390,
+          1440
+        ],
+        "client-account": [
+          390,
+          1440
+        ],
+        "client-thread": [
+          390,
+          1440
+        ],
+        "client-project-overview": [
+          390,
+          1440
+        ],
+        "client-project-updates": [
+          390,
+          1440
+        ],
+        "client-project-roadmap": [
+          390,
+          1440
+        ],
+        "client-project-deliverables": [
+          390,
+          1440
+        ],
+        "client-project-documents": [
+          390,
+          1440
+        ],
+        "client-project-decisions": [
+          390,
+          1440
+        ],
+        "client-project-handbook": [
+          390,
+          1440
+        ],
+        "client-project-handover": [
+          390,
+          1440
+        ],
+        "admin-home": [
+          390,
+          1440
+        ],
+        "admin-inbox": [
+          390,
+          1440
+        ],
+        "admin-pipeline": [
+          390,
+          1440
+        ],
+        "admin-follow-ups": [
+          390,
+          1440
+        ],
+        "admin-reports": [
+          390,
+          1440
+        ],
+        "admin-candidates": [
+          390,
+          1440
+        ],
+        "admin-jobs": [
+          390,
+          1440
+        ],
+        "admin-sync": [
+          390,
+          1440
+        ],
+        "admin-analytics": [
+          390,
+          1440
+        ],
+        "admin-conversations": [
+          390,
+          1440
+        ],
+        "admin-clients": [
+          390,
+          1440
+        ],
+        "admin-projects": [
+          390,
+          1440
+        ],
+        "admin-updates": [
+          390,
+          1440
+        ],
+        "admin-deliverables": [
+          390,
+          1440
+        ],
+        "admin-thread": [
+          390,
+          1440
+        ],
+        "admin-project-overview": [
+          390,
+          1440
+        ],
+        "admin-project-updates": [
+          390,
+          1440
+        ],
+        "admin-project-milestones": [
+          390,
+          1440
+        ],
+        "admin-project-deliverables": [
+          390,
+          1440
+        ],
+        "admin-project-decisions": [
+          390,
+          1440
+        ],
+        "admin-project-documents": [
+          390,
+          1440
+        ],
+        "admin-project-handbook": [
+          390,
+          1440
+        ],
+        "admin-project-people": [
+          390,
+          1440
+        ],
+        "admin-project-handover": [
+          390,
+          1440
+        ]
+      }
+    },
+    "interactions": [
+      "chromium Menu, review, short viewport draft retention, document preview PASS",
+      "firefox fetch NS_BINDING_ABORTED",
+      "firefox Menu, review, short viewport draft retention, document preview PASS",
+      "webkit Menu, review, short viewport draft retention, document preview PASS"
+    ]
+  },
+  "isolatedWorkflow": [
+    "Enquiry persisted through the intake endpoint",
+    "Captured access email redeemed in Chromium",
+    "Protected sync reconciles the signed Kept project, removes and restores its representative",
+    "Staff created the project and linked its enquiry",
+    "Assigned engineer and project responsibility visible to customer",
+    "Published roadmap and calendar commitment read by customer",
+    "Draft published and displayed in the project journal",
+    "Contextual question and staff reply persisted in the conversation",
+    "Private download matches original bytes and rejects other customer",
+    "Booking demo confirmed a visit; cleared screenshot is private to the project",
+    "Customer requested changes on version 1",
+    "Customer approved version 2 with version 1 feedback retained",
+    "Decision, handbook and transferred handover visible",
+    "Second customer denied access",
+    "Signed out and lost access to private file",
+    "Returning customer sees the approval after signing in again"
+  ],
+  "isolatedDatabase": {
+    "deliveryVersions": [
+      {
+        "version": 1,
+        "status": "changes_requested"
+      },
+      {
+        "version": 2,
+        "status": "approved"
+      }
+    ],
+    "expiredSessionDenied": true,
+    "expiredLinkDenied": true,
+    "retryDuplicates": 0
+  },
+  "productionLedgerBeforeRelease": {
+    "legacy_writable": true,
+    "private_files": true,
+    "review_ready": true,
+    "total": 19,
+    "verified": 19
+  },
+  "screenshots": {
+    "client-home-390.png": "f18b541b0823c9bcd61347df2882da94360c138ba00e1aedc74b7ee28400bcc9",
+    "client-project-roadmap-390.png": "a1917e29c2c04fba00ee98a6ffe033225d8ac6f28409bb3de2a7251eba0be3e5",
+    "feedback-320.png": "e30937c86594ecb9e9d0dc4c98762c7bc228578a1d7d9b26bc61f22246a98ee8",
+    "admin-clients-1440.png": "cc54583edc91156cce66d700fb0a5add687eeb221edb6ac7866fbbb109cb7128",
+    "admin-project-people-1440.png": "34e4a98b13e723f0b815198a94dfd12b088aa525e9e74cf3771996e1abe7336a",
+    "admin-project-milestones-1440.png": "2b3461d8041defbf3499adec69a98ba32b703da302de62a7200a307d64c8a08a",
+    "admin-project-updates-1440.png": "7367064ec0ef5c8141bf35e5896907103044bd6963bdeae866baea840bdb9341",
+    "admin-project-documents-1440.png": "d369b60381c34a556d34122a5889d780f9c47b9658fdebeeeb8d4670bc5171b4",
+    "admin-project-deliverables-1440.png": "49880274263d9565db91e96ec6a3c0a58b6555d8f115834df7f452df01c53de2",
+    "journey/approved-version.png": "6bc8100adc9cf8db277e8f81de287f02abd471afac205208324b8ac809c7e717",
+    "admin-project-handover-1440.png": "dcdf2c266905805e414f54f3a6caab4b7bc4d02a428d0fc25f97d8988705e9f0",
+    "admin-sync-1440.png": "bc0ae9312c1d04b263c13630d856f7d38374179c090736a73e0f75d997c8c31b"
+  }
+}
