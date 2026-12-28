@@ -1,3 +1,5 @@
+import { isUuid } from "@/lib/platform/access";
+import Link from "next/link";
 import { currentClient } from "@/lib/workspace/security";
 import {
   listClientNotifications,
@@ -8,12 +10,21 @@ import { requestItems } from "../requests/items";
 import Access from "../Access";
 import { Inbox, type Entry } from "./Inbox";
 
-export default async function InboxPage() {
+export default async function InboxPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ requests?: string; notices?: string }>;
+}) {
   const client = await currentClient();
   if (!client) return <Access />;
+  const { requests, notices: cursor } = await searchParams;
+  const threadPage =
+    typeof requests === "string" && isUuid(requests) ? requests : undefined;
+  const alertPage =
+    typeof cursor === "string" && isUuid(cursor) ? cursor : undefined;
   const [threads, notices, projects] = await Promise.all([
-    requestItems(client.id),
-    listClientNotifications(client.id, 100),
+    alertPage ? [] : requestItems(client.id, threadPage),
+    threadPage ? [] : listClientNotifications(client.id, 100, alertPage),
     listClientProjects(client.id),
   ]);
   const entries: Entry[] = threads.map((t) => ({
@@ -21,7 +32,15 @@ export default async function InboxPage() {
     href: "/workspace/requests/" + t.id,
     title: t.title,
     detail: t.preview,
-    source: t.reference + " · " + t.status + (t.stale ? " · Sync pending" : ""),
+    source:
+      projects
+        .filter((p) => p.requestIds.includes(t.id))
+        .map((p) => p.name + " · ")
+        .join("") +
+      t.reference +
+      " · " +
+      t.status +
+      (t.stale ? " · Sync pending" : ""),
     at: t.updated,
     date: t.date,
     action: t.needsReply,
@@ -30,7 +49,7 @@ export default async function InboxPage() {
   }));
   const reviews = new Set<string>();
   for (const p of projects) {
-    if (!p.readyDeliverables) continue;
+    if (threadPage || alertPage || !p.readyDeliverables) continue;
     const href = "/workspace/projects/" + p.id + "/deliverables";
     reviews.add(href);
     entries.push({
@@ -59,7 +78,16 @@ export default async function InboxPage() {
       n.kind === "deliverable" &&
       reviews.has(route) &&
       entries.find((e) => e.href === route);
-    const existing = thread || review;
+    const existing =
+      thread ||
+      review ||
+      entries.find(
+        (e) =>
+          e.kind === "notice" &&
+          e.href === href &&
+          e.title === n.title &&
+          e.detail === (n.body ?? "")
+      );
     if (existing) {
       existing.noticeIds = [...(existing.noticeIds ?? []), n.id];
       if (!n.readAt) existing.unread = true;
@@ -86,5 +114,24 @@ export default async function InboxPage() {
   entries.sort(
     (a, b) => Number(b.action) - Number(a.action) || b.at.localeCompare(a.at)
   );
-  return <Inbox entries={entries} />;
+  return (
+    <>
+      <Inbox key={threadPage || alertPage || "current"} entries={entries} />
+      <nav aria-label="Inbox history">
+        {(threadPage || alertPage) && (
+          <Link href="/workspace/inbox">Latest activity</Link>
+        )}{" "}
+        {threads.length === 100 && (
+          <Link href={"/workspace/inbox?requests=" + threads[0].pageEnd}>
+            Older requests →
+          </Link>
+        )}{" "}
+        {notices.length === 100 && (
+          <Link href={"/workspace/inbox?notices=" + notices.at(-1)?.id}>
+            Older notifications →
+          </Link>
+        )}
+      </nav>
+    </>
+  );
 }

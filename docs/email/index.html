@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>bpulse · Paper collection</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f3fa;color:#151938;font:16px/1.5 Arial,sans-serif}main{margin:auto;max-width:1180px;padding:4vw}header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{font-size:24px;letter-spacing:-1px;font-weight:700}header img{border-radius:10px}h1{font-size:clamp(32px,6vw,66px);letter-spacing:-.055em;line-height:1.02;margin:38px 0 18px}h1 span{color:#fa654a}nav{margin:28px 0 6px}button{font:inherit;font-weight:bold;padding:10px 16px;border:1px solid #d7ddee;background:white;color:#233465;border-radius:28px;cursor:pointer}button[aria-pressed=true]{background:#3044ed;color:white}section{display:grid;grid-template-columns:1.8fr 1fr;gap:12px;align-items:start}figure{margin:0}figcaption{font-size:13px;color:#535c77;margin-top:18px}figure img{display:block;width:100%;margin-top:8px;border-radius:14px}section[hidden]{display:none}p{color:#505976;max-width:630px}a{color:#243ac9}@media(max-width:680px){section{grid-template-columns:1fr}figure:last-child img{max-width:390px}button{font-size:14px}}
+</style>
+<main>
+<header><img src="../../public/bpulse-brand/paper/mark.png" alt="" width="40" height="40">bpulse</header>
+<h1>From the studio<span>.</span></h1>
+<p>Preview the client and staff emails, company signature and homepage link card. These examples contain no active sign-in links.</p>
+<nav aria-label="Choose a preview"><button aria-pressed="true">Client</button><button aria-pressed="false">Studio</button><button aria-pressed="false">Gmail signature</button><button aria-pressed="false">Link preview</button></nav>
+<section><figure><figcaption>Desktop · Client access</figcaption><img src="workspace-760.png" alt="Client sign-in email"></figure><figure><figcaption>Phone · Client access</figcaption><img src="workspace-390.png" alt="Mobile client sign-in"></figure></section>
+<section hidden><figure><figcaption>Desktop · Staff access</figcaption><img src="studio-760.png" alt="Studio sign-in email"></figure><figure><figcaption>Phone · Staff access</figcaption><img src="studio-390.png" alt="Mobile studio sign-in"></figure></section>
+<section hidden><figure><figcaption>Gmail · Company signature</figcaption><img src="signature-760.png" alt="Breakthrough Pulse email signature"></figure><p>Once the brand assets are live, open the <a href="signature.html">signature HTML</a> and copy the rendered signature into Gmail. Keep it separate from automatic sign-in messages.</p></section>
+<section hidden><figure><figcaption>Homepage · 1200 × 630</figcaption><img src="homepage-share.png" alt="Product engineering for AI, web and mobile"></figure><p>The homepage card uses the full paper sailboat cover. Public organization metadata identifies Breakthrough Pulse and the square paper logo.</p></section>
+</main>
+<script>
+const buttons=document.querySelectorAll('button')
+buttons.forEach((button,index)=>button.onclick=()=>{
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)))
+ document.querySelectorAll('section').forEach((s,i)=>s.hidden=index!==i)
+})
+</script>
+</html>

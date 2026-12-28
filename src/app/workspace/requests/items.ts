@@ -6,8 +6,8 @@ import { formatDay } from "@/lib/workspace/format";
 import { messagePreview } from "@/lib/workspace/message-preview";
 import { listSubmissionRows, readRequests } from "@/lib/workspace/projection";
 
-export async function requestItems(clientId: string) {
-  const rows = await listSubmissionRows(clientId, 100, 0);
+export async function requestItems(clientId: string,before?:string) {
+  const rows = await listSubmissionRows(clientId, 100, 0,before);
   if (!rows.length) return [];
   const [requests, latest, unread] = await Promise.all([
     readRequests(clientId, rows),
@@ -41,7 +41,7 @@ export async function requestItems(clientId: string) {
       const last = byRequest.get(view.id);
       const updated = last?.date.toISOString() ?? view.createdAt;
       return {
-        updated,
+        updated, pageEnd:rows.at(-1)?.id,
         open: !["closed", "completed", "archived"].includes(view.status),
         id: view.id,
         title: view.title,

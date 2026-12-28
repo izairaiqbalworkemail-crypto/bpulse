@@ -1,3 +1,5 @@
+import {permittedThread} from "@/lib/workspace/thread-access";
+import { milestoneSummary } from "./milestone-summary";
 import { and, asc, desc, eq, getTableColumns, inArray, isNull, sql } from "drizzle-orm";
 
 import { cache } from "react";
@@ -70,6 +72,12 @@ export const listClientProjects = cache(async function listClientProjects(client
       nextStatus: string | null;
       nextEstimate: boolean;
       nextReason: string | null;
+      recovery: string | null;
+      clientAction: string | null;
+      risk: {title:string; reason:string|null; recovery:string|null; status:string} | null;
+      requestIds: string[];
+      hasDemo: boolean;
+      latestNext: string|null;
       nextMilestoneAt: string | null;
       unreadMessages: number;
       readyDeliverables: number;
@@ -92,6 +100,8 @@ export const listClientProjects = cache(async function listClientProjects(client
         title: milestones.title,
         isEstimate: milestones.isEstimate,
         reason: milestones.delayReason,
+        recovery: milestones.recoveryPlan,
+        action: milestones.clientAction,
         targetAt: milestones.targetAt,
       })
       .from(milestones)
@@ -99,15 +109,15 @@ export const listClientProjects = cache(async function listClientProjects(client
       .orderBy(asc(milestones.position), asc(milestones.targetAt)),
     unreadMessageCounts(clientId, ids),
     getDb()
-      .select({ engagementId: deliverables.engagementId, status: deliverables.status })
+      .select({ engagementId: deliverables.engagementId, ready: sql<number>`count(*)::int` })
       .from(deliverables)
-      .where(and(inArray(deliverables.engagementId, ids), visibleDeliveries)),
+      .where(and(inArray(deliverables.engagementId, ids), visibleDeliveries, eq(deliverables.status,"ready"))).groupBy(deliverables.engagementId),
     getDb()
-      .select({
+      .selectDistinctOn([projectUpdates.engagementId], {
         engagementId: projectUpdates.engagementId,
         title: projectUpdates.title,
         changed: projectUpdates.changed,
-        engineerName: projectUpdates.engineerName,
+        hasDemo: sql<boolean>`${projectUpdates.evidenceUrl} is not null or ${projectUpdates.screenshotId} is not null`, next: projectUpdates.nextStep,
         publishedAt: projectUpdates.publishedAt,
       })
       .from(projectUpdates)
@@ -117,7 +127,7 @@ export const listClientProjects = cache(async function listClientProjects(client
           inArray(projectUpdates.status, ["published", "corrected"])
         )
       )
-      .orderBy(desc(projectUpdates.publishedAt)),
+      .orderBy(projectUpdates.engagementId,desc(projectUpdates.publishedAt),desc(projectUpdates.id)),
     getDb()
       .select({
         engagementId: engagementEngineers.engagementId,
@@ -138,12 +148,24 @@ export const listClientProjects = cache(async function listClientProjects(client
     if (owner) unreadByEngagement.set(owner.id, (unreadByEngagement.get(owner.id) ?? 0) + row.count);
   }
 
+  const updatesById = new Map(updateRows.map(u=>[u.engagementId,u]));
+  const deliveries = new Map(deliverableRows.map(d=>[d.engagementId,d.ready]));
+  function group<T extends {engagementId:string}>(items:T[]){
+    const result=new Map<string,T[]>();
+    for(const item of items){
+      const list=result.get(item.engagementId) ?? [];
+      list.push(item); result.set(item.engagementId,list);
+    }
+    return result;
+  }
+  const team=group(engineerRows), schedule=group(milestoneRows);
   return rows
     .map((row) => {
-      const own = milestoneRows.filter((milestone) => milestone.engagementId === row.id);
+      const own = schedule.get(row.id) ?? [];
       const open = own.filter((milestone) => milestone.status !== "completed");
       const next = open[0] ?? null;
-      const latest = updateRows.find((update) => update.engagementId === row.id) ?? null;
+      const latest = updatesById.get(row.id);
+      const risk=open.find(m=>m.status==="blocked") ?? open.find(m=>m.reason || (m.targetAt && milestoneSummary(m,row.timeZone).delayed));
       return {
         id: row.id,
         name: row.name,
@@ -162,16 +184,19 @@ export const listClientProjects = cache(async function listClientProjects(client
         nextStatus: next?.status ?? null,
         nextEstimate: next?.isEstimate ?? false,
         nextReason: next?.reason ?? null,
+        recovery: next?.recovery ?? null,
+        clientAction: open.find(m=>m.action)?.action ?? null,
+        risk: risk ? {title:risk.title,reason:risk.reason,recovery:risk.recovery,status:risk.status} : null,
+        requestIds: row.submissionIds,
+        hasDemo: latest?.hasDemo ?? false,
+        latestNext: latest?.next ?? null,
         nextMilestoneAt: iso(next?.targetAt),
         unreadMessages: unreadByEngagement.get(row.id) ?? 0,
-        readyDeliverables: deliverableRows.filter(
-          (deliverable) => deliverable.engagementId === row.id && deliverable.status === "ready"
-        ).length,
+        readyDeliverables: ["owner","member"].includes(row.participantRole) ? deliveries.get(row.id) ?? 0 : 0,
         latestUpdateAt: iso(latest?.publishedAt),
         latestUpdateTitle: latest?.title ?? null,
         latestUpdateChanged: latest?.changed ?? null,
-        engineers: engineerRows
-          .filter((engineer) => engineer.engagementId === row.id)
+        engineers: (team.get(row.id) ?? [])
           .map((engineer) => ({ name: engineer.name, slug: engineer.slug, role: engineer.role })),
       };
     })
@@ -231,7 +256,7 @@ async function unreadMessageCounts(clientId: string, engagementIds: string[]) {
       sql`
     select cm.submission_id as "submissionId", count(*)::int as count
     from conversation_messages cm
-    where cm.client_id = ${clientId}
+    where cm.client_id = ${clientId} and ${permittedThread(clientId,sql`cm.submission_id`)}
       and cm.sender_type = 'studio'
       and cm.read_at is null
       and cm.submission_id in (
@@ -268,7 +293,7 @@ export async function activitySince(clientId: string, since: Date) {
     )).orderBy(desc(projectUpdates.publishedAt)).limit(10),
     getDb().execute(sql`
       select count(*)::int as n from conversation_messages
-      where client_id = ${clientId} and sender_type = 'studio'
+      where client_id = ${clientId} and ${permittedThread(clientId,sql`conversation_messages.submission_id`)} and sender_type = 'studio'
         and read_at is null and created_at > ${since.toISOString()}
     `),
   ]);
@@ -534,6 +559,7 @@ export async function getProjectHandover(clientId: string, engagementId: string)
 export function permittedNotice(clientId: string) {
   return and(
     eq(clientNotifications.clientId, clientId),
+    sql`(${clientNotifications.href} is null or ${clientNotifications.href} not like '/workspace/requests/%' or exists(select 1 from submissions ss where ss.client_id=${clientId} and ss.id::text=split_part(split_part(split_part(${clientNotifications.href},'/',4),'#',1),'?',1) and ${permittedThread(clientId,sql`ss.id`)}))`,
     sql`(
     ${clientNotifications.href} is null or ${clientNotifications.href} not like '/workspace/projects/%' or exists (
       select 1 from engagements e
@@ -546,13 +572,13 @@ export function permittedNotice(clientId: string) {
 }
 
 /** Unread notifications, newest first. */
-export async function listClientNotifications(clientId: string, limit = 50) {
+export async function listClientNotifications(clientId: string, limit = 50,before?:string) {
   if (!isUuid(clientId)) return [];
   return getDb()
     .select()
     .from(clientNotifications)
-    .where(permittedNotice(clientId))
-    .orderBy(desc(clientNotifications.createdAt))
+    .where(and(permittedNotice(clientId),before?sql`(${clientNotifications.createdAt},${clientNotifications.id}) < (select prior.created_at,prior.id from client_notifications prior where prior.id=${before} and prior.client_id=${clientId})`:undefined))
+    .orderBy(desc(clientNotifications.createdAt),desc(clientNotifications.id))
     .limit(limit);
 }
 

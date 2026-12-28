@@ -1,10 +1,11 @@
+import {permittedThread} from "@/lib/workspace/thread-access";
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
 import {
   clientConversations,
   clientReplies,
-  messageDrafts,
+  submissions, messageDrafts,
 } from "@/lib/db/schema";
 
 export type ConversationMessage = {
@@ -80,7 +81,7 @@ export async function listConversation(
     .from(clientReplies)
     .where(
       and(
-        eq(clientReplies.clientId, clientId),
+        eq(clientReplies.clientId, clientId), permittedThread(clientId,clientReplies.submissionId),
         eq(clientReplies.submissionId, submissionId)
       )
     )
@@ -99,7 +100,7 @@ export async function listConversationsFor(
     .from(clientReplies)
     .where(
       and(
-        eq(clientReplies.clientId, clientId),
+        eq(clientReplies.clientId, clientId), permittedThread(clientId,clientReplies.submissionId),
         inArray(clientReplies.submissionId, submissionIds)
       )
     )
@@ -127,6 +128,10 @@ export async function appendClientMessage(input: {
 } | null> {
   return getDb().transaction(async (tx) => {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${input.id}))`);
+    const [owner]=await tx.select({id:submissions.id}).from(submissions).where(and(eq(submissions.id,input.submissionId),eq(submissions.clientId,input.clientId),permittedThread(input.clientId,submissions.id)));
+    if(!owner) throw new Error("Request unavailable");
+    const [draft]=await tx.select({body:messageDrafts.body,reply:messageDrafts.replyTo}).from(messageDrafts).where(and(eq(messageDrafts.id,input.id),eq(messageDrafts.clientId,input.clientId),eq(messageDrafts.submissionId,input.submissionId)));
+    if(draft && (draft.body.trim()!==input.body.trim()||draft.reply!==(input.replyTo??null)))return null;
     if (input.replyTo) {
       const [parent] = await tx
         .select({ id: clientReplies.id })
@@ -202,7 +207,7 @@ export async function markConversationReadByClient(
     .set({ readAt: sql`now()` })
     .where(
       and(
-        eq(clientReplies.clientId, clientId),
+        eq(clientReplies.clientId, clientId), permittedThread(clientId,clientReplies.submissionId),
         eq(clientReplies.submissionId, submissionId),
         eq(clientReplies.senderType, "studio"),
         isNull(clientReplies.readAt),
@@ -223,7 +228,7 @@ export async function clientUnreadBySubmission(
     .from(clientReplies)
     .where(
       and(
-        eq(clientReplies.clientId, clientId),
+        eq(clientReplies.clientId, clientId), permittedThread(clientId,clientReplies.submissionId),
         eq(clientReplies.senderType, "studio"),
         isNull(clientReplies.readAt)
       )
@@ -239,7 +244,7 @@ export async function clientUnreadTotal(clientId: string): Promise<number> {
     .from(clientReplies)
     .where(
       and(
-        eq(clientReplies.clientId, clientId),
+        eq(clientReplies.clientId, clientId), permittedThread(clientId,clientReplies.submissionId),
         eq(clientReplies.senderType, "studio"),
         isNull(clientReplies.readAt)
       )

@@ -27,9 +27,11 @@ export function Composer({
   submissionId,
   initial,
   previews,
+  drafts = [],
 }: {
   submissionId: string;
   initial?: ClientDraft;
+  drafts?: ClientDraft[];
   previews: Record<string, string>;
 }) {
   const router = useRouter();
@@ -45,10 +47,16 @@ export function Composer({
   const touched = useRef(false);
   const previousId = useRef(draftId);
   const restored = useRef(initial);
+  const savedVersion = useRef<ClientDraft | null>(initial ?? null);
+  const [conflict, setConflict] = useState(false);
   const chain = useRef(Promise.resolve());
   useEffect(() => {
     function refresh() {
       if (document.visibilityState === "visible") router.refresh();
+    }
+    function reconnect() {
+      refresh();
+      retrySave((n) => n + 1);
     }
     function onReply(e: Event) {
       const id = (e as CustomEvent).detail;
@@ -60,11 +68,11 @@ export function Composer({
         reply(id);
     }
     window.addEventListener("workspace:reply", onReply);
-    window.addEventListener("online", refresh);
+    window.addEventListener("online", reconnect);
     document.addEventListener("visibilitychange", refresh);
     return () => {
       window.removeEventListener("workspace:reply", onReply);
-      window.removeEventListener("online", refresh);
+      window.removeEventListener("online", reconnect);
       document.removeEventListener("visibilitychange", refresh);
     };
   }, [reply, previews, router, state]);
@@ -87,13 +95,25 @@ export function Composer({
     const timer = setTimeout(() => {
       chain.current = chain.current.then(async () => {
         if (active) setSave("Saving draft…");
-        const ok = await storeDraft(submissionId, {
-          text,
-          id: draftId,
-          replyTo,
-        }).catch(() => false);
-        if (active)
-          setSave(ok ? (text ? "Draft saved" : "") : "Draft not saved");
+        const draft = { text, id: draftId, replyTo };
+        const previous =
+          savedVersion.current?.id === draftId ? savedVersion.current : null;
+        const ok = await storeDraft(submissionId, draft, previous).catch(
+          () => false
+        );
+        if (ok === true) savedVersion.current = text ? draft : null;
+        if (active) {
+          setConflict(ok === "conflict");
+          setSave(
+            ok === "conflict"
+              ? "A different version was saved in another tab. Your edits are still here."
+              : ok
+                ? text
+                  ? "Draft saved"
+                  : ""
+                : "Draft not saved"
+          );
+        }
       });
     }, 750);
     return () => {
@@ -125,9 +145,28 @@ export function Composer({
   const canSend = text.trim().length >= MIN && state !== "sending";
 
   async function send() {
+    if (conflict) return;
     if (!canSend) return;
     setState("sending");
     try {
+      if (state !== "error") {
+        await chain.current;
+        const current = { id: draftId, text, replyTo };
+        const saved = await storeDraft(
+          submissionId,
+          current,
+          savedVersion.current?.id === draftId ? savedVersion.current : null
+        );
+        if (saved === "conflict") {
+          setState("idle");
+          setConflict(true);
+          setSave(
+            "A different version was saved in another tab. Your edits are still here."
+          );
+          return;
+        }
+        if (saved === true) savedVersion.current = current;
+      }
       const response = await fetch("/api/workspace/message", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -158,6 +197,31 @@ export function Composer({
 
   return (
     <div className={styles.composer} ref={endRef}>
+      {drafts.some((d) => d.id !== draftId) && (
+        <details>
+          <summary>Other saved drafts</summary>
+          {drafts
+            .filter((d) => d.id !== draftId)
+            .map((d) => (
+              <p key={d.id}>
+                {d.text}{" "}
+                <button
+                  disabled={state === "sending"}
+                  type="button"
+                  onClick={() => {
+                    setText(
+                      (current) => (current ? current + "\n" + d.text : d.text),
+                      true
+                    );
+                    setConflict(false);
+                  }}
+                >
+                  Copy into new draft
+                </button>
+              </p>
+            ))}
+        </details>
+      )}
       <label className={styles.composerLabel} htmlFor="message">
         Message the studio
       </label>
@@ -200,6 +264,18 @@ export function Composer({
       />
       <small role="status">
         {save}
+        {conflict && (
+          <button
+            type="button"
+            onClick={() => {
+              setText(text, true);
+              setConflict(false);
+              router.refresh();
+            }}
+          >
+            Keep mine as a separate draft
+          </button>
+        )}
         {save === "Draft not saved" && (
           <button type="button" onClick={() => retrySave((n) => n + 1)}>
             {" "}
@@ -217,7 +293,7 @@ export function Composer({
           type="button"
           className={styles.primary}
           onClick={() => void send()}
-          disabled={!canSend}
+          disabled={!canSend || conflict}
         >
           {state === "sending" ? "Sending…" : "Send message"}
         </button>

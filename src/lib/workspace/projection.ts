@@ -1,4 +1,5 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import {permittedThread} from "@/lib/workspace/thread-access";
+import { sql,and, desc, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
 import { clientProjectView, submissions } from "@/lib/db/schema";
@@ -238,7 +239,7 @@ export async function readRequest(clientId: string, submissionId: string) {
       status: submissions.status,
     })
     .from(submissions)
-    .where(and(eq(submissions.id, submissionId), eq(submissions.clientId, clientId)))
+    .where(and(eq(submissions.id, submissionId), eq(submissions.clientId, clientId),permittedThread(clientId,submissions.id)))
     .limit(1);
   return row ?? null;
 }
@@ -254,7 +255,7 @@ export function studioEmail(slug: string | null): string {
 }
 
 /** Newest first, the order the workspace and the admin both expect. */
-export async function listSubmissionRows(clientId: string, limit: number, offset: number) {
+export async function listSubmissionRows(clientId: string, limit: number, offset: number,before?:string) {
   return getDb()
     .select({
       id: submissions.id,
@@ -263,7 +264,8 @@ export async function listSubmissionRows(clientId: string, limit: number, offset
       status: submissions.status,
     })
     .from(submissions)
-    .where(eq(submissions.clientId, clientId))
+    .where(and(eq(submissions.clientId, clientId),permittedThread(clientId,submissions.id),
+      before?sql`(${submissions.createdAt},${submissions.id}) < (select prior.created_at,prior.id from submissions prior where prior.id=${before} and prior.client_id=${clientId} and ${permittedThread(clientId,sql`prior.id`)})`:undefined))
     .orderBy(desc(submissions.createdAt), desc(submissions.id))
     .offset(offset)
     .limit(limit);

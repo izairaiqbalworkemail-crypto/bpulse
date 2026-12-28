@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import Loading from "./loading";
 import { getDb } from "@/lib/db";
 import { engagements } from "@/lib/db/schema";
 import { desc } from "drizzle-orm";
@@ -34,6 +36,20 @@ export default async function AdminLayout({
   // The sign-in screen has no identity yet, so it gets a bare shell.
   if (!session) return <main id="main">{children}</main>;
 
+  return (
+    <Suspense fallback={<Loading />}>
+      <StudioDesk email={session.email}>{children}</StudioDesk>
+    </Suspense>
+  );
+}
+
+async function StudioDesk({
+  email,
+  children,
+}: {
+  email: string;
+  children: ReactNode;
+}) {
   let counts: NavCounts = null;
   let projects: { id: string; name: string }[] = [];
   try {
@@ -57,8 +73,8 @@ export default async function AdminLayout({
       </a>
       <Desk
         admin
-        identity={session.email}
-        initials={initialsOf(session.email)}
+        identity={email}
+        initials={initialsOf(email)}
         alerts={counts?.conversations ?? 0}
         nav={<AdminNav counts={counts} />}
         logout={<AdminLogoutButton />}

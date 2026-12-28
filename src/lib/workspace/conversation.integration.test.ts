@@ -1,10 +1,10 @@
 import {changeMark,messageMatches,threadDrafts,writeDraft} from "./mailbox";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { inArray } from "drizzle-orm";
+import { eq,inArray } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
 import {
-  clientConversations,
+  clientOrganizations,clientMemberships,engagements,engagementParticipants,engagementRequests,clientConversations,
   clientReplies,
   submissions,
   workspaceClients,
@@ -224,5 +224,45 @@ describe.skipIf(!enabled)("Mission 004 — two-way conversations", { timeout: 60
     expect(messages).toHaveLength(1);
     expect(messages[0].subject).toBe("Legacy reply");
     expect(messages[0].senderType).toBe("studio");
+  });
+
+  it("preserves competing draft changes and rejects stale deletion",async()=>{
+    const draft={id:id(),text:"original",replyTo:null};
+    expect(await writeDraft(clientA,subA,draft)).toBe(true);
+    const writes=await Promise.all(["first","second"].map(text=>writeDraft(clientA,subA,{...draft,text},draft)));
+    expect(writes).toContain("conflict");
+    expect(writes).toContain(true);
+    expect(await writeDraft(clientA,subA,{...draft,text:""},draft)).toBe("conflict");
+    const [winner]=await threadDrafts(clientA,subA);
+    expect(["first","second"]).toContain(winner.text);
+    await writeDraft(clientA,subA,{...draft,text:""},winner);
+  });
+  it("paginates identical timestamps without duplicate results",async()=>{
+    await getDb().insert(clientReplies).values(Array.from({length:53},()=>({id:id(),submissionId:subA,clientId:clientA,author:"client@example.test",senderType:"client",body:"cursor probe",createdAt:new Date("2026-01-01")})));
+    const page=await messageMatches(clientA,"cursor",false);
+    const older=await messageMatches(clientA,"cursor",false,page.at(-1)?.id);
+    expect(page).toHaveLength(50);
+    expect(older).toHaveLength(3);
+    expect(new Set([...page,...older].map(m=>m.id)).size).toBe(53);
+  });
+  it("revokes linked thread reads, writes and search across two organizations",async()=>{
+    const db=getDb(), org=id(), other=id(), project=id(), message=id();
+    await db.insert(clientOrganizations).values([{id:org,name:"First"},{id:other,name:"Other"}]);
+    try{
+      await db.insert(clientMemberships).values([{organizationId:org,clientId:clientA,status:"active"},{organizationId:other,clientId:clientB,status:"active"}]);
+      await db.insert(engagements).values({id:project,organizationId:org,name:"Private"});
+      await db.insert(engagementParticipants).values({engagementId:project,clientId:clientA});
+      await db.insert(engagementRequests).values({engagementId:project,submissionId:subA,clientId:clientA});
+      const input={id:message,submissionId:subA,clientId:clientA,author:"client@example.test",body:"isolated"};
+      await appendClientMessage(input);
+      expect(await messageMatches(clientA,"isolated",false)).toHaveLength(1);
+      expect(await messageMatches(clientB,"isolated",false)).toEqual([]);
+      await db.update(clientMemberships).set({status:"revoked"}).where(eq(clientMemberships.organizationId,org));
+      expect(await messageMatches(clientA,"isolated",false)).toEqual([]);
+      expect(await listConversation(clientA,subA)).toEqual([]);
+      expect(await changeMark(clientA,message,"saved",true)).toBe(false);
+      expect(await writeDraft(clientA,subA,{id:id(),text:"no",replyTo:null})).toBe(false);
+      await expect(appendClientMessage({...input,id:id()})).rejects.toThrow();
+    }finally{await db.delete(clientOrganizations).where(inArray(clientOrganizations.id,[org,other]))}
   });
 });

@@ -1,11 +1,8 @@
 import Link from "next/link";
-import { Icon } from "@/components/workspace/Icon";
+import { stages } from "@/components/workspace/ProjectOverview";
 import { milestoneSummary } from "@/lib/platform/milestone-summary";
-import {
-  type activitySince,
-  type listClientProjects,
-} from "@/lib/platform/queries";
-import { formatDateTime } from "@/lib/workspace/format";
+import type { activitySince, listClientProjects } from "@/lib/platform/queries";
+import { LocalTime } from "./LocalTime";
 import s from "./flow.module.css";
 
 export function Today({
@@ -17,72 +14,104 @@ export function Today({
   recent: Awaited<ReturnType<typeof activitySince>> | null;
   projects: Awaited<ReturnType<typeof listClientProjects>>;
 }) {
+  const sorted = [...projects].sort(
+    (a, b) =>
+      Number(!!b.risk) - Number(!!a.risk) ||
+      Number(!!b.clientAction) - Number(!!a.clientAction)
+  );
+  const names = new Map(projects.map((p) => [p.id, p.name]));
+  const root = "/workspace/projects/";
+  const actions = projects.filter((p) => p.clientAction || p.readyDeliverables);
+  const shown = sorted.slice(0, 5);
   return (
-    <section className={s.today} aria-label="Today">
+    <div className={s.brief}>
       <header>
-        <h2>Today</h2>
-        <Link href="/workspace/inbox">
-          Open inbox <Icon name="arrow" />
-        </Link>
+        <h1>Today</h1>
+        {projects.length > 1 && (
+          <Link href="/workspace/projects">
+            All projects ({projects.length}) →
+          </Link>
+        )}
       </header>
-      {projects.map((p) => {
-        const root = "/workspace/projects/" + p.id;
-        const timing =
-          p.nextStatus &&
-          milestoneSummary(
-            {
-              status: p.nextStatus,
-              targetAt: p.nextMilestoneAt,
-              isEstimate: p.nextEstimate,
-            },
-            p.timeZone
-          );
-        return (
-          <div className={s.project} key={p.id}>
-            <Link href={root}>
-              <strong>{p.name}</strong>
-              <small>
-                {p.latestUpdateAt
-                  ? "Updated " + formatDateTime(p.latestUpdateAt)
-                  : "No published updates yet"}
-              </small>
-            </Link>
-            {timing && (
-              <Link href={root + "/roadmap"}>
-                <strong>{p.nextMilestone}</strong>
-                <small>
-                  {[timing.label, timing.date, p.nextReason]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </small>
-              </Link>
-            )}
+      <section aria-label="Project status" className={s.today}>
+        {shown.map((p) => (
+          <div className={s.health} key={p.id}>
             <div>
-              {p.readyDeliverables > 0 && (
-                <Link href={root + "/deliverables"}>
-                  Review deliveries ({p.readyDeliverables})
-                </Link>
-              )}
-              {p.unreadMessages > 0 && (
-                <Link href="/workspace/inbox">{p.unreadMessages} unread</Link>
+              <small>
+                {p.organizationName} · {stages[p.stage]}
+              </small>
+              <h2>
+                <Link href={root + p.id}>{p.name}</Link>
+              </h2>
+              {p.latestUpdateAt ? (
+                <small>
+                  Updated <LocalTime value={p.latestUpdateAt} />
+                </small>
+              ) : (
+                <small>Awaiting the first published update</small>
               )}
             </div>
+            {p.risk ? (
+              <div className={s.risk}>
+                <Link href={root + p.id + "/roadmap"}>
+                  {p.risk.status === "blocked" ? "Blocked" : "Schedule risk"} ·{" "}
+                  {p.risk.title}
+                </Link>
+                <p>
+                  {p.risk.reason || "The studio hasn’t published a reason yet."}
+                </p>
+                {p.risk.recovery && <p>Recovery plan · {p.risk.recovery}</p>}
+              </div>
+            ) : (
+              <div>
+                <strong>
+                  {p.totalMilestones
+                    ? `${p.totalMilestones - p.openMilestones} of ${p.totalMilestones} milestones complete`
+                    : "No milestones published"}
+                </strong>
+                {p.stage === "completed" && (
+                  <p>
+                    <Link href={root + p.id + "/handover"}>
+                      Review handover →
+                    </Link>
+                  </p>
+                )}
+              </div>
+            )}
           </div>
-        );
-      })}
-      {recent && since && (
-        <div className={s.changes}>
-          <h3>Since {formatDateTime(since)}</h3>
-          {recent.messages > 0 && (
-            <Link href="/workspace/inbox">
-              {recent.messages} new unread studio messages
-            </Link>
+        ))}
+      </section>
+      {actions.length > 0 && (
+        <section className={s.tasks}>
+          <h2>Needs your attention</h2>
+          {actions.slice(0, 5).map((p) => (
+            <div key={p.id}>
+              <strong>{p.name}</strong>
+              {p.clientAction && (
+                <Link href={root + p.id + "/roadmap"}>{p.clientAction} →</Link>
+              )}
+              {!!p.readyDeliverables && (
+                <Link href={root + p.id + "/deliverables"}>
+                  Review deliveries ({p.readyDeliverables}) →
+                </Link>
+              )}
+            </div>
+          ))}
+          {actions.length > 5 && (
+            <Link href="/workspace/projects">View all affected projects →</Link>
           )}
+        </section>
+      )}
+      {recent && since && recent.updates.length > 0 && (
+        <section className={s.updates}>
+          <h2>
+            Since <LocalTime value={since.toISOString()} />
+          </h2>
           {recent.updates.map((u) => (
             <Link
               key={u.id}
               href={
-                "/workspace/projects/" +
+                root +
                 u.engagementId +
                 "/updates#update-" +
                 u.id +
@@ -90,16 +119,74 @@ export function Today({
                 u.version
               }
             >
-              {u.title} · {projects.find((p) => p.id === u.engagementId)?.name}
+              {u.title} · {names.get(u.engagementId)} →
             </Link>
           ))}
-          {!recent.updates.length && !recent.messages && (
-            <span>
-              No new journal entries or unread replies since your last visit.
-            </span>
-          )}
-        </div>
+        </section>
       )}
-    </section>
+      <div className={s.columns}>
+        <section>
+          <h2>Latest progress</h2>
+          {shown.map((p) => (
+            <article key={p.id}>
+              {projects.length > 1 && <small>{p.name}</small>}
+              <Link href={root + p.id + "/updates"}>
+                {p.latestUpdateTitle || "Open project journal"} →
+              </Link>
+              {p.latestUpdateChanged && (
+                <p>
+                  {p.latestUpdateChanged.slice(0, 240)}
+                  {p.latestUpdateChanged.length > 240 ? "…" : ""}
+                </p>
+              )}
+              {p.hasDemo && (
+                <Link href={root + p.id + "/updates"}>
+                  View supporting evidence →
+                </Link>
+              )}
+            </article>
+          ))}
+        </section>
+        <section>
+          <h2>Coming up</h2>
+          {shown.map((p) => {
+            const timing =
+              p.nextStatus &&
+              milestoneSummary(
+                {
+                  status: p.nextStatus,
+                  targetAt: p.nextMilestoneAt,
+                  isEstimate: p.nextEstimate,
+                },
+                p.timeZone
+              );
+            return (
+              <article key={p.id}>
+                {projects.length > 1 && <small>{p.name}</small>}
+                {timing ? (
+                  <Link href={root + p.id + "/roadmap"}>
+                    {p.nextMilestone} ·{" "}
+                    {[timing.label, timing.date].filter(Boolean).join(" · ")}
+                  </Link>
+                ) : (
+                  !p.latestNext && <p>No upcoming milestone published.</p>
+                )}
+                {p.latestNext && <p>{p.latestNext}</p>}
+              </article>
+            );
+          })}
+        </section>
+      </div>
+      <footer>
+        <Link href="/workspace/inbox">
+          Continue conversations{" "}
+          {recent?.messages ? "· " + recent.messages + " new unread" : ""} →
+        </Link>
+        <Link href={root + shown[0].id + "/decisions"}>
+          {shown[0].name} decisions
+        </Link>
+        <Link href={root + shown[0].id + "/handbook"}>Project handbook</Link>
+      </footer>
+    </div>
   );
 }

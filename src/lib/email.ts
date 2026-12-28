@@ -58,7 +58,7 @@ function fieldRows(payload: Record<string, unknown>): string {
     .map(([key, value]) => {
       const label = Object.hasOwn(LABELS,key) ? LABELS[key] : key;
       const text = typeof value === "string" ? value : JSON.stringify(value);
-      return `<tr><td style="padding:6px 12px 6px 0;color:#5a5a5a;vertical-align:top;white-space:nowrap;font-size:13px;">${escapeHtml(
+      return `<tr><td style="padding:6px 12px 6px 0;color:#5a5a5a;vertical-align:top;width:32%;overflow-wrap:anywhere;font-size:13px;">${escapeHtml(
         label
       )}</td><td style="padding:6px 0;font-size:14px;">${escapeHtml(text)}</td></tr>`;
     })
@@ -80,6 +80,8 @@ type Delivery = {
   subject: string;
   html: string;
   text?: string;
+  preview?: string;
+  section?: string;
 };
 
 /**
@@ -114,7 +116,8 @@ export async function sendWithRetry(
 async function deliver(input: Delivery): Promise<void> {
   if (!resend) throw new Error("Email is not configured.");
   try {
-    const message = { ...input, html: emailFrame(input.html) };
+    const { preview, section, ...envelope } = input;
+    const message = { ...envelope, html: emailFrame(input.html, { section, preview: preview || input.subject }) };
     const idempotencyKey = crypto.randomUUID();
     let providerId = "";
     await sendWithRetry(async () => {
@@ -169,7 +172,7 @@ export async function sendSubmissionEmail(
       <p style="font-size:13px;color:#5a5a5a;margin:0 0 12px;">Request ${escapeHtml(
         input.requestId
       )}</p>
-      <table style="border-collapse:collapse;width:100%;">
+      <table style="border-collapse:collapse;width:100%;table-layout:fixed;">
         ${fieldRows(input.payload)}
       </table>
     </div>
@@ -199,10 +202,12 @@ export async function sendSubmissionEmail(
         to: input.email,
         replyTo: env.FOUNDER_EMAIL,
         subject: "We have your enquiry · Breakthrough Pulse",
+        section: "Enquiry",
+        preview: "Our team will review your enquiry within one business day.",
         html: `
           <div style="font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:560px;">
-            <p style="font-size:18px;line-height:1.4;">Your enquiry is with the studio.</p>
-            <p style="font-size:14px;line-height:1.5;">A person reads it within one business day and replies from this inbox. Nothing else is needed from you right now.</p>
+            <h1 class="heading" style="font-size:30px;line-height:1.18;letter-spacing:-1px;margin:0 0 14px">Your enquiry is with the studio<span style="color:#f46142">.</span></h1>
+            <p style="font-size:14px;line-height:1.5;">We’ll review your enquiry within one business day and reply here. You can follow the conversation in your workspace.</p>
             ${workspaceButton(input.link)}
             <p style="font-size:13px;color:#5a5a5a;">Reference ${escapeHtml(input.requestId)}</p>
             <p style="font-size:13px;color:#5a5a5a;">If you need to add something, reply to this email or write to ${escapeHtml(env.FOUNDER_EMAIL)}.</p>
@@ -249,9 +254,9 @@ export async function sendReadEmails(input: {
     subject: `Your preliminary read from bpulse · ${input.title.replace(/[\r\n]/g," ")}`,
     html: `
       <div style="font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:560px;">
-        <p style="font-size:18px;line-height:1.4;">The written read of what you described is here:</p>
+        <p style="font-size:18px;line-height:1.4;">Your project assessment is ready.</p>
         ${workspaceButton(input.link)}
-        <p><a href="${escapeHtml(input.readUrl)}">${escapeHtml(input.readUrl)}</a></p>
+        ${emailAction(input.readUrl, "Read your assessment")}
         <p style="font-size:14px;color:#5a5a5a;">A person replies within one business day. We will not follow up twice. This is not a diagnosis of code we have not seen.</p>
       </div>
     `,
@@ -267,7 +272,7 @@ export async function sendReadEmails(input: {
       <div style="font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:560px;">
         <p>Read: <a href="${escapeHtml(input.readUrl)}">${escapeHtml(input.readUrl)}</a></p>
         <p style="font-size:13px;color:#5a5a5a;">Request ${escapeHtml(input.requestId)}</p>
-        <table style="border-collapse:collapse;width:100%;">
+        <table style="border-collapse:collapse;width:100%;table-layout:fixed;">
           ${fieldRows(input.payload)}
         </table>
       </div>
@@ -296,9 +301,9 @@ export async function sendMatchEmails(input: {
     subject: `Your match read from bpulse`,
     html: `
       <div style="font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:560px;">
-        <p style="font-size:18px;line-height:1.4;">The match for what you described is here:</p>
+        <p style="font-size:18px;line-height:1.4;">Your project match is ready.</p>
         ${workspaceButton(input.link)}
-        <p><a href="${escapeHtml(input.matchUrl)}">${escapeHtml(input.matchUrl)}</a></p>
+        ${emailAction(input.matchUrl, "See your match")}
         <p style="font-size:14px;color:#5a5a5a;">Matched against real engagements, not a model and not a score. A person replies within one business day.</p>
       </div>
     `,
@@ -313,7 +318,7 @@ export async function sendMatchEmails(input: {
       <div style="font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:560px;">
         <p>Match: <a href="${escapeHtml(input.matchUrl)}">${escapeHtml(input.matchUrl)}</a></p>
         <p style="font-size:13px;color:#5a5a5a;">Request ${escapeHtml(input.requestId)}</p>
-        <table style="border-collapse:collapse;width:100%;">
+        <table style="border-collapse:collapse;width:100%;table-layout:fixed;">
           <tr>
             <td style="padding:6px 12px 6px 0;color:#5a5a5a;vertical-align:top;white-space:nowrap;font-size:13px;">What they described</td>
             <td style="padding:6px 0;font-size:14px;">${brief}</td>
@@ -356,6 +361,7 @@ export async function sendAdminReplyEmail(input: {
     from: env.RESEND_FROM,
     to: input.to,
     replyTo: env.FOUNDER_EMAIL,
+    section: "Studio reply",
     subject: input.subject,
     html: `
       <div style="font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:560px;">
@@ -385,6 +391,7 @@ export async function sendClientMessageNotification(input: {
   await deliver({
     from: env.RESEND_FROM,
     to: input.to,
+    section: "Studio inbox",
     subject: `New client message · ${input.reference}`,
     html: `
       <div style="font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:560px;">
@@ -417,6 +424,7 @@ export async function sendNotificationEmail(input: {
   await deliver({
     from: env.RESEND_FROM,
     to: input.to,
+    section: "Updates",
     subject: input.subject,
     html: `
       <div style="font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:560px;">

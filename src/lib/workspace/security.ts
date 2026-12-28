@@ -1,3 +1,4 @@
+import {cache} from "react";
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, lt, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
@@ -93,7 +94,7 @@ export async function redeem(value: unknown) {
   });
 }
 
-export async function currentClient() {
+export const currentClient=cache(async function currentClient() {
   const value = (await cookies()).get(cookieName)?.value;
   if (!valid(value)) return null;
   const [client] = await getDb().select({id:workspaceClients.id,email:workspaceClients.email,displayName:workspaceClients.displayName})
@@ -101,7 +102,7 @@ export async function currentClient() {
     .where(and(eq(workspaceSessions.digest,digest(value)),gt(workspaceSessions.expiresAt,sql`now()`),
       sql`${workspaceClients.verifiedAt} is not null`));
   return client ?? null;
-}
+});
 
 export async function logout() {
   const value = (await cookies()).get(cookieName)?.value;

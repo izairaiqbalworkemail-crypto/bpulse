@@ -16,7 +16,13 @@ async function viewer(scope: string) {
   return client.id;
 }
 
-export async function searchMailbox(term: string, savedOnly: boolean) {
+export async function searchMailbox(
+  term: string,
+  savedOnly: boolean,
+  before?: string
+) {
+  if (before !== undefined && (typeof before !== "string" || !isUuid(before)))
+    return null;
   if (
     typeof term !== "string" ||
     term.length > 120 ||
@@ -25,7 +31,7 @@ export async function searchMailbox(term: string, savedOnly: boolean) {
   )
     return null;
   const id = await viewer("search");
-  return id ? messageMatches(id, term.trim(), savedOnly) : null;
+  return id ? messageMatches(id, term.trim(), savedOnly, before) : null;
 }
 
 export async function markMessage(
@@ -44,7 +50,18 @@ export async function markMessage(
   return clientId ? changeMark(clientId, id, kind, value) : false;
 }
 
-export async function storeDraft(thread: string, draft: ClientDraft) {
+export async function storeDraft(
+  thread: string,
+  draft: ClientDraft,
+  previous?: ClientDraft | null
+) {
+  if (
+    previous != null &&
+    (previous.id !== draft?.id ||
+      typeof previous.text !== "string" ||
+      previous.text.length > 4000)
+  )
+    return false;
   if (
     typeof thread !== "string" ||
     !isUuid(thread) ||
@@ -58,5 +75,5 @@ export async function storeDraft(thread: string, draft: ClientDraft) {
   )
     return false;
   const clientId = await viewer("draft");
-  return clientId ? writeDraft(clientId, thread, draft) : false;
+  return clientId ? writeDraft(clientId, thread, draft, previous) : false;
 }

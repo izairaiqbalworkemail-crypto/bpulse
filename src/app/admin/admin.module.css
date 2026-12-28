@@ -1240,68 +1240,6 @@ a.stat:hover {
     min-height: 44px;
   }
 }
-.auth {
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  padding: 18px;
-  background:
-    radial-gradient(ellipse at 76% 4%, #136158 0, transparent 54%),
-    linear-gradient(140deg, #122035, #0b2930);
-  font-family: var(--bp-sans);
-  color: #182036;
-}
-.auth > div {
-  max-width: 440px;
-  width: 100%;
-  background: white;
-  padding: clamp(22px, 4vw, 40px);
-  border-radius: 18px;
-  border: 1px solid #dae1ec;
-  box-shadow: 0 24px 72px #001b284d;
-}
-.auth strong {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 20px;
-  letter-spacing: -1px;
-  margin-bottom: 30px;
-}
-.auth strong svg {
-  width: 28px;
-  border-radius: 8px;
-}
-.auth h1 {
-  font: 650 30px/1.18 var(--bp-sans);
-  letter-spacing: -0.04em;
-}
-.auth p {
-  color: #4b5972;
-  font: 400 15px/1.55 var(--bp-sans);
-}
-.auth input,
-.auth button {
-  font-family: inherit;
-  border: 1px solid #bdc7da;
-  width: 100%;
-  border-radius: 10px;
-  padding: 12px;
-  font-size: 16px;
-}
-.auth button {
-  background: #006e64;
-  color: white;
-  cursor: pointer;
-  border: 0;
-  font-weight: 550;
-}
-.auth label {
-  font: 550 14px/1.4 var(--bp-sans);
-  text-transform: none;
-  letter-spacing: 0;
-  color: #263553;
-}
 .page .tableWrap {
   container-type: inline-size;
 }

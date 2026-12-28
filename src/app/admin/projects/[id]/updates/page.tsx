@@ -168,11 +168,15 @@ export default async function ProjectUpdates({ params }: { params: Promise<{ id:
             ))}
           </select>
         </label>
+        {milestones.filter(m=>m.status==="blocked"||m.delayReason).map(m=><div key={m.id}>
+          <strong>{m.title}</strong> · {m.delayReason||"Blocked"} {m.recoveryPlan}
+          <p>Link this milestone above. Confirm what is safe to share before publishing.</p>
+        </div>)}
         <label className={styles.field}>
-          <span className={styles.fieldLabel}>Next step</span>
+          <span className={styles.fieldLabel}>Current blockers and next commitment</span>
           <input
             id={key + "-next"}
-            name="nextStep"
+            name="nextStep" placeholder="What is blocked, who owns it and what happens next?"
             className={styles.input}
             maxLength={600}
             defaultValue={update?.nextStep ?? ""}

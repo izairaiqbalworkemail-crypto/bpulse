@@ -1,3 +1,4 @@
+import { permittedThread } from "@/lib/workspace/thread-access";
 import { and, desc, eq, gt, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import {
@@ -11,7 +12,8 @@ import { reference } from "./projection";
 export async function messageMatches(
   clientId: string,
   term: string,
-  savedOnly: boolean
+  savedOnly: boolean,
+  before?: string
 ) {
   const rows = await getDb()
     .select({
@@ -26,6 +28,10 @@ export async function messageMatches(
     .where(
       and(
         eq(messages.clientId, clientId),
+        permittedThread(clientId, messages.submissionId),
+        before
+          ? sql`(${messages.createdAt},${messages.id}) < (select cursor_message.created_at,cursor_message.id from conversation_messages cursor_message where cursor_message.id=${before} and cursor_message.client_id=${clientId} and ${permittedThread(clientId, sql`cursor_message.submission_id`)})`
+          : undefined,
         savedOnly ? eq(messages.saved, true) : undefined,
         term
           ? sql`strpos(lower(${messages.body}), lower(${term})) > 0`
@@ -55,6 +61,7 @@ export async function changeMark(
       and(
         eq(messages.id, id),
         eq(messages.clientId, clientId),
+        permittedThread(clientId, messages.submissionId),
         kind === "acknowledged" ? eq(messages.senderType, "studio") : undefined
       )
     )
@@ -69,6 +76,7 @@ export async function threadDrafts(clientId: string, thread: string) {
     .where(
       and(
         eq(drafts.clientId, clientId),
+        permittedThread(clientId, drafts.submissionId),
         eq(drafts.submissionId, thread),
         gt(drafts.updatedAt, sql`now()-interval '7 days'`)
       )
@@ -81,15 +89,35 @@ export type ClientDraft = { id: string; text: string; replyTo: string | null };
 export async function writeDraft(
   clientId: string,
   thread: string,
-  draft: ClientDraft
+  draft: ClientDraft,
+  previous?: ClientDraft | null
 ) {
   return getDb().transaction(async (tx) => {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${draft.id}))`);
     const owned = and(
       eq(drafts.clientId, clientId),
+      permittedThread(clientId, drafts.submissionId),
       eq(drafts.submissionId, thread),
       eq(drafts.id, draft.id)
     );
+    const [existing] = await tx
+      .select({ text: drafts.body, replyTo: drafts.replyTo })
+      .from(drafts)
+      .where(owned);
+    if (
+      existing &&
+      existing.text === draft.text &&
+      existing.replyTo === draft.replyTo
+    )
+      return true;
+    if (
+      existing
+        ? !previous ||
+          existing.text !== previous.text ||
+          existing.replyTo !== previous.replyTo
+        : previous
+    )
+      return "conflict" as const;
     if (!draft.text) {
       await tx.delete(drafts).where(owned);
       return true;
@@ -98,7 +126,11 @@ export async function writeDraft(
       .select({ id: submissions.id })
       .from(submissions)
       .where(
-        and(eq(submissions.id, thread), eq(submissions.clientId, clientId))
+        and(
+          eq(submissions.id, thread),
+          eq(submissions.clientId, clientId),
+          permittedThread(clientId, submissions.id)
+        )
       );
     if (!owner) return false;
     if (draft.replyTo) {
@@ -108,6 +140,7 @@ export async function writeDraft(
         .where(
           and(
             eq(messages.clientId, clientId),
+            permittedThread(clientId, messages.submissionId),
             eq(messages.submissionId, thread),
             eq(messages.id, draft.replyTo)
           )

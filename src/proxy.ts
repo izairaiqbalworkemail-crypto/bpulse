@@ -35,6 +35,17 @@ export async function proxy(request: NextRequest) {
   }
 
   const adminLogin = pathname === "/admin/login";
+  // An existing staff session must never render the login form inside Desk.
+  if (adminLogin && session && (request.method === "GET" || request.method === "HEAD")) {
+    const target = request.nextUrl.clone();
+    target.pathname = "/admin";
+    target.search = "";
+    target.hash = "main";
+    const response = NextResponse.redirect(target);
+    response.headers.set("Cache-Control", "private, no-store");
+    response.headers.set("Referrer-Policy", "no-referrer");
+    return response;
+  }
   if (
     pathname === "/access" ||
     pathname === "/studio" ||

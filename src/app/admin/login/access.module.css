@@ -1,0 +1,165 @@
+.screen {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(ellipse at top, #e0e6ff, transparent 70%), #f5f7fc;
+  color: #151938;
+  font-family: var(--bp-sans), Arial, sans-serif;
+}
+.card {
+  width: min(100%, 472px);
+  background: white;
+  border-radius: 24px;
+  box-shadow:
+    0 20px 65px #22367815,
+    0 2px 8px #22367809;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.cover {
+  aspect-ratio: 4;
+  background: #3545ee url("/bpulse-brand/paper/sail.png") center/cover;
+}
+.body {
+  padding: clamp(22px, 5vw, 36px);
+}
+.body header,
+.body strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.body header {
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+.body strong {
+  font-size: 23px;
+  letter-spacing: -1px;
+  font-weight: 700;
+}
+.body strong svg {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+.body header span {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #545f7b;
+}
+.body header span:before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #ff6c4c;
+  margin-right: 7px;
+  border-radius: 50%;
+}
+.body h1 {
+  font-size: clamp(26px, 5vw, 33px);
+  font-weight: 660;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+.body p {
+  font-size: 15px;
+  line-height: 1.55;
+  color: #4b5874;
+  margin-top: 12px;
+}
+.body form {
+  margin-top: 24px;
+}
+.body label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+.body input,
+.body button {
+  width: 100%;
+  min-height: 48px;
+  font: inherit;
+  font-size: 16px;
+  padding: 12px 15px;
+  border-radius: 11px;
+}
+.body input {
+  border: 1px solid #b8c3da;
+  margin-top: 8px;
+  background: #f9faff;
+  color: #151938;
+}
+.body button {
+  background: #3044ed;
+  color: white;
+  font-weight: 610;
+  margin-top: 14px;
+  cursor: pointer;
+}
+.body button:hover {
+  background: #2034cf;
+}
+.body button:disabled {
+  cursor: progress;
+  opacity: 0.78;
+}
+.body :focus-visible {
+  outline: 3px solid #79a2ff;
+  outline-offset: 3px;
+}
+.body .secondary,
+.body .secondary:hover {
+  color: #283ed6;
+  background: #edf0ff;
+  font-size: 14px;
+}
+.body footer {
+  font-size: 13px;
+  color: #52607e;
+  padding-top: 20px;
+  margin-top: 24px;
+  border-top: 1px solid #e2e7f1;
+  line-height: 1.65;
+}
+.body a {
+  color: #273fda;
+  font-weight: 600;
+}
+.body .error {
+  color: #962b20;
+  background: #fff0ea;
+  padding: 12px;
+  border-radius: 10px;
+}
+.progress {
+  height: 4px;
+  border-radius: 4px;
+  background: #e1e7ff;
+  margin: 20px 0;
+  overflow: hidden;
+}
+.progress:after {
+  content: "";
+  display: block;
+  background: #3044ed;
+  width: 50%;
+  height: 100%;
+  animation: slide 1s ease-in-out infinite alternate;
+}
+@keyframes slide {
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress:after {
+    animation: none;
+  }
+}

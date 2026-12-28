@@ -1,3 +1,4 @@
+import {permittedThread} from "@/lib/workspace/thread-access";
 import { after } from "next/server";
 import { and, eq } from "drizzle-orm";
 
@@ -53,7 +54,7 @@ export async function POST(request: Request) {
   const [row] = await getDb()
     .select({ id: submissions.id, type: submissions.type })
     .from(submissions)
-    .where(and(eq(submissions.id, submissionId), eq(submissions.clientId, client.id)))
+    .where(and(eq(submissions.id, submissionId), eq(submissions.clientId, client.id),permittedThread(client.id,submissions.id)))
     .limit(1);
   if (!row) {
     return Response.json({ ok: false, error: "Request not found." }, { status: 404 });

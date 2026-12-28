@@ -1,3 +1,4 @@
+import {listClientProjects} from "@/lib/platform/queries";
 import { ReadReceipts } from "@/components/workspace/ReadReceipts";
 import { threadDrafts } from "@/lib/workspace/mailbox";
 import { messagePreview } from "@/lib/workspace/message-preview";
@@ -41,12 +42,12 @@ export default async function RequestDetail({
   if (!UUID.test(id)) notFound();
   const row = await readRequest(client.id, id);
   if (!row) notFound();
-  const [request, messages, status, items, drafts] = await Promise.all([
+  const [request, messages, status, items, drafts,projects] = await Promise.all([
     readRequests(client.id, [row]),
     listConversation(client.id, id),
     clientConversationStatus(client.id, id),
     requestItems(client.id),
-    threadDrafts(client.id, id),
+    threadDrafts(client.id, id),listClientProjects(client.id),
   ]);
   const [view] = withReplyTimes(request, messages);
   const unreadIds = new Set(
@@ -62,7 +63,8 @@ export default async function RequestDetail({
       </Link>
       <header className={s.heading}>
         <div>
-          <span>{view.reference}</span>
+          <span>{view.reference} · Private to you and studio staff</span>
+          {projects.filter(p=>p.requestIds.includes(id)).map(p=><Link key={p.id} href={"/workspace/projects/"+p.id}>{p.name} →</Link>)}
           <h1 className={styles.detailTitle}>{view.title}</h1>
         </div>
         <StatusPill status={view.status} label={view.line.label} />
@@ -124,7 +126,7 @@ export default async function RequestDetail({
           <Composer
             key={id}
             submissionId={id}
-            initial={drafts[0]}
+            initial={drafts[0]} drafts={drafts}
             previews={Object.fromEntries(
               messages.map((m) => [m.id, messagePreview(m.body)])
             )}

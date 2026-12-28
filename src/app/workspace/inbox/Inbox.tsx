@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Icon } from "@/components/workspace/Icon";
 import { searchMailbox } from "@/lib/workspace/mailbox-actions";
 import { markNotificationsRead } from "@/lib/platform/client-actions";
+import { LocalTime } from "../LocalTime";
 import { formatDateTime } from "@/lib/workspace/format";
 import s from "../flow.module.css";
 
@@ -31,7 +32,12 @@ export function Inbox({ entries }: { entries: Entry[] }) {
   const router = useRouter();
   useEffect(() => {
     function sync() {
-      if (document.visibilityState === "visible") router.refresh();
+      if (document.visibilityState === "visible") {
+        setMatches(null);
+        select("All");
+        setText("");
+        router.refresh();
+      }
     }
     window.addEventListener("online", sync);
     document.addEventListener("visibilitychange", sync);
@@ -40,16 +46,21 @@ export function Inbox({ entries }: { entries: Entry[] }) {
       document.removeEventListener("visibilitychange", sync);
     };
   }, [router]);
-  function search(saved: boolean) {
+  const [more, setMore] = useState(false);
+  function search(saved: boolean, before?: string) {
     setFailed(false);
     start(async () => {
-      const results = await searchMailbox(text, saved).catch(() => null);
+      const results = await searchMailbox(text, saved, before).catch(
+        () => null
+      );
       if (!results) {
         setFailed(true);
         return;
       }
-      setMatches(
-        results.map((m) => ({
+      setMore(results.length === 50);
+      setMatches([
+        ...(before ? (matches ?? []) : []),
+        ...results.map((m): Entry => ({
           id: m.id,
           href: "/workspace/requests/" + m.thread + "#msg-" + m.id,
           title: m.reference,
@@ -60,8 +71,8 @@ export function Inbox({ entries }: { entries: Entry[] }) {
           kind: "message",
           action: false,
           unread: false,
-        }))
-      );
+        })),
+      ]);
     });
   }
   const tabs = ["All", "Needs action", "Unread", "Messages", "Saved"];
@@ -189,16 +200,27 @@ export function Inbox({ entries }: { entries: Entry[] }) {
                 {row.action && (
                   <b>{row.kind === "review" ? "Review" : "Reply"}</b>
                 )}
-                <small>{row.date}</small>
+                <small>{row.at && <LocalTime value={row.at} />}</small>
               </span>
             </Link>
           ))
         )}
       </div>
       <footer>
-        {matches
-          ? "Most recent 50 matching messages"
-          : "Latest 100 requests and 100 notifications"}{" "}
+        {matches ? (
+          more ? (
+            <button
+              disabled={pending}
+              onClick={() => search(filter === "Saved", matches.at(-1)?.id)}
+            >
+              Load older messages
+            </button>
+          ) : (
+            `${matches.length} matches`
+          )
+        ) : (
+          "Private workspace"
+        )}{" "}
         · <Link href="/workspace/notifications">All notifications</Link> ·{" "}
         <Link href="/workspace/account#preferences">Preferences</Link>
       </footer>
