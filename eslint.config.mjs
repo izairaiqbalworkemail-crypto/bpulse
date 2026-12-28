@@ -5,7 +5,7 @@ const config = [
   {
     // Build output is never linted. `.next-*` covers the per-track distDirs
     // (`.next-m3`, `.next-e2e`) that tsconfig already points at.
-    ignores: [".data/**", ".next/**", ".next-*/**", "out/**", "build/**"],
+    ignores: [".data/**", ".next/**", ".next-*/**", "out/**", "build/**", "bpulse-platform/**"],
   },
   ...nextVitals,
   ...nextTypescript,

@@ -1,0 +1,10 @@
+.git
+.gitignore
+node_modules
+dist
+docs/screenshots
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store

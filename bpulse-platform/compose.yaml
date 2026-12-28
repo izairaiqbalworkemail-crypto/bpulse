@@ -1,0 +1,83 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: bpulse_migrator
+      POSTGRES_PASSWORD: bpulse
+      POSTGRES_DB: bpulse
+      # Development only. Production uses per-role credentials and TLS.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "55433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bpulse_migrator"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/api.Dockerfile
+      target: migrate
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://bpulse_migrator@postgres:5432/bpulse?sslmode=disable
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/api.Dockerfile
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgres://bpulse_app@postgres:5432/bpulse?sslmode=disable
+      SESSION_SECRET: ${SESSION_SECRET:-development-secret-at-least-32-bytes}
+      BASE_URL: ${BASE_URL:-http://localhost:8080}
+      STAFF_ALLOWLIST: ${STAFF_ALLOWLIST:-}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      DEV_INSECURE_MAGIC_LINK: ${DEV_INSECURE_MAGIC_LINK:-true}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM: ${RESEND_FROM:-}
+      RESEND_WEBHOOK_SECRET: ${RESEND_WEBHOOK_SECRET:-}
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "/app/bin/api", "-healthcheck"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  worker:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/worker.Dockerfile
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgres://bpulse_app@postgres:5432/bpulse?sslmode=disable
+      SESSION_SECRET: ${SESSION_SECRET:-development-secret-at-least-32-bytes}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      DEV_INSECURE_MAGIC_LINK: ${DEV_INSECURE_MAGIC_LINK:-true}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM: ${RESEND_FROM:-}
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/web.Dockerfile
+    depends_on:
+      - api
+    ports:
+      - "8081:80"
+
+volumes:
+  pgdata:

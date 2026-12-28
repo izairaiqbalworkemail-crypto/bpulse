@@ -1,0 +1,1032 @@
+package api
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/audit"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/identity"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/intake"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/messaging"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/platform"
+)
+
+// ── Identity ──────────────────────────────────────────────────────────
+
+func (s *Server) handleRequestLink(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Email string `json:"email"`
+		Kind  string `json:"kind"`
+	}
+	if err := platform.DecodeJSON(r, &in); err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	if in.Kind == "" {
+		in.Kind = "client"
+	}
+
+	// The service never reveals whether the address exists. The handler
+	// returns the same 202 either way.
+	if err := s.identity.RequestSignIn(r.Context(), in.Email, in.Kind,
+		platform.ClientIP(r), r.UserAgent()); err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	platform.WriteJSON(w, http.StatusAccepted, map[string]string{
+		"status": "sent",
+		// Honest copy: this does not confirm delivery to the inbox.
+		"message": "If that address can open a workspace, a link is on its way.",
+	})
+}
+
+func (s *Server) handleVerify(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Token string `json:"token"`
+		Kind  string `json:"kind"`
+	}
+	if err := platform.DecodeJSON(r, &in); err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	if in.Kind == "" {
+		in.Kind = "client"
+	}
+
+	token, expires, err := s.identity.Verify(r.Context(), in.Token, in.Kind,
+		platform.ClientIP(r), r.UserAgent())
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	s.setSessionCookie(w, token, expires)
+	platform.WriteJSON(w, http.StatusOK, map[string]any{
+		"status":  "authenticated",
+		"expires": expires.UTC().Format(time.RFC3339),
+	})
+}
+
+func (s *Server) handleAcceptInvitation(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Token string `json:"token"`
+	}
+	if err := platform.DecodeJSON(r, &in); err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	token, expires, err := s.identity.Verify(r.Context(), in.Token, "client",
+		platform.ClientIP(r), r.UserAgent())
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	s.setSessionCookie(w, token, expires)
+	platform.WriteJSON(w, http.StatusOK, map[string]any{"status": "authenticated"})
+}
+
+func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	if err := s.identity.Revoke(r.Context(), sess.UserID, sess.ID); err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	s.clearSessionCookie(w)
+	platform.WriteJSON(w, http.StatusOK, map[string]string{"status": "signed_out"})
+}
+
+func (s *Server) handleSession(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	orgID, _ := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
+
+	platform.WriteJSON(w, http.StatusOK, map[string]any{
+		"authenticated": true,
+		"user_id":       sess.UserID,
+		"kind":          sess.Kind,
+		"expires":       sess.ExpiresAt.UTC().Format(time.RFC3339),
+		"organization":  orgID,
+	})
+}
+
+func (s *Server) handleListSessions(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	rows, err := s.identity.ListSessions(r.Context(), sess.UserID, sess.ID)
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, map[string]any{"sessions": rows})
+}
+
+func (s *Server) handleRevokeSession(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	id, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		platform.WriteProblem(w, platform.BadRequest("invalid_id", "unknown session"))
+		return
+	}
+	if err := s.identity.Revoke(r.Context(), sess.UserID, id); err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, map[string]string{"status": "revoked"})
+}
+
+// ── Intake ────────────────────────────────────────────────────────────
+
+func (s *Server) handleCreateEnquiry(w http.ResponseWriter, r *http.Request) {
+	var in intake.EnquiryInput
+	if err := platform.DecodeJSON(r, &in); err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	in.IP = platform.ClientIP(r)
+	in.UserAgent = r.UserAgent()
+
+	enquiry, err := s.intake.CreateEnquiry(r.Context(), in)
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	// The response confirms receipt. It never confirms an account, a
+	// delivery or an email address on file.
+	platform.WriteJSON(w, http.StatusCreated, map[string]any{
+		"id":                enquiry.ID,
+		"reference":         enquiry.Reference,
+		"status":            enquiry.Status,
+		"workspace_consent": enquiry.WorkspaceConsent,
+		"message":           "Your enquiry is with the studio. You will hear back from a person.",
+	})
+}
+
+func (s *Server) handleListEnquiries(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	limit := 50
+	var out []map[string]any
+
+	err := s.db.Staff(r.Context(), actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
+		rows, err := tx.Query(ctx, `
+			SELECT id, reference, name, email, company, status, workspace_consent, created_at
+			  FROM enquiries
+			 ORDER BY created_at DESC
+			 LIMIT $1`, limit)
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+
+		for rows.Next() {
+			var (
+				id                     uuid.UUID
+				reference, name, email string
+				company                *string
+				status                 string
+				consent                bool
+				createdAt              time.Time
+			)
+			if err := rows.Scan(&id, &reference, &name, &email, &company, &status, &consent, &createdAt); err != nil {
+				return err
+			}
+			out = append(out, map[string]any{
+				"id": id, "reference": reference, "name": name, "email": email,
+				"company": company, "status": status, "workspace_consent": consent,
+				"created_at": createdAt,
+			})
+		}
+		return rows.Err()
+	})
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	platform.WriteJSON(w, http.StatusOK, map[string]any{"enquiries": out})
+}
+
+// ── Workspace ─────────────────────────────────────────────────────────
+
+func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	var out struct {
+		Projects    int `json:"projects"`
+		Unread      int `json:"unread"`
+		OpenReviews int `json:"open_reviews"`
+		Milestones  int `json:"milestones"`
+	}
+
+	if noOrg(w, orgID, out) {
+		return
+	}
+
+	err = s.db.Tenant(r.Context(), orgID, actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
+		if err := tx.QueryRow(ctx, `
+			SELECT count(*)::int FROM projects p
+			 WHERE p.organization_id = $1
+			   AND ($2 OR EXISTS (
+			     SELECT 1 FROM project_participants pp
+			      WHERE pp.project_id = p.id AND pp.user_id = $3
+			        AND pp.revoked_at IS NULL AND pp.visibility = 'published'))`,
+			orgID, sess.Kind == "staff", sess.UserID).Scan(&out.Projects); err != nil {
+			return err
+		}
+
+		if err := tx.QueryRow(ctx, `
+			SELECT count(*)::int FROM notifications
+			 WHERE user_id = $1 AND organization_id = $2 AND read_at IS NULL`,
+			sess.UserID, orgID).Scan(&out.Unread); err != nil {
+			return err
+		}
+
+		if err := tx.QueryRow(ctx, `
+			SELECT count(*)::int FROM milestones
+			 WHERE organization_id = $1 AND status <> 'completed'`, orgID).Scan(&out.Milestones); err != nil {
+			return err
+		}
+
+		return nil
+	})
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	platform.WriteJSON(w, http.StatusOK, out)
+}
+
+func (s *Server) handleNotifications(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	if noOrg(w, orgID, map[string]any{"notifications": []any{}}) {
+		return
+	}
+
+	var out []map[string]any
+
+	err = s.db.Tenant(r.Context(), orgID, actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
+		rows, err := tx.Query(ctx, `
+			SELECT id, kind, title, body, href, resource_type, resource_id, read_at, created_at
+			  FROM notifications
+			 WHERE user_id = $1 AND organization_id = $2
+			 ORDER BY created_at DESC
+			 LIMIT 50`, sess.UserID, orgID)
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+
+		for rows.Next() {
+			var (
+				id, resourceID uuid.UUID
+				kind, title    string
+				body, href     *string
+				resourceType   *string
+				readAt         *time.Time
+				createdAt      time.Time
+			)
+			if err := rows.Scan(&id, &kind, &title, &body, &href, &resourceType, &resourceID, &readAt, &createdAt); err != nil {
+				return err
+			}
+			out = append(out, map[string]any{
+				"id": id, "kind": kind, "title": title, "body": body, "href": href,
+				"resource_type": resourceType, "resource_id": resourceID,
+				"read": readAt != nil, "created_at": createdAt,
+			})
+		}
+		return rows.Err()
+	})
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	platform.WriteJSON(w, http.StatusOK, map[string]any{"notifications": out})
+}
+
+func (s *Server) handleReadNotification(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	id, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		platform.WriteProblem(w, platform.BadRequest("invalid_id", "unknown notification"))
+		return
+	}
+
+	err = s.db.Tenant(r.Context(), orgID, actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, `
+			UPDATE notifications SET read_at = now()
+			 WHERE id = $1 AND user_id = $2 AND organization_id = $3 AND read_at IS NULL`,
+			id, sess.UserID, orgID)
+		if err != nil {
+			return err
+		}
+		if tag.RowsAffected() == 0 {
+			return platform.NotFound("notification not found")
+		}
+		return nil
+	})
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	platform.WriteJSON(w, http.StatusOK, map[string]string{"status": "read"})
+}
+
+// ── Projects ──────────────────────────────────────────────────────────
+
+func (s *Server) handleListProjects(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	if noOrg(w, orgID, map[string]any{"projects": []any{}}) {
+		return
+	}
+
+	var out []map[string]any
+
+	err = s.db.Tenant(r.Context(), orgID, actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
+		rows, err := tx.Query(ctx, `
+			SELECT p.id, p.reference, p.name, p.summary, p.stage, p.health,
+			       (SELECT count(*)::int FROM milestones m
+			         WHERE m.project_id = p.id AND m.status = 'completed') AS done,
+			       (SELECT count(*)::int FROM milestones m
+			         WHERE m.project_id = p.id) AS total
+			  FROM projects p
+			 WHERE p.organization_id = $1
+			   AND ($2 OR EXISTS (
+			     SELECT 1 FROM project_participants pp
+			      WHERE pp.project_id = p.id AND pp.user_id = $3
+			        AND pp.revoked_at IS NULL AND pp.visibility = 'published'))
+			 ORDER BY p.created_at DESC`, orgID, sess.Kind == "staff", sess.UserID)
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+
+		for rows.Next() {
+			var (
+				id, ref, name string
+				summary       *string
+				stage, health string
+				done, total   int
+			)
+			if err := rows.Scan(&id, &ref, &name, &summary, &stage, &health, &done, &total); err != nil {
+				return err
+			}
+			out = append(out, map[string]any{
+				"id": id, "reference": ref, "name": name, "summary": summary,
+				"stage": stage, "health": health, "milestones_done": done, "milestones_total": total,
+			})
+		}
+		return rows.Err()
+	})
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	platform.WriteJSON(w, http.StatusOK, map[string]any{"projects": out})
+}
+
+func (s *Server) handleGetProject(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	id, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		platform.WriteProblem(w, platform.BadRequest("invalid_id", "unknown project"))
+		return
+	}
+
+	var (
+		project    map[string]any
+		milestones []map[string]any
+	)
+
+	err = s.db.Tenant(r.Context(), orgID, actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
+		var (
+			ref, name, stage, health string
+			summary                  *string
+		)
+		err := tx.QueryRow(ctx, `
+			SELECT reference, name, summary, stage, health
+			  FROM projects p
+			 WHERE p.id = $1 AND p.organization_id = $2
+			   AND ($3 OR EXISTS (
+			     SELECT 1 FROM project_participants pp
+			      WHERE pp.project_id = p.id AND pp.user_id = $4
+			        AND pp.revoked_at IS NULL AND pp.visibility = 'published'))`,
+			id, orgID, sess.Kind == "staff", sess.UserID).
+			Scan(&ref, &name, &summary, &stage, &health)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return platform.NotFound("project not found")
+		}
+		if err != nil {
+			return err
+		}
+		project = map[string]any{
+			"id": id, "reference": ref, "name": name, "summary": summary,
+			"stage": stage, "health": health,
+		}
+
+		rows, err := tx.Query(ctx, `
+			SELECT id, title, status, target_at, is_estimate, completed_at
+			  FROM milestones WHERE project_id = $1
+			 ORDER BY target_at NULLS LAST, created_at`, id)
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+
+		for rows.Next() {
+			var (
+				mid, title, status  string
+				targetAt, completed *time.Time
+				isEstimate          bool
+			)
+			if err := rows.Scan(&mid, &title, &status, &targetAt, &isEstimate, &completed); err != nil {
+				return err
+			}
+			milestones = append(milestones, map[string]any{
+				"id": mid, "title": title, "status": status, "target_at": targetAt,
+				"is_estimate": isEstimate, "completed_at": completed,
+			})
+		}
+		return rows.Err()
+	})
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	platform.WriteJSON(w, http.StatusOK, map[string]any{
+		"project":    project,
+		"milestones": milestones,
+	})
+}
+
+// ── Messaging ─────────────────────────────────────────────────────────
+
+func (s *Server) handleListConversations(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	if noOrg(w, orgID, map[string]any{"conversations": []any{}}) {
+		return
+	}
+
+	rows, err := s.messaging.ListConversations(r.Context(), actorFor(sess), orgID, 50)
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, map[string]any{"conversations": rows})
+}
+
+func (s *Server) handleCreateConversation(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	var in struct {
+		ProjectID *uuid.UUID `json:"project_id"`
+		Topic     string     `json:"topic"`
+	}
+	if err := platform.DecodeJSON(r, &in); err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	in.Topic = strings.TrimSpace(in.Topic)
+	if len(in.Topic) > 120 {
+		platform.WriteProblem(w, platform.BadRequest("invalid_topic", "keep the topic under 120 characters"))
+		return
+	}
+
+	var conversationID uuid.UUID
+
+	err = s.db.Tenant(r.Context(), orgID, actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
+		// A client may only start a conversation on a project they can see.
+		if in.ProjectID != nil && sess.Kind != "staff" {
+			var allowed bool
+			if err := tx.QueryRow(ctx, `
+				SELECT EXISTS (
+				  SELECT 1 FROM project_participants
+				   WHERE project_id = $1 AND user_id = $2
+				     AND revoked_at IS NULL AND visibility = 'published')`,
+				*in.ProjectID, sess.UserID).Scan(&allowed); err != nil {
+				return err
+			}
+			if !allowed {
+				return platform.NotFound("project not found")
+			}
+		}
+
+		kind := "direct"
+		if in.ProjectID != nil {
+			kind = "project"
+		}
+
+		if err := tx.QueryRow(ctx, `
+			INSERT INTO conversations (organization_id, project_id, kind, topic, created_by)
+			VALUES ($1, $2, $3, NULLIF($4, ''), $5)
+			RETURNING id`,
+			orgID, in.ProjectID, kind, in.Topic, sess.UserID).Scan(&conversationID); err != nil {
+			return err
+		}
+
+		if _, err := tx.Exec(ctx, `
+			INSERT INTO conversation_participants (conversation_id, user_id, role)
+			VALUES ($1, $2, 'member')`, conversationID, sess.UserID); err != nil {
+			return err
+		}
+
+		// Staff starting a project conversation brings the published project
+		// participants in, so the client is not left outside their own thread.
+		if sess.Kind == "staff" && in.ProjectID != nil {
+			if _, err := tx.Exec(ctx, `
+				INSERT INTO conversation_participants (conversation_id, user_id, role)
+				SELECT $1, pp.user_id, 'member'
+				  FROM project_participants pp
+				 WHERE pp.project_id = $2 AND pp.revoked_at IS NULL
+				   AND pp.visibility = 'published' AND pp.user_id <> $3
+				ON CONFLICT DO NOTHING`, conversationID, *in.ProjectID, sess.UserID); err != nil {
+				return err
+			}
+		}
+
+		return audit.Record(ctx, tx, audit.Event{
+			OrganizationID: &orgID,
+			ActorID:        &sess.UserID,
+			ActorKind:      "user",
+			Action:         "conversation.created",
+			ResourceType:   "conversation",
+			ResourceID:     &conversationID,
+		})
+	})
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	conv, err := s.messaging.GetConversation(r.Context(), actorFor(sess), orgID, conversationID)
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	platform.WriteJSON(w, http.StatusCreated, conv)
+}
+
+func (s *Server) handleListMessages(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	id, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		platform.WriteProblem(w, platform.BadRequest("invalid_id", "unknown conversation"))
+		return
+	}
+
+	limit := 50
+	if raw := r.URL.Query().Get("limit"); raw != "" {
+		if n, err := parsePositiveInt(raw); err == nil {
+			limit = n
+		}
+	}
+
+	messages, next, err := s.messaging.ListMessages(r.Context(), actorFor(sess), orgID, id,
+		r.URL.Query().Get("before"), limit)
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	platform.WriteJSON(w, http.StatusOK, map[string]any{
+		"messages": messages,
+		"next":     next,
+	})
+}
+
+func (s *Server) handleSendMessage(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	conversationID, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		platform.WriteProblem(w, platform.BadRequest("invalid_id", "unknown conversation"))
+		return
+	}
+
+	var in struct {
+		Body        string     `json:"body"`
+		ReplyToID   *uuid.UUID `json:"reply_to_id"`
+		OperationID *uuid.UUID `json:"operation_id"`
+	}
+	if err := platform.DecodeJSON(r, &in); err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	kind := "client"
+	authorName := ""
+	if sess.Kind == "staff" {
+		kind = "staff"
+	}
+	_ = s.db.Auth(r.Context(), platform.Actor{UserID: sess.UserID}, func(ctx context.Context, tx pgx.Tx) error {
+		_ = tx.QueryRow(ctx, `SELECT display_name FROM users WHERE id = $1`, sess.UserID).Scan(&authorName)
+		return nil
+	})
+
+	msg, err := s.messaging.Send(r.Context(), actorFor(sess), messaging.SendInput{
+		OrganizationID: orgID,
+		ConversationID: conversationID,
+		AuthorID:       sess.UserID,
+		AuthorKind:     kind,
+		AuthorName:     authorName,
+		Body:           in.Body,
+		ReplyToID:      in.ReplyToID,
+		OperationID:    in.OperationID,
+		IP:             platform.ClientIP(r),
+	})
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	platform.WriteJSON(w, http.StatusCreated, msg)
+}
+
+func (s *Server) handlePutDraft(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	id, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		platform.WriteProblem(w, platform.BadRequest("invalid_id", "unknown conversation"))
+		return
+	}
+
+	var in struct {
+		Body             string `json:"body"`
+		ExpectedRevision int    `json:"expected_revision"`
+	}
+	if err := platform.DecodeJSON(r, &in); err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	draft, err := s.messaging.PutDraft(r.Context(), actorFor(sess), orgID, id, in.Body, in.ExpectedRevision)
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, draft)
+}
+
+func (s *Server) handleGetDraft(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	id, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		platform.WriteProblem(w, platform.BadRequest("invalid_id", "unknown conversation"))
+		return
+	}
+
+	draft, err := s.messaging.GetDraft(r.Context(), actorFor(sess), orgID, id)
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	if draft == nil {
+		platform.WriteJSON(w, http.StatusOK, map[string]any{"draft": nil})
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, map[string]any{"draft": draft})
+}
+
+func (s *Server) handleMarkRead(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	id, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		platform.WriteProblem(w, platform.BadRequest("invalid_id", "unknown conversation"))
+		return
+	}
+
+	if err := s.messaging.MarkRead(r.Context(), actorFor(sess), orgID, id); err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, map[string]string{"status": "read"})
+}
+
+func (s *Server) handleToggleSave(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	id, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		platform.WriteProblem(w, platform.BadRequest("invalid_id", "unknown message"))
+		return
+	}
+
+	saved, err := s.messaging.ToggleSave(r.Context(), actorFor(sess), orgID, id)
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, map[string]any{"saved": saved})
+}
+
+func (s *Server) handleReaction(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	id, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		platform.WriteProblem(w, platform.BadRequest("invalid_id", "unknown message"))
+		return
+	}
+
+	var in struct {
+		Kind string `json:"kind"`
+	}
+	if err := platform.DecodeJSON(r, &in); err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	if err := s.messaging.AddReaction(r.Context(), actorFor(sess), orgID, id, in.Kind); err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, map[string]string{"status": "recorded"})
+}
+
+// ── Real time ─────────────────────────────────────────────────────────
+
+// handleEvents streams activity for one conversation. Authorization happens
+// once, at subscribe time; a revoked participant must reconnect to be
+// refused, and the connection is short-lived by design.
+func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	conversationID, err := uuid.Parse(r.URL.Query().Get("conversation"))
+	if err != nil {
+		platform.WriteProblem(w, platform.BadRequest("invalid_conversation", "a conversation is required"))
+		return
+	}
+
+	flusher, ok := w.(http.Flusher)
+	if !ok {
+		platform.WriteProblem(w, platform.Internal("streaming is not supported"))
+		return
+	}
+
+	// Prove access before opening the stream.
+	if _, err := s.messaging.GetConversation(r.Context(), actorFor(sess), orgID, conversationID); err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.Header().Set("Connection", "keep-alive")
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("X-Accel-Buffering", "no")
+	w.WriteHeader(http.StatusOK)
+
+	events, cancel := s.hub.Subscribe(orgID, conversationID)
+	defer cancel()
+
+	// A comment keeps proxies from closing an idle connection.
+	fmt.Fprint(w, ": connected\n\n")
+	flusher.Flush()
+
+	heartbeat := time.NewTicker(25 * time.Second)
+	defer heartbeat.Stop()
+
+	for {
+		select {
+		case <-r.Context().Done():
+			return
+		case <-heartbeat.C:
+			fmt.Fprint(w, ": ping\n\n")
+			flusher.Flush()
+		case ev, open := <-events:
+			if !open {
+				return
+			}
+			payload, err := json.Marshal(map[string]string{
+				"type":         "message.created",
+				"conversation": ev.ConversationID.String(),
+				"message":      ev.MessageID.String(),
+			})
+			if err != nil {
+				continue
+			}
+			fmt.Fprintf(w, "event: message\ndata: %s\n\n", payload)
+			flusher.Flush()
+		}
+	}
+}
+
+// ── Operations ────────────────────────────────────────────────────────
+
+func (s *Server) handleAdminOverview(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	var out map[string]any
+
+	var (
+		newEnquiries, pendingRegistrations, pendingInvitations int
+		activeOrganizations, outboxPending, jobsReady          int
+		jobsDead, deliveryFailures                             int
+	)
+
+	err := s.db.Staff(r.Context(), actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
+		if err := tx.QueryRow(ctx, `SELECT count(*)::int FROM enquiries WHERE status = 'received'`).Scan(&newEnquiries); err != nil {
+			return err
+		}
+		if err := tx.QueryRow(ctx, `SELECT count(*)::int FROM pending_registrations WHERE status = 'awaiting_verification'`).Scan(&pendingRegistrations); err != nil {
+			return err
+		}
+		if err := tx.QueryRow(ctx, `SELECT count(*)::int FROM invitations WHERE status = 'pending'`).Scan(&pendingInvitations); err != nil {
+			return err
+		}
+		if err := tx.QueryRow(ctx, `SELECT count(*)::int FROM organizations WHERE status = 'active'`).Scan(&activeOrganizations); err != nil {
+			return err
+		}
+		if err := tx.QueryRow(ctx, `SELECT count(*)::int FROM outbox_events WHERE relayed_at IS NULL`).Scan(&outboxPending); err != nil {
+			return err
+		}
+		if err := tx.QueryRow(ctx, `SELECT count(*)::int FROM platform_jobs WHERE state IN ('ready','retry_wait')`).Scan(&jobsReady); err != nil {
+			return err
+		}
+		if err := tx.QueryRow(ctx, `SELECT count(*)::int FROM platform_jobs WHERE state = 'dead'`).Scan(&jobsDead); err != nil {
+			return err
+		}
+		if err := tx.QueryRow(ctx, `SELECT count(*)::int FROM email_deliveries WHERE status IN ('failed','bounced','complained')`).Scan(&deliveryFailures); err != nil {
+			return err
+		}
+
+		out = map[string]any{
+			"new_enquiries":         newEnquiries,
+			"pending_registrations": pendingRegistrations,
+			"pending_invitations":   pendingInvitations,
+			"active_organizations":  activeOrganizations,
+			"outbox_pending":        outboxPending,
+			"jobs_ready":            jobsReady,
+			"jobs_dead":             jobsDead,
+			"delivery_failures":     deliveryFailures,
+		}
+		return nil
+	})
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	platform.WriteJSON(w, http.StatusOK, out)
+}
+
+func (s *Server) handleAdminDeliveries(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	rows, err := s.emailer.ListDeliveries(r.Context(), orgID, 50)
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, map[string]any{"deliveries": rows})
+}
+
+func (s *Server) handleAdminCreateInvitation(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	var in struct {
+		OrganizationID uuid.UUID `json:"organization_id"`
+		Email          string    `json:"email"`
+		Role           string    `json:"role"`
+	}
+	if err := platform.DecodeJSON(r, &in); err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	if in.OrganizationID == uuid.Nil {
+		platform.WriteProblem(w, platform.BadRequest("invalid_org", "an organization is required"))
+		return
+	}
+
+	id, err := s.intake.CreateInvitation(r.Context(), intake.InvitationInput{
+		OrganizationID: in.OrganizationID,
+		Email:          in.Email,
+		Role:           in.Role,
+		InvitedBy:      sess.UserID,
+		IP:             platform.ClientIP(r),
+	})
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	platform.WriteJSON(w, http.StatusCreated, map[string]any{
+		"id":      id,
+		"status":  "pending",
+		"message": "The invitation is queued. It is not access until it is accepted.",
+	})
+}
+
+// ── Webhooks ──────────────────────────────────────────────────────────
+
+// handleResendWebhook applies signed provider events. It fails closed: with
+// no signing secret configured, every event is rejected.
+func (s *Server) handleResendWebhook(w http.ResponseWriter, r *http.Request) {
+	event, err := s.verifyResend(r)
+	if err != nil {
+		platform.WriteProblem(w, platform.Unauthorized("invalid signature"))
+		return
+	}
+
+	// Record first so a duplicate delivery is harmless.
+	err = s.db.System(r.Context(), func(ctx context.Context, tx pgx.Tx) error {
+		_, err := tx.Exec(ctx, `
+			INSERT INTO inbound_events (provider, event_key, event_type, payload, status)
+			VALUES ('resend', $1, $2, $3::jsonb, 'processed')
+			ON CONFLICT (provider, event_key) DO NOTHING`,
+			event.ID, event.Type, string(event.Raw))
+		return err
+	})
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+
+	if event.ProviderID != "" && event.Status != "" {
+		if err := s.emailer.ApplyProviderEvent(r.Context(), event.ProviderID, event.Status); err != nil {
+			platform.WriteErr(w, err)
+			return
+		}
+	}
+
+	platform.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+}
+
+func parsePositiveInt(raw string) (int, error) {
+	var n int
+	_, err := fmt.Sscanf(raw, "%d", &n)
+	if err != nil || n <= 0 {
+		return 0, errors.New("invalid")
+	}
+	if n > 100 {
+		n = 100
+	}
+	return n, nil
+}

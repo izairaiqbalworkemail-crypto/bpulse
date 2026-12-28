@@ -1,0 +1,432 @@
+/* Shared component styles. Class names are plain and stable; there is no
+   build-time CSS-in-JS and no runtime style injection. */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: var(--shadow-card);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 11px 18px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 180ms var(--ease),
+    background-color 180ms var(--ease),
+    border-color 180ms var(--ease);
+}
+
+.button:active {
+  transform: scale(0.98);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.button--primary {
+  background: var(--blue);
+  color: #fff;
+}
+
+.button--primary:hover:not(:disabled) {
+  background: var(--blue-deep);
+}
+
+.button--quiet {
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.button--quiet:hover:not(:disabled) {
+  background: var(--surface-sunk);
+}
+
+.button--danger {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--coral) 40%, transparent);
+  color: var(--coral);
+}
+
+.button__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 13px;
+}
+
+.button--quiet .button__arrow,
+.button--danger .button__arrow {
+  background: rgba(20, 22, 26, 0.06);
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.field__hint {
+  font-size: 12.5px;
+  color: var(--mute);
+}
+
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font: inherit;
+  color: var(--ink);
+  transition: border-color 160ms var(--ease);
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--blue);
+}
+
+.field textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.eyebrow {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.empty {
+  padding: 20px 0;
+  color: var(--mute);
+  font-size: 14px;
+}
+
+.notice {
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  line-height: 1.5;
+  background: var(--surface-sunk);
+  color: var(--soft);
+}
+
+.notice--warn {
+  background: color-mix(in srgb, var(--coral) 10%, white);
+  color: var(--coral);
+}
+
+.notice--ok {
+  background: color-mix(in srgb, var(--ok) 10%, white);
+  color: var(--ok);
+}
+
+/* ── Shell ─────────────────────────────────────────────────────────── */
+
+.shell {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 26px 20px;
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brand__mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--blue);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+}
+
+.nav {
+  display: grid;
+  gap: 2px;
+}
+
+.nav button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font-size: 13.5px;
+  color: var(--soft);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease), color 140ms var(--ease);
+}
+
+.nav button:hover {
+  background: var(--surface-sunk);
+  color: var(--ink);
+}
+
+.nav button[aria-current="page"] {
+  background: color-mix(in srgb, var(--blue) 9%, white);
+  color: var(--blue-deep);
+  font-weight: 600;
+}
+
+.main {
+  min-width: 0;
+  padding: 30px 34px 64px;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 26px;
+}
+
+.page-title {
+  font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.page-lede {
+  margin-top: 6px;
+  max-width: 62ch;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.stack {
+  display: grid;
+  gap: 16px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.stat {
+  padding: 18px;
+}
+
+.stat__value {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.stat__label {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--mute);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.row__title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.row__meta {
+  font-size: 12.5px;
+  color: var(--mute);
+}
+
+/* ── Split pane messaging ──────────────────────────────────────────── */
+
+.split {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.thread-list {
+  display: grid;
+  gap: 6px;
+  max-height: 70dvh;
+  overflow-y: auto;
+}
+
+.thread {
+  display: grid;
+  gap: 2px;
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+}
+
+.thread:hover {
+  border-color: var(--line-strong);
+}
+
+.thread[aria-current="true"] {
+  border-color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 5%, white);
+}
+
+.thread__unread {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--coral);
+}
+
+.messages {
+  display: grid;
+  gap: 12px;
+  max-height: 58dvh;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.message {
+  display: grid;
+  gap: 4px;
+  max-width: 78ch;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--surface-sunk);
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+
+.message--mine {
+  background: color-mix(in srgb, var(--blue) 7%, white);
+}
+
+.message__by {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--mute);
+}
+
+.composer {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.signin {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 32px;
+}
+
+.signin__card {
+  width: min(420px, 100%);
+  display: grid;
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sidebar {
+    position: static;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .nav {
+    grid-auto-flow: column;
+    overflow-x: auto;
+  }
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .main {
+    padding: 22px 18px 56px;
+  }
+}
+
+/* Shared text utilities used by both applications. */
+.muted {
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.error {
+  color: var(--coral);
+  font-size: 13px;
+}
+
+.token-input {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
