@@ -142,6 +142,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   devIndicators: false,
+  // Isolated dev/E2E instances (see the Kept repo's E2E_DIST_DIR). Unset in
+  // production, so the default `.next` is unchanged.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   async redirects() {
     // Keep interim study links working at the original project addresses.
     // These slugs are gone and the new ones are stable, so they are permanent.

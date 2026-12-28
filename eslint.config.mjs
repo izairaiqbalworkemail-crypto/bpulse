@@ -3,7 +3,7 @@ import nextTypescript from "eslint-config-next/typescript";
 
 const config = [
   {
-    ignores: [".data/**", ".next/**", "out/**", "build/**"],
+    ignores: [".data/**", ".next/**", ".next-e2e/**", "out/**", "build/**"],
   },
   ...nextVitals,
   ...nextTypescript,

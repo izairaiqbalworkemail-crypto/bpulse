@@ -166,7 +166,9 @@ The internal register keeps mythology and AI knowledge architecture separate. It
 | `/direct`, `/direct/[slug]` | Separate enquiry directory and individual briefs. Studio contact does not promise a particular person is available. |
 | `/pricing`, `/start`, `/contact`, `/read`, `/check`, `/session`, `/first-slice`, `/second-chair`, `/how-it-works`, `/match` | The six-step brief supports editing, download and a separate consent step. Pricing, contextual links, form origins and sample work remain available. The published ladder in `src/content/ladder.ts` remains authoritative. |
 | `/careers`, `/security`, `/notices`, `/legal`, `/legal/data` | Careers fallback, contact and policy navigation. Only current public documents can reach the document pages or downloads. Unpublished document links lead to the legal index. |
-| `/demo/*`, `/admin/login`, `/portal`, `/admin`, `/studio/*`, `/access` | Sample workspace, sign-in and shared workspace styles. Session guards remain in place. The portal uses seeded sample data. |
+| `/workspace`, `/workspace/verify` | **The client surface.** Passwordless email access to a private per-client workspace. Lists only that client's own enquiries with status, next action, the assigned representative (shown only when Kept returns an approved public slug) and published replies. Scoped by `client_id`; never reads the raw payload, notes, budget or staff outcome. Served `noindex`, `no-store`, `no-referrer`. |
+| `/demo/*`, `/portal` | Seeded sample workspace used for design review. **Not** the client surface. `/portal` sits behind the studio session and shows sample data. |
+| `/admin/login`, `/admin`, `/studio/*`, `/access` | Studio operations desk, sign-in and shared workspace styles. Session guards remain in place. |
 | Private brief, read, match, report and candidate URLs | Generic, non-indexable metadata. Private preview links no longer read client data. |
 | `/lab`, `/design`, `/report`, `/edpulse`, error pages | Inspected supporting pages, report landing, legacy redirect and missing-page handling. The design reference remains outside the sitemap. |
 
