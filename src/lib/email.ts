@@ -412,3 +412,30 @@ export async function sendClientMessageNotification(input: {
     text: `${input.clientEmail} sent a new message on ${input.requestType} (${input.reference}). Open the studio desk: ${input.adminUrl}`,
   });
 }
+
+/**
+ * A notification email for the client notification centre. The body is the
+ * short summary the client sees in the app, never a private message body.
+ */
+export async function sendNotificationEmail(input: {
+  to: string;
+  subject: string;
+  body: string;
+  href?: string;
+}): Promise<void> {
+  if (!resend) throw new Error("Email is not configured.");
+  const link = input.href ? escapeHtml(input.href) : null;
+  await deliver({
+    from: env.RESEND_FROM,
+    to: input.to,
+    subject: input.subject,
+    html: `
+      <div style="font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:560px;">
+        <p style="font-size:16px;line-height:1.5;">${escapeHtml(input.body)}</p>
+        ${link ? `<p style="margin-top:18px;"><a href="${link}">Open your workspace</a></p>` : ""}
+        <p style="margin-top:18px;font-size:13px;color:#5a5a5a;">Breakthrough Pulse</p>
+      </div>
+    `,
+    text: link ? `${input.body}\n\nOpen your workspace: ${input.href}` : input.body,
+  });
+}

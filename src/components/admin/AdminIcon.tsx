@@ -10,9 +10,39 @@ export type AdminIconName =
   | "candidates"
   | "jobs"
   | "sync"
-  | "analytics";
+  | "analytics"
+  | "clients"
+  | "projects"
+  | "updates"
+  | "deliverables";
 
 const paths: Record<AdminIconName, ReactNode> = {
+  clients: (
+    <>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+      <path d="M16 5.2a3.5 3.5 0 0 1 0 6.6" />
+      <path d="M17.5 14.4A6.5 6.5 0 0 1 21.5 20" />
+    </>
+  ),
+  projects: (
+    <>
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+    </>
+  ),
+  updates: (
+    <>
+      <path d="M4 5h16v11H9l-5 4V5Z" />
+      <path d="M8 9h8M8 12.5h5" />
+    </>
+  ),
+  deliverables: (
+    <>
+      <path d="M12 3v12" />
+      <path d="M7 10l5 5 5-5" />
+      <path d="M4 19h16" />
+    </>
+  ),
   overview: (
     <>
       <path d="M3 12h4l2.5-6 4 12 2.5-6h5" />

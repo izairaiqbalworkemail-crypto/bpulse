@@ -3,6 +3,11 @@
    client share one visual language without sharing one surface. */
 
 .page {
+  /*
+    The operations desk speaks the same language as the client portal: the
+    brand's bright ground, graphite type and cobalt action. It keeps its own
+    density — small type, hairline tables, no decoration.
+  */
   --ink: var(--bp-graphite);
   --soft: var(--bp-soft);
   --mute: var(--bp-mute);
@@ -33,7 +38,7 @@
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding: 16px 12px;
+  padding: 18px 14px;
   border-right: 1px solid var(--line);
   background: color-mix(in srgb, var(--bp-cloud) 55%, white);
 }
@@ -170,11 +175,11 @@
   color: var(--mute);
 }
 .title {
-  margin: 3px 0 0;
-  font-size: 22px;
-  font-weight: 620;
-  letter-spacing: -0.035em;
-  line-height: 1.15;
+  margin: 5px 0 0;
+  font-size: clamp(1.6rem, 2.2vw, 1.95rem);
+  font-weight: 700;
+  letter-spacing: -0.036em;
+  line-height: 1.08;
   color: var(--ink);
 }
 .lede {
@@ -188,8 +193,8 @@
 
 /* ── Stats ─────────────────────────────────────────────────────── */
 .stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 1px;
   background: var(--line);
   border: 1px solid var(--line);
@@ -198,6 +203,8 @@
 }
 .stat {
   display: block;
+  flex: 1 1 190px;
+  min-width: 0;
   padding: 12px 14px;
   background: var(--bp-white);
   text-decoration: none;
@@ -653,3 +660,16 @@ a.stat:hover { background: var(--bp-tint); }
 .timelineMessage { border-inline-start: 2px solid var(--line); padding-inline-start: 14px; overflow-wrap: anywhere; }
 .timelineMeta { font-size: 12px; font-weight: 600; color: var(--soft); margin-bottom: 6px; }
 .timelineText { font-size: 14px; line-height: 1.6; white-space: pre-wrap; max-width: 68ch; }
+
+/* ── Grouped navigation ──────────────────────────────────────── */
+.navGroup { display: flex; flex-direction: column; gap: 1px; padding-top: 10px; }
+.navGroupLabel {
+  margin: 0 0 3px;
+  padding: 0 8px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: color-mix(in srgb, var(--soft) 70%, transparent);
+}
+.navGroupBar { display: flex; flex-direction: row; gap: 2px; }

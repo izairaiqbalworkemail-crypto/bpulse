@@ -6,6 +6,7 @@ import { AppNav } from "@/components/workspace/AppNav";
 import { Icon } from "@/components/workspace/Icon";
 import { currentClient } from "@/lib/workspace/security";
 import { clientUnreadTotal } from "@/lib/workspace/conversation";
+import { clientUnreadNotifications } from "@/lib/platform/queries";
 import { SignOut } from "./SignOut";
 import styles from "./workspace.module.css";
 
@@ -28,7 +29,10 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
   }
 
   const initials = initialsOf(client.displayName || client.email);
-  const unread = await clientUnreadTotal(client.id);
+  const [unread, notifications] = await Promise.all([
+    clientUnreadTotal(client.id),
+    clientUnreadNotifications(client.id).catch(() => 0),
+  ]);
 
   return (
     <div className={styles.page}>
@@ -44,7 +48,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
             </Link>
           </div>
           <p className={styles.navLabel}>Workspace</p>
-          <AppNav unread={unread} />
+          <AppNav unread={unread} notifications={notifications} />
           <a className={styles.newRequest} href="/contact">
             <Icon name="plus" />
             New request
@@ -70,16 +74,13 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
             <SignOut />
           </header>
           <div className={styles.mobileNav}>
-            <AppNav variant="bar" unread={unread} />
+            <AppNav variant="bar" unread={unread} notifications={notifications} />
           </div>
           <main id="main" className={styles.content}>
             {children}
           </main>
         </div>
       </div>
-      <a className={styles.fab} href="/contact" aria-label="New request">
-        <Icon name="plus" />
-      </a>
     </div>
   );
 }

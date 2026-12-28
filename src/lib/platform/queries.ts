@@ -1,0 +1,533 @@
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+
+import { getDb } from "@/lib/db";
+import {
+  clientNotifications,
+  deliverables,
+  deliverableReviews,
+  deliverableVersions,
+  decisionRecords,
+  engagementEngineers,
+  engagements,
+  handoverItems,
+  knowledgeArticles,
+  milestones,
+  projectDocuments,
+  projectUpdates,
+  workspaceClients,
+} from "@/lib/db/schema";
+import { accessibleEngagement, accessibleEngagementIds, isUuid } from "./access";
+
+/**
+ * Read models for the client surface.
+ *
+ * Every function takes the authenticated client id and scopes its SQL by it.
+ * Functions that take an engagement id call `accessibleEngagement` first and
+ * return null when the client may not read it, so a page renders 404 rather
+ * than an empty project.
+ */
+
+export type EngagementSummary = {
+  id: string;
+  name: string;
+  summary: string | null;
+  stage: string;
+  startAt: string | null;
+  targetAt: string | null;
+  completedAt: string | null;
+  organizationName: string;
+  participantRole: string;
+  reference: string;
+};
+
+const iso = (value: Date | null | undefined) => (value ? value.toISOString() : null);
+
+export function referenceOf(id: string): string {
+  return "BP-" + id.replace(/-/g, "").slice(0, 6).toUpperCase();
+}
+
+/**
+ * `db.execute` returns rows directly with the postgres.js driver, but some
+ * call paths wrap them. Accept both so a count query cannot silently read empty.
+ */
+async function rowsOf<T>(query: Promise<unknown>): Promise<T[]> {
+  const result = (await query) as unknown;
+  if (Array.isArray(result)) return result as T[];
+  const nested = (result as { rows?: unknown[] } | null)?.rows;
+  return Array.isArray(nested) ? (nested as T[]) : [];
+}
+
+/** The projects a client can see, with the state the home screen needs. */
+export async function listClientProjects(clientId: string): Promise<
+  Array<EngagementSummary & {
+    openMilestones: number;
+    totalMilestones: number;
+    nextMilestone: string | null;
+    nextMilestoneAt: string | null;
+    unreadMessages: number;
+    readyDeliverables: number;
+    latestUpdateAt: string | null;
+    latestUpdateTitle: string | null;
+    latestUpdateChanged: string | null;
+    engineers: Array<{ name: string; slug: string | null; role: string }>;
+  }>
+> {
+  const rows = await listAccessibleEngagementsWithCounts(clientId);
+  if (!rows.length) return [];
+  const ids = rows.map((row) => row.id);
+
+  const [milestoneRows, messageRows, deliverableRows, updateRows, engineerRows] = await Promise.all([
+    getDb()
+      .select({
+        engagementId: milestones.engagementId,
+        status: milestones.status,
+        title: milestones.title,
+        targetAt: milestones.targetAt,
+      })
+      .from(milestones)
+      .where(inArray(milestones.engagementId, ids))
+      .orderBy(asc(milestones.position), asc(milestones.targetAt)),
+    unreadMessageCounts(clientId, ids),
+    getDb()
+      .select({ engagementId: deliverables.engagementId, status: deliverables.status })
+      .from(deliverables)
+      .where(inArray(deliverables.engagementId, ids)),
+    getDb()
+      .select({
+        engagementId: projectUpdates.engagementId,
+        title: projectUpdates.title,
+        changed: projectUpdates.changed,
+        engineerName: projectUpdates.engineerName,
+        publishedAt: projectUpdates.publishedAt,
+      })
+      .from(projectUpdates)
+      .where(and(inArray(projectUpdates.engagementId, ids), inArray(projectUpdates.status, ["published", "corrected"])))
+      .orderBy(desc(projectUpdates.publishedAt)),
+    getDb()
+      .select({
+        engagementId: engagementEngineers.engagementId,
+        name: engagementEngineers.name,
+        slug: engagementEngineers.slug,
+        role: engagementEngineers.role,
+      })
+      .from(engagementEngineers)
+      .where(inArray(engagementEngineers.engagementId, ids))
+      .orderBy(asc(engagementEngineers.position)),
+  ]);
+
+  const unread = new Map(messageRows.map((row) => [row.submissionId, row.count]));
+  // A conversation belongs to a submission, not directly to an engagement, so
+  // unread is counted per engagement through the requests that reference it.
+  const unreadByEngagement = new Map<string, number>();
+  for (const row of messageRows) {
+    const owner = rows.find((candidate) => candidate.submissionIds.includes(row.submissionId));
+    if (owner) unreadByEngagement.set(owner.id, (unreadByEngagement.get(owner.id) ?? 0) + row.count);
+  }
+  void unread;
+
+  return rows.map((row) => {
+    const own = milestoneRows.filter((milestone) => milestone.engagementId === row.id);
+    const open = own.filter((milestone) => milestone.status !== "completed");
+    const next = open[0] ?? null;
+    const latest = updateRows.find((update) => update.engagementId === row.id) ?? null;
+    return {
+      id: row.id,
+      name: row.name,
+      summary: row.summary,
+      stage: row.stage,
+      startAt: iso(row.startAt),
+      targetAt: iso(row.targetAt),
+      completedAt: iso(row.completedAt),
+      organizationName: row.organizationName,
+      participantRole: row.participantRole,
+      reference: referenceOf(row.id),
+      openMilestones: open.length,
+      totalMilestones: own.length,
+      nextMilestone: next?.title ?? null,
+      nextMilestoneAt: iso(next?.targetAt),
+      unreadMessages: unreadByEngagement.get(row.id) ?? 0,
+      readyDeliverables: deliverableRows.filter(
+        (deliverable) => deliverable.engagementId === row.id && deliverable.status === "ready",
+      ).length,
+      latestUpdateAt: iso(latest?.publishedAt),
+      latestUpdateTitle: latest?.title ?? null,
+      latestUpdateChanged: latest?.changed ?? null,
+      engineers: engineerRows
+        .filter((engineer) => engineer.engagementId === row.id)
+        .map((engineer) => ({ name: engineer.name, slug: engineer.slug, role: engineer.role })),
+    };
+  });
+}
+
+async function listAccessibleEngagementsWithCounts(clientId: string) {
+  if (!isUuid(clientId)) return [];
+  const rows = await getDb()
+    .select({
+      id: engagements.id,
+      name: engagements.name,
+      summary: engagements.summary,
+      stage: engagements.stage,
+      startAt: engagements.startAt,
+      targetAt: engagements.targetAt,
+      completedAt: engagements.completedAt,
+      organizationName: sql<string>`(select name from client_organizations where client_organizations.id = engagements.organization_id)`,
+      participantRole: sql<string>`(
+        select role from engagement_participants
+        where engagement_participants.engagement_id = engagements.id
+          and engagement_participants.client_id = ${clientId} limit 1
+      )`,
+      submissionIds: sql<string[]>`(
+        select coalesce(json_agg(submission_id), '[]'::json)
+        from engagement_requests where engagement_requests.engagement_id = engagements.id
+      )`,
+    })
+    .from(engagements)
+    .innerJoin(
+      sql`client_memberships m`,
+      sql`m.organization_id = engagements.organization_id
+          and m.client_id = ${clientId} and m.status = 'active'`,
+    )
+    .innerJoin(
+      sql`engagement_participants p`,
+      sql`p.engagement_id = engagements.id and p.client_id = ${clientId}`,
+    )
+    .where(eq(engagements.visibility, "published"))
+    .orderBy(asc(engagements.position), desc(engagements.createdAt));
+  return rows.map((row) => ({
+    ...row,
+    submissionIds: Array.isArray(row.submissionIds) ? row.submissionIds : [],
+  }));
+}
+
+async function unreadMessageCounts(clientId: string, engagementIds: string[]) {
+  if (!engagementIds.length) return [];
+  return getDb().execute(sql`
+    select cm.submission_id as "submissionId", count(*)::int as count
+    from conversation_messages cm
+    where cm.client_id = ${clientId}
+      and cm.sender_type = 'studio'
+      and cm.read_at is null
+      and cm.submission_id in (
+        select er.submission_id from engagement_requests er
+        where er.engagement_id in (${sql.join(engagementIds.map((id) => sql`${id}`), sql`, `)})
+      )
+    group by cm.submission_id
+  `).then(async (result) => {
+    const rows = await rowsOf<{ submissionId: string; count: number | string }>(Promise.resolve(result));
+    return rows.map((row) => ({ submissionId: row.submissionId, count: Number(row.count) }));
+  });
+}
+
+/** The activity a client has not seen since their previous visit. */
+export async function activitySince(clientId: string, since: Date | null) {
+  if (!isUuid(clientId)) return { updates: [], messages: 0, deliverables: 0 };
+  const cutoff = since ?? new Date(0);
+  const ids = await accessibleEngagementIds(clientId);
+  if (!ids.length) return { updates: [], messages: 0, deliverables: 0 };
+
+  const [updates, messageCount, deliverableCount] = await Promise.all([
+    getDb()
+      .select({
+        id: projectUpdates.id,
+        engagementId: projectUpdates.engagementId,
+        title: projectUpdates.title,
+        changed: projectUpdates.changed,
+        engineerName: projectUpdates.engineerName,
+        publishedAt: projectUpdates.publishedAt,
+      })
+      .from(projectUpdates)
+      .where(
+        and(
+          inArray(projectUpdates.engagementId, ids),
+          inArray(projectUpdates.status, ["published", "corrected"]),
+          sql`${projectUpdates.publishedAt} > ${cutoff.toISOString()}`,
+        ),
+      )
+      .orderBy(desc(projectUpdates.publishedAt))
+      .limit(10),
+    getDb()
+      .execute(sql`
+        select count(*)::int as n from conversation_messages
+        where client_id = ${clientId} and sender_type = 'studio'
+          and read_at is null and created_at > ${cutoff.toISOString()}
+      `),
+    getDb()
+      .execute(sql`
+        select count(*)::int as n from deliverable_versions dv
+        join deliverables d on d.id = dv.deliverable_id
+        where d.engagement_id in (${sql.join(ids.map((id) => sql`${id}`), sql`, `)})
+          and dv.status = 'submitted' and dv.submitted_at > ${cutoff.toISOString()}
+      `),
+  ]);
+
+  const messageRows = await rowsOf<{ n: number | string }>(Promise.resolve(messageCount));
+  const deliverableRowsCount = await rowsOf<{ n: number | string }>(Promise.resolve(deliverableCount));
+  const messages = messageRows[0]?.n;
+  const deliverablesCount = deliverableRowsCount[0]?.n;
+  return {
+    updates: updates.map((update) => ({
+      id: update.id,
+      engagementId: update.engagementId,
+      title: update.title,
+      changed: update.changed,
+      engineerName: update.engineerName,
+      publishedAt: iso(update.publishedAt),
+    })),
+    messages: Number(messages ?? 0),
+    deliverables: Number(deliverablesCount ?? 0),
+  };
+}
+
+/** One project's overview: engagement, roadmap head, latest update, attention. */
+export async function getProjectOverview(clientId: string, engagementId: string) {
+  const engagement = await accessibleEngagement(clientId, engagementId);
+  if (!engagement) return null;
+
+  const [milestoneRows, updateRows, deliverableRows, engineerRows, documentCount, decisionRows] =
+    await Promise.all([
+      getDb()
+        .select()
+        .from(milestones)
+        .where(eq(milestones.engagementId, engagementId))
+        .orderBy(asc(milestones.position), asc(milestones.targetAt)),
+      getDb()
+        .select()
+        .from(projectUpdates)
+        .where(and(eq(projectUpdates.engagementId, engagementId), inArray(projectUpdates.status, ["published", "corrected"])))
+        .orderBy(desc(projectUpdates.publishedAt))
+        .limit(5),
+      getDb()
+        .select()
+        .from(deliverables)
+        .where(eq(deliverables.engagementId, engagementId))
+        .orderBy(asc(deliverables.position), desc(deliverables.createdAt)),
+      getDb()
+        .select()
+        .from(engagementEngineers)
+        .where(eq(engagementEngineers.engagementId, engagementId))
+        .orderBy(asc(engagementEngineers.position)),
+      getDb()
+        .execute(sql`
+          select count(*)::int as n from project_documents
+          where engagement_id = ${engagementId} and status = 'available'
+        `),
+      getDb()
+        .select({ id: decisionRecords.id, decision: decisionRecords.decision, decidedAt: decisionRecords.decidedAt })
+        .from(decisionRecords)
+        .where(and(eq(decisionRecords.engagementId, engagementId), eq(decisionRecords.status, "published")))
+        .orderBy(desc(decisionRecords.decidedAt))
+        .limit(3),
+    ]);
+
+  const documentRows = await rowsOf<{ n: number | string }>(Promise.resolve(documentCount));
+  const documents = Number(documentRows[0]?.n ?? 0);
+
+  return {
+    engagement: { ...engagement, reference: referenceOf(engagement.id) },
+    milestones: milestoneRows,
+    updates: updateRows,
+    deliverables: deliverableRows,
+    engineers: engineerRows,
+    documentCount: documents,
+    decisions: decisionRows,
+  };
+}
+
+/** The published update timeline for one project. */
+export async function getProjectUpdates(clientId: string, engagementId: string) {
+  const engagement = await accessibleEngagement(clientId, engagementId);
+  if (!engagement) return null;
+  const rows = await getDb()
+    .select()
+    .from(projectUpdates)
+    .where(
+      and(
+        eq(projectUpdates.engagementId, engagementId),
+        inArray(projectUpdates.status, ["published", "corrected"]),
+      ),
+    )
+    .orderBy(desc(projectUpdates.publishedAt))
+    .limit(200);
+  return { engagement, updates: rows };
+}
+
+/** The roadmap. Progress is counted from milestones, never estimated. */
+export async function getProjectRoadmap(clientId: string, engagementId: string) {
+  const engagement = await accessibleEngagement(clientId, engagementId);
+  if (!engagement) return null;
+  const rows = await getDb()
+    .select()
+    .from(milestones)
+    .where(eq(milestones.engagementId, engagementId))
+    .orderBy(asc(milestones.position), asc(milestones.targetAt));
+  return { engagement, milestones: rows };
+}
+
+/** Deliverables with their current version and the client's own review. */
+export async function getProjectDeliverables(clientId: string, engagementId: string) {
+  const engagement = await accessibleEngagement(clientId, engagementId);
+  if (!engagement) return null;
+  const [deliverableRows, versionRows, reviewRows] = await Promise.all([
+    getDb()
+      .select()
+      .from(deliverables)
+      .where(eq(deliverables.engagementId, engagementId))
+      .orderBy(asc(deliverables.position), desc(deliverables.createdAt)),
+    getDb()
+      .select({
+        id: deliverableVersions.id,
+        deliverableId: deliverableVersions.deliverableId,
+        version: deliverableVersions.version,
+        status: deliverableVersions.status,
+        notes: deliverableVersions.notes,
+        demoUrl: deliverableVersions.demoUrl,
+        submittedAt: deliverableVersions.submittedAt,
+        reviewedAt: deliverableVersions.reviewedAt,
+        reviewNote: deliverableVersions.reviewNote,
+      })
+      .from(deliverableVersions)
+      .innerJoin(deliverables, eq(deliverables.id, deliverableVersions.deliverableId))
+      .where(eq(deliverables.engagementId, engagementId))
+      .orderBy(desc(deliverableVersions.version)),
+    getDb()
+      .select({
+        id: deliverableReviews.id,
+        deliverableVersionId: deliverableReviews.deliverableVersionId,
+        decision: deliverableReviews.decision,
+        note: deliverableReviews.note,
+        actor: deliverableReviews.actor,
+        createdAt: deliverableReviews.createdAt,
+      })
+      .from(deliverableReviews)
+      .innerJoin(deliverableVersions, eq(deliverableVersions.id, deliverableReviews.deliverableVersionId))
+      .innerJoin(deliverables, eq(deliverables.id, deliverableVersions.deliverableId))
+      .where(eq(deliverables.engagementId, engagementId))
+      .orderBy(desc(deliverableReviews.createdAt)),
+  ]);
+  return { engagement, deliverables: deliverableRows, versions: versionRows, reviews: reviewRows };
+}
+
+/** Documents the client may read. Quarantined and revoked files are never listed. */
+export async function getProjectDocuments(clientId: string, engagementId: string) {
+  const engagement = await accessibleEngagement(clientId, engagementId);
+  if (!engagement) return null;
+  const rows = await getDb()
+    .select()
+    .from(projectDocuments)
+    .where(and(eq(projectDocuments.engagementId, engagementId), eq(projectDocuments.status, "available")))
+    .orderBy(desc(projectDocuments.createdAt));
+  return { engagement, documents: rows };
+}
+
+/** Published decisions, newest first. Drafts stay on the studio side. */
+export async function getProjectDecisions(clientId: string, engagementId: string) {
+  const engagement = await accessibleEngagement(clientId, engagementId);
+  if (!engagement) return null;
+  const rows = await getDb()
+    .select()
+    .from(decisionRecords)
+    .where(and(eq(decisionRecords.engagementId, engagementId), eq(decisionRecords.status, "published")))
+    .orderBy(desc(decisionRecords.decidedAt));
+  return { engagement, decisions: rows };
+}
+
+/**
+ * The handbook: studio-wide published articles plus the ones published for this
+ * engagement. Internal notes are never selected.
+ */
+export async function getClientHandbook(clientId: string) {
+  if (!isUuid(clientId)) return null;
+  const ids = await accessibleEngagementIds(clientId);
+  const rows = await getDb()
+    .select({
+      id: knowledgeArticles.id,
+      slug: knowledgeArticles.slug,
+      title: knowledgeArticles.title,
+      category: knowledgeArticles.category,
+      body: knowledgeArticles.body,
+      updatedAt: knowledgeArticles.updatedAt,
+      engagementId: knowledgeArticles.engagementId,
+    })
+    .from(knowledgeArticles)
+    .where(
+      and(
+        eq(knowledgeArticles.status, "published"),
+        ids.length
+          ? sql`(${knowledgeArticles.engagementId} is null or ${knowledgeArticles.engagementId} in (${sql.join(ids.map((id) => sql`${id}`), sql`, `)}))`
+          : isNull(knowledgeArticles.engagementId),
+      ),
+    )
+    .orderBy(asc(knowledgeArticles.category), asc(knowledgeArticles.title));
+  return { articles: rows, engagementIds: ids };
+}
+
+/** The handover checklist for one project. */
+export async function getProjectHandover(clientId: string, engagementId: string) {
+  const engagement = await accessibleEngagement(clientId, engagementId);
+  if (!engagement) return null;
+  const rows = await getDb()
+    .select()
+    .from(handoverItems)
+    .where(eq(handoverItems.engagementId, engagementId))
+    .orderBy(asc(handoverItems.position));
+  return { engagement, items: rows };
+}
+
+/** Unread notifications, newest first. */
+export async function listClientNotifications(clientId: string, limit = 50) {
+  if (!isUuid(clientId)) return [];
+  return getDb()
+    .select()
+    .from(clientNotifications)
+    .where(eq(clientNotifications.clientId, clientId))
+    .orderBy(desc(clientNotifications.createdAt))
+    .limit(limit);
+}
+
+/** A single deliverable version, only when its project is the client's. */
+export async function getClientDeliverableVersion(clientId: string, versionId: string) {
+  if (!isUuid(clientId) || !isUuid(versionId)) return null;
+  const [row] = await getDb()
+    .select({
+      version: deliverableVersions,
+      deliverable: deliverables,
+      engagementId: deliverables.engagementId,
+    })
+    .from(deliverableVersions)
+    .innerJoin(deliverables, eq(deliverables.id, deliverableVersions.deliverableId))
+    .where(eq(deliverableVersions.id, versionId))
+    .limit(1);
+  if (!row) return null;
+  const engagement = await accessibleEngagement(clientId, row.engagementId);
+  if (!engagement) return null;
+  return { ...row, engagement };
+}
+
+export { workspaceClients };
+
+/** When the client last opened the workspace, for the visit window. */
+export async function getClientLastSeen(clientId: string): Promise<Date | null> {
+  if (!isUuid(clientId)) return null;
+  const [row] = await getDb()
+    .select({ lastSeenAt: workspaceClients.lastSeenAt })
+    .from(workspaceClients)
+    .where(eq(workspaceClients.id, clientId))
+    .limit(1);
+  return row?.lastSeenAt ?? null;
+}
+
+/** The notification centre for the client, with the unread count. */
+export async function getNotificationCentre(clientId: string) {
+  const rows = await listClientNotifications(clientId, 100);
+  return { notifications: rows, unread: rows.filter((row) => !row.readAt).length };
+}
+
+/** Unread notification count, for the navigation badge. */
+export async function clientUnreadNotifications(clientId: string): Promise<number> {
+  if (!isUuid(clientId)) return 0;
+  const result = await getDb().execute(
+    sql`select count(*)::int as n from client_notifications where client_id = ${clientId} and read_at is null`,
+  );
+  const rows = await rowsOf<{ n: number | string }>(Promise.resolve(result));
+  return Number(rows[0]?.n ?? 0);
+}

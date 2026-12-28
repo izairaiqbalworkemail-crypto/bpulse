@@ -5,14 +5,14 @@
  * never today, and a missing number is "not counted", never zero.
  */
 
-export function displayDate(value: string | null | undefined): string {
+export function displayDate(value: string | Date | null | undefined): string {
   if (!value) return "not set";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "not set";
   return date.toISOString().slice(0, 10);
 }
 
-export function displayDateTime(value: string | null | undefined): string {
+export function displayDateTime(value: string | Date | null | undefined): string {
   if (!value) return "not set";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "not set";

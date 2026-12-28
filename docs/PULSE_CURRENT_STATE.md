@@ -240,3 +240,28 @@ The browser exercised all 112 work filter options, seven directory groups, the f
 - The database was previously unreachable. No authenticated workspace data, persistence, uploads, live mail, scheduling, third-party integrations or external destination content were verified. Browser form posts were intercepted. Unauthenticated workspace requests and draft PDF, text and comparison requests returned 404 as expected.
 - Document templates remain drafts. No approved legal text was supplied. The public document index provides contact information.
 - The authenticated interiors were reviewed in source only. No session was fabricated or bypassed. No real enquiries were sent.
+
+## 0h. Client platform (28 Dec 2026)
+
+The client workspace is now a **workroom per project**, not a request list.
+Routes: `/workspace/projects`, `/workspace/projects/[id]` with tabs for updates,
+roadmap, deliverables, documents, decisions, handbook and handover, plus
+`/workspace/notifications`. Code: `src/app/workspace/projects/**`,
+`src/components/workspace/Workroom.tsx`, `src/lib/platform/**`.
+
+The operations desk gained `/admin/clients`, `/admin/projects/[id]` with
+contextual tabs, `/admin/updates` and `/admin/deliverables`, and grouped
+navigation (Work, Delivery, Growth, System).
+
+Access rule, in one place (`src/lib/platform/access.ts`): an **active membership**
+in the organization **and** an explicit **participant row** on the engagement
+**and** `visibility = 'published'`. Membership is never granted by email domain.
+Ten integration tests break each condition in turn.
+
+Migrations `0014`–`0017` are additive. They are **not applied to production**.
+Full record: `docs/MISSION-005.md`; design: `docs/PLATFORM-DESIGN-SYSTEM.md`;
+security: `docs/PLATFORM-SECURITY.md`; release: `docs/PLATFORM-RELEASE.md`.
+
+The portal and the desk use the landing page's tokens: bright ground, Geist,
+cobalt action, coral attention, soft cards. An earlier warm-serif direction was
+rejected as off-brand and removed.

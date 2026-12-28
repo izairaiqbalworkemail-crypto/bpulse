@@ -1,7 +1,13 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { NextRequest } from "next/server";
 
-export const STUDIO_SESSION_COOKIE = "__Host-bpulse-studio";
+/**
+ * The `__Host-` prefix requires the Secure attribute, which a browser rejects
+ * on plain http. Development therefore uses a plain name, exactly as the client
+ * cookie does; production keeps the prefix.
+ */
+export const STUDIO_SESSION_COOKIE =
+  process.env.NODE_ENV === "production" ? "__Host-bpulse-studio" : "bpulse-studio-dev";
 const STUDIO_MAGIC_TTL_SECONDS = 10 * 60;
 const STUDIO_SESSION_TTL_SECONDS = 30 * 60;
 

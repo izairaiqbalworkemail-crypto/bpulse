@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, jsonb, uuid, numeric, bigint, uniqueIndex, index, foreignKey } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, jsonb, uuid, numeric, bigint, boolean, uniqueIndex, index, foreignKey } from "drizzle-orm/pg-core";
 import type { MatchOutcome, MatchResult } from "@/lib/match/types";
 import type { PreliminaryRead } from "@/lib/read/types";
 
@@ -9,6 +9,8 @@ export const workspaceClients = pgTable("workspace_clients", {
   displayName: text("display_name"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   verifiedAt: timestamp("verified_at", { withTimezone: true }),
+  /** When the client last opened the workspace. Sets the "since your last visit" window. */
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
 });
 
 function credentials() {
@@ -283,3 +285,370 @@ export const submissionLead = pgTable(
 
 export type SubmissionLead = typeof submissionLead.$inferSelect;
 export type NewSubmissionLead = typeof submissionLead.$inferInsert;
+
+/* ── Client platform (migrations 0014–0016) ──────────────────────────────
+ *
+ * bpulse owns client identity, access and the client-facing surface. Kept owns
+ * delivery; `engagements.keptProjectRef` is the opaque studio-side reference to
+ * it and is never selected for a client.
+ *
+ * Access to an engagement requires BOTH an active membership in its
+ * organization and an explicit participant row. See `@/lib/platform/access`.
+ */
+
+export const clientOrganizations = pgTable("client_organizations", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type ClientOrganization = typeof clientOrganizations.$inferSelect;
+
+export const clientMemberships = pgTable(
+  "client_memberships",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => clientOrganizations.id, { onDelete: "cascade" }),
+    clientId: uuid("client_id")
+      .notNull()
+      .references(() => workspaceClients.id, { onDelete: "cascade" }),
+    role: text("role").notNull().default("member"),
+    status: text("status").notNull().default("invited"),
+    invitedBy: text("invited_by"),
+    invitedAt: timestamp("invited_at", { withTimezone: true }),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("client_memberships_org_client_idx").on(table.organizationId, table.clientId),
+    index("client_memberships_client_idx").on(table.clientId, table.status),
+  ],
+);
+
+export type ClientMembership = typeof clientMemberships.$inferSelect;
+
+export const engagements = pgTable(
+  "engagements",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => clientOrganizations.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    summary: text("summary"),
+    stage: text("stage").notNull().default("scoping"),
+    visibility: text("visibility").notNull().default("published"),
+    /** Studio-side only. Never selected for a client. */
+    keptProjectRef: text("kept_project_ref"),
+    startAt: timestamp("start_at", { withTimezone: true }),
+    targetAt: timestamp("target_at", { withTimezone: true }),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    position: bigint("position", { mode: "number" }).notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("engagements_org_idx").on(table.organizationId, table.position, table.createdAt),
+    index("engagements_kept_idx").on(table.keptProjectRef),
+  ],
+);
+
+export type Engagement = typeof engagements.$inferSelect;
+
+export const engagementParticipants = pgTable(
+  "engagement_participants",
+  {
+    engagementId: uuid("engagement_id")
+      .notNull()
+      .references(() => engagements.id, { onDelete: "cascade" }),
+    clientId: uuid("client_id")
+      .notNull()
+      .references(() => workspaceClients.id, { onDelete: "cascade" }),
+    role: text("role").notNull().default("member"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("engagement_participants_client_idx").on(table.clientId),
+  ],
+);
+
+export const engagementRequests = pgTable(
+  "engagement_requests",
+  {
+    engagementId: uuid("engagement_id")
+      .notNull()
+      .references(() => engagements.id, { onDelete: "cascade" }),
+    submissionId: uuid("submission_id").notNull(),
+    clientId: uuid("client_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("engagement_requests_engagement_idx").on(table.engagementId),
+    foreignKey({
+      columns: [table.clientId, table.submissionId],
+      foreignColumns: [submissions.clientId, submissions.id],
+    }).onDelete("cascade"),
+  ],
+);
+
+export const milestones = pgTable(
+  "milestones",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    engagementId: uuid("engagement_id")
+      .notNull()
+      .references(() => engagements.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    detail: text("detail"),
+    status: text("status").notNull().default("planned"),
+    targetAt: timestamp("target_at", { withTimezone: true }),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    ownerName: text("owner_name"),
+    dependency: text("dependency"),
+    isEstimate: boolean("is_estimate").notNull().default(false),
+    position: bigint("position", { mode: "number" }).notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("milestones_engagement_idx").on(table.engagementId, table.position, table.targetAt)],
+);
+
+export type Milestone = typeof milestones.$inferSelect;
+
+export const projectUpdates = pgTable(
+  "project_updates",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    engagementId: uuid("engagement_id")
+      .notNull()
+      .references(() => engagements.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    changed: text("changed").notNull(),
+    whyItMatters: text("why_it_matters"),
+    clientCanTest: text("client_can_test"),
+    technicalNote: text("technical_note"),
+    evidenceUrl: text("evidence_url"),
+    engineerName: text("engineer_name"),
+    engineerSlug: text("engineer_slug"),
+    nextStep: text("next_step"),
+    status: text("status").notNull().default("draft"),
+    version: bigint("version", { mode: "number" }).notNull().default(1),
+    keptUpdateRef: text("kept_update_ref"),
+    createdBy: text("created_by"),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("project_updates_kept_ref_idx").on(table.engagementId, table.keptUpdateRef),
+    index("project_updates_published_idx").on(table.engagementId, table.publishedAt),
+  ],
+);
+
+export type ProjectUpdate = typeof projectUpdates.$inferSelect;
+
+export const deliverables = pgTable(
+  "deliverables",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    engagementId: uuid("engagement_id")
+      .notNull()
+      .references(() => engagements.id, { onDelete: "cascade" }),
+    milestoneId: uuid("milestone_id").references(() => milestones.id, { onDelete: "set null" }),
+    title: text("title").notNull(),
+    summary: text("summary"),
+    status: text("status").notNull().default("draft"),
+    position: bigint("position", { mode: "number" }).notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("deliverables_engagement_idx").on(table.engagementId, table.position, table.createdAt)],
+);
+
+export type Deliverable = typeof deliverables.$inferSelect;
+
+export const deliverableVersions = pgTable(
+  "deliverable_versions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    deliverableId: uuid("deliverable_id")
+      .notNull()
+      .references(() => deliverables.id, { onDelete: "cascade" }),
+    version: bigint("version", { mode: "number" }).notNull(),
+    notes: text("notes"),
+    demoUrl: text("demo_url"),
+    fileIds: jsonb("file_ids").$type<string[]>().notNull().default([]),
+    status: text("status").notNull().default("submitted"),
+    submittedBy: text("submitted_by"),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    reviewedBy: text("reviewed_by"),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    reviewNote: text("review_note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("deliverable_versions_deliverable_version_idx").on(table.deliverableId, table.version),
+    index("deliverable_versions_deliverable_idx").on(table.deliverableId, table.version),
+  ],
+);
+
+export type DeliverableVersion = typeof deliverableVersions.$inferSelect;
+
+export const deliverableReviews = pgTable(
+  "deliverable_reviews",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    deliverableVersionId: uuid("deliverable_version_id")
+      .notNull()
+      .references(() => deliverableVersions.id, { onDelete: "cascade" }),
+    decision: text("decision").notNull(),
+    note: text("note"),
+    actor: text("actor").notNull(),
+    actorName: text("actor_name"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("deliverable_reviews_version_idx").on(table.deliverableVersionId, table.createdAt)],
+);
+
+export const projectDocuments = pgTable(
+  "project_documents",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    engagementId: uuid("engagement_id")
+      .notNull()
+      .references(() => engagements.id, { onDelete: "cascade" }),
+    deliverableId: uuid("deliverable_id").references(() => deliverables.id, { onDelete: "set null" }),
+    name: text("name").notNull(),
+    category: text("category").notNull().default("general"),
+    storageKey: text("storage_key").notNull().unique(),
+    byteSize: bigint("byte_size", { mode: "number" }).notNull().default(0),
+    mimeType: text("mime_type").notNull().default("application/octet-stream"),
+    checksum: text("checksum"),
+    version: bigint("version", { mode: "number" }).notNull().default(1),
+    uploadedBy: text("uploaded_by"),
+    status: text("status").notNull().default("quarantined"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (table) => [index("project_documents_engagement_idx").on(table.engagementId, table.category, table.createdAt)],
+);
+
+export type ProjectDocument = typeof projectDocuments.$inferSelect;
+
+export const decisionRecords = pgTable(
+  "decision_records",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    engagementId: uuid("engagement_id")
+      .notNull()
+      .references(() => engagements.id, { onDelete: "cascade" }),
+    decision: text("decision").notNull(),
+    problem: text("problem"),
+    alternatives: text("alternatives"),
+    rationale: text("rationale"),
+    impact: text("impact"),
+    tradeoffs: text("tradeoffs"),
+    ownerName: text("owner_name"),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    status: text("status").notNull().default("draft"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("decision_records_engagement_idx").on(table.engagementId, table.decidedAt)],
+);
+
+export const knowledgeArticles = pgTable(
+  "knowledge_articles",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    engagementId: uuid("engagement_id").references(() => engagements.id, { onDelete: "cascade" }),
+    slug: text("slug").notNull(),
+    title: text("title").notNull(),
+    category: text("category").notNull().default("guide"),
+    body: text("body").notNull(),
+    internalNote: text("internal_note"),
+    status: text("status").notNull().default("draft"),
+    updatedBy: text("updated_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("knowledge_articles_published_idx").on(table.engagementId, table.category, table.title),
+    index("knowledge_articles_slug_idx").on(table.slug),
+  ],
+);
+
+export type KnowledgeArticle = typeof knowledgeArticles.$inferSelect;
+
+export const handoverItems = pgTable(
+  "handover_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    engagementId: uuid("engagement_id")
+      .notNull()
+      .references(() => engagements.id, { onDelete: "cascade" }),
+    area: text("area").notNull(),
+    label: text("label").notNull(),
+    ownerParty: text("owner_party"),
+    status: text("status").notNull().default("pending"),
+    instructions: text("instructions"),
+    credentialRef: text("credential_ref"),
+    position: bigint("position", { mode: "number" }).notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("handover_items_engagement_idx").on(table.engagementId, table.position)],
+);
+
+export const clientNotifications = pgTable(
+  "client_notifications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    clientId: uuid("client_id")
+      .notNull()
+      .references(() => workspaceClients.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    title: text("title").notNull(),
+    body: text("body"),
+    href: text("href"),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    delivery: text("delivery").notNull().default("pending"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("client_notifications_client_idx").on(table.clientId, table.createdAt),
+    index("client_notifications_unread_idx").on(table.clientId, table.createdAt),
+  ],
+);
+
+export type ClientNotification = typeof clientNotifications.$inferSelect;
+
+export const notificationPreferences = pgTable("notification_preferences", {
+  clientId: uuid("client_id")
+    .notNull()
+    .references(() => workspaceClients.id, { onDelete: "cascade" }),
+  kind: text("kind").notNull(),
+  enabled: boolean("enabled").notNull().default(true),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const engagementEngineers = pgTable(
+  "engagement_engineers",
+  {
+    engagementId: uuid("engagement_id")
+      .notNull()
+      .references(() => engagements.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    slug: text("slug"),
+    role: text("role").notNull().default("engineer"),
+    position: bigint("position", { mode: "number" }).notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("engagement_engineers_engagement_idx").on(table.engagementId, table.position)],
+);
