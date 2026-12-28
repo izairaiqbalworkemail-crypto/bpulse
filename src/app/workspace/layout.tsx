@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import styles from "./workspace.module.css";
 
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 export default function WorkspaceLayout({children}:{children:React.ReactNode}) {
   return <div className={styles.page}>
     <header className={styles.header}>
-      <a href="/" aria-label="Breakthrough Pulse home"><Logo/>bpulse</a>
+      <Link href="/" aria-label="Breakthrough Pulse home"><Logo/>bpulse</Link>
       <span>Client workspace</span>
     </header>
     {children}

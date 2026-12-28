@@ -223,6 +223,7 @@ export default async function AdminPage({ searchParams }: Props) {
                             to={row.email}
                             subject={`bpulse follow-up: ${row.type}`}
                             submissionId={row.id}
+                            replies={row.replies}
                           />
                         ) : null}
                       </div>

@@ -1,6 +1,6 @@
 import { and, desc, eq, gte, inArray, isNotNull, lte, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { submissions } from "@/lib/db/schema";
+import { submissions, clientReplies } from "@/lib/db/schema";
 import { reportMeta } from "@/db/schema/ops";
 import { env } from "@/lib/env";
 import { listAdminBoardData } from "@/lib/careers/repo";
@@ -43,6 +43,15 @@ export type FunnelRatios = {
   checksPaid: number;
 };
 
+export type AdminReplySummary = {
+  id: string;
+  createdAt: string;
+  subject: string;
+  body: string;
+  delivery: string;
+  sentAt: string | null;
+};
+
 export type AdminInboxRow = {
   id: string;
   createdAt: string;
@@ -54,6 +63,7 @@ export type AdminInboxRow = {
   valueUsd: string | null;
   outcomeAt: string | null;
   summary: string;
+  replies: AdminReplySummary[];
 };
 
 export type AdminReportRow = {
@@ -75,6 +85,7 @@ export type AdminCandidateRow = Awaited<ReturnType<typeof listAdminBoardData>>[n
 export type ReplyTarget = {
   id: string;
   email: string | null;
+  clientId: string | null;
   type: string;
   source: string | null;
   summary: string;
@@ -161,6 +172,7 @@ export async function getReplyTarget(id: string): Promise<ReplyTarget | null> {
     .select({
       id: submissions.id,
       email: submissions.email,
+      clientId: submissions.clientId,
       type: submissions.type,
       source: submissions.source,
       payload: submissions.payload,
@@ -172,6 +184,7 @@ export async function getReplyTarget(id: string): Promise<ReplyTarget | null> {
   return {
     id: row.id,
     email: row.email,
+    clientId: row.clientId,
     type: row.type,
     source: row.source,
     summary: summarizeSubmissionPayload(row.payload),
@@ -212,6 +225,37 @@ export async function listInboxSubmissions(limit = 120): Promise<AdminInboxRow[]
     .orderBy(desc(submissions.createdAt))
     .limit(limit);
 
+  const ids = rows.map((row) => row.id);
+  const replyRows = ids.length
+    ? await getDb()
+        .select({
+          id: clientReplies.id,
+          submissionId: clientReplies.submissionId,
+          createdAt: clientReplies.createdAt,
+          subject: clientReplies.subject,
+          body: clientReplies.body,
+          delivery: clientReplies.delivery,
+          sentAt: clientReplies.sentAt,
+        })
+        .from(clientReplies)
+        .where(inArray(clientReplies.submissionId, ids))
+        .orderBy(clientReplies.createdAt)
+    : [];
+
+  const repliesBySubmission = new Map<string, AdminReplySummary[]>();
+  for (const reply of replyRows) {
+    const list = repliesBySubmission.get(reply.submissionId) ?? [];
+    list.push({
+      id: reply.id,
+      createdAt: reply.createdAt.toISOString(),
+      subject: reply.subject,
+      body: reply.body,
+      delivery: reply.delivery,
+      sentAt: reply.sentAt ? reply.sentAt.toISOString() : null,
+    });
+    repliesBySubmission.set(reply.submissionId, list);
+  }
+
   return rows.map((row) => ({
     id: row.id,
     createdAt: row.createdAt.toISOString(),
@@ -223,6 +267,7 @@ export async function listInboxSubmissions(limit = 120): Promise<AdminInboxRow[]
     valueUsd: row.valueUsd,
     outcomeAt: row.outcomeAt ? row.outcomeAt.toISOString() : null,
     summary: summarizeSubmissionPayload(row.payload),
+    replies: repliesBySubmission.get(row.id) ?? [],
   }));
 }
 

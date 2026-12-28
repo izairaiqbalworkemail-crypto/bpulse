@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, jsonb, uuid, numeric } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, jsonb, uuid, numeric, uniqueIndex, index, foreignKey } from "drizzle-orm/pg-core";
 import type { MatchOutcome, MatchResult } from "@/lib/match/types";
 import type { PreliminaryRead } from "@/lib/read/types";
 
@@ -50,10 +50,41 @@ export const submissions = pgTable("submissions", {
   referrerHost: text("referrer_host"),
   /** utm_campaign or an equivalent, when the client sends one. */
   campaign: text("campaign"),
-});
+}, (table) => [
+  /** Backs the composite FK from client_replies; also the workspace order key. */
+  uniqueIndex("submissions_client_pair").on(table.clientId, table.id),
+]);
 
 export type Submission = typeof submissions.$inferSelect;
 export type NewSubmission = typeof submissions.$inferInsert;
+
+/**
+ * A published, client-facing reply. Written before the email is attempted so a
+ * delivery failure never removes what the client may read. The composite FK
+ * (migration 0009) ties it to a submission owned by the same client.
+ */
+export const clientReplies = pgTable("client_replies", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  submissionId: uuid("submission_id").notNull(),
+  clientId: uuid("client_id").notNull(),
+  author: text("author").notNull(),
+  subject: text("subject").notNull(),
+  body: text("body").notNull(),
+  channel: text("channel").notNull().default("email"),
+  delivery: text("delivery").notNull().default("pending"),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+}, (table) => [
+  index("client_replies_submission_idx").on(table.submissionId, table.createdAt),
+  index("client_replies_client_idx").on(table.clientId, table.createdAt),
+  foreignKey({
+    columns: [table.clientId, table.submissionId],
+    foreignColumns: [submissions.clientId, submissions.id],
+  }).onDelete("cascade"),
+]);
+
+export type ClientReply = typeof clientReplies.$inferSelect;
+export type NewClientReply = typeof clientReplies.$inferInsert;
 
 export const matchEvents = pgTable("match_events", {
   id: uuid("id").primaryKey(),
