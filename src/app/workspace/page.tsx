@@ -1,8 +1,7 @@
 import Link from "next/link";
 
 import { currentClient } from "@/lib/workspace/security";
-import { firstName } from "@/lib/workspace/format";
-import { formatDay, formatLongDay } from "@/lib/workspace/format";
+import { firstName, formatDay } from "@/lib/workspace/format";
 import { clientUnreadBySubmission } from "@/lib/workspace/conversation";
 import { listRepliesFor } from "@/lib/workspace/replies";
 import {
@@ -11,8 +10,14 @@ import {
   withReplyTimes,
   withUnread,
 } from "@/lib/workspace/projection";
-import { activitySince, getClientLastSeen, listClientProjects } from "@/lib/platform/queries";
-import { ActionStrip, Masthead, SectionRule, StageRail } from "@/components/workspace/Workroom";
+import {
+  activitySince,
+  getClientLastSeen,
+  getProjectOverview,
+  listClientProjects,
+} from "@/lib/platform/queries";
+import { ReviewHero, ProjectTrio } from "@/components/workspace/ReviewHero";
+import { SectionRule } from "@/components/workspace/Workroom";
 import { VisitMarker } from "@/components/workspace/VisitMarker";
 import Access from "./Access";
 import styles from "./workspace.module.css";
@@ -38,6 +43,9 @@ export default async function Overview() {
     listClientProjects(client.id),
   ]);
 
+  const primary = projects[0] ?? null;
+  const detail = primary ? await getProjectOverview(client.id, primary.id) : null;
+
   const rows = await listSubmissionRows(client.id, PAGE_SIZE, 0);
   const [replies, unread] = await Promise.all([
     listRepliesFor(client.id, rows.map((row) => row.id)),
@@ -45,110 +53,93 @@ export default async function Overview() {
   ]);
   const views = withUnread(withReplyTimes(await readRequests(client.id, rows), replies), unread);
   const since = await activitySince(client.id, lastSeen);
-  const unreadTotal = [...unread.values()].reduce((sum, count) => sum + count, 0);
 
   const name = firstName(client.displayName);
-  const primary = projects[0] ?? null;
-  const firstVisit = lastSeen === null;
+  const unreadTotal = [...unread.values()].reduce((sum, count) => sum + count, 0);
 
-  // What needs a person, in priority order. One action, not a list of badges.
-  const attention = primary
-    ? primary.readyDeliverables > 0
-      ? {
-          text: `${primary.readyDeliverables === 1 ? "One delivery is" : `${primary.readyDeliverables} deliveries are`} ready for your review.`,
-          href: `/workspace/projects/${primary.id}/deliverables`,
-          action: "Review delivery",
-        }
-      : primary.unreadMessages > 0
-        ? {
-            text: `${primary.unreadMessages === 1 ? "One message is" : `${primary.unreadMessages} messages are`} waiting from your engineer.`,
-            href: "/workspace/requests",
-            action: "Read messages",
-          }
-        : null
+  const milestones = detail?.milestones ?? [];
+  const done = milestones.filter((milestone) => milestone.status === "completed").length;
+  const next = milestones.find((milestone) => milestone.status !== "completed") ?? null;
+
+  const waiting =
+    detail?.deliverables.find(
+      (deliverable) => deliverable.status === "ready" || deliverable.status === "changes_requested",
+    ) ?? null;
+  const waitingVersion = waiting
+    ? detail?.versions.find((version) => version.deliverableId === waiting.id) ?? null
     : null;
-
-  // When nothing is new, show the latest update rather than an empty section.
-  const updates = since.updates.length
-    ? since.updates
-    : primary && primary.latestUpdateTitle
-      ? [
-          {
-            id: "latest",
-            engagementId: primary.id,
-            title: primary.latestUpdateTitle,
-            changed: primary.latestUpdateChanged ?? "",
-            engineerName: null,
-            publishedAt: primary.latestUpdateAt,
-          },
-        ]
-      : [];
+  const latest = detail?.updates[0] ?? null;
 
   return (
     <div className={styles.workroom}>
       <VisitMarker />
 
-      <Masthead
-        eyebrow={
-          <>
-            Workspace
-            <span className={styles.dot} aria-hidden="true" />
-            {projects.length} {projects.length === 1 ? "project" : "projects"}
-            {unreadTotal ? (
-              <>
-                <span className={styles.dot} aria-hidden="true" />
-                {unreadTotal} unread
-              </>
-            ) : null}
-          </>
-        }
-        title={name ? `Welcome back, ${name}` : "Your workspace"}
-        lede={
-          primary ? (
+      <header className={styles.masthead}>
+        <p className={styles.mastheadEyebrow}>
+          Workspace
+          <span className={styles.dot} aria-hidden="true" />
+          {projects.length} {projects.length === 1 ? "project" : "projects"}
+          {unreadTotal ? (
+            <>
+              <span className={styles.dot} aria-hidden="true" />
+              {unreadTotal} unread
+            </>
+          ) : null}
+        </p>
+        <h1 className={styles.mastheadTitle}>{name ? `Welcome back, ${name}` : "Your workspace"}</h1>
+        <p className={styles.mastheadLede}>
+          {primary ? (
             <>
               <strong>{primary.name}</strong> is {STAGE_LABEL[primary.stage]?.toLowerCase() ?? primary.stage}.
-              {primary.nextMilestone
-                ? ` Next: ${primary.nextMilestone}${primary.nextMilestoneAt ? `, ${formatLongDay(primary.nextMilestoneAt)}` : ""}.`
+              {next
+                ? ` Next: ${next.title}${next.targetAt ? `, ${formatDay(next.targetAt)}` : ""}.`
                 : " Nothing is scheduled next."}
             </>
           ) : (
             "When the studio starts work, your project appears here with its roadmap, updates and deliveries."
-          )
-        }
-      />
-
-      {attention ? (
-        <ActionStrip
-          label="Needs you"
-          text={attention.text}
-          href={attention.href}
-          action={attention.action}
-        />
-      ) : null}
+          )}
+        </p>
+      </header>
 
       {primary ? (
-        <StageRail stage={primary.stage} />
+        <>
+          <ReviewHero
+            engagementId={primary.id}
+            deliverable={waiting ?? null}
+            version={waitingVersion ?? null}
+            update={
+              latest
+                ? {
+                    title: latest.title,
+                    changed: latest.changed,
+                    clientCanTest: latest.clientCanTest,
+                    engineerName: latest.engineerName,
+                    publishedAt: latest.publishedAt,
+                  }
+                : null
+            }
+          />
+          <ProjectTrio
+            engagementId={primary.id}
+            done={done}
+            total={milestones.length}
+            next={next}
+            engineers={primary.engineers}
+          />
+        </>
       ) : null}
 
       <div className={styles.split}>
         <div className={styles.narrative}>
           <SectionRule
-            title={
-              since.updates.length
-                ? firstVisit
-                  ? "Since you joined"
-                  : "Since your last visit"
-                : "Latest update"
-            }
+            title={since.updates.length ? "Since your last visit" : "Recent activity"}
             href="/workspace/notifications"
             linkLabel="All activity"
           />
-          {updates.length ? (
-            updates.map((update) => (
+          {since.updates.length ? (
+            since.updates.map((update) => (
               <article key={update.id} className={styles.entry}>
-                <p className={styles.entryDate}>
-                  {update.publishedAt ? formatDay(update.publishedAt) : ""}
-                </p>
+                <p className={styles.entryDate}>{update.publishedAt ? formatDay(update.publishedAt) : ""}</p>
                 <div className={styles.entryBody}>
                   <h2 className={styles.entryTitle}>
                     <Link href={`/workspace/projects/${update.engagementId}/updates`}>{update.title}</Link>
@@ -158,22 +149,31 @@ export default async function Overview() {
                 </div>
               </article>
             ))
+          ) : detail?.updates.length ? (
+            detail.updates.slice(0, 3).map((update) => (
+              <article key={update.id} className={styles.entry}>
+                <p className={styles.entryDate}>{update.publishedAt ? formatDay(update.publishedAt) : ""}</p>
+                <div className={styles.entryBody}>
+                  <h2 className={styles.entryTitle}>{update.title}</h2>
+                  <p className={styles.entryText}>{update.changed}</p>
+                  <p className={styles.entryByline}>{update.engineerName ?? "The studio"}</p>
+                </div>
+              </article>
+            ))
           ) : (
             <p className={styles.entryText} style={{ padding: "20px 0" }}>
-              {firstVisit
-                ? "Nothing has been published yet. Your engineer’s updates will appear here."
-                : "Nothing new since you were last here."}
+              Nothing has been published yet. Your engineer’s updates will appear here.
             </p>
           )}
 
-          <div style={{ marginTop: 34 }}>
+          <div style={{ marginTop: 36 }}>
             <SectionRule
               title="Your requests"
               href="/workspace/requests"
               linkLabel={views.length > 4 ? "All requests" : undefined}
             />
             {views.length ? (
-              views.slice(0, 4).map((view) => (
+              views.slice(0, 3).map((view) => (
                 <article key={view.id} className={styles.entry}>
                   <p className={styles.entryDate}>{view.reference}</p>
                   <div className={styles.entryBody}>
@@ -209,16 +209,16 @@ export default async function Overview() {
               <div className={styles.factRow}>
                 <span className={styles.factKey}>Milestones</span>
                 <span className={styles.factValue}>
-                  {primary.totalMilestones - primary.openMilestones} of {primary.totalMilestones}
+                  {done} of {milestones.length}
                 </span>
               </div>
               <div className={styles.factRow}>
                 <span className={styles.factKey}>Next</span>
-                <span className={styles.factValue}>{primary.nextMilestone ?? "Nothing scheduled"}</span>
+                <span className={styles.factValue}>{next ? next.title : "Nothing scheduled"}</span>
               </div>
               <div className={styles.factRow}>
                 <span className={styles.factKey}>Target</span>
-                <span className={styles.factValue}>{primary.nextMilestoneAt ? formatLongDay(primary.nextMilestoneAt) : "Not set"}</span>
+                <span className={styles.factValue}>{next?.targetAt ? formatDay(next.targetAt) : "Not set"}</span>
               </div>
 
               {primary.engineers.length ? (
@@ -238,9 +238,7 @@ export default async function Overview() {
           ) : (
             <>
               <SectionRule title="Get started" />
-              <p className={styles.entryText}>
-                Send a request and the studio will reply in this workspace.
-              </p>
+              <p className={styles.entryText}>Send a request and the studio will reply in this workspace.</p>
               <Link className={styles.entryLink} href="/contact">
                 Start a request
               </Link>
@@ -266,7 +264,7 @@ export default async function Overview() {
       </div>
 
       {projects.length ? (
-        <div style={{ marginTop: 48 }}>
+        <div style={{ marginTop: 44 }}>
           <SectionRule title="Your projects" href="/workspace/projects" linkLabel="All projects" />
           <div className={styles.index}>
             {projects.map((project) => (
@@ -276,7 +274,7 @@ export default async function Overview() {
                   <span className={styles.indexMeta}>
                     <span>{project.reference}</span>
                     {project.nextMilestone ? <span>Next · {project.nextMilestone}</span> : null}
-                    {project.nextMilestoneAt ? <span>{formatLongDay(project.nextMilestoneAt)}</span> : null}
+                    {project.nextMilestoneAt ? <span>{formatDay(project.nextMilestoneAt)}</span> : null}
                   </span>
                   {project.unreadMessages || project.readyDeliverables ? (
                     <span className={styles.indexFlags}>

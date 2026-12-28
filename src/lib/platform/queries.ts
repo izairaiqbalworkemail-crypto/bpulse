@@ -283,7 +283,7 @@ export async function getProjectOverview(clientId: string, engagementId: string)
   const engagement = await accessibleEngagement(clientId, engagementId);
   if (!engagement) return null;
 
-  const [milestoneRows, updateRows, deliverableRows, engineerRows, documentCount, decisionRows] =
+  const [milestoneRows, updateRows, deliverableRows, engineerRows, documentCount, decisionRows, versionRows] =
     await Promise.all([
       getDb()
         .select()
@@ -317,6 +317,22 @@ export async function getProjectOverview(clientId: string, engagementId: string)
         .where(and(eq(decisionRecords.engagementId, engagementId), eq(decisionRecords.status, "published")))
         .orderBy(desc(decisionRecords.decidedAt))
         .limit(3),
+      getDb()
+        .select({
+          id: deliverableVersions.id,
+          deliverableId: deliverableVersions.deliverableId,
+          version: deliverableVersions.version,
+          status: deliverableVersions.status,
+          notes: deliverableVersions.notes,
+          demoUrl: deliverableVersions.demoUrl,
+          submittedAt: deliverableVersions.submittedAt,
+          reviewedAt: deliverableVersions.reviewedAt,
+          reviewNote: deliverableVersions.reviewNote,
+        })
+        .from(deliverableVersions)
+        .innerJoin(deliverables, eq(deliverables.id, deliverableVersions.deliverableId))
+        .where(eq(deliverables.engagementId, engagementId))
+        .orderBy(desc(deliverableVersions.version)),
     ]);
 
   const documentRows = await rowsOf<{ n: number | string }>(Promise.resolve(documentCount));
@@ -327,6 +343,7 @@ export async function getProjectOverview(clientId: string, engagementId: string)
     milestones: milestoneRows,
     updates: updateRows,
     deliverables: deliverableRows,
+    versions: versionRows,
     engineers: engineerRows,
     documentCount: documents,
     decisions: decisionRows,

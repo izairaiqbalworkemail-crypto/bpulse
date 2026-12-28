@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ReviewHero } from "@/components/workspace/ReviewHero";
+import { SectionRule } from "@/components/workspace/Workroom";
 import { currentClient } from "@/lib/workspace/security";
-import { formatDay, formatLongDay } from "@/lib/workspace/format";
+import { formatDay } from "@/lib/workspace/format";
 import { getProjectOverview } from "@/lib/platform/queries";
-import { ActionStrip, SectionRule, StageRail } from "@/components/workspace/Workroom";
 import Access from "../../Access";
 import styles from "../../workspace.module.css";
 
@@ -43,68 +44,111 @@ export default async function ProjectOverview({ params }: { params: Promise<{ id
   const data = await getProjectOverview(client.id, id);
   if (!data) notFound();
 
-  const { engagement, milestones, updates, deliverables, engineers, documentCount, decisions } = data;
+  const { engagement, milestones, updates, deliverables, versions, engineers, decisions } = data;
 
   const done = milestones.filter((milestone) => milestone.status === "completed").length;
   const open = milestones.filter((milestone) => milestone.status !== "completed");
   const next = open[0] ?? null;
-  const needsYou = deliverables.filter(
+
+  // The one object that needs a person. Everything else is context.
+  const waiting = deliverables.find(
     (deliverable) => deliverable.status === "ready" || deliverable.status === "changes_requested",
   );
-  const first = needsYou[0] ?? null;
+  const waitingVersion = waiting
+    ? versions.find((version) => version.deliverableId === waiting.id) ?? null
+    : null;
+  const latest = updates[0] ?? null;
 
   return (
     <div className={styles.workroom}>
-      {first ? (
-        <ActionStrip
-          label={first.status === "ready" ? "Needs you" : "Changes requested"}
-          text={
-            first.status === "ready"
-              ? `${first.title} is ready for your review.`
-              : `${first.title} came back with requested changes.`
-          }
-          href={`/workspace/projects/${engagement.id}/deliverables`}
-          action={first.status === "ready" ? "Review delivery" : "See the note"}
-        />
-      ) : null}
+      <ReviewHero
+        engagementId={engagement.id}
+        deliverable={waiting ?? null}
+        version={waitingVersion ?? null}
+        update={
+          latest
+            ? {
+                title: latest.title,
+                changed: latest.changed,
+                clientCanTest: latest.clientCanTest,
+                engineerName: latest.engineerName,
+                publishedAt: latest.publishedAt,
+              }
+            : null
+        }
+      />
 
-      <StageRail stage={engagement.stage} />
+      <div className={styles.trio}>
+        <section className={styles.trioCell}>
+          <p className={styles.trioLabel}>Progress</p>
+          <p className={styles.trioTitle}>
+            {done} of {milestones.length} milestones complete
+          </p>
+          <div className={styles.trioBar} aria-hidden="true">
+            <span style={{ width: milestones.length ? `${(done / milestones.length) * 100}%` : "0%" }} />
+          </div>
+          <p className={styles.trioMeta}>
+            {open.length ? `${open.length} still open` : "All milestones complete"}
+          </p>
+        </section>
+
+        <section className={styles.trioCell}>
+          <p className={styles.trioLabel}>What is next</p>
+          {next ? (
+            <>
+              <p className={styles.trioTitle}>{next.title}</p>
+              <p className={styles.trioText}>
+                {next.isEstimate ? "Estimate" : "Commitment"}
+                {next.targetAt ? ` · ${formatDay(next.targetAt)}` : ""}
+                {next.ownerName ? ` · ${next.ownerName}` : ""}
+              </p>
+              {next.dependency ? <p className={styles.trioWarn}>Waiting on: {next.dependency}</p> : null}
+            </>
+          ) : (
+            <p className={styles.trioText}>Nothing is scheduled next.</p>
+          )}
+        </section>
+
+        <section className={styles.trioCell}>
+          <p className={styles.trioLabel}>Your team</p>
+          {engineers.length ? (
+            engineers.map((engineer) => (
+              <p key={engineer.name} className={styles.trioPerson}>
+                <span>{engineer.name}</span>
+                <span className={styles.trioRole}>{engineer.role}</span>
+              </p>
+            ))
+          ) : (
+            <p className={styles.trioText}>The studio will name your engineers here.</p>
+          )}
+        </section>
+      </div>
 
       <div className={styles.split}>
         <div className={styles.narrative}>
           <SectionRule
-            title="Latest updates"
+            title="Recent updates"
             href={`/workspace/projects/${engagement.id}/updates`}
-            linkLabel={updates.length > 3 ? "All updates" : undefined}
+            linkLabel={updates.length > 2 ? "All updates" : undefined}
           />
           {updates.length ? (
-            updates.slice(0, 4).map((update) => (
+            updates.slice(0, 3).map((update) => (
               <article key={update.id} className={styles.entry}>
-                <p className={styles.entryDate}>
-                  {update.publishedAt ? formatDay(update.publishedAt) : ""}
-                </p>
+                <p className={styles.entryDate}>{update.publishedAt ? formatDay(update.publishedAt) : ""}</p>
                 <div className={styles.entryBody}>
                   <h2 className={styles.entryTitle}>{update.title}</h2>
                   <p className={styles.entryText}>{update.changed}</p>
-                  {update.clientCanTest ? (
-                    <p className={styles.entryText}>
-                      <strong>What you can test.</strong> {update.clientCanTest}
-                    </p>
-                  ) : null}
-                  <p className={styles.entryByline}>
-                    {update.engineerName ?? "The studio"}
-                    {update.status === "corrected" ? " · corrected" : ""}
-                  </p>
+                  <p className={styles.entryByline}>{update.engineerName ?? "The studio"}</p>
                 </div>
               </article>
             ))
           ) : (
             <p className={styles.entryText} style={{ padding: "20px 0" }}>
-              No updates have been published yet. Your engineer’s updates appear here.
+              No updates have been published yet.
             </p>
           )}
 
-          <div style={{ marginTop: 34 }}>
+          <div style={{ marginTop: 36 }}>
             <SectionRule
               title="Deliveries"
               href={`/workspace/projects/${engagement.id}/deliverables`}
@@ -117,7 +161,6 @@ export default async function ProjectOverview({ params }: { params: Promise<{ id
                   <div className={styles.entryBody}>
                     <h2 className={styles.entryTitle}>{deliverable.title}</h2>
                     {deliverable.summary ? <p className={styles.entryText}>{deliverable.summary}</p> : null}
-                    <p className={styles.entryByline}>Delivery</p>
                   </div>
                 </article>
               ))
@@ -142,54 +185,30 @@ export default async function ProjectOverview({ params }: { params: Promise<{ id
             </span>
           </div>
           <div className={styles.factRow}>
-            <span className={styles.factKey}>{next?.isEstimate ? "Estimate" : "Next"}</span>
-            <span className={styles.factValue}>{next ? next.title : "Nothing scheduled"}</span>
-          </div>
-          <div className={styles.factRow}>
             <span className={styles.factKey}>Target</span>
             <span className={styles.factValue}>
-              {next?.targetAt ? formatLongDay(next.targetAt) : "Not set"}
+              {next?.targetAt ? formatDay(next.targetAt) : "Not set"}
             </span>
           </div>
-          {next?.dependency ? (
-            <div className={styles.factRow}>
-              <span className={styles.factKey}>Waiting on</span>
-              <span className={styles.factValue}>{next.dependency}</span>
-            </div>
-          ) : null}
-
-          {engineers.length ? (
-            <>
-              <div style={{ marginTop: 28 }}>
-                <SectionRule title="Your team" />
-              </div>
-              {engineers.map((engineer) => (
-                <div key={engineer.name} className={styles.teamRow}>
-                  <span className={styles.teamName}>{engineer.name}</span>
-                  <span className={styles.teamRole}>{engineer.role}</span>
-                </div>
-              ))}
-            </>
-          ) : null}
 
           <div style={{ marginTop: 28 }}>
             <SectionRule title="Project" />
             <div className={styles.factRow}>
-              <span className={styles.factKey}>Files</span>
+              <span className={styles.factKey}>Roadmap</span>
+              <Link className={styles.factValue} href={`/workspace/projects/${engagement.id}/roadmap`}>
+                Open
+              </Link>
+            </div>
+            <div className={styles.factRow}>
+              <span className={styles.factKey}>Documents</span>
               <Link className={styles.factValue} href={`/workspace/projects/${engagement.id}/documents`}>
-                {documentCount}
+                Open
               </Link>
             </div>
             <div className={styles.factRow}>
               <span className={styles.factKey}>Decisions</span>
               <Link className={styles.factValue} href={`/workspace/projects/${engagement.id}/decisions`}>
                 {decisions.length}
-              </Link>
-            </div>
-            <div className={styles.factRow}>
-              <span className={styles.factKey}>Roadmap</span>
-              <Link className={styles.factValue} href={`/workspace/projects/${engagement.id}/roadmap`}>
-                Open
               </Link>
             </div>
             <div className={styles.factRow}>
