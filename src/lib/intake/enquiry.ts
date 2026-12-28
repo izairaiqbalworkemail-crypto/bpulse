@@ -1,7 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { brand } from "@/config/brand";
 import { getDb } from "@/lib/db";
-import { reads, submissions, workspaceClients } from "@/lib/db/schema";
+import { clientSyncQueue, reads, submissions, workspaceClients } from "@/lib/db/schema";
 import { sendMatchEmails, sendReadEmails, sendSubmissionEmail } from "@/lib/email";
 import { env } from "@/lib/env";
 import { getMatch } from "@/lib/match/store";
@@ -70,8 +70,13 @@ async function file(request: Request, enquiry: Enquiry, channel: Channel) {
   return getDb().transaction(async tx => {
     let clientId: string | null = null;
     if (type !== "careers") {
-      const [client] = await tx.insert(workspaceClients).values({email})
-        .onConflictDoUpdate({target:workspaceClients.email,set:{email}}).returning({id:workspaceClients.id});
+      // A first name for the welcome, stored once from the client's own enquiry.
+      const displayName = text(payload.name).slice(0, 140) || null;
+      const [client] = await tx.insert(workspaceClients).values({email, displayName})
+        .onConflictDoUpdate({target:workspaceClients.email,set:{
+          email,
+          displayName:sql`coalesce(${workspaceClients.displayName},excluded.display_name)`,
+        }}).returning({id:workspaceClients.id});
       clientId = client.id;
     }
     const [row] = await tx.insert(submissions).values({
@@ -86,6 +91,10 @@ async function file(request: Request, enquiry: Enquiry, channel: Channel) {
       if (!previous) throw new DuplicateConflict();
       return {duplicate:true as const,id:previous.id,previous:previous.payload as Fields};
     }
+    // Durable work, written in the same transaction as the filing: a crash can
+    // never leave a submission with no reconciliation queued.
+    if (clientId) await tx.insert(clientSyncQueue).values({submissionId:row.id,clientId})
+      .onConflictDoNothing({target:clientSyncQueue.submissionId});
     if (read) await tx.insert(reads).values({
       token:read.token,createdAt:new Date(read.preparedAt),source:read.source,email,title:read.title,document:read,
     });

@@ -43,3 +43,6 @@ next-env.d.ts
 
 # Database dumps contain customer briefs. Never commit them.
 .backups/
+
+# Local pairing artifact, not part of the product.
+/opencode-pair-qr.png

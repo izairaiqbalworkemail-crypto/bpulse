@@ -5,7 +5,7 @@ import { useState } from "react";
 export type PublishedReply = {
   id: string;
   createdAt: string;
-  subject: string;
+  subject: string | null;
   body: string;
   delivery: string;
   sentAt: string | null;
@@ -122,7 +122,7 @@ export function ReplyComposer({ to, subject, submissionId, replies = [] }: Reado
                   </button>
                 ) : null}
               </div>
-              <p className="mt-1 font-plex-sans text-[12px] text-quill/80">{reply.subject}</p>
+              <p className="mt-1 font-plex-sans text-[12px] text-quill/80">{reply.subject ?? "Message"}</p>
             </li>
           ))}
         </ul>

@@ -469,8 +469,12 @@ submission is ever archived.
 
 ### 7.3 bpulse `0010_client_project_view.sql` — stop calling Kept on every render
 
-v1 may skip this. It becomes necessary when the workspace shows more than
-status/representative, or when Kept latency matters.
+**Implemented in Mission 003** (`drizzle/0010_client_project_view.sql`). The
+projection is read on every workspace render and Kept is never called during a
+render. Synchronization is durable work in `client_sync_queue` with bounded
+retries, a version guard, and scheduled reconciliation; the workspace shows a
+freshness indicator and keeps the last confirmed status through an outage. See
+`docs/MISSION-003.md`.
 
 ```sql
 create table if not exists client_project_view (

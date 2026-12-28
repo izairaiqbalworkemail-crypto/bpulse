@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import styles from "@/app/admin/admin.module.css";
+
 const statuses = ["open", "pipeline", "closed"] as const;
 
 export function JobComposer() {
@@ -40,66 +42,93 @@ export function JobComposer() {
   }
 
   return (
-    <div className="border-y border-ink/20 py-4">
-      <p className="font-plex-mono text-[11px] uppercase tracking-[0.08em] text-quill/65">Post job</p>
-      <div className="mt-3 grid gap-3 md:grid-cols-2">
-        <input
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          placeholder="Role title"
-          className="border border-ink/25 bg-paper px-3 py-2 font-newsreader text-[16px]"
-          disabled={saving}
-        />
-        <input
-          value={pod}
-          onChange={(event) => setPod(event.target.value)}
-          placeholder="Pod"
-          className="border border-ink/25 bg-paper px-3 py-2 font-newsreader text-[16px]"
-          disabled={saving}
-        />
-        <select
-          value={status}
-          onChange={(event) => setStatus(event.target.value as (typeof statuses)[number])}
-          className="border border-ink/25 bg-paper px-3 py-2 font-plex-mono text-[12px]"
-          disabled={saving}
-        >
-          {statuses.map((item) => (
-            <option key={item} value={item}>{item}</option>
-          ))}
-        </select>
-        <input
-          value={location}
-          onChange={(event) => setLocation(event.target.value)}
-          placeholder="Location"
-          className="border border-ink/25 bg-paper px-3 py-2 font-newsreader text-[16px]"
-          disabled={saving}
-        />
-        <input
-          value={band}
-          onChange={(event) => setBand(event.target.value)}
-          placeholder="$2,600-$3,600 / month"
-          className="border border-ink/25 bg-paper px-3 py-2 font-newsreader text-[16px] md:col-span-2"
-          disabled={saving}
-        />
-        <textarea
-          value={summary}
-          onChange={(event) => setSummary(event.target.value)}
-          placeholder="What this role owns"
-          rows={3}
-          className="border border-ink/25 bg-paper px-3 py-2 font-newsreader text-[16px] md:col-span-2"
-          disabled={saving}
-        />
+    <div>
+      <p className={styles.fieldLabel} style={{ marginBottom: 8 }}>
+        Post a role
+      </p>
+      <div className={styles.formGrid}>
+        <label className={styles.field}>
+          <span className={styles.fieldLabel}>Role title</span>
+          <input
+            className={styles.input}
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            placeholder="Forward-Deployed Engineer"
+            disabled={saving}
+          />
+        </label>
+
+        <label className={styles.field}>
+          <span className={styles.fieldLabel}>Pod</span>
+          <input
+            className={styles.input}
+            value={pod}
+            onChange={(event) => setPod(event.target.value)}
+            placeholder="Delivery"
+            disabled={saving}
+          />
+        </label>
+
+        <label className={styles.field}>
+          <span className={styles.fieldLabel}>Status</span>
+          <select
+            className={styles.select}
+            value={status}
+            onChange={(event) => setStatus(event.target.value as (typeof statuses)[number])}
+            disabled={saving}
+          >
+            {statuses.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className={styles.field}>
+          <span className={styles.fieldLabel}>Location</span>
+          <input
+            className={styles.input}
+            value={location}
+            onChange={(event) => setLocation(event.target.value)}
+            placeholder="Remote"
+            disabled={saving}
+          />
+        </label>
+
+        <label className={`${styles.field} ${styles.formGridFull}`}>
+          <span className={styles.fieldLabel}>Band</span>
+          <input
+            className={styles.input}
+            value={band}
+            onChange={(event) => setBand(event.target.value)}
+            placeholder="$2,600–$3,600 / month"
+            disabled={saving}
+          />
+        </label>
+
+        <label className={`${styles.field} ${styles.formGridFull}`}>
+          <span className={styles.fieldLabel}>What this role owns</span>
+          <textarea
+            className={styles.textarea}
+            value={summary}
+            onChange={(event) => setSummary(event.target.value)}
+            placeholder="The work this person is hired to own, in one or two sentences."
+            rows={3}
+            disabled={saving}
+          />
+        </label>
       </div>
-      <div className="mt-3 flex items-center gap-3">
-        <button
-          type="button"
-          onClick={() => void submit()}
-          disabled={saving}
-          className="border border-ink/25 px-4 py-2 font-plex-mono text-[11px] uppercase tracking-[0.08em] text-ink"
-        >
-          {saving ? "Posting..." : "Post job"}
+
+      <div className={styles.formActions}>
+        <button type="button" onClick={() => void submit()} disabled={saving} className={styles.button}>
+          {saving ? "Posting…" : "Post role"}
         </button>
-        {message ? <p className="font-plex-sans text-[12px] text-quill/70">{message}</p> : null}
+        {message ? (
+          <span className={styles.sectionNote} role="status" aria-live="polite">
+            {message}
+          </span>
+        ) : null}
       </div>
     </div>
   );

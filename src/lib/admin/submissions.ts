@@ -1,6 +1,7 @@
-import { and, desc, eq, gte, inArray, isNotNull, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, ilike, inArray, isNotNull, lte, or, sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { submissions, clientReplies } from "@/lib/db/schema";
+import { submissions, clientReplies, submissionLead } from "@/lib/db/schema";
+import { leadDue, type LeadDue } from "@/lib/admin/lead";
 import { reportMeta } from "@/db/schema/ops";
 import { env } from "@/lib/env";
 import { listAdminBoardData } from "@/lib/careers/repo";
@@ -46,7 +47,7 @@ export type FunnelRatios = {
 export type AdminReplySummary = {
   id: string;
   createdAt: string;
-  subject: string;
+  subject: string | null;
   body: string;
   delivery: string;
   sentAt: string | null;
@@ -64,6 +65,12 @@ export type AdminInboxRow = {
   outcomeAt: string | null;
   summary: string;
   replies: AdminReplySummary[];
+  /** Studio-side lead state. Never sent to a client surface. */
+  owner: string | null;
+  qualification: string | null;
+  nextAction: string | null;
+  nextActionAt: string | null;
+  due: LeadDue;
 };
 
 export type AdminReportRow = {
@@ -205,8 +212,51 @@ export async function markSubmissionReplied(id: string): Promise<boolean> {
   return updated.length > 0;
 }
 
+export type InboxFilters = {
+  q?: string | null;
+  owner?: string | null;
+  qualification?: string | null;
+  status?: string | null;
+  outcome?: string | null;
+  limit?: number;
+};
+
 export async function listInboxSubmissions(limit = 120): Promise<AdminInboxRow[]> {
+  return queryInbox({ limit });
+}
+
+/**
+ * The inbox list, filtered in SQL. Search covers the address, the type, the
+ * source and the submitted text, because a person looking for a client types
+ * the client's name and not a column name.
+ */
+export async function queryInbox(filters: InboxFilters = {}): Promise<AdminInboxRow[]> {
   if (!env.DATABASE_URL) return [];
+  const limit = Math.min(Math.max(filters.limit ?? 120, 1), 300);
+  const term = filters.q?.trim();
+
+  const conditions: SQL[] = [sql`${submissions.status} <> 'closed'`];
+  if (filters.status) conditions.push(eq(submissions.status, filters.status));
+  if (filters.outcome) conditions.push(eq(submissions.outcome, filters.outcome));
+  if (filters.owner === "unassigned") {
+    conditions.push(sql`(${submissionLead.owner} is null or ${submissionLead.owner} = '')`);
+  } else if (filters.owner) {
+    conditions.push(eq(submissionLead.owner, filters.owner));
+  }
+  if (filters.qualification) {
+    conditions.push(eq(submissionLead.qualification, filters.qualification));
+  }
+  if (term) {
+    const like = `%${term}%`;
+    const match = or(
+      ilike(submissions.email, like),
+      ilike(submissions.type, like),
+      ilike(submissions.source, like),
+      sql`${submissions.payload}::text ilike ${like}`,
+    );
+    if (match) conditions.push(match);
+  }
+
   const rows = await getDb()
     .select({
       id: submissions.id,
@@ -219,9 +269,17 @@ export async function listInboxSubmissions(limit = 120): Promise<AdminInboxRow[]
       outcomeAt: submissions.outcomeAt,
       valueUsd: submissions.valueUsd,
       payload: submissions.payload,
+      owner: submissionLead.owner,
+      qualification: submissionLead.qualification,
+      nextAction: submissionLead.nextAction,
+      nextActionAt: submissionLead.nextActionAt,
+      firstResponseAt: submissionLead.firstResponseAt,
+      proposalStatus: submissionLead.proposalStatus,
+      internalNotes: submissionLead.internalNotes,
     })
     .from(submissions)
-    .where(sql`${submissions.status} <> 'triaged'`)
+    .leftJoin(submissionLead, eq(submissionLead.submissionId, submissions.id))
+    .where(and(...conditions))
     .orderBy(desc(submissions.createdAt))
     .limit(limit);
 
@@ -268,7 +326,110 @@ export async function listInboxSubmissions(limit = 120): Promise<AdminInboxRow[]
     outcomeAt: row.outcomeAt ? row.outcomeAt.toISOString() : null,
     summary: summarizeSubmissionPayload(row.payload),
     replies: repliesBySubmission.get(row.id) ?? [],
+    owner: row.owner,
+    qualification: row.qualification,
+    nextAction: row.nextAction,
+    nextActionAt: row.nextActionAt ? row.nextActionAt.toISOString() : null,
+    firstResponseAt: row.firstResponseAt ? row.firstResponseAt.toISOString() : null,
+    proposalStatus: row.proposalStatus,
+    internalNotes: row.internalNotes,
+    due: leadDue(row.nextActionAt ? row.nextActionAt.toISOString() : null),
   }));
+}
+
+export type InboxDetail = {
+  id: string;
+  createdAt: string;
+  type: string;
+  source: string | null;
+  email: string | null;
+  status: string;
+  outcome: SubmissionOutcome;
+  valueUsd: string | null;
+  outcomeAt: string | null;
+  payload: Record<string, unknown>;
+  owner: string | null;
+  qualification: string | null;
+  nextAction: string | null;
+  nextActionAt: string | null;
+  firstResponseAt: string | null;
+  proposalStatus: string | null;
+  internalNotes: string | null;
+  due: LeadDue;
+  replies: AdminReplySummary[];
+};
+
+/** One enquiry with its full submitted payload, for the detail panel. */
+export async function getInboxDetail(id: string): Promise<InboxDetail | null> {
+  if (!env.DATABASE_URL) return null;
+  const [row] = await getDb()
+    .select({
+      id: submissions.id,
+      createdAt: submissions.createdAt,
+      type: submissions.type,
+      source: submissions.source,
+      email: submissions.email,
+      status: submissions.status,
+      outcome: submissions.outcome,
+      valueUsd: submissions.valueUsd,
+      outcomeAt: submissions.outcomeAt,
+      payload: submissions.payload,
+      owner: submissionLead.owner,
+      qualification: submissionLead.qualification,
+      nextAction: submissionLead.nextAction,
+      nextActionAt: submissionLead.nextActionAt,
+      firstResponseAt: submissionLead.firstResponseAt,
+      proposalStatus: submissionLead.proposalStatus,
+      internalNotes: submissionLead.internalNotes,
+    })
+    .from(submissions)
+    .leftJoin(submissionLead, eq(submissionLead.submissionId, submissions.id))
+    .where(eq(submissions.id, id))
+    .limit(1);
+
+  if (!row) return null;
+
+  const replies = await getDb()
+    .select({
+      id: clientReplies.id,
+      createdAt: clientReplies.createdAt,
+      subject: clientReplies.subject,
+      body: clientReplies.body,
+      delivery: clientReplies.delivery,
+      sentAt: clientReplies.sentAt,
+    })
+    .from(clientReplies)
+    .where(eq(clientReplies.submissionId, id))
+    .orderBy(clientReplies.createdAt);
+
+  return {
+    id: row.id,
+    createdAt: row.createdAt.toISOString(),
+    type: row.type,
+    source: row.source,
+    email: row.email,
+    status: row.status,
+    outcome: (row.outcome as SubmissionOutcome) ?? "new",
+    valueUsd: row.valueUsd,
+    outcomeAt: row.outcomeAt ? row.outcomeAt.toISOString() : null,
+    payload: (row.payload ?? {}) as Record<string, unknown>,
+    owner: row.owner,
+    qualification: row.qualification,
+    nextAction: row.nextAction,
+    nextActionAt: row.nextActionAt ? row.nextActionAt.toISOString() : null,
+    firstResponseAt: row.firstResponseAt ? row.firstResponseAt.toISOString() : null,
+    proposalStatus: row.proposalStatus,
+    internalNotes: row.internalNotes,
+    due: leadDue(row.nextActionAt ? row.nextActionAt.toISOString() : null),
+    replies: replies.map((reply) => ({
+      id: reply.id,
+      createdAt: reply.createdAt.toISOString(),
+      subject: reply.subject ?? "(no subject)",
+      body: reply.body,
+      delivery: reply.delivery,
+      sentAt: reply.sentAt ? reply.sentAt.toISOString() : null,
+    })),
+  };
 }
 
 export async function listReports(limit = 200): Promise<AdminReportRow[]> {
@@ -406,8 +567,9 @@ export async function getFunnelRatios(windowDays: 30 | 90): Promise<FunnelRatios
   ]);
 
   return {
-    reportsAndReads: (readRows[0]?.c ?? 0) + (reportRows[0]?.c ?? 0),
-    callsBooked: callRows[0]?.c ?? 0,
-    checksPaid: paidRows[0]?.c ?? 0,
+    // count(*) comes back as a string from postgres.js, and "3" + "2" is "32".
+    reportsAndReads: Number(readRows[0]?.c ?? 0) + Number(reportRows[0]?.c ?? 0),
+    callsBooked: Number(callRows[0]?.c ?? 0),
+    checksPaid: Number(paidRows[0]?.c ?? 0),
   };
 }

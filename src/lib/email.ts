@@ -383,3 +383,40 @@ export async function sendAdminReplyEmail(input: {
     text: `${input.body}\n\nSent by ${input.fromActor} from the bpulse operations desk.`,
   });
 }
+
+/**
+ * Tell the studio that a client sent a message. The body is deliberately not
+ * included: the email points at the desk, where the message is read in context.
+ */
+export async function sendClientMessageNotification(input: {
+  to: string;
+  reference: string;
+  clientEmail: string;
+  requestType: string;
+  adminUrl: string;
+}): Promise<void> {
+  if (!resend) {
+    if (process.env.NODE_ENV !== "production") {
+      console.info("[client-message] email not configured, local preview", input);
+      return;
+    }
+    throw new Error("Email is not configured.");
+  }
+
+  const link = escapeHtml(input.adminUrl);
+  await deliver({
+    from: env.RESEND_FROM,
+    to: input.to,
+    subject: `New client message · ${input.reference}`,
+    html: `
+      <div style="font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:560px;">
+        <p style="font-size:16px;line-height:1.5;"><strong>${escapeHtml(input.clientEmail)}</strong> sent a new message on ${escapeHtml(
+          input.requestType,
+        )} (${escapeHtml(input.reference)}).</p>
+        <p style="margin-top:18px;"><a href="${link}">Open the studio desk to read and reply</a></p>
+        <p style="margin-top:18px;font-size:13px;color:#5a5a5a;">The message is in the client workspace. Message bodies are not included in this email.</p>
+      </div>
+    `,
+    text: `${input.clientEmail} sent a new message on ${input.requestType} (${input.reference}). Open the studio desk: ${input.adminUrl}`,
+  });
+}

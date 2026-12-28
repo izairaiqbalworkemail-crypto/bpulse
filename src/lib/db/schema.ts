@@ -1,10 +1,12 @@
-import { pgTable, text, timestamp, jsonb, uuid, numeric, uniqueIndex, index, foreignKey } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, jsonb, uuid, numeric, bigint, uniqueIndex, index, foreignKey } from "drizzle-orm/pg-core";
 import type { MatchOutcome, MatchResult } from "@/lib/match/types";
 import type { PreliminaryRead } from "@/lib/read/types";
 
 export const workspaceClients = pgTable("workspace_clients", {
   id: uuid("id").primaryKey().defaultRandom(),
   email: text("email").notNull().unique(),
+  /** First name from the client's own enquiry, for a personal welcome. */
+  displayName: text("display_name"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   verifiedAt: timestamp("verified_at", { withTimezone: true }),
 });
@@ -68,12 +70,20 @@ export const clientReplies = pgTable("client_replies", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   submissionId: uuid("submission_id").notNull(),
   clientId: uuid("client_id").notNull(),
+  /** The sender's identity: a staff email for studio rows, the client email otherwise. */
   author: text("author").notNull(),
-  subject: text("subject").notNull(),
+  /** A studio letter has a subject; a client message does not. */
+  subject: text("subject"),
   body: text("body").notNull(),
+  /** 'email' for a published studio reply, 'portal' for a client message. */
   channel: text("channel").notNull().default("email"),
+  /** Notification delivery state: pending, sent, failed. */
   delivery: text("delivery").notNull().default("pending"),
   sentAt: timestamp("sent_at", { withTimezone: true }),
+  /** 'studio' or 'client'. Existing rows are studio replies. */
+  senderType: text("sender_type").notNull().default("studio"),
+  /** When the recipient read it. Null means the other side has not. */
+  readAt: timestamp("read_at", { withTimezone: true }),
 }, (table) => [
   index("client_replies_submission_idx").on(table.submissionId, table.createdAt),
   index("client_replies_client_idx").on(table.clientId, table.createdAt),
@@ -85,6 +95,77 @@ export const clientReplies = pgTable("client_replies", {
 
 export type ClientReply = typeof clientReplies.$inferSelect;
 export type NewClientReply = typeof clientReplies.$inferInsert;
+
+/**
+ * One conversation per request (migration 0012). Its lifecycle state and last
+ * activity. Unread counts are derived from client_replies.read_at, not stored,
+ * so they cannot drift. The composite FK ties it to a submission owned by the
+ * same client.
+ */
+export const clientConversations = pgTable("client_conversations", {
+  submissionId: uuid("submission_id").primaryKey(),
+  clientId: uuid("client_id").notNull(),
+  status: text("status").notNull().default("open"),
+  lastMessageAt: timestamp("last_message_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index("client_conversations_client_idx").on(table.clientId, table.updatedAt),
+  index("client_conversations_status_idx").on(table.status, table.updatedAt),
+  foreignKey({
+    columns: [table.clientId, table.submissionId],
+    foreignColumns: [submissions.clientId, submissions.id],
+  }).onDelete("cascade"),
+]);
+
+export type ClientConversation = typeof clientConversations.$inferSelect;
+
+/**
+ * A local, client-safe projection of approved Kept delivery state (migration
+ * 0010). Only a status string and an approved public representative slug cross
+ * the seam. The composite FK ties a row to a submission owned by the same
+ * client, so a projection can never belong to another client.
+ */
+export const clientProjectView = pgTable("client_project_view", {
+  submissionId: uuid("submission_id").primaryKey(),
+  clientId: uuid("client_id").notNull(),
+  status: text("status"),
+  representative: text("representative"),
+  sourceVersion: bigint("source_version", { mode: "number" }).notNull().default(0),
+  syncState: text("sync_state").notNull().default("pending"),
+  syncedAt: timestamp("synced_at", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index("client_project_view_client_idx").on(table.clientId, table.updatedAt),
+  foreignKey({
+    columns: [table.clientId, table.submissionId],
+    foreignColumns: [submissions.clientId, submissions.id],
+  }).onDelete("cascade"),
+]);
+
+export type ClientProjectView = typeof clientProjectView.$inferSelect;
+
+/**
+ * Durable synchronization work (migration 0010). The primary key is the
+ * idempotency key; attempts + nextAttemptAt implement bounded backoff.
+ */
+export const clientSyncQueue = pgTable("client_sync_queue", {
+  submissionId: uuid("submission_id").primaryKey(),
+  clientId: uuid("client_id").notNull(),
+  attempts: bigint("attempts", { mode: "number" }).notNull().default(0),
+  nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).notNull().defaultNow(),
+  lastAttemptAt: timestamp("last_attempt_at", { withTimezone: true }),
+  lastError: text("last_error"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index("client_sync_queue_due_idx").on(table.nextAttemptAt),
+  foreignKey({
+    columns: [table.clientId, table.submissionId],
+    foreignColumns: [submissions.clientId, submissions.id],
+  }).onDelete("cascade"),
+]);
+
+export type ClientSyncQueue = typeof clientSyncQueue.$inferSelect;
 
 export const matchEvents = pgTable("match_events", {
   id: uuid("id").primaryKey(),
@@ -169,3 +250,36 @@ export const legalDocs = pgTable("legal_docs", {
   status: text("status").notNull(),
   changelog: jsonb("changelog").notNull(),
 });
+
+/**
+ * Internal lead management (migration 0011).
+ *
+ * One row per enquiry, studio-side only. The client workspace never joins this
+ * table, so `internal_notes`, `owner` and `proposal_status` cannot reach a
+ * client. `outcome` and `value_usd` already live on `submissions` and are the
+ * won/lost and commercial-value fields; they are not duplicated here.
+ */
+export const submissionLead = pgTable(
+  "submission_lead",
+  {
+    submissionId: uuid("submission_id")
+      .primaryKey()
+      .references(() => submissions.id, { onDelete: "cascade" }),
+    owner: text("owner"),
+    qualification: text("qualification"),
+    nextAction: text("next_action"),
+    nextActionAt: timestamp("next_action_at", { withTimezone: true }),
+    firstResponseAt: timestamp("first_response_at", { withTimezone: true }),
+    proposalStatus: text("proposal_status"),
+    internalNotes: text("internal_notes"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedBy: text("updated_by"),
+  },
+  (table) => [
+    index("submission_lead_owner_idx").on(table.owner),
+    index("submission_lead_next_idx").on(table.nextActionAt),
+  ],
+);
+
+export type SubmissionLead = typeof submissionLead.$inferSelect;
+export type NewSubmissionLead = typeof submissionLead.$inferInsert;

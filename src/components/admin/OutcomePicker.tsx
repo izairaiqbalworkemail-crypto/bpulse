@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import styles from "@/app/admin/admin.module.css";
+
 const submissionOutcomes = [
   "new",
   "replied",
@@ -48,13 +50,13 @@ export function OutcomePicker({ id, current, valueUsd }: Readonly<Props>) {
   }
 
   return (
-    <div className="w-[15rem]">
-      <div className="flex items-center gap-2">
+    <div>
+      <div className={styles.pickerRow}>
         <select
           value={outcome}
           onChange={(event) => setOutcome(event.target.value as SubmissionOutcome)}
           disabled={pending}
-          className="min-w-0 flex-1 border border-ink/25 bg-paper px-2 py-1 font-plex-mono text-[12px]"
+          className={styles.pickerSelect}
         >
           {submissionOutcomes.map((item) => (
             <option key={item} value={item}>
@@ -66,7 +68,7 @@ export function OutcomePicker({ id, current, valueUsd }: Readonly<Props>) {
           type="button"
           onClick={() => void save()}
           disabled={pending}
-          className="border border-ink/25 px-2.5 py-1 font-plex-mono text-[11px] uppercase tracking-[0.08em] text-ink"
+          className={styles.pickerButton}
         >
           Save
         </button>
@@ -76,9 +78,13 @@ export function OutcomePicker({ id, current, valueUsd }: Readonly<Props>) {
         onChange={(event) => setValue(event.target.value)}
         placeholder="value usd"
         disabled={pending}
-        className="mt-1 w-full border border-ink/25 bg-paper px-2 py-1 font-plex-mono text-[11px]"
+        className={styles.pickerInput}
       />
-      {status ? <p className="mt-1 font-plex-sans text-[12px] text-quill/70">{status}</p> : null}
+      {status ? (
+        <p className={styles.sectionNote} role="status" aria-live="polite">
+          {status}
+        </p>
+      ) : null}
     </div>
   );
 }

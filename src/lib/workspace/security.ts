@@ -93,7 +93,7 @@ export async function redeem(value: unknown) {
 export async function currentClient() {
   const value = (await cookies()).get(cookieName)?.value;
   if (!valid(value)) return null;
-  const [client] = await getDb().select({id:workspaceClients.id,email:workspaceClients.email})
+  const [client] = await getDb().select({id:workspaceClients.id,email:workspaceClients.email,displayName:workspaceClients.displayName})
     .from(workspaceSessions).innerJoin(workspaceClients,eq(workspaceSessions.clientId,workspaceClients.id))
     .where(and(eq(workspaceSessions.digest,digest(value)),gt(workspaceSessions.expiresAt,sql`now()`),
       sql`${workspaceClients.verifiedAt} is not null`));

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import styles from "@/app/admin/admin.module.css";
+
 type Props = {
   id: string;
 };
@@ -38,11 +40,15 @@ export function TriageButton({ id }: Readonly<Props>) {
         type="button"
         onClick={() => void markTriaged()}
         disabled={pending}
-        className="border border-ink/25 px-2.5 py-1 font-plex-mono text-[11px] uppercase tracking-[0.08em] text-ink hover:border-ink disabled:opacity-60"
+        className={styles.pickerButton}
       >
         {pending ? "Saving" : "Mark triaged"}
       </button>
-      {message ? <p className="mt-1 font-plex-sans text-[12px] text-quill/70">{message}</p> : null}
+      {message ? (
+        <p className={styles.sectionNote} role="status" aria-live="polite">
+          {message}
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -1,7 +1,7 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
-import { clientReplies, type ClientReply } from "@/lib/db/schema";
+import { clientConversations, clientReplies, type ClientReply } from "@/lib/db/schema";
 import { env } from "@/lib/env";
 
 export type PublishReplyInput = {
@@ -19,40 +19,71 @@ export type PublishOutcome =
   | { state: "existing"; reply: ClientReply };
 
 /**
- * Persist a published reply before any email is attempted.
+ * Persist a published studio reply before any email is attempted.
  *
  * The primary key doubles as the idempotency key: a double click reuses the
  * same id, so the second insert is a no-op and the caller can see that the
  * reply already exists instead of publishing it twice.
+ *
+ * The reply is also a conversation message: this creates or reopens the
+ * request's conversation and marks the client's messages read, because a staff
+ * reply means the studio has seen them.
  */
 export async function publishReply(input: PublishReplyInput): Promise<PublishOutcome | null> {
   if (!env.DATABASE_URL) return null;
 
-  const values = {
-    ...(input.id ? { id: input.id } : {}),
-    submissionId: input.submissionId,
-    clientId: input.clientId,
-    author: input.author,
-    subject: input.subject,
-    body: input.body,
-    channel: "email",
-    delivery: "pending",
-  };
+  return getDb().transaction(async (tx) => {
+    const [created] = await tx
+      .insert(clientReplies)
+      .values({
+        ...(input.id ? { id: input.id } : {}),
+        submissionId: input.submissionId,
+        clientId: input.clientId,
+        author: input.author,
+        subject: input.subject,
+        body: input.body,
+        channel: "email",
+        delivery: "pending",
+        senderType: "studio",
+      })
+      .onConflictDoNothing({ target: clientReplies.id })
+      .returning();
 
-  const [created] = await getDb()
-    .insert(clientReplies)
-    .values(values)
-    .onConflictDoNothing({ target: clientReplies.id })
-    .returning();
+    if (!created) {
+      const [existing] = await tx
+        .select()
+        .from(clientReplies)
+        .where(eq(clientReplies.id, input.id ?? ""))
+        .limit(1);
+      return existing ? { state: "existing" as const, reply: existing } : null;
+    }
 
-  if (created) return { state: "created", reply: created };
+    await tx
+      .insert(clientConversations)
+      .values({
+        submissionId: input.submissionId,
+        clientId: input.clientId,
+        status: "open",
+        lastMessageAt: sql`now()`,
+      })
+      .onConflictDoUpdate({
+        target: clientConversations.submissionId,
+        set: { status: "open", lastMessageAt: sql`now()`, updatedAt: sql`now()` },
+      });
 
-  const [existing] = await getDb()
-    .select()
-    .from(clientReplies)
-    .where(eq(clientReplies.id, input.id ?? ""))
-    .limit(1);
-  return existing ? { state: "existing", reply: existing } : null;
+    await tx
+      .update(clientReplies)
+      .set({ readAt: sql`now()` })
+      .where(
+        and(
+          eq(clientReplies.submissionId, input.submissionId),
+          eq(clientReplies.senderType, "client"),
+          isNull(clientReplies.readAt),
+        ),
+      );
+
+    return { state: "created" as const, reply: created };
+  });
 }
 
 export async function getReplyById(id: string): Promise<ClientReply | null> {

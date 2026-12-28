@@ -1,35 +1,43 @@
 {
-  "generated": "2026-12-24T22:55:05.167Z",
-  "base": "http://localhost:3211",
+  "generated": "2026-12-28T01:06:42.583Z",
+  "base": "https://www.bpulse.dev",
   "results": [
     {
       "kind": "schema",
-      "total": 129,
+      "total": 131,
       "failures": [],
       "types": [
         [
           "Organization",
-          129
+          131
         ],
         [
           "WebSite",
-          129
+          131
+        ],
+        [
+          "WebPage",
+          3
         ],
         [
           "CollectionPage",
-          7
+          8
         ],
         [
           "BreadcrumbList",
-          128
+          130
         ],
         [
           "FAQPage",
-          41
+          40
         ],
         [
           "Service",
           22
+        ],
+        [
+          "SoftwareApplication",
+          4
         ],
         [
           "AboutPage",
@@ -40,7 +48,7 @@
           1
         ],
         [
-          "WebPage",
+          "WebApplication",
           2
         ],
         [
@@ -49,10 +57,10 @@
         ],
         [
           "CreativeWork",
-          29
+          31
         ],
         [
-          "Person",
+          "ProfilePage",
           11
         ]
       ]

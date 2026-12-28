@@ -4,6 +4,39 @@
 
 ---
 
+## 0f. Client workspace is durable (28 Dec 2026)
+Mission 003 replaced the live Kept call in `/workspace` with a local projection.
+A client page load never calls Kept: it reads `client_project_view`, which holds
+only an approved status string and an approved representative slug. Synchronization
+is durable work in `client_sync_queue` — idempotent enqueue, bounded retries with
+backoff, a version guard against out-of-order writes, and a scheduled
+reconciliation (`/api/cron/sync`, gated by `CRON_SECRET`). The workspace
+separates business status from sync health: a Kept outage keeps the last
+confirmed status and shows a quiet freshness note. The admin Sync desk reports
+failed reconciliations and can re-arm them. Migration `0010` is additive
+(`client_project_view`, `client_sync_queue`, `workspace_clients.display_name`).
+Full record: `docs/MISSION-003.md`.
+
+The workspace is now a **portal application**, not a single page: `/workspace`
+(status-first overview), `/workspace/requests` (list with All/Open/Closed),
+`/workspace/requests/[id]` (issue-style request view), `/workspace/account`.
+Code: `src/app/workspace/`, `src/components/workspace/` (AppNav, Icon,
+RequestsList, ActivityFeed, Engineer, Letters, ReplyAction, StatusPill).
+Sidebar on desktop, mobile bar + floating action. Reuses the `--bp-*` system.
+
+## 0g. Two-way client conversations (28 Dec 2026)
+
+Each request now has a persistent conversation. `client_replies` (migration
+`0012`) is the single message store for both directions — `sender_type` is
+`studio` or `client`, `read_at` is when the other side read it, and `subject` is
+nullable for client messages. `client_conversations` holds the per-request
+`open`/`resolved` state; unread counts are derived, never stored. The request
+detail page is the conversation home (thread + composer); the staff inbox is
+`/admin/conversations` with Awaiting studio / Awaiting client / Unread /
+Resolved filters, mark read, resolve and reopen. Client messages are stored
+before the staff email is attempted, and the staff email never includes the
+message body. Full record: `docs/MISSION-004.md`.
+
 ## 0. GA4 measurement (27 Dec 2026)
 
 Public pages load the dedicated Google Analytics 4 property

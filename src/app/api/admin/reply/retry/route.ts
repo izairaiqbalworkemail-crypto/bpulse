@@ -56,7 +56,7 @@ export async function POST(request: Request) {
   try {
     await sendAdminReplyEmail({
       to: target.email,
-      subject: reply.subject,
+      subject: reply.subject ?? `bpulse · ${reply.id.slice(0, 8)}`,
       body: reply.body,
       fromActor: session.email,
     });

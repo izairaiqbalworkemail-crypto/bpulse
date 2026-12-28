@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
 import { clientReplies } from "@/lib/db/schema";
@@ -7,7 +7,7 @@ export type ClientReplyView = {
   id: string;
   submissionId: string;
   createdAt: string;
-  subject: string;
+  subject: string | null;
   body: string;
 };
 
@@ -27,6 +27,38 @@ export async function listClientReplies(clientId: string): Promise<ClientReplyVi
     })
     .from(clientReplies)
     .where(eq(clientReplies.clientId, clientId))
+    .orderBy(asc(clientReplies.createdAt), asc(clientReplies.id));
+
+  return rows.map((row) => ({
+    id: row.id,
+    submissionId: row.submissionId,
+    createdAt: row.createdAt.toISOString(),
+    subject: row.subject,
+    body: row.body,
+  }));
+}
+
+/** Replies for a specific set of the client's own submissions, oldest first. */
+export async function listRepliesFor(
+  clientId: string,
+  submissionIds: string[],
+): Promise<ClientReplyView[]> {
+  if (!submissionIds.length) return [];
+  const rows = await getDb()
+    .select({
+      id: clientReplies.id,
+      submissionId: clientReplies.submissionId,
+      createdAt: clientReplies.createdAt,
+      subject: clientReplies.subject,
+      body: clientReplies.body,
+    })
+    .from(clientReplies)
+    .where(
+      and(
+        eq(clientReplies.clientId, clientId),
+        inArray(clientReplies.submissionId, submissionIds),
+      ),
+    )
     .orderBy(asc(clientReplies.createdAt), asc(clientReplies.id));
 
   return rows.map((row) => ({
