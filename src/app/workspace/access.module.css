@@ -1,0 +1,140 @@
+.access {
+  display: grid;
+  grid-template-columns: 9fr 11fr;
+  width: min(920px, 100%);
+  background: white;
+  box-shadow:
+    0 24px 75px #10263d12,
+    0 0 0 1px #12253a0d;
+  border-radius: 24px;
+  overflow: hidden;
+  color: #121c35;
+}
+.art {
+  background:
+    radial-gradient(ellipse at 80% 105%, #006e64, transparent 68%), #121c35;
+  color: #fff;
+  padding: clamp(26px, 4vw, 44px);
+  position: relative;
+  overflow: hidden;
+}
+.accessBrand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 23px;
+  letter-spacing: -0.04em;
+  font-weight: 700;
+}
+.accessBrand svg {
+  width: 34px;
+  border-radius: 9px;
+}
+.art p {
+  font-size: clamp(24px, 2.7vw, 34px);
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  font-weight: 570;
+  margin: 50px 0 200px;
+}
+.contours {
+  position: absolute;
+  bottom: -4%;
+  left: 0;
+  width: 100%;
+}
+.entry {
+  align-self: center;
+  min-width: 0;
+  padding: clamp(24px, 5vw, 56px);
+}
+.entry h1 {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  font-size: clamp(26px, 3vw, 34px);
+  line-height: 1.14;
+  margin: 0 0 14px;
+}
+.entry p {
+  color: #506076;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.entry label {
+  display: block;
+  font-size: 14px;
+  margin: 28px 0 8px;
+  font-weight: 600;
+}
+.entry input[type="email"] {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+  border: 1px solid #bdcad2;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.entry input::placeholder {
+  color: #616c7f;
+}
+.primary {
+  margin: 14px 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #006e64;
+  color: white;
+  border-radius: 10px;
+  font-weight: 600;
+  width: 100%;
+  padding: 14px;
+  cursor: pointer;
+}
+.primary svg {
+  width: 18px;
+}
+.primary:hover {
+  background: #00524c;
+}
+.primary:disabled {
+  cursor: progress;
+  opacity: 0.8;
+}
+.entry a {
+  color: #006e64;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.entry .accessFoot {
+  font-size: 14px;
+  margin-top: 26px;
+}
+.entry :focus-visible {
+  outline: 3px solid #006e64;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .access {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 480px;
+    border-radius: 18px;
+  }
+  .art {
+    padding: 22px;
+  }
+  .art p {
+    display: none;
+  }
+  .contours {
+    width: 52%;
+    left: auto;
+    right: -2%;
+    bottom: -58%;
+    max-height: 165px;
+  }
+  .entry {
+    padding: 28px 20px;
+  }
+}

@@ -480,3 +480,133 @@
     display: block;
   }
 }
+
+.desk {
+  --ink: #121c35;
+  --paper: #f4f7f8;
+  --blue: #006e64;
+  --blue-deep: #00564e;
+  --line: #dfe7ea;
+  --bp-blue: #006e64;
+  --bp-blue-deep: #00564e;
+}
+.desk .rail {
+  background: #121f35;
+  color: #fff;
+  border: 0;
+  --line: #ffffff21;
+  --soft: #d0dce7;
+  --mute: #b4c3d3;
+  --ink: white;
+}
+.rail .logo {
+  color: white;
+  font-size: 23px;
+  letter-spacing: -1px;
+  height: 76px;
+}
+.rail .logo svg {
+  width: 31px;
+}
+.desk .rail nav :is(summary, p, div > p, nav > p) {
+  color: #a5b6cd;
+}
+.desk .rail nav a {
+  color: #d6e0ed;
+  min-height: 41px;
+  border-radius: 10px;
+  gap: 13px;
+}
+.desk .rail nav a:hover,
+.desk .rail nav summary:hover,
+.rail .profile button:hover {
+  background: #20354e;
+  color: #fff;
+}
+.desk .rail nav a[aria-current] {
+  background: #20454d;
+  color: #a7f4df;
+  box-shadow: none;
+  font-weight: 630;
+}
+.desk .rail nav a[aria-current] svg {
+  color: #75ebcd;
+}
+.desk .rail nav select {
+  background: #20334b;
+  color: white;
+  border: 1px solid #52637b;
+}
+.desk .rail nav select option {
+  background: #20334b;
+}
+.desk .rail nav details {
+  border-color: #ffffff20;
+}
+.rail .profile button {
+  color: #e3ebf3;
+}
+.desk .profile span,
+.desk .bar .avatar {
+  background: #cdf0e6;
+  color: #10514c;
+}
+.desk .bar .search {
+  background: #f4f7f8;
+  border-color: #e2e9eb;
+  border-radius: 11px;
+}
+.desk .rail :focus-visible {
+  outline-color: #8be3cf;
+}
+.desk .dialog nav a[aria-current],
+.results a[data-active="true"] {
+  background: #e5f5f0;
+  color: #00564e;
+}
+.compact {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .desk[data-small="true"] {
+    grid-template-columns: 74px minmax(0, 1fr);
+  }
+  .desk[data-small="true"] .compact {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    background: #121f35;
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow: auto;
+    padding-block: 12px;
+  }
+  .compact a {
+    color: #d6e0ed;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    width: 48px;
+    min-height: 48px;
+  }
+  .compact a:hover,
+  .compact a[aria-current] {
+    background: #20454d;
+    color: #a7f4df;
+  }
+  .compact svg {
+    width: 22px;
+  }
+  .compact a:first-child {
+    margin-bottom: 14px;
+  }
+  .compact a:first-child svg {
+    width: 30px;
+    border-radius: 8px;
+  }
+  .compact a:last-child {
+    margin-top: auto;
+  }
+}

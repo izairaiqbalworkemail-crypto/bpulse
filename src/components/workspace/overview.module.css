@@ -683,3 +683,145 @@
     flex: auto;
   }
 }
+
+.dashboard,
+.welcome,
+.feature {
+  --bp-blue: #006e64;
+  --bp-blue-deep: #005d56;
+  --bp-graphite: #121c35;
+  --bp-mist: #def4ed;
+  --bp-cloud: #f4f8f8;
+  --bp-line: #dae5e6;
+}
+.feature {
+  background:
+    radial-gradient(ellipse at 100% 100%, #165154, transparent 65%), #121c35;
+  color: white;
+}
+.feature .copy h2,
+.feature .change strong {
+  color: white;
+}
+.feature .summary,
+.feature .change,
+.feature .meta {
+  color: #d7e4eb;
+}
+.feature .copy h2 {
+  font-size: clamp(26px, 2.5vw, 37px);
+}
+.feature .primary {
+  background: #99f1d9;
+  color: #0d3432;
+}
+.feature .primary:hover {
+  background: #bdffeb;
+}
+.feature .secondary {
+  background: #ffffff09;
+  color: white;
+  border-color: #8299a7;
+}
+.feature .secondary:hover {
+  background: #ffffff20;
+}
+.feature .more a {
+  color: #bcf4e9;
+}
+.feature :is(a, button):focus-visible {
+  outline: 3px solid #a9ffe4;
+  outline-offset: 3px;
+}
+.feature .guide {
+  color: #121c35;
+}
+.feature .state,
+.dashboard .ready {
+  color: #aefbe3;
+  background: #215154;
+  border-radius: 30px;
+}
+.dashboard .ready:before {
+  background: #99f1d9;
+}
+.feature .product {
+  box-shadow: 0 12px 34px #040e213d;
+}
+.caption strong {
+  color: #006e64;
+}
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.shortcuts a {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 12px;
+  background: white;
+  padding: 15px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #121c35;
+  border: 1px solid #dae5e6;
+}
+.shortcuts a:hover {
+  background: #e6f7f2;
+  border-color: #81bcb1;
+}
+.shortcuts svg:first-child {
+  color: #006e64;
+  width: 20px;
+  height: 20px;
+}
+.shortcuts svg:last-child {
+  margin-left: auto;
+  color: #536a75;
+}
+.track span {
+  background: #dde6e5;
+}
+.track span[data-current="true"] {
+  background: repeating-linear-gradient(120deg, #70bfaf 0 4px, #bef0df 4px 7px);
+}
+.archive {
+  background: #def4ed;
+  color: #00544d;
+}
+.dashboard .progress,
+.dashboard .block,
+.dashboard .inbox {
+  border-color: #dae5e6;
+}
+@media (max-width: 1150px) {
+  .shortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 540px) {
+  .shortcuts {
+    gap: 8px;
+  }
+  .shortcuts a {
+    font-size: 13px;
+    padding: 13px 10px;
+    gap: 7px;
+  }
+  .shortcuts svg:last-child {
+    display: none;
+  }
+  .shortcuts svg:first-child {
+    width: 16px;
+    height: 16px;
+  }
+}
+@media (max-width: 370px) {
+  .shortcuts a {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

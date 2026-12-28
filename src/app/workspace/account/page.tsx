@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { notificationPreferences, workspaceClients } from "@/lib/db/schema";
 import { formatLongDay } from "@/lib/workspace/format";
 import { currentClient } from "@/lib/workspace/security";
+import { initialsOf } from "@/components/pulse/Portrait";
 import { Icon } from "@/components/workspace/Icon";
 import Access from "../Access";
 import { SignOut } from "../SignOut";
@@ -20,12 +21,18 @@ export default async function AccountPage() {
 
   const [[row], choices] = await Promise.all([
     getDb()
-      .select({ createdAt: workspaceClients.createdAt, verifiedAt: workspaceClients.verifiedAt })
+      .select({
+        createdAt: workspaceClients.createdAt,
+        verifiedAt: workspaceClients.verifiedAt,
+      })
       .from(workspaceClients)
       .where(eq(workspaceClients.id, client.id))
       .limit(1),
     getDb()
-      .select({ kind: notificationPreferences.kind, enabled: notificationPreferences.enabled })
+      .select({
+        kind: notificationPreferences.kind,
+        enabled: notificationPreferences.enabled,
+      })
       .from(notificationPreferences)
       .where(eq(notificationPreferences.clientId, client.id)),
   ]);
@@ -34,11 +41,26 @@ export default async function AccountPage() {
   return (
     <div className={styles.account}>
       <header className={shell.pageHead}>
-        <h1 className={shell.pageTitle}>Your account</h1>
+        <div className={styles.identity}>
+          <span aria-hidden="true">
+            {initialsOf(client.displayName || client.email)}
+          </span>
+          <div>
+            <h1 className={shell.pageTitle}>Your account</h1>
+            <p>{client.displayName || client.email}</p>
+          </div>
+        </div>
       </header>
       <div className={styles.layout}>
-        <section id="profile" className={styles.panel} aria-labelledby="profile-title">
-          <h2 id="profile-title">Profile</h2>
+        <section
+          id="profile"
+          className={styles.panel}
+          aria-labelledby="profile-title"
+        >
+          <h2 id="profile-title">
+            <Icon name="account" />
+            Profile
+          </h2>
           <SettingsForm section="profile" clientId={client.id}>
             <label className={styles.name}>
               Display name
@@ -70,29 +92,47 @@ export default async function AccountPage() {
           </dl>
         </section>
 
-        <section id="preferences" className={styles.panel} aria-labelledby="preferences-title">
-          <h2 id="preferences-title">Email preferences</h2>
+        <section
+          id="preferences"
+          className={styles.panel}
+          aria-labelledby="preferences-title"
+        >
+          <h2 id="preferences-title">
+            <Icon name="mail" />
+            Email preferences
+          </h2>
           <p>
-            Choose which project notifications to receive by email when delivery is available. You’ll still
-            see all of them in your workspace.
+            Choose what reaches your inbox. All updates stay available in your
+            workspace.
           </p>
           <SettingsForm section="preferences" clientId={client.id}>
             <div className={styles.choices}>
               {emailOptions.map(([kind, label]) => (
                 <label key={kind} className={styles.choice}>
                   {label}
-                  <input type="checkbox" name={kind} defaultChecked={preferences.get(kind) ?? true} />
+                  <input
+                    type="checkbox"
+                    name={kind}
+                    defaultChecked={preferences.get(kind) ?? true}
+                  />
                 </label>
               ))}
             </div>
           </SettingsForm>
         </section>
 
-        <section id="security" className={styles.panel} aria-labelledby="security-title">
-          <h2 id="security-title">Security</h2>
+        <section
+          id="security"
+          className={styles.panel}
+          aria-labelledby="security-title"
+        >
+          <h2 id="security-title">
+            <Icon name="check" />
+            Security
+          </h2>
           <p>
-            Your sign-in links work once and expire after 15 minutes. Sign out when you finish on a shared
-            device.
+            Your sign-in links work once and expire after 15 minutes. Sign out
+            when you finish on a shared device.
           </p>
           <div className={styles.actions}>
             <SignOut className={styles.quiet} />

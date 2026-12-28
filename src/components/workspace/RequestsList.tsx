@@ -30,6 +30,7 @@ export function RequestsList({
 }) {
   const [query, setQuery] = useState("");
   const [onlyUnread, setOnlyUnread] = useState(false);
+  const [order, setOrder] = useState("recent");
   const search = query.trim().toLowerCase();
   const matched = items.filter(
     (row) =>
@@ -43,6 +44,8 @@ export function RequestsList({
         row.search,
       ].some((field) => field?.toLowerCase().includes(search))
   );
+  if (order === "unread") matched.sort((a, b) => b.unread - a.unread);
+  if (order === "title") matched.sort((a, b) => a.title.localeCompare(b.title));
   const root = staff ? "/admin/conversations/" : "/workspace/requests/";
   const heading = staff ? "Conversations" : "Requests";
   return (
@@ -65,12 +68,21 @@ export function RequestsList({
               type="search"
               value={query}
               aria-label="Search conversations"
-              placeholder={
-                current ? "Search" : "Search names, references or previews"
-              }
+              placeholder={current ? "Search" : "Search conversations"}
               onChange={(event) => setQuery(event.target.value)}
             />
           </label>
+          {!current && !staff && items.length > 1 && (
+            <select
+              aria-label="Sort requests"
+              value={order}
+              onChange={(e) => setOrder(e.target.value)}
+            >
+              <option value="recent">Most recent</option>
+              <option value="unread">Most unread</option>
+              <option value="title">Title A–Z</option>
+            </select>
+          )}
           <button
             type="button"
             aria-pressed={onlyUnread}
@@ -108,6 +120,7 @@ export function RequestsList({
                 href={root + item.id}
                 aria-current={current === item.id ? "page" : undefined}
                 className={s.row}
+                data-new={item.unread > 0}
               >
                 <span className={s.symbol} aria-hidden="true">
                   {staff ? (
@@ -132,6 +145,7 @@ export function RequestsList({
                   <span>{item.date}</span>
                   <strong>{item.status}</strong>
                 </span>
+                {!current && <Icon name="chevron" />}
               </Link>
             </li>
           ))}

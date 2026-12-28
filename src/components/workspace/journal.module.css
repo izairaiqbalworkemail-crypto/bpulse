@@ -218,3 +218,21 @@
     top: var(--pad);
   }
 }
+.entry {
+  --bp-blue: #006e64;
+  --bp-blue-deep: #005a51;
+  --bp-mist: #def4ed;
+  --bp-cloud: #f0f9f7;
+  border-color: #d6e3e2;
+}
+.entry .date {
+  color: #00665c;
+  font-weight: 550;
+}
+.entry .story h2 {
+  font-size: clamp(23px, 2.25vw, 31px);
+  color: #121c35;
+}
+.entry .test {
+  background: #ebf9f5;
+}

@@ -37,6 +37,27 @@ export function ProjectOverview({
   return (
     <div className={s.dashboard}>
       <ReviewHero data={data} />
+      <nav className={s.shortcuts} aria-label="Project shortcuts">
+        <Link href={base + "/deliverables"}>
+          <Icon name="delivery" />
+          Deliverables
+          <Icon name="chevron" />
+        </Link>
+        <Link href={base + "/documents"}>
+          <Icon name="documents" />
+          Documents ({data.documentCount})<Icon name="chevron" />
+        </Link>
+        <Link href={base + "/updates"}>
+          <Icon name="updates" />
+          Updates
+          <Icon name="chevron" />
+        </Link>
+        <Link href={base + "/handbook"}>
+          <Icon name="handbook" />
+          Handbook
+          <Icon name="chevron" />
+        </Link>
+      </nav>
       <section className={s.progress}>
         <div>
           <div className={s.progressHead}>
@@ -49,7 +70,11 @@ export function ProjectOverview({
             <>
               <div className={s.track} aria-hidden="true">
                 {milestones.map((m) => (
-                  <span key={m.id} data-done={m.status === "completed"} />
+                  <span
+                    key={m.id}
+                    data-done={m.status === "completed"}
+                    data-current={m.id === next?.id}
+                  />
                 ))}
               </div>
               <p>
@@ -57,13 +82,18 @@ export function ProjectOverview({
               </p>
             </>
           ) : (
-            <p>Your timeline will appear once the team schedules the first milestone.</p>
+            <p>
+              Your timeline will appear once the team schedules the first
+              milestone.
+            </p>
           )}
         </div>
         {next && timing && (
           <div className={s.current}>
             <div className={s.when}>
-              <span className={timing.delayed ? s.late : undefined}>{timing.label}</span>
+              <span className={timing.delayed ? s.late : undefined}>
+                {timing.label}
+              </span>
               {timing.date && (
                 <span>
                   {timing.revised ? "Revised · " : ""}
@@ -74,7 +104,9 @@ export function ProjectOverview({
             <h3>{next.title}</h3>
             {(next.delayReason || next.recoveryPlan) && (
               <Link href={base + "/roadmap#milestone-" + next.id}>
-                {next.recoveryPlan ? "View recovery plan" : "Why this was delayed"}
+                {next.recoveryPlan
+                  ? "View recovery plan"
+                  : "Why this was delayed"}
               </Link>
             )}
             {next.clientAction && <p>{next.clientAction}</p>}
@@ -96,7 +128,13 @@ export function ProjectOverview({
                 <Link
                   className={s.item}
                   key={update.id}
-                  href={base + "/updates#update-" + update.id + "-v" + update.version}
+                  href={
+                    base +
+                    "/updates#update-" +
+                    update.id +
+                    "-v" +
+                    update.version
+                  }
                 >
                   <span className={s.node}>
                     <Icon name="updates" />
@@ -104,7 +142,10 @@ export function ProjectOverview({
                   <span>
                     <strong>{update.title}</strong>
                     <small>
-                      {[update.engineerName, update.publishedAt && formatDay(update.publishedAt)]
+                      {[
+                        update.engineerName,
+                        update.publishedAt && formatDay(update.publishedAt),
+                      ]
                         .filter(Boolean)
                         .join(" · ")}
                     </small>
@@ -139,13 +180,20 @@ export function ProjectOverview({
               </div>
               {engineers.map((engineer) => {
                 const person = engineer.slug && findSpecialist(engineer.slug);
-                const profile = person && person.name === engineer.name ? person : null;
+                const profile =
+                  person && person.name === engineer.name ? person : null;
                 return (
                   <div className={s.person} key={engineer.name}>
                     {profile ? (
-                      <Portrait person={profile} className={s.face} sizes="44px" />
+                      <Portrait
+                        person={profile}
+                        className={s.face}
+                        sizes="44px"
+                      />
                     ) : (
-                      <span className={s.face}>{initialsOf(engineer.name)}</span>
+                      <span className={s.face}>
+                        {initialsOf(engineer.name)}
+                      </span>
                     )}
                     <div>
                       {profile ? (
@@ -156,7 +204,9 @@ export function ProjectOverview({
                         <strong>{engineer.name}</strong>
                       )}
                       <small>{engineer.role}</small>
-                      {engineer.responsibility && <p>{engineer.responsibility}</p>}
+                      {engineer.responsibility && (
+                        <p>{engineer.responsibility}</p>
+                      )}
                     </div>
                   </div>
                 );
@@ -174,12 +224,10 @@ export function ProjectOverview({
                 <h2>Project brief</h2>
                 <span>{engagement.reference}</span>
               </div>
-              {engagement.summary && (updates.length > 0 || data.deliverables.length > 0) && (
-                <p>{engagement.summary}</p>
-              )}
-              <Link className={s.item} href={base + "/documents"}>
-                Shared documents ({data.documentCount}) <Icon name="chevron" />
-              </Link>
+              {engagement.summary &&
+                (updates.length > 0 || data.deliverables.length > 0) && (
+                  <p>{engagement.summary}</p>
+                )}
               <Link className={s.item} href={base + "/handover"}>
                 Handover checklist <Icon name="chevron" />
               </Link>

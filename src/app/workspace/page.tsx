@@ -2,7 +2,7 @@ import { desc, eq, sql } from "drizzle-orm";
 import Link from "next/link";
 import { messagePreview } from "@/lib/workspace/message-preview";
 import { currentClient } from "@/lib/workspace/security";
-import { firstName, formatDay, formatDateTime } from "@/lib/workspace/format";
+import { firstName, formatDateTime } from "@/lib/workspace/format";
 import { listSubmissionRows, readRequests } from "@/lib/workspace/projection";
 import { getProjectOverview, listClientProjects } from "@/lib/platform/queries";
 import { getDb } from "@/lib/db";
@@ -13,6 +13,7 @@ import {
 } from "@/components/workspace/ProjectOverview";
 import { VisitMarker } from "@/components/workspace/VisitMarker";
 import { Icon } from "@/components/workspace/Icon";
+import { RequestHome } from "./RequestHome";
 import Access from "./Access";
 import s from "@/components/workspace/overview.module.css";
 
@@ -71,40 +72,15 @@ export default async function Overview() {
       await listSubmissionRows(client.id, 5, 0)
     );
     return (
-      <div className={s.enquiry}>
+      <>
         <VisitMarker />
-        <h1>{greeting}</h1>
-        <p>
-          {views.length
-            ? "Follow your enquiry and talk directly with the studio."
-            : "Tell the studio what you’re planning to build."}
-        </p>
-        {inbox}
-        {views.map((view) => (
-          <Link
-            className={s.item}
-            key={view.id}
-            href={"/workspace/requests/" + view.id}
-          >
-            <span>
-              <strong>{view.title}</strong>
-              <small>
-                {view.line.label} · {formatDay(view.createdAt)}
-              </small>
-            </span>
-            <Icon name="chevron" />
-          </Link>
-        ))}
-        {views.length ? (
-          <Link href="/workspace/requests" className={s.primary}>
-            View all requests <Icon name="arrow" />
-          </Link>
-        ) : (
-          <a href="/contact" className={s.primary}>
-            Start a request <Icon name="arrow" />
-          </a>
-        )}
-      </div>
+        <RequestHome
+          greeting={greeting}
+          views={views}
+          message={message}
+          hasProjects={projects.length > 0}
+        />
+      </>
     );
   }
   return (

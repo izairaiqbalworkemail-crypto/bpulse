@@ -163,6 +163,44 @@ export function Desk({
         <div className={s.scroll}>{nav}</div>
         {profile}
       </aside>
+      {small && (
+        <nav className={s.compact} aria-label="Quick navigation">
+          <Link href={home} aria-label="bpulse home">
+            <Logo />
+          </Link>
+          {(
+            [
+              [home, "Overview", "overview"],
+              [home + "/projects", "Projects", "project"],
+              [
+                admin ? "/admin/conversations" : "/workspace/requests",
+                admin ? "Conversations" : "Requests",
+                "message",
+              ],
+              [
+                admin ? "/admin/inbox" : "/workspace/notifications",
+                admin ? "Inbox" : "Notifications",
+                "bell",
+              ],
+              [
+                admin ? "/admin/clients" : "/workspace/account",
+                admin ? "Clients" : "Account",
+                "account",
+              ],
+            ] as const
+          ).map(([href, title, icon]) => (
+            <Link
+              key={href}
+              href={href}
+              aria-label={title}
+              title={title}
+              aria-current={pathname === href ? "page" : undefined}
+            >
+              <Icon name={icon} />
+            </Link>
+          ))}
+        </nav>
+      )}
       <div className={s.body}>
         <header className={s.bar}>
           <button

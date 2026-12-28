@@ -1,0 +1,187 @@
+.pageHead,
+.topLine,
+.projectCardMeta,
+.projectCardFlags,
+.projectCardOpen,
+.buttonQuiet,
+.newRequest {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pageHead,
+.topLine,
+.projectCardOpen {
+  justify-content: space-between;
+}
+.pageHead {
+  margin-bottom: 24px;
+}
+.eyebrow,
+.projectCardRef {
+  font-size: 12px;
+  color: #526475;
+  font-weight: 560;
+  letter-spacing: 0.045em;
+}
+.eyebrow {
+  color: #006e64;
+}
+.pageTitle,
+.emptyTitle {
+  font-size: clamp(27px, 3vw, 38px);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+  margin-top: 5px;
+}
+.newRequest,
+.buttonQuiet {
+  width: fit-content;
+  padding: 11px 16px;
+  min-height: 44px;
+  border-radius: 10px;
+  color: white;
+  background: #006e64;
+  font-weight: 600;
+  font-size: 14px;
+}
+.newRequest:hover {
+  background: #00524b;
+}
+.newRequest svg,
+.buttonQuiet svg,
+.projectCardOpen svg {
+  width: 18px;
+  height: 18px;
+}
+.projectGrid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 18px;
+}
+.projectCard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 14px;
+  padding: 24px;
+  color: #121c35;
+  border-radius: 18px;
+  border: 1px solid #dce6e7;
+  background: white;
+  overflow-wrap: anywhere;
+}
+.projectCard:hover {
+  border-color: #76afa6;
+  box-shadow: 0 8px 26px #163b4410;
+}
+.folder {
+  display: grid;
+  place-items: center;
+  background: #def5ed;
+  color: #006e64;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+}
+.folder svg {
+  width: 24px;
+  height: 24px;
+}
+.projectCardTop {
+  line-height: 1.2;
+}
+.projectCardName {
+  font-size: 23px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.projectCardSummary {
+  font-size: 15px;
+  color: #435567;
+  line-height: 1.55;
+}
+.projectCardMeta,
+.projectCardFlags {
+  font-size: 13px;
+  color: #506270;
+}
+.projectStage {
+  background: #e3f7ef;
+  color: #005751;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 8px;
+}
+.projectStage[data-stage="paused"] {
+  background: #fff2df;
+  color: #814109;
+}
+.projectFlagHot {
+  color: #963b0a;
+  font-weight: 600;
+}
+.projectCardOpen {
+  border-top: 1px solid #dfebeb;
+  margin-top: auto;
+  padding-top: 17px;
+  color: #006e64;
+  font-weight: 600;
+  font-size: 14px;
+}
+.empty {
+  background:
+    radial-gradient(ellipse at right, #164951, transparent 70%), #121c35;
+  color: white;
+  display: flex;
+  flex-flow: row-reverse wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(22px, 5vw, 68px);
+  border-radius: 22px;
+}
+.empty > div {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.blueprint {
+  flex: 0 1 300px;
+  min-width: 0;
+  max-width: 100%;
+}
+.emptyBody {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #d1e2e6;
+  max-width: 44ch;
+  margin: 16px 0 24px;
+}
+.buttonQuiet {
+  color: #103532;
+  background: #94edd3;
+}
+.buttonQuiet:hover {
+  background: #bdffeb;
+}
+@media (max-width: 760px) {
+  .empty {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .empty > div,
+  .blueprint {
+    flex: auto;
+  }
+  .blueprint {
+    width: 175px;
+    align-self: center;
+  }
+  .newRequest {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+}

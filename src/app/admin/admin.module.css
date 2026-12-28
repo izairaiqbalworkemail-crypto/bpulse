@@ -3,17 +3,14 @@
    client share one visual language without sharing one surface. */
 
 .page {
-  /*
-    The operations desk speaks the same language as the client portal: the
-    brand's bright ground, graphite type and cobalt action. It keeps its own
-    density — small type, hairline tables, no decoration.
-  */
-  --ink: var(--bp-graphite);
-  --soft: var(--bp-soft);
-  --mute: color-mix(in srgb, var(--bp-mute) 65%, var(--bp-soft));
-  --line: var(--bp-line);
-  --blue: var(--bp-blue);
-  --blue-deep: var(--bp-blue-deep);
+  --ink: #121c35;
+  --soft: #36485b;
+  --mute: #566774;
+  --line: #dae5e5;
+  --blue: #006e64;
+  --blue-deep: #00584e;
+  --bp-tint: #e8f5f2;
+  --bp-cloud: #f4f7f8;
   --ease: var(--bp-ease);
   --sans: var(--bp-sans);
   --mono: var(--bp-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
@@ -192,9 +189,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 18px;
+  margin-bottom: 24px;
 }
 .headText {
   min-width: 0;
@@ -209,7 +204,8 @@
 }
 .title {
   margin: 5px 0 0;
-  font-size: clamp(1.6rem, 2.2vw, 1.95rem);
+  font-size: clamp(1.75rem, 2.7vw, 2.45rem);
+  overflow-wrap: anywhere;
   font-weight: 700;
   letter-spacing: -0.036em;
   line-height: 1.08;
@@ -217,8 +213,8 @@
 }
 .lede {
   margin: 4px 0 0;
-  max-width: 62ch;
-  font-size: 12.5px;
+  max-width: 68ch;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--mute);
 }
@@ -1002,21 +998,47 @@ a.stat:hover {
 .queue {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border: 1px solid var(--line);
-  background: white;
-  border-radius: 16px;
-  overflow: hidden;
+  gap: clamp(8px, 1vw, 16px);
 }
 .queueItem {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  padding: 20px;
-  gap: 14px;
-  border-right: 1px solid var(--line);
+  padding: 19px;
+  gap: 16px;
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: 0 3px 7px #12394506;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
 }
-.queueItem:last-child {
-  border: 0;
+.queueItem[data-late="true"] {
+  background: #fff6ed;
+  border-color: #fad8bf;
+}
+.queueItem > svg {
+  transform: rotate(-45deg);
+  color: var(--mute);
+}
+.queueItem span svg,
+.activity > svg {
+  box-sizing: content-box;
+  padding: 8px;
+  border-radius: 11px;
+  background: #ddf5ee;
+  color: #006e64;
+}
+.queueItem[data-late="true"] span svg {
+  color: #a43b19;
+  background: #ffe5d1;
+}
+.queueItem:nth-child(3) span svg {
+  color: #384c98;
+  background: #e7ecff;
+}
+.queueItem:nth-child(4) span svg {
+  color: #804494;
+  background: #f5e9ff;
 }
 .queueItem span {
   grid-column: 1/-1;
@@ -1035,7 +1057,7 @@ a.stat:hover {
   flex: none;
 }
 .queueItem strong {
-  font-size: clamp(20px, 2vw, 30px);
+  font-size: clamp(26px, 2.5vw, 38px);
   line-height: 1.1;
   font-weight: 640;
   letter-spacing: -0.035em;
@@ -1050,7 +1072,7 @@ a.stat:hover {
 }
 .desk {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(240px, 26%);
+  grid-template-columns: minmax(0, 1fr) minmax(268px, 29%);
   gap: 24px;
   align-items: start;
 }
@@ -1068,8 +1090,7 @@ a.stat:hover {
 .activity,
 .commitment,
 .record,
-.metric,
-.reviewBar {
+.metric {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -1087,24 +1108,12 @@ a.stat:hover {
   border-radius: 12px;
   margin-top: 10px;
 }
-.metric,
-.reviewBar {
+.metric {
   justify-content: space-between;
 }
 .metric:last-child,
-.activity:last-child,
-.reviewBar {
+.activity:last-child {
   border-bottom: none;
-}
-.reviewBar {
-  flex-wrap: wrap;
-  background: #f7f9ff;
-  justify-content: start;
-  gap: 22px;
-  font-size: 13px;
-}
-.reviewBar strong {
-  margin-right: 4px;
 }
 .activity small,
 .commitment small,
@@ -1135,11 +1144,15 @@ a.stat:hover {
 .asOf {
   margin-top: 10px;
 }
-.page :is(.activity, .commitment, .queueItem, .reviewBar, a.metric):hover {
-  background: #edf2ff;
+.page :is(.activity, .commitment, .queueItem, a.metric):hover {
+  background: #eef9f6;
 }
-.page .fieldLabel,
 .page .eyebrow {
+  color: var(--blue-deep);
+  font: 650 12px/1.5 var(--sans);
+  letter-spacing: 0.09em;
+}
+.page .fieldLabel {
   font-size: 12px;
   letter-spacing: 0.045em;
 }
@@ -1159,16 +1172,17 @@ a.stat:hover {
   background: white;
 }
 .page .table th {
-  font-size: 12px;
-  letter-spacing: 0.045em;
-  background: #f8fafd;
+  font: 650 11px/1.45 var(--sans);
+  letter-spacing: 0.065em;
+  padding-block: 12px;
+  background: #f1f6f5;
 }
 .page .table td {
   font-size: 14px;
   padding-block: 15px;
 }
 .page .table tbody tr:hover {
-  background: #f5f8ff;
+  background: #f1faf7;
 }
 .page .filters {
   border: 1px solid var(--line);
@@ -1197,11 +1211,9 @@ a.stat:hover {
   .queue {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .queueItem:nth-child(-n + 2) {
-    border-bottom: 1px solid var(--line);
-  }
-  .queueItem:nth-child(2) {
-    border-right: none;
+  .queueItem {
+    padding: 12px;
+    gap: 10px;
   }
   .queueItem span {
     font-size: 13px;
@@ -1214,8 +1226,7 @@ a.stat:hover {
   }
   .activity,
   .commitment,
-  .metric,
-  .reviewBar {
+  .metric {
     gap: 10px;
     padding: 14px;
     flex-wrap: wrap;
@@ -1234,7 +1245,9 @@ a.stat:hover {
   display: grid;
   place-items: center;
   padding: 18px;
-  background: #f5f7fb;
+  background:
+    radial-gradient(ellipse at 76% 4%, #136158 0, transparent 54%),
+    linear-gradient(140deg, #122035, #0b2930);
   font-family: var(--bp-sans);
   color: #182036;
 }
@@ -1245,7 +1258,7 @@ a.stat:hover {
   padding: clamp(22px, 4vw, 40px);
   border-radius: 18px;
   border: 1px solid #dae1ec;
-  box-shadow: 0 12px 40px #1930650a;
+  box-shadow: 0 24px 72px #001b284d;
 }
 .auth strong {
   display: flex;
@@ -1277,7 +1290,7 @@ a.stat:hover {
   font-size: 16px;
 }
 .auth button {
-  background: #2444eb;
+  background: #006e64;
   color: white;
   cursor: pointer;
   border: 0;
@@ -1418,5 +1431,106 @@ a.stat:hover {
   .page .detail {
     max-height: none;
     position: static;
+  }
+}
+
+/* Portfolio review distribution */
+.reviewChart {
+  display: block;
+  margin-bottom: 26px;
+  border-radius: 18px;
+  padding: 21px;
+  color: white;
+  background:
+    radial-gradient(ellipse at top right, #135751, transparent 72%), #102636;
+}
+.reviewChart:hover {
+  box-shadow: 0 0 0 3px #8cdac7;
+}
+.reviewChart h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 18px;
+  font-weight: 620;
+  letter-spacing: -0.025em;
+}
+.reviewChart p {
+  margin-top: 16px;
+  color: #cee8e3;
+  font-size: 14px;
+}
+.ring {
+  position: relative;
+  width: 148px;
+  aspect-ratio: 1;
+  margin: 18px auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.ring svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  width: 100%;
+}
+.ring strong {
+  font-size: 32px;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.ring small {
+  color: #c8dfdf;
+}
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  padding-block: 6px;
+}
+.legend > span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.legend strong {
+  margin-left: auto;
+}
+.page .tableWrap,
+.page .filters {
+  box-shadow: 0 2px 6px #12394506;
+}
+.page .badge {
+  padding: 4px 9px;
+  font: 600 12px/1.35 var(--sans);
+  letter-spacing: -0.01em;
+}
+.page .sectionHead {
+  margin-bottom: 12px;
+}
+.page .buttonQuiet svg {
+  width: 17px;
+  height: 17px;
+}
+.page .headActions {
+  flex-wrap: wrap;
+}
+.page .queueItem strong[data-unavailable] {
+  font-size: 14px;
+}
+@media (min-width: 620px) and (max-width: 1180px) {
+  .reviewChart {
+    display: flow-root;
+  }
+  .ring {
+    float: left;
+    width: 110px;
+    margin: 0 28px 0 0;
+  }
+  .reviewChart h2 {
+    margin-bottom: 15px;
   }
 }

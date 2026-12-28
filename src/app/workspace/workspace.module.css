@@ -3723,3 +3723,6 @@ a.engineerName:hover {
     max-width: 100%;
   }
 }
+.page{--blue:#006e64;--blue-deep:#00564e;--ink:#121c35;--paper:#f4f7f8;--line:#dfe7ea;--bp-blue:#006e64;--bp-blue-deep:#00564e}
+.content{max-width:1350px}
+.navGroup .singleProject{color:#fff}

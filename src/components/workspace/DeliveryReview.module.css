@@ -360,3 +360,17 @@
     align-items: center;
   }
 }
+.card,
+.dialog {
+  --blue: #006e64;
+  --blue-deep: #00544d;
+  --bp-mist: #def4ed;
+}
+.card:has(.ready) {
+  border-color: #a2cec7;
+  box-shadow: inset 0 4px #006e64;
+}
+.card .heading {
+  font-size: clamp(23px, 2.25vw, 31px);
+  color: #121c35;
+}

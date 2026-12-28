@@ -94,15 +94,39 @@ export default async function AdminOverview({
     const stat = overview.stats.find((item) => item.id === id);
     return stat ? [{ ...stat, ...action }] : [];
   });
+  const reviews = [
+    {
+      label: "In review",
+      count: delivery?.totals.ready ?? 0,
+      color: "#94c8ff",
+    },
+    {
+      label: "Changes requested",
+      count: delivery?.totals.changes_requested ?? 0,
+      color: "#ffc187",
+    },
+    {
+      label: "Approved",
+      count: delivery?.totals.approved ?? 0,
+      color: "#69e3c1",
+    },
+  ];
+  const reviewCount = reviews.reduce((total, item) => total + item.count, 0);
   const secondary = overview.stats.filter((item) => !actions[item.id]);
   return (
     <>
       <AdminPageHead
-        eyebrow="Operations"
-        title="Overview"
+        eyebrow={new Intl.DateTimeFormat("en-GB", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          timeZone: "UTC",
+        }).format(new Date(overview.checkedAt))}
+        title="Studio overview"
         actions={
           <>
             <Link href="/admin/projects" className={styles.buttonQuiet}>
+              <AdminIcon name="projects" />
               Projects
             </Link>
             <Link href="/admin/inbox" className={styles.button}>
@@ -125,7 +149,9 @@ export default async function AdminOverview({
               <AdminIcon name={item.icon} />
               {item.label}
             </span>
-            <strong>{countLabel(item.value, "Unavailable")}</strong>
+            <strong data-unavailable={item.value == null || undefined}>
+              {countLabel(item.value, "Unavailable")}
+            </strong>
             <svg
               aria-hidden="true"
               viewBox="0 0 20 20"
@@ -147,7 +173,10 @@ export default async function AdminOverview({
               <h2 className={styles.sectionTitle}>Delivery schedule</h2>
               <Link href="/admin/projects" className={styles.link}>
                 {delivery
-                  ? delivery.active + " active projects"
+                  ? delivery.active +
+                    (delivery.active === 1
+                      ? " active project"
+                      : " active projects")
                   : "All projects"}
               </Link>
             </div>
@@ -185,18 +214,6 @@ export default async function AdminOverview({
                       No open milestones in current projects.
                     </p>
                   )}
-                  <Link href="/admin/deliverables" className={styles.reviewBar}>
-                    <span>
-                      <strong>{delivery.totals.ready ?? 0}</strong> In review
-                    </span>
-                    <span>
-                      <strong>{delivery.totals.changes_requested ?? 0}</strong>{" "}
-                      Changes requested
-                    </span>
-                    <span>
-                      <strong>{delivery.totals.approved ?? 0}</strong> Approved
-                    </span>
-                  </Link>
                 </>
               )}
             </div>
@@ -235,6 +252,53 @@ export default async function AdminOverview({
           </section>
         </div>
         <section className={styles.section}>
+          {delivery && (
+            <Link className={styles.reviewChart} href="/admin/deliverables">
+              <h2>
+                Delivery reviews <span aria-hidden="true">↗</span>
+              </h2>
+              {reviewCount ? (
+                <>
+                  <div className={styles.ring}>
+                    <svg aria-hidden="true" viewBox="0 0 120 120" fill="none">
+                      {reviews.map((item, index) => {
+                        const prior = reviews
+                          .slice(0, index)
+                          .reduce((n, row) => n + row.count, 0);
+                        return (
+                          <circle
+                            key={item.label}
+                            cx="60"
+                            cy="60"
+                            r="52"
+                            pathLength="100"
+                            stroke={item.color}
+                            strokeWidth="10"
+                            strokeDasharray={`${(item.count * 100) / reviewCount} 100`}
+                            strokeDashoffset={(-prior * 100) / reviewCount}
+                          />
+                        );
+                      })}
+                    </svg>
+                    <strong>{reviewCount}</strong>
+                    <small>Total</small>
+                  </div>
+                  {reviews.map((item) => (
+                    <span className={styles.legend} key={item.label}>
+                      <span style={{ backgroundColor: item.color }} />
+                      {item.label}
+                      <strong>{item.count}</strong>
+                    </span>
+                  ))}
+                </>
+              ) : (
+                <p>
+                  Once work goes to clients, you’ll see approvals and requested
+                  changes here.
+                </p>
+              )}
+            </Link>
+          )}
           <div className={styles.sectionHead}>
             <h2 className={styles.sectionTitle}>Operations</h2>
           </div>
@@ -249,7 +313,9 @@ export default async function AdminOverview({
                   data-hot={item.hot}
                 >
                   <span>{item.label}</span>
-                  <strong>{countLabel(item.value, "Unavailable")}</strong>
+                  <strong data-unavailable={item.value == null || undefined}>
+                    {countLabel(item.value, "Unavailable")}
+                  </strong>
                 </Link>
               ))}
           </div>
