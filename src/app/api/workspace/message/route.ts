@@ -79,12 +79,9 @@ export async function POST(request: Request) {
           adminUrl: brand.url + "/admin/conversations/" + submissionId,
         });
         await setMessageDelivery(result.message.id, "sent");
-      } catch (error) {
+      } catch {
         await setMessageDelivery(result.message.id, "failed");
-        console.error(
-          "[workspace-message] staff notification failed",
-          error instanceof Error ? error.message : "unknown",
-        );
+        console.error("[workspace-message] staff notification failed");
       }
     });
   }

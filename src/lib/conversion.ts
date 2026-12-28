@@ -25,10 +25,8 @@ export async function claimConversion(id: string): Promise<boolean> {
         ex: TTL_SECONDS,
       });
       return result === "OK";
-    } catch (error) {
-      console.error("[conversion] Redis unavailable; conversion not counted", {
-        cause: error instanceof Error ? error.cause : null,
-      });
+    } catch {
+      console.error("[conversion] Redis unavailable; conversion not counted");
       return false;
     }
   }

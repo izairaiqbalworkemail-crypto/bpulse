@@ -48,10 +48,8 @@ export async function checkIntakeLimit(key: string): Promise<IntakeLimit> {
     try {
       const { success } = await redisLimiter.limit(key);
       return success ? "ok" : "limited";
-    } catch (err) {
-      console.error("[rate-limit] Redis unreachable", {
-        cause: err instanceof Error ? err.cause : err,
-      });
+    } catch {
+      console.error("[rate-limit] Redis unreachable");
       if (process.env.NODE_ENV === "production") return "unavailable";
       return localLimit(key) ? "limited" : "ok";
     }

@@ -14,8 +14,13 @@ describe("safeDbError", () => {
     expect(safe).toContain("Failed query");
   });
 
-  it("keeps a message that has no parameters", () => {
+  it("classifies connection failures", () => {
     expect(safeDbError(new Error("connection refused"))).toBe("connection refused");
+  });
+
+  it("omits private literals even without a parameter list", () => {
+    expect(safeDbError(new Error("Failed query: select 'private'"))).toBe("Failed query");
+    expect(safeDbError(new Error("invalid input: user@example.test"))).toBe("database unavailable");
   });
 
   it("handles a non-error value", () => {

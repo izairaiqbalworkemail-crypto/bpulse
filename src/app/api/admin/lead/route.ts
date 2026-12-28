@@ -44,12 +44,10 @@ export async function POST(request: Request) {
   let ok = false;
   try {
     ok = await updateLead(id, parsed.patch, session.email);
-  } catch (error) {
+  } catch {
     // A lead update must never fail the visitor's request, and a missing
     // submission is the one expected failure.
-    console.error("[admin-lead] write failed", {
-      message: error instanceof Error ? error.message : "unknown",
-    });
+    console.error("[admin-lead] write failed");
     return NextResponse.json({ ok: false, error: "The lead could not be saved." }, { status: 500 });
   }
 

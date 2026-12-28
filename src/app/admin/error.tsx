@@ -14,7 +14,7 @@ export default function AdminError({
   reset,
 }: Readonly<{ error: Error; reset: () => void }>) {
   useEffect(() => {
-    console.error("[admin] page failed", { message: error.message });
+    console.error("[admin] page failed");
   }, [error]);
 
   return (

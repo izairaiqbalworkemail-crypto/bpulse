@@ -32,10 +32,8 @@ export async function getCachedSubmission(
     try {
       const value = await redis.get<string>(`${KEY_PREFIX}${requestId}`);
       return value ?? null;
-    } catch (err) {
-      console.error("[idempotency] Redis unreachable, using the local cache", {
-        cause: err instanceof Error ? err.cause : err,
-      });
+    } catch {
+      console.error("[idempotency] Redis unreachable, using the local cache");
       return localGet(requestId);
     }
   }
@@ -54,10 +52,8 @@ export async function cacheSubmission(
         ex: WINDOW_SECONDS,
       });
       return;
-    } catch (err) {
-      console.error("[idempotency] Redis unreachable, caching locally", {
-        cause: err instanceof Error ? err.cause : err,
-      });
+    } catch {
+      console.error("[idempotency] Redis unreachable, caching locally");
     }
   }
 

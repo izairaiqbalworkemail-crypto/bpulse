@@ -28,8 +28,8 @@ function limiters(): { contact: Ratelimit | null; api: Ratelimit | null } {
   if (redis === undefined) {
     try {
       redis = getRedis();
-    } catch (err) {
-      console.error("[rate-limit] Redis unavailable", err);
+    } catch {
+      console.error("[rate-limit] Redis unavailable");
       redis = null;
     }
     if (redis) {
@@ -82,8 +82,8 @@ export async function checkRateLimit(
       limited: !success,
       retryAfterSeconds: Math.max(1, Math.ceil((reset - Date.now()) / 1000)),
     };
-  } catch (err) {
-    console.error("[rate-limit] check failed", err);
+  } catch {
+    console.error("[rate-limit] check failed");
     if (process.env.NODE_ENV === "production") {
       return { limited: true, retryAfterSeconds: 30 };
     }

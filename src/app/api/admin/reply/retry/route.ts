@@ -60,11 +60,9 @@ export async function POST(request: Request) {
       body: reply.body,
       fromActor: session.email,
     });
-  } catch (error) {
+  } catch {
     delivery = "failed";
-    console.error("[admin-reply] retry delivery failed", {
-      message: error instanceof Error ? error.message : "unknown",
-    });
+    console.error("[admin-reply] retry delivery failed");
   }
   await setReplyDelivery(reply.id, delivery);
 

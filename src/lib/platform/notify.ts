@@ -136,7 +136,7 @@ export async function notifyClients(
         .set({ delivery: "sent" })
         .where(eq(clientNotifications.id, row.id));
       result.emailed += 1;
-    } catch (error) {
+    } catch {
       // A failed email keeps the in-app record and says so on the row.
       await getDb()
         .update(clientNotifications)
@@ -145,7 +145,6 @@ export async function notifyClients(
       result.failed += 1;
       console.error("[notify] email failed; in-app record kept", {
         kind: input.kind,
-        message: error instanceof Error ? error.message : "unknown",
       });
     }
   }

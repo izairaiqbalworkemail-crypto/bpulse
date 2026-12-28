@@ -79,9 +79,9 @@ export async function POST(request: Request) {
   if (!target) {
     try {
       await sendAdminReplyEmail({ to, subject, body: message, fromActor: session.email });
-    } catch (error) {
+    } catch {
       return NextResponse.json(
-        { ok: false, error: error instanceof Error ? error.message : "Reply send failed." },
+        { ok: false, error: "Reply send failed." },
         { status: 500 },
       );
     }
@@ -132,11 +132,9 @@ export async function POST(request: Request) {
       body: message,
       fromActor: session.email,
     });
-  } catch (error) {
+  } catch {
     delivery = "failed";
-    console.error("[admin-reply] delivery failed after publish", {
-      message: error instanceof Error ? error.message : "unknown",
-    });
+    console.error("[admin-reply] delivery failed after publish");
   }
   await setReplyDelivery(published.reply.id, delivery);
 

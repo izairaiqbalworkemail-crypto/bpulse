@@ -25,11 +25,9 @@ export async function noteEmailOutcome(
         target: "intake",
         metadata: reason ? { reason: publicEmailReason(reason) } : null,
       });
-  } catch (err) {
+  } catch {
     // A status record must never cost the visitor their enquiry.
-    console.warn("[email-status] could not record the outcome", {
-      message: err instanceof Error ? err.message : "unknown",
-    });
+    console.warn("[email-status] could not record the outcome");
   }
 }
 

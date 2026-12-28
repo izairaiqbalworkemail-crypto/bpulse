@@ -219,10 +219,8 @@ async function stage(run: () => Promise<number>): Promise<StageResult> {
   try {
     const count = await run();
     return Number.isFinite(count) ? { count, state: "measured" } : { count: null, state: "unavailable" };
-  } catch (error) {
-    console.error("[analytics] stage failed", {
-      message: error instanceof Error ? error.message : "unknown",
-    });
+  } catch {
+    console.error("[analytics] stage failed");
     return { count: null, state: "unavailable" };
   }
 }

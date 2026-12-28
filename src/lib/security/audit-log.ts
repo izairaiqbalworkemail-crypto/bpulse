@@ -24,12 +24,12 @@ export async function recordAuditEvent(input: {
         ipHash: input.ip ? hashIp(input.ip) : null,
         metadata: input.metadata ?? null,
       });
-  } catch (err) {
+  } catch {
     const message = "Audit logging failed. Request blocked until logging is restored.";
     if (process.env.NODE_ENV === "production") {
-      throw new Error(message, { cause: err });
+      throw new Error(message);
     }
-    console.warn("[audit-log] write failed in non-production; continuing", err);
+    console.warn("[audit-log] write failed in non-production; continuing");
   }
 }
 
