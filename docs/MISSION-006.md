@@ -1,10 +1,10 @@
 # Mission 006 · Customer workspace and delivery review
 
-**Local customer journey PASS · Release verification in progress**
+**Local customer journey PASS · Production migrations PASS**
 
 28 December 2026 · Branch `mission/006-client-delivery` · Base `f1737db975388e228e9e340fa937cb715bebe7d6`.
 
-The owner authorized publication to main and deployment following the local audit. GitHub main and the live deployment both pointed to `4a90f05eb74cbaaa839c13a1a0cf36bbfaa539d0`. The linked Supabase project matches the production recovery record. The local environment points to an obsolete project. A read-only production query confirmed all 13 checksums through 0012 and no unexpected ledger entries. Migrations 0013 through 0018 passed a combined local rehearsal from that baseline. The original audit below records the pre-release findings.
+The owner authorized publication to main and deployment following the local audit. GitHub main and the live deployment both pointed to `4a90f05eb74cbaaa839c13a1a0cf36bbfaa539d0`. The linked Supabase project matches the production recovery record. The local environment points to an obsolete project. A read-only production query confirmed all 13 checksums through 0012 and no unexpected ledger entries. Migrations 0013 through 0018 passed a combined local rehearsal from that baseline. An encrypted backup of the four affected existing tables was verified before applying 0013 through 0018 in one transaction. A separate read-only check confirmed all 19 live checksums, the writable legacy replies view, the new review fields and document row security. The previous database blocker is resolved. The original audit below records the pre-release findings.
 
 ## Before and after
 
