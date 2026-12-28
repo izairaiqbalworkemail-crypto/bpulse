@@ -8,6 +8,7 @@ export function isPublicAnalyticsPath(pathname: string): boolean {
   }
   if (pathname.startsWith("/admin")) return false;
   if (pathname.startsWith("/studio")) return false;
+  if (pathname.startsWith("/workspace")) return false;
   if (pathname.startsWith("/portal")) return false;
   return true;
 }

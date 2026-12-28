@@ -52,6 +52,7 @@ export const disallowedPaths = [
   "/admin",
   "/access",
   "/portal",
+  "/workspace",
   // Work in progress and internal references.
   "/preview",
   "/design",

@@ -1,5 +1,6 @@
 "use client";
 
+import Script from "next/script";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { gaMeasurementId, sanitizeGaPage, trackGaPageView } from "@/lib/analytics/ga";
@@ -20,5 +21,6 @@ export function GoogleAnalytics() {
     trackGaPageView(pathname);
   }, [pathname]);
 
-  return null;
+  if (!measurementId || !isPublicAnalyticsPath(pathname)) return null;
+  return <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`} strategy="afterInteractive" />;
 }

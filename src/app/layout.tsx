@@ -59,10 +59,7 @@ export default function RootLayout({
               strategy="beforeInteractive"
               dangerouslySetInnerHTML={{ __html: gaInit }}
             />
-            <Script
-              src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`}
-              strategy="afterInteractive"
-            />
+
           </>
         ) : null}
         <PublicAnalytics />

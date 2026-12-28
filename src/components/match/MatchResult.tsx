@@ -145,12 +145,11 @@ function EmailThisRead({ token, eventId }: { token: string | null; eventId: stri
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [message, setMessage] = useState("");
 
+  const attempt = useRef<{email:string;id:string} | null>(null);
   async function send() {
     if (!token || !email) return;
-    const requestId =
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID()
-        : `match-email-${Date.now()}`;
+    if (attempt.current?.email !== email) attempt.current = {email,id:crypto.randomUUID()};
+    const requestId = attempt.current.id;
     setStatus("sending");
     try {
       const response = await fetch("/api/match/email", {
@@ -163,7 +162,7 @@ function EmailThisRead({ token, eventId }: { token: string | null; eventId: stri
         throw new Error(data.error ?? "It did not send.");
       }
       setStatus("sent");
-      setMessage("On its way. A copy is on Aneeb's desk.");
+      setMessage("Your match is on its way. Check your email for the workspace link.");
     } catch (error_) {
       logOutcome(eventId, "abandoned");
       setStatus("error");

@@ -22,6 +22,7 @@ function ownHost(): string {
 
 export function Attribution() {
   useEffect(() => {
+    if (window.location.pathname.startsWith("/workspace")) return;
     try {
       if (document.cookie.split("; ").some((part) => part.startsWith(`${COOKIE}=`))) return;
 

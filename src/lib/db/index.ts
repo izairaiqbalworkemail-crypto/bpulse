@@ -27,7 +27,8 @@ export function getDb() {
       throw new Error("DATABASE_URL is not configured");
     }
     _client = postgres(env.DATABASE_URL, {
-      ssl: "require",
+      // Hosted Postgres requires TLS; a local development cluster usually does not.
+      ssl: process.env.NODE_ENV === "production" ? "require" : false,
       prepare: false,
       max: process.env.NODE_ENV === "production" ? 10 : 2,
       idle_timeout: 20,

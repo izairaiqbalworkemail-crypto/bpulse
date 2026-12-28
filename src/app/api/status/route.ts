@@ -23,10 +23,7 @@ export const dynamic = "force-dynamic";
  * - `redis` is probed.
  * - `emailConfigured` only proves a sending key exists.
  * - `emailDelivered` is true only when a message is recorded as delivered.
- * - `intake` is true when a brief has somewhere durable to land: the database,
- *   or email that has actually been proven to leave the system. A configured
- *   but unproven email key does not count, because that is exactly the state
- *   that lost enquiries before.
+ * - Intake requires a durable identity, a migrated database and shared limits.
  *
  * Probes are cached for 30 seconds so a public caller cannot turn this into a
  * database load.
@@ -58,7 +55,7 @@ async function reachable(check: () => Promise<unknown>): Promise<boolean> {
 
 async function probe(): Promise<Status> {
   const database = await reachable(async () => {
-    await getDb().execute(sql`select 1`);
+    await getDb().execute(sql`select s.request_digest from submissions s join workspace_clients c on c.id=s.client_id limit 0`);
   });
 
   const redis = await reachable(async () => {
@@ -77,7 +74,7 @@ async function probe(): Promise<Status> {
     emailConfigured,
     emailDelivered: email.delivered,
     emailReason: publicEmailReason(email.reason),
-    intake: database || email.delivered,
+    intake: database && redis,
     checkedAt: new Date().toISOString(),
   };
 }

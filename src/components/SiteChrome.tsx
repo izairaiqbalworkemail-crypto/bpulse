@@ -20,6 +20,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   // Application surfaces carry their own shell. The marketing masthead and
   // footer must not sit on top of a workspace.
   const app =
+    pathname === "/workspace" || pathname.startsWith("/workspace/") ||
     pathname === "/portal" ||
     pathname.startsWith("/portal/") ||
     pathname === "/studio" ||

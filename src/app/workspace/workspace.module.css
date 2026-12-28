@@ -1,0 +1,38 @@
+.page { min-height:100svh; background:#f6f7fa; color:#161a2b; font: 16px/1.5 var(--font-jakarta),sans-serif; padding:0 6vw 64px }
+.header,.row {display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap}
+.header {height:88px; border-bottom:1px solid #d7dce6; margin:auto; max-width:1100px}
+.header a {display:flex; align-items:center; gap:9px; font-weight:700; font-size:24px; letter-spacing:-1.2px; text-decoration:none; color:#161a2b}
+.header svg {width:33px; border-radius:8px}
+.header span,.label,.page dt {font: 500 12px/1.45 var(--font-plex-mono),monospace; text-transform:uppercase; letter-spacing:.05em; color:#555f77}
+.access,.desk {margin:clamp(32px,7vh,88px) auto 0; max-width:870px}
+.access {max-width:520px; padding:clamp(22px,4vw,44px)}
+.access,.desk li {border-radius:20px; border:1px solid #dfe2ec; background:white; box-shadow:0 5px 18px #16204504}
+.page h1 {font-size:clamp(36px,5vw,60px); line-height:1.05; letter-spacing:-.055em; font-weight:550}
+.access h1 {font-size:clamp(36px,4vw,46px); margin:16px 0 20px}
+.access p:not(.label),.desk p:not(.label) {color:#4b566e; overflow-wrap:anywhere}
+.access label {display:block; margin:24px 0 16px; font-weight:500}
+.access input[type=email] {display:block; width:100%; border-radius:10px; margin-top:8px; border:1px solid #a2aec5; padding:12px; font-weight:400}
+.page button {cursor:pointer}
+.page .primary {border-radius:100px; background:var(--bp-pulse,#274adc); color:white; font-weight:550; display:inline-flex; justify-content:center; gap:16px; padding:13px 22px; text-decoration:none}
+.page .primary:hover {background:#173398}
+.page button:disabled {opacity:.7;cursor:wait}
+.access button {width:100%;margin-bottom:6px}
+.access>a,.access p a,.desk nav a,.desk form button {display:inline-block;color:#2649c6;text-decoration:underline;text-underline-offset:4px}
+.access>a {margin-top:24px}
+.desk>.row:first-child {margin-bottom:24px}
+.desk>.row:nth-child(2) {margin-bottom:36px}
+.desk ol {list-style:none; padding:0; margin:18px 0 26px; display:grid; gap:18px}
+.desk li {padding:clamp(20px,3vw,32px)}
+.desk h2 {font-size:26px; font-weight:550; letter-spacing:-.04em; margin:6px 0 0}
+.desk dl {display:grid; grid-template-columns:1fr 2fr; gap:18px; margin-top:20px; border-top:1px solid #e6e8ef; padding-top:20px}
+.desk dd {margin-top:6px}
+.status {display:inline-flex; align-items:center; gap:8px; padding:7px 14px; background:#edf2ff; color:#2247bf; font-size:14px; font-weight:550; border-radius:50px}
+.status::before {content:""; background:currentColor; border-radius:50%; width:7px; height:7px}
+@media (max-width:620px) {
+  .page {padding-inline:5vw}
+  .header {height:72px}
+  .header span,.label,.page dt {font-size:11px}
+  .desk dl {grid-template-columns:1fr}
+  .desk>.row:nth-child(2) {margin-bottom:24px}
+  .desk h2 {font-size:23px}
+}

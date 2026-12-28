@@ -2,9 +2,36 @@ import { pgTable, text, timestamp, jsonb, uuid, numeric } from "drizzle-orm/pg-c
 import type { MatchOutcome, MatchResult } from "@/lib/match/types";
 import type { PreliminaryRead } from "@/lib/read/types";
 
+export const workspaceClients = pgTable("workspace_clients", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  email: text("email").notNull().unique(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }),
+});
+
+function credentials() {
+  return {
+    digest: text("digest").primaryKey(),
+    clientId: uuid("client_id").notNull().references(() => workspaceClients.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  };
+}
+
+export const workspaceLinks = pgTable("workspace_links", credentials());
+export const workspaceSessions = pgTable("workspace_sessions", credentials());
+
+export const transactionalMail = pgTable("transactional_mail", {
+  providerId: text("provider_id").primaryKey(),
+  acceptedAt: timestamp("accepted_at", { withTimezone: true }).notNull().defaultNow(),
+  outcome: text("outcome").notNull().default("accepted"),
+  eventAt: timestamp("event_at", { withTimezone: true }),
+});
+
 export const submissions = pgTable("submissions", {
   id: uuid("id").primaryKey().defaultRandom(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  clientId: uuid("client_id").references(() => workspaceClients.id),
+  requestDigest: text("request_digest"),
   type: text("type").notNull(),
   source: text("source"),
   payload: jsonb("payload").notNull(),

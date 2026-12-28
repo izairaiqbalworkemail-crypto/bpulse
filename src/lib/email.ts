@@ -1,5 +1,7 @@
 import { Resend } from "resend";
 
+import { getDb } from "@/lib/db";
+import { transactionalMail } from "@/lib/db/schema";
 import { env } from "@/lib/env";
 import { noteEmailOutcome } from "@/lib/ops/email-status";
 
@@ -51,7 +53,7 @@ function fieldRows(payload: Record<string, unknown>): string {
   return Object.entries(payload)
     .filter(([key, value]) => !SKIP_FIELDS.has(key) && value !== undefined && value !== "")
     .map(([key, value]) => {
-      const label = LABELS[key] ?? key;
+      const label = Object.hasOwn(LABELS,key) ? LABELS[key] : key;
       const text = typeof value === "string" ? value : JSON.stringify(value);
       return `<tr><td style="padding:6px 12px 6px 0;color:#5a5a5a;vertical-align:top;white-space:nowrap;font-size:13px;">${escapeHtml(
         label
@@ -73,6 +75,7 @@ export type SubmissionEmailInput = {
   payload: Record<string, unknown>;
   email?: string;
   requestId: string;
+  link?: string;
 };
 
 type Delivery = {
@@ -116,12 +119,35 @@ export async function sendWithRetry(
 async function deliver(input: Delivery): Promise<void> {
   if (!resend) throw new Error("Email is not configured.");
   try {
-    await sendWithRetry(() => resend.emails.send(input));
+    const idempotencyKey = crypto.randomUUID();
+    let providerId = "";
+    await sendWithRetry(async () => {
+      const result = await resend.emails.send(input, { idempotencyKey });
+      if (result.data) providerId = result.data.id;
+      return result;
+    });
+    if (!providerId) throw new Error("Missing send acknowledgement");
+    try {
+      await getDb().insert(transactionalMail).values({providerId}).onConflictDoNothing();
+    } catch { console.error("[email] could not record provider reference"); }
   } catch (error) {
     await noteEmailOutcome("failed", error instanceof Error ? error.message : "unknown");
     throw error;
   }
-  await noteEmailOutcome("delivered");
+  await noteEmailOutcome("accepted");
+}
+
+function workspaceButton(link?: string) {
+  return link ? `<p><a href="${escapeHtml(link)}">Verify email and open your requests</a></p>
+    <p>This single-use link expires in 15 minutes. If you did not request it, ignore this email.</p>` : "";
+}
+
+export async function sendWorkspaceLink(email: string, link: string) {
+  await deliver({
+    from: env.RESEND_FROM, to:email, subject:"Open your Breakthrough Pulse workspace",
+    html: workspaceButton(link),
+    text: "Verify email and open your requests within 15 minutes. Ignore this message if you did not request it.\n" + link,
+  });
 }
 
 export type SubmissionDelivery = {
@@ -182,17 +208,16 @@ export async function sendSubmissionEmail(
           <div style="font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:560px;">
             <p style="font-size:18px;line-height:1.4;">Your enquiry is with the studio.</p>
             <p style="font-size:14px;line-height:1.5;">A person reads it within one business day and replies from this inbox. Nothing else is needed from you right now.</p>
+            ${workspaceButton(input.link)}
             <p style="font-size:13px;color:#5a5a5a;">Reference ${escapeHtml(input.requestId)}</p>
             <p style="font-size:13px;color:#5a5a5a;">If you need to add something, reply to this email or write to ${escapeHtml(env.FOUNDER_EMAIL)}.</p>
           </div>
         `,
-        text: `Your enquiry is with the studio.\n\nA person reads it within one business day.\n\nReference ${input.requestId}\n\nIf you need to add something, reply to this email or write to ${env.FOUNDER_EMAIL}.`,
+        text: `Your enquiry is with the studio.\n\nA person reads it within one business day.\n\nReference ${input.requestId}\n\n${input.link ? "Open your workspace within 15 minutes: "+input.link+"\n\n" : ""}If you need to add something, reply to this email or write to ${env.FOUNDER_EMAIL}.`,
       });
       visitor = true;
-    } catch (error) {
-      console.error("[email] visitor confirmation failed", {
-        message: error instanceof Error ? error.message : "unknown",
-      });
+    } catch {
+      console.error("[email] visitor confirmation failed");
     }
   }
 
@@ -205,25 +230,32 @@ export async function sendSubmissionEmail(
   return { studio, visitor };
 }
 
+async function attempt(input: Delivery) {
+  try { await deliver(input); return true; }
+  catch { return false; }
+}
+
 export async function sendReadEmails(input: {
   visitorEmail: string;
   requestId: string;
+  link?: string;
   readUrl: string;
   title: string;
   payload: Record<string, unknown>;
   source?: "read" | "check-intake";
-}): Promise<void> {
+}): Promise<SubmissionDelivery> {
   if (!resend) {
     throw new Error("Email is not configured.");
   }
 
-  await deliver({
+  const visitor = await attempt({
     from: env.RESEND_FROM,
     to: input.visitorEmail,
-    subject: `Your preliminary read from bpulse · ${input.title}`,
+    subject: `Your preliminary read from bpulse · ${input.title.replace(/[\r\n]/g," ")}`,
     html: `
       <div style="font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:560px;">
         <p style="font-size:18px;line-height:1.4;">The written read of what you described is here:</p>
+        ${workspaceButton(input.link)}
         <p><a href="${escapeHtml(input.readUrl)}">${escapeHtml(input.readUrl)}</a></p>
         <p style="font-size:14px;color:#5a5a5a;">A person replies within one business day. We will not follow up twice. This is not a diagnosis of code we have not seen.</p>
       </div>
@@ -231,7 +263,7 @@ export async function sendReadEmails(input: {
   });
 
   const kind = input.source === "read" ? "Read" : "Check intake";
-  await deliver({
+  const studio = await attempt({
     from: env.RESEND_FROM,
     to: env.FOUNDER_EMAIL,
     replyTo: input.visitorEmail,
@@ -246,6 +278,7 @@ export async function sendReadEmails(input: {
       </div>
     `,
   });
+  return {visitor,studio};
 }
 
 export async function sendMatchEmails(input: {
@@ -254,27 +287,29 @@ export async function sendMatchEmails(input: {
   matchUrl: string;
   brief: string;
   requestId: string;
-}): Promise<void> {
+  link?: string;
+}): Promise<SubmissionDelivery> {
   if (!resend) {
     throw new Error("Email is not configured.");
   }
 
   const brief = escapeHtml(input.brief.slice(0, 600));
 
-  await deliver({
+  const visitor = await attempt({
     from: env.RESEND_FROM,
     to: input.visitorEmail,
     subject: `Your match read from bpulse`,
     html: `
       <div style="font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:560px;">
         <p style="font-size:18px;line-height:1.4;">The match for what you described is here:</p>
+        ${workspaceButton(input.link)}
         <p><a href="${escapeHtml(input.matchUrl)}">${escapeHtml(input.matchUrl)}</a></p>
         <p style="font-size:14px;color:#5a5a5a;">Matched against real engagements, not a model and not a score. A person replies within one business day.</p>
       </div>
     `,
   });
 
-  await deliver({
+  const studio = await attempt({
     from: env.RESEND_FROM,
     to: env.FOUNDER_EMAIL,
     replyTo: input.visitorEmail,
@@ -292,6 +327,7 @@ export async function sendMatchEmails(input: {
       </div>
     `,
   });
+  return {visitor,studio};
 }
 
 export async function sendStudioMagicLinkEmail(input: {

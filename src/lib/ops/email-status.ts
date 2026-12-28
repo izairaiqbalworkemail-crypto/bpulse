@@ -10,7 +10,7 @@ import { auditLog } from "@/db/schema/ops";
  * left the system, which is what "the studio will be notified" means. The
  * reason is stored as a short class, never the recipient or the brief.
  */
-export type EmailOutcome = "delivered" | "failed";
+export type EmailOutcome = "accepted" | "delivered" | "failed";
 
 export async function noteEmailOutcome(
   outcome: EmailOutcome,
@@ -23,7 +23,7 @@ export async function noteEmailOutcome(
         actor: "system",
         action: `email.${outcome}`,
         target: "intake",
-        metadata: reason ? { reason: reason.slice(0, 200) } : null,
+        metadata: reason ? { reason: publicEmailReason(reason) } : null,
       });
   } catch (err) {
     // A status record must never cost the visitor their enquiry.
@@ -42,6 +42,7 @@ export type EmailStatus = {
 /** Public status may name a class of failure, never a vendor payload. */
 export function publicEmailReason(reason: string | null): string | null {
   if (!reason) return null;
+  if (["recipient_rejected","domain_unverified","delivery_pending"].includes(reason)) return reason;
   const value = reason.toLowerCase();
   if (value.includes("not verified")) return "domain_unverified";
   if (value.includes("testing email") || value.includes("example.com")) {
@@ -76,8 +77,8 @@ export async function readEmailStatus(): Promise<EmailStatus> {
         ? (row.metadata as Record<string, unknown>)
         : {};
     return {
-      delivered: row.action === "email.delivered",
-      reason: typeof metadata.reason === "string" ? metadata.reason : null,
+      delivered: row.action === "email.delivered" && metadata.verified === true,
+      reason: row.action === "email.accepted" ? "delivery_pending" : typeof metadata.reason === "string" ? metadata.reason : null,
       at: row.createdAt?.toISOString() ?? null,
     };
   } catch {

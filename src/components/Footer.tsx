@@ -41,6 +41,7 @@ export function Footer() {
         </div>
 
         <nav aria-label="Footer" className="bp-ft-links">
+          <a href="/workspace">Client sign in</a>
           {footerLinks.map((link) => (
             <Link key={link.href} href={link.href}>
               {link.label}
