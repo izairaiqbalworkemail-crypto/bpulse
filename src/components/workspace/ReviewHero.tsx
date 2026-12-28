@@ -1,173 +1,148 @@
+import Image from "next/image";
 import Link from "next/link";
-
-import { DeliveryDecision } from "./DeliveryDecision";
-import { Icon } from "./Icon";
 import { formatDay } from "@/lib/workspace/format";
-import styles from "@/app/workspace/workspace.module.css";
+import { deliveryImage, deliveryLink } from "@/lib/platform/delivery-media";
+import type { getProjectOverview } from "@/lib/platform/queries";
+import type { getProjectAdmin } from "@/lib/platform/admin-queries";
+import { ProjectQuestion } from "./ProjectQuestion";
+import { Icon } from "./Icon";
+import s from "./overview.module.css";
 
-export type HeroDeliverable = {
-  id: string;
-  title: string;
-  summary: string | null;
-  status: string;
-};
+export type OverviewData = NonNullable<Awaited<ReturnType<typeof getProjectOverview>>>;
+type PreviewData = NonNullable<Awaited<ReturnType<typeof getProjectAdmin>>>;
 
-export type HeroVersion = {
-  id: string;
-  version: number;
-  status: string;
-  notes: string | null;
-  demoUrl: string | null;
-  submittedAt: Date | null;
-};
-
-export type HeroUpdate = {
-  title: string;
-  changed: string;
-  clientCanTest: string | null;
-  engineerName: string | null;
-  publishedAt: Date | null;
-};
-
-/**
- * The one dominant object on a page: the delivery waiting for the client, or,
- * when nothing is waiting, the latest published update.
- */
 export function ReviewHero({
-  engagementId,
-  deliverable,
-  version,
-  update,
+  data,
+  preview = false,
 }: {
-  engagementId: string;
-  deliverable?: HeroDeliverable | null;
-  version?: HeroVersion | null;
-  update?: HeroUpdate | null;
+  data: OverviewData | PreviewData;
+  preview?: boolean;
 }) {
-  if (deliverable && version) {
-    return (
-      <section className={styles.reviewHero} aria-label="Waiting for your review">
-        <div className={styles.reviewHeroMain}>
-          <p className={styles.reviewHeroLabel}>
-            {deliverable.status === "ready" ? "Waiting for you" : "Changes requested"}
-          </p>
-          <h2 className={styles.reviewHeroTitle}>{deliverable.title}</h2>
-          <p className={styles.reviewHeroMeta}>
-            Version {version.version}
-            {version.submittedAt ? ` · submitted ${formatDay(version.submittedAt)}` : ""}
-          </p>
-          {deliverable.summary ? <p className={styles.reviewHeroText}>{deliverable.summary}</p> : null}
-          {version.notes ? <p className={styles.reviewHeroNote}>{version.notes}</p> : null}
-          {version.demoUrl ? (
-            <a
-              className={styles.reviewHeroLink}
-              href={version.demoUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-            >
-              Open the demonstration
-              <Icon name="external" />
-            </a>
-          ) : null}
-        </div>
-        <div className={styles.reviewHeroSide}>
-          <DeliveryDecision versionId={version.id} status={version.status} canDecide />
-        </div>
-      </section>
+  const { engagement, versions, deliverables } = data;
+  const base = "/workspace/projects/" + engagement.id;
+  const candidates = deliverables
+    .flatMap((delivery) => {
+      const current = versions.find((v) => v.deliverableId === delivery.id);
+      return current &&
+        ["ready", "changes_requested", "approved"].includes(delivery.status) &&
+        current.status !== "withdrawn"
+        ? [{ delivery, current }]
+        : [];
+    })
+    .sort(
+      (a, b) =>
+        Number(b.delivery.status === "ready") - Number(a.delivery.status === "ready") ||
+        (b.current.submittedAt?.valueOf() ?? 0) - (a.current.submittedAt?.valueOf() ?? 0)
     );
-  }
-
-  if (update) {
-    return (
-      <section className={styles.updateHero} aria-label="Latest update">
-        <p className={styles.reviewHeroLabel}>Latest update</p>
-        <h2 className={styles.updateHeroTitle}>{update.title}</h2>
-        <p className={styles.reviewHeroText}>{update.changed}</p>
-        {update.clientCanTest ? (
-          <p className={styles.reviewHeroNote}>
-            <strong>What you can test.</strong> {update.clientCanTest}
-          </p>
-        ) : null}
-        <p className={styles.reviewHeroMeta}>
-          {update.publishedAt ? formatDay(update.publishedAt) : ""}
-          {update.engineerName ? ` · ${update.engineerName}` : ""}
-        </p>
-        <Link className={styles.reviewHeroLink} href={`/workspace/projects/${engagementId}/updates`}>
-          All updates
-          <Icon name="arrow" />
-        </Link>
-      </section>
-    );
-  }
-
-  return null;
-}
-
-/** The three supports under the hero. */
-export function ProjectTrio({
-  engagementId,
-  done,
-  total,
-  next,
-  engineers,
-}: {
-  engagementId: string;
-  done: number;
-  total: number;
-  next: { title: string; targetAt: Date | null; ownerName: string | null; isEstimate: boolean; dependency: string | null } | null;
-  engineers?: Array<{ name: string; role: string }>;
-}) {
+  const { delivery, current } = candidates[0] || {};
+  const review = delivery?.status === "ready" && current?.status === "submitted";
+  const changes = delivery?.status === "changes_requested";
+  const update = !current
+    ? data.updates.find((u) => ["published", "corrected"].includes(u.status))
+    : undefined;
+  const imageId = current?.screenshotId || update?.screenshotId || engagement.coverId;
+  const image =
+    imageId && (!("documents" in data) || data.documents.some((d) => d.id === imageId && deliveryImage(d)))
+      ? `/api/${preview ? "admin" : "workspace"}/documents/${imageId}?preview=1`
+      : null;
+  const title = delivery?.title || update?.title || "Project brief";
+  const summary =
+    delivery?.summary ||
+    update?.changed ||
+    (!current && (engagement.summary || "Your team will share the first progress update here."));
+  const guide = changes ? current?.reviewNote : current?.reviewGuide || update?.clientCanTest;
+  const demo = deliveryLink(current?.demoUrl || update?.evidenceUrl);
+  const video = deliveryLink(current?.walkthroughUrl);
+  const status = review
+    ? "Ready for your review"
+    : changes
+      ? "Changes requested"
+      : current
+        ? "Approved"
+        : update
+          ? "Latest update"
+          : "Getting started";
+  const when = current?.submittedAt || update?.publishedAt;
+  const destination = current
+    ? base + "/deliverables#delivery-" + delivery.id
+    : base + (update ? "/updates" : "/roadmap");
+  const button = review
+    ? "Review delivery"
+    : current
+      ? "View delivery"
+      : update
+        ? "Read update"
+        : "View roadmap";
   return (
-    <div className={styles.trio}>
-      <section className={styles.trioCell}>
-        <p className={styles.trioLabel}>Progress</p>
-        <p className={styles.trioTitle}>
-          {done} of {total} milestones complete
-        </p>
-        <div className={styles.trioBar} aria-hidden="true">
-          <span style={{ width: total ? `${(done / total) * 100}%` : "0%" }} />
+    <article className={`${s.feature} ${image ? s.illustrated : ""}`}>
+      <div className={s.copy}>
+        <div className={s.meta}>
+          <span className={review ? s.ready : s.state}>{status}</span>
+          {current && <span>Version {current.version}</span>}
+          {when && <time dateTime={when.toISOString()}>{formatDay(when)}</time>}
         </div>
-        <p className={styles.trioMeta}>{total - done ? `${total - done} still open` : "All milestones complete"}</p>
-      </section>
-
-      <section className={styles.trioCell}>
-        <p className={styles.trioLabel}>What is next</p>
-        {next ? (
+        <h2>{title}</h2>
+        {summary && <p className={s.summary}>{summary}</p>}
+        {current?.notes && current.notes !== summary && (
+          <p className={s.change}>
+            <strong>What changed</strong> {current.notes}
+          </p>
+        )}
+        {image && guide && (
+          <p className={s.change}>
+            <strong>{changes ? "Your feedback" : review ? "Check" : "Try"}</strong> {guide}
+          </p>
+        )}
+        {!preview && (
           <>
-            <p className={styles.trioTitle}>{next.title}</p>
-            <p className={styles.trioText}>
-              {next.isEstimate ? "Estimate" : "Commitment"}
-              {next.targetAt ? ` · ${formatDay(next.targetAt)}` : ""}
-              {next.ownerName ? ` · ${next.ownerName}` : ""}
-            </p>
-            {next.dependency ? <p className={styles.trioWarn}>Waiting on: {next.dependency}</p> : null}
+            <div className={s.actions}>
+              <Link className={s.primary} href={destination}>
+                {button}
+                <Icon name="arrow" />
+              </Link>
+              {demo && (
+                <a className={s.secondary} href={demo} target="_blank" rel="noopener noreferrer">
+                  Open latest build
+                  <Icon name="external" />
+                </a>
+              )}
+            </div>
+            <div className={s.more}>
+              <ProjectQuestion
+                engagementId={engagement.id}
+                context={current ? `${title}, version ${current.version}` : title}
+              />
+              {video && (
+                <a href={video} target="_blank" rel="noopener noreferrer">
+                  Watch walkthrough <Icon name="external" />
+                </a>
+              )}
+            </div>
           </>
-        ) : (
-          <p className={styles.trioText}>Nothing is scheduled next.</p>
         )}
-        <Link className={styles.reviewHeroLink} href={`/workspace/projects/${engagementId}/roadmap`}>
-          Roadmap
-          <Icon name="arrow" />
-        </Link>
-      </section>
-
-      <section className={styles.trioCell}>
-        <p className={styles.trioLabel}>Your team</p>
-        {engineers && engineers.length ? (
-          engineers.map((engineer) => (
-            <p key={engineer.name} className={styles.trioPerson}>
-              <span>{engineer.name}</span>
-              <span className={styles.trioRole}>{engineer.role}</span>
-            </p>
-          ))
-        ) : (
-          <p className={styles.trioText}>The studio will name your engineers here.</p>
-        )}
-        <Link className={styles.reviewHeroLink} href={`/workspace/projects/${engagementId}/deliverables`}>
-          Deliveries
-          <Icon name="arrow" />
-        </Link>
-      </section>
-    </div>
+      </div>
+      {image ? (
+        <a className={s.product} href={image} target="_blank" rel="noopener noreferrer">
+          <Image
+            unoptimized
+            priority
+            width={1100}
+            height={760}
+            src={image}
+            alt={imageId === engagement.coverId ? engagement.name + " project cover" : title + " preview"}
+          />
+          <span>
+            <Icon name="external" />
+            View full size
+          </span>
+        </a>
+      ) : guide ? (
+        <div className={s.guide}>
+          <Icon name={changes ? "message" : "decisions"} />
+          <h3>{changes ? "Your feedback" : review ? "What to check" : "What to try"}</h3>
+          <p>{guide}</p>
+        </div>
+      ) : null}
+    </article>
   );
 }

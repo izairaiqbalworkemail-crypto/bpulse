@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fieldwork · Book a studio visit</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eff2ed;color:#1b362f;font:16px/1.45 -apple-system,BlinkMacSystemFont,sans-serif}
+header,main{max-width:1130px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:32px 20px 28px}
+strong{letter-spacing:-1px;font-size:24px}
+strong:before{content:"✳";font:34px serif;vertical-align:middle;margin-right:8px;color:#30765c}
+article{background:white;border:1px solid #dce4dc;border-radius:24px;box-shadow:0 12px 45px #354b4114;padding:40px;display:grid;gap:36px;grid-template-columns:1fr 1.35fr .68fr;margin:0 20px}
+aside{border-right:1px solid #dce4dc;padding-right:26px}
+i{display:block;font-style:normal;letter-spacing:2px;font-weight:650;color:#36735d;font-size:12px}
+h1{font:44px/1.06 Georgia,serif;letter-spacing:-1.8px;margin:16px 0}
+p,small{color:#506b61}
+h2{font-size:19px;letter-spacing:-.4px;margin:0 0 22px}
+button{cursor:pointer;color:inherit;border:1px solid #cfdfd6;background:white;font:550 15px/1 -apple-system,BlinkMacSystemFont,sans-serif;border-radius:10px;min-height:44px}
+button:hover{background:#edf7ed}
+button[aria-pressed=true],button[type=submit]{background:#205840;color:white}
+button:disabled{color:#9aa7a0;background:white;cursor:default}
+#days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:7px}
+#days button{border:none;aspect-ratio:1;border-radius:100%;min-height:0;min-width:0}
+#days button:not(:disabled):not([aria-pressed=true]){background:#eaf3eb}
+#slots{display:grid;gap:10px}
+footer{grid-column:1/-1;display:flex;align-items:center;gap:20px;flex-wrap:wrap;border-top:1px solid #dce4dc;padding-top:26px}
+#choice{flex:1;font-weight:600}
+#save{padding:0 26px;min-height:50px;border-radius:12px}
+@media(max-width:850px){article{grid-template-columns:1fr;margin:0 8px;padding:22px;gap:18px}aside{border:none;padding:0}h1{font-size:30px}#slots{grid-template-columns:repeat(2,1fr)}#days{gap:2px}header{padding:12px}}
+</style>
+<header><strong>Fieldwork</strong><small>Studio visits · Demo</small></header>
+<main><form><article>
+<aside><i>01 &nbsp; / &nbsp; APPOINTMENTS</i><h1>Book a<br>studio visit</h1><p>Bring your plans and material samples. We’ll map out the next steps together.</p><br><b>45 minutes</b><p>Fieldwork Design Studio<br>London · In person</p></aside>
+<section><h2>January 2027</h2><div id="days"></div></section>
+<section><h2 id="date"></h2><div id="slots"></div></section>
+<footer><div id="choice" role="status"></div><button type="submit" id="save">Confirm visit &nbsp; →</button></footer>
+</article></form></main>
+<script>
+const $=id=>document.getElementById(id)
+const names=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]
+let day=14,time="10:30",confirmed=false
+function select(el,label,active,fn,disabled){
+  const btn=document.createElement("button")
+  btn.type="button";btn.textContent=label;btn.setAttribute("aria-pressed",active);btn.disabled=disabled||confirmed
+  btn.onclick=fn;el.append(btn)
+}
+function render(){
+  $("days").innerHTML=names.map(n=>"<small>"+n+"</small>").join("")+"<span></span>".repeat(4)
+  for(let i=1;i<=31;i++)select($("days"),i,i===day,()=>{day=i;render()},i<5||(i+3)%7>4)
+  $("date").textContent=names[(day+3)%7]+", "+day+" Jan"
+  $("slots").innerHTML=""
+  for(const t of ["09:00","10:30","11:45","13:00","15:30","16:45"])select($("slots"),t,t===time,()=>{time=t;render()},false)
+  $("choice").textContent=(confirmed?"Visit confirmed · ":"")+day+" January 2027 · "+time+" GMT"
+  $("save").textContent=confirmed?"Reschedule":"Confirm visit  →"
+}
+document.querySelector("form").onsubmit=e=>{e.preventDefault();confirmed=!confirmed;render()}
+render()
+</script>
+</html>

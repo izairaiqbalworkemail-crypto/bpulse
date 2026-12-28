@@ -1,3 +1,5 @@
+import { ProjectEngineers } from "@/components/admin/ProjectEngineers";
+import { specialists } from "@/content/specialists";
 import { notFound } from "next/navigation";
 
 import { ActionButton, ActionForm } from "@/components/admin/ActionForm";
@@ -32,10 +34,9 @@ export default async function ProjectPeople({ params }: { params: Promise<{ id: 
     "use server";
     return setEngineers({
       engagementId: id,
-      names: String(formData.get("names") ?? "")
-        .split("\n")
-        .map((name) => name.trim())
-        .filter(Boolean),
+      names: formData.getAll("engineer").map(String),
+      roles: formData.getAll("role").map(String),
+      duties: formData.getAll("responsibility").map(String),
     });
   }
 
@@ -45,17 +46,28 @@ export default async function ProjectPeople({ params }: { params: Promise<{ id: 
         <div className={styles.sectionHead}>
           <h2 className={styles.sectionTitle}>Invite a stakeholder</h2>
           <p className={styles.sectionNote}>
-            Access is explicit. An email domain never grants access, and removing
-            someone here ends their access to this project immediately.
+            Access is explicit. An email domain never grants access, and removing someone here ends their
+            access to this project immediately.
           </p>
         </div>
         <ActionForm action={invite} submitLabel="Invite">
           <div className={styles.field}>
-            <label className={styles.fieldLabel} htmlFor="p-email">Email</label>
-            <input id="p-email" name="email" type="email" className={styles.input} required maxLength={254} />
+            <label className={styles.fieldLabel} htmlFor="p-email">
+              Email
+            </label>
+            <input
+              id="p-email"
+              name="email"
+              type="email"
+              className={styles.input}
+              required
+              maxLength={254}
+            />
           </div>
           <div className={styles.field}>
-            <label className={styles.fieldLabel} htmlFor="p-role">Role</label>
+            <label className={styles.fieldLabel} htmlFor="p-role">
+              Role
+            </label>
             <select id="p-role" name="role" className={styles.input} defaultValue="member">
               <option value="member">Member</option>
               <option value="owner">Owner</option>
@@ -88,7 +100,13 @@ export default async function ProjectPeople({ params }: { params: Promise<{ id: 
                     <td className={styles.cellStrong}>{person.displayName ?? "—"}</td>
                     <td className={styles.cellMono}>{person.email}</td>
                     <td>{person.role}</td>
-                    <td>{person.verifiedAt ? displayDate(person.verifiedAt) : <span className={styles.cellMute}>Not verified</span>}</td>
+                    <td>
+                      {person.verifiedAt ? (
+                        displayDate(person.verifiedAt)
+                      ) : (
+                        <span className={styles.cellMute}>Not verified</span>
+                      )}
+                    </td>
                     <td className={styles.cellActions}>
                       <ActionButton
                         action={remove.bind(null, person.clientId)}
@@ -112,17 +130,15 @@ export default async function ProjectPeople({ params }: { params: Promise<{ id: 
           <h2 className={styles.sectionTitle}>Engineers</h2>
           <p className={styles.sectionNote}>The people the client sees on this project.</p>
         </div>
-        <ActionForm action={saveEngineers} submitLabel="Save engineers">
-          <div className={`${styles.field} ${styles.formGridFull}`}>
-            <label className={styles.fieldLabel} htmlFor="e-names">Names, one per line</label>
-            <textarea
-              id="e-names"
-              name="names"
-              className={styles.textarea}
-              rows={4}
-              defaultValue={project.engineers.map((engineer) => engineer.name).join("\n")}
-            />
-          </div>
+        <ActionForm action={saveEngineers} submitLabel="Save engineers" resetOnSuccess={false}>
+          <ProjectEngineers
+            roster={specialists.map((person) => person.name)}
+            selected={project.engineers.map(({ name, role, responsibility }) => ({
+              name,
+              role,
+              responsibility,
+            }))}
+          />
         </ActionForm>
       </section>
     </>

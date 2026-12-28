@@ -1,3 +1,4 @@
+import { brand } from "@/config/brand";
 import { Resend } from "resend";
 
 import { getDb } from "@/lib/db";
@@ -424,7 +425,9 @@ export async function sendNotificationEmail(input: {
   href?: string;
 }): Promise<void> {
   if (!resend) throw new Error("Email is not configured.");
-  const link = input.href ? escapeHtml(input.href) : null;
+  const origin = new URL(brand.url).origin;
+  const url = input.href?.startsWith("/workspace") || input.href?.startsWith(origin+"/admin/") ? new URL(input.href, origin) : null;
+  const link = url?.origin === origin ? escapeHtml(url.href) : null;
   await deliver({
     from: env.RESEND_FROM,
     to: input.to,
@@ -436,6 +439,6 @@ export async function sendNotificationEmail(input: {
         <p style="margin-top:18px;font-size:13px;color:#5a5a5a;">Breakthrough Pulse</p>
       </div>
     `,
-    text: link ? `${input.body}\n\nOpen your workspace: ${input.href}` : input.body,
+    text: link ? `${input.body}\n\nOpen your workspace: ${url?.href}` : input.body,
   });
 }

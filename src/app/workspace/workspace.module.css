@@ -18,7 +18,7 @@
   */
   --ink: var(--bp-graphite);
   --soft: var(--bp-soft);
-  --mute: var(--bp-mute);
+  --mute: color-mix(in srgb, var(--bp-mute) 70%, var(--bp-soft));
   --line: var(--bp-line);
   --line-ink: var(--bp-line-ink);
   --blue: var(--bp-blue);
@@ -602,6 +602,8 @@ a.engineerName:hover { color: var(--blue); }
   text-decoration: none;
   margin-bottom: 16px;
 }
+.breadcrumb svg {width:16px;height:16px;flex:none}
+.breadcrumb {min-height:40px;white-space:nowrap}
 .breadcrumb:hover { color: var(--ink); }
 .detailHead {
   display: flex;
@@ -1877,3 +1879,41 @@ a.engineerName:hover { color: var(--blue); }
   border-radius: 999px;
   background: var(--blue);
 }
+
+/* Contextual project navigation */
+.sidebar {overflow:auto; overscroll-behavior:contain;}
+.navGroup {padding-top:10px; margin-top:10px; border-top:1px solid var(--line)}
+.navGroup summary,.navLabel {display:flex; align-items:center; justify-content:space-between; margin:0; padding:7px 10px; letter-spacing:.11em; color:var(--soft); font-size:11px; font-weight:600; text-transform:uppercase}
+.navGroup summary {cursor:pointer; list-style:none}
+.navGroup summary::-webkit-details-marker {display:none}
+.navGroup summary svg {width:14px;height:14px}
+.navGroup[open] summary svg {transform:rotate(90deg)}
+.navGroup .navItem {margin-top:2px}
+.nav .navItem {min-height:36px}
+.nav .navItemUnread {margin-left:auto}
+.nav {padding-bottom:18px}
+.switcher {width:100%;border:1px solid var(--line); background:var(--surface); border-radius:9px; padding:10px 8px; margin:6px 0; font-size:13px;font-weight:600;text-overflow:ellipsis}
+.menuTrigger {display:flex;align-items:center;gap:10px;padding:0 6px;min-height:44px;font-weight:600;font-size:14px}
+.mobileDrawer {position:fixed;inset:0 0 0 auto; margin:0; height:100dvh; max-height:100dvh; width:min(360px,100%); max-width:100%;padding:8px 18px 22px; background:var(--surface);color:var(--ink);overscroll-behavior:contain}
+.mobileDrawer::backdrop {background:rgba(23,25,35,.3)}
+.mobileDrawer>div {position:sticky; top:-8px;display:flex; justify-content:space-between; align-items:center;background:white; z-index:1;border-bottom:1px solid var(--line)}
+.mobileDrawer .navItem,.mobileDrawer summary,.mobileDrawer .signOut {min-height:44px; font-size:14px}
+.mobileDrawer summary {font-size:11px}
+.page:has(.mobileDrawer[open]) {overflow:hidden;height:100dvh}
+.projectHeader {display:flex;align-items:center; flex-wrap:wrap;gap:10px;overflow-wrap:anywhere}
+.projectHeader nav {width:100%;display:flex;align-items:center;gap:12px;color:var(--soft);font-size:13px}
+.projectHeader nav a:hover {text-decoration:underline}
+.projectHeader h1 {font-size:clamp(26px,3.1vw,36px);letter-spacing:-.04em;font-weight:650;line-height:1.16}
+.projectHeader>span {color:var(--soft);font-weight:500}
+.question {display:inline-flex; align-items:center;gap:7px; min-height:44px; color:var(--blue-deep); font-size:13px; font-weight:600; text-decoration:none}
+.question svg {width:16px;height:16px}
+.question:hover {text-decoration:underline}
+.page :is(button, a, summary, select, textarea, input):focus-visible {outline:2px solid var(--blue);outline-offset:3px}
+.page :is(textarea, section, article, h2) {scroll-margin-top:80px}
+.content {padding-top:32px; padding-bottom:52px;max-width:1240px;overflow-wrap:anywhere}
+@media(max-width:1023px){
+  .content {padding-top:20px;padding-bottom:32px}
+  .mobileBar {padding:4px 16px;background:var(--surface)}
+  .page :is(textarea, input, select) {font-size:16px}
+}
+@media(max-width:520px){.content {padding:18px 14px 36px}}

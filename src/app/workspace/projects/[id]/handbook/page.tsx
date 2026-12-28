@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 
 import { currentClient } from "@/lib/workspace/security";
-import { SectionRule } from "@/components/workspace/Workroom";
 import { getClientHandbook } from "@/lib/platform/queries";
 import { HandbookSearch } from "@/components/workspace/HandbookSearch";
 import Access from "../../../Access";
@@ -34,7 +33,6 @@ export default async function HandbookPage({ params }: { params: Promise<{ id: s
 
   return (
     <>
-      <SectionRule title="Handbook" />
       <p className={styles.entryText} style={{ padding: "14px 0 10px" }}>
         How your product works, how to operate it, and what changed.
       </p>

@@ -1,34 +1,99 @@
+import Image from "next/image";
 import { notFound } from "next/navigation";
 
 import { DeliveryDecision } from "@/components/workspace/DeliveryDecision";
 import { Icon } from "@/components/workspace/Icon";
-import { SectionRule } from "@/components/workspace/Workroom";
+import { ProjectQuestion } from "@/components/workspace/ProjectQuestion";
 import { currentClient } from "@/lib/workspace/security";
 import { formatDay } from "@/lib/workspace/format";
 import { getProjectDeliverables } from "@/lib/platform/queries";
+import { deliveryLink } from "@/lib/platform/delivery-media";
 import Access from "../../../Access";
-import styles from "../../../workspace.module.css";
+import styles from "@/components/workspace/DeliveryReview.module.css";
 
 export const dynamic = "force-dynamic";
 
-const STATUS_LABEL: Record<string, string> = {
-  draft: "Draft",
-  ready: "Ready for review",
-  changes_requested: "Changes requested",
-  approved: "Approved",
-  superseded: "Superseded",
-  withdrawn: "Withdrawn",
-  submitted: "Ready for review",
-};
+type DeliveryData = NonNullable<
+  Awaited<ReturnType<typeof getProjectDeliverables>>
+>;
+type Version = DeliveryData["versions"][number];
 
-const STATUS_CLASS: Record<string, string> = {
-  ready: "deliveryready",
-  submitted: "deliverysubmitted",
-  changes_requested: "deliverychangesRequested",
-  approved: "deliveryapproved",
-};
+function Screenshot({ id, title }: { id: string; title: string }) {
+  const src = `/api/workspace/documents/${id}?preview=1`;
+  return (
+    <a
+      href={src}
+      className={styles.image}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <Image
+        src={src}
+        unoptimized
+        width={960}
+        height={640}
+        alt={`Screenshot of ${title}`}
+      />
+      <span>
+        View full size <Icon name="external" />
+      </span>
+    </a>
+  );
+}
 
-export default async function DeliverablesPage({ params }: { params: Promise<{ id: string }> }) {
+function History({ versions, title }: { versions: Version[]; title: string }) {
+  if (versions.length < 2) return null;
+  return (
+    <details className={styles.history}>
+      <summary>Compare versions ({versions.length})</summary>
+      <ol className={styles.comparison}>
+        {versions.map((version, index) => (
+          <li key={version.id}>
+            <strong>
+              Version {version.version} {index === 0 && "· Latest"}
+            </strong>
+            {version.submittedAt && (
+              <p className={styles.hint}>{formatDay(version.submittedAt)}</p>
+            )}
+            {version.screenshotId && (
+              <Screenshot
+                id={version.screenshotId}
+                title={`${title}, version ${version.version}`}
+              />
+            )}
+            {version.notes && <p className={styles.prose}>{version.notes}</p>}
+            {version.reviewGuide && (
+              <p className={styles.hint}>
+                Review focus · {version.reviewGuide}
+              </p>
+            )}
+            <p className={styles.result}>
+              {version.status === "approved"
+                ? "Approved"
+                : version.status === "changes_requested"
+                  ? "Changes requested"
+                  : index === 0
+                    ? "Awaiting review"
+                    : "Replaced before review"}
+              {version.reviewedAt && ` · ${formatDay(version.reviewedAt)}`}
+            </p>
+            {version.reviewNote && (
+              <blockquote className={styles.prose}>
+                {version.reviewNote}
+              </blockquote>
+            )}
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}
+
+export default async function DeliverablesPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const client = await currentClient();
   if (!client) return <Access />;
 
@@ -36,90 +101,157 @@ export default async function DeliverablesPage({ params }: { params: Promise<{ i
   const data = await getProjectDeliverables(client.id, id);
   if (!data) notFound();
 
-  const { deliverables, versions, reviews } = data;
+  const { deliverables, versions, engagement } = data;
+  const visible = deliverables
+    .filter((entry) =>
+      ["ready", "approved", "changes_requested"].includes(entry.status) &&
+      versions.some((v) => v.deliverableId === entry.id && v.status !== "withdrawn")
+    )
+    .sort(
+      (a, b) => Number(b.status === "ready") - Number(a.status === "ready")
+    );
 
   return (
-    <div>
-      <SectionRule title="Deliverables" />
-      <p className={styles.entryText} style={{ padding: "14px 0 10px" }}>
-        Review what the studio submitted, approve the current version, or ask for
-        changes. An approval applies to one exact version.
-      </p>
-
-      {deliverables.length ? (
-        deliverables.map((deliverable) => {
-          const own = versions.filter((version) => version.deliverableId === deliverable.id);
-          const current = own[0] ?? null;
-          const history = own.slice(1);
-          const canDecide = current?.status === "submitted" || current?.status === "changes_requested";
-          const ownReviews = current
-            ? reviews.filter((review) => review.deliverableVersionId === current.id)
-            : [];
-          return (
-            <section key={deliverable.id} className={styles.deliveryBlock}>
-              <div className={styles.deliveryHead}>
-                <h2 className={styles.deliveryTitle}>{deliverable.title}</h2>
-                <span className={`${styles.deliveryStatus} ${styles[STATUS_CLASS[deliverable.status] ?? ""] ?? ""}`}>
-                  {STATUS_LABEL[deliverable.status] ?? deliverable.status}
-                </span>
-              </div>
-              {deliverable.summary ? <p className={styles.deliverySummary}>{deliverable.summary}</p> : null}
-
-              {current ? (
-                <>
-                  <p className={styles.deliveryVersionMeta}>
-                    Version {current.version}
-                    {current.submittedAt ? ` · submitted ${formatDay(current.submittedAt)}` : ""}
-                  </p>
-                  {current.notes ? <p className={styles.deliveryNotes}>{current.notes}</p> : null}
-                  {current.demoUrl ? (
-                    <p style={{ marginTop: 8 }}>
-                      <a className={styles.deliveryLink} href={current.demoUrl} target="_blank" rel="noreferrer noopener">
-                        Open the demonstration
-                        <Icon name="external" />
-                      </a>
-                    </p>
-                  ) : null}
-                  {ownReviews.length ? (
-                    <p className={styles.deliveryReview}>
-                      <strong>Your note.</strong>{" "}
-                      {ownReviews[0]?.note ??
-                        (ownReviews[0]?.decision === "approved" ? "Approved." : "Changes requested.")}
-                    </p>
-                  ) : null}
-                  {canDecide || !ownReviews.length ? (
-                    <DeliveryDecision versionId={current.id} status={current.status} canDecide={canDecide} />
-                  ) : null}
-                </>
-              ) : (
-                <p className={styles.deliverySummary} style={{ marginTop: 12 }}>
-                  Nothing has been submitted for this delivery yet.
-                </p>
-              )}
-
-              {history.length ? (
-                <details className={styles.deliveryHistory}>
-                  <summary>Previous versions ({history.length})</summary>
-                  <ul>
-                    {history.map((version) => (
-                      <li key={version.id}>
-                        Version {version.version} · {STATUS_LABEL[version.status] ?? version.status}
-                        {version.reviewedAt ? ` · decided ${formatDay(version.reviewedAt)}` : ""}
-                        {version.reviewNote ? ` — ${version.reviewNote}` : ""}
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              ) : null}
-            </section>
-          );
-        })
-      ) : (
-        <p className={styles.entryText} style={{ padding: "18px 0" }}>
-          Nothing to review yet. When the studio submits a delivery, it appears
-          here for you to approve or send back with changes.
+    <div className={styles.stack}>
+      {!visible.length && (
+        <p className={styles.hint}>
+          Your first delivery will appear here when the team submits it for
+          review.
         </p>
       )}
+      {visible.map((delivery) => {
+        const own = versions.filter(
+          (v) => v.deliverableId === delivery.id && v.status !== "withdrawn"
+        );
+        const current = own[0];
+        if (!current) return null;
+        const open =
+          current.status === "submitted" && delivery.status === "ready";
+        const canDecide =
+          open && ["owner", "member"].includes(engagement.participantRole);
+        const approved = current.status === "approved";
+        const demo = deliveryLink(current.demoUrl);
+        const walkthrough = deliveryLink(current.walkthroughUrl);
+        const title = `${delivery.title}, version ${current.version}`;
+        return (
+          <article
+            id={`delivery-${delivery.id}`}
+            key={delivery.id}
+            className={styles.card}
+          >
+            <div
+              className={
+                current.screenshotId ? styles.withImage : styles.content
+              }
+            >
+              <div className={styles.copy}>
+                <div className={styles.meta}>
+                  <span
+                    className={
+                      approved
+                        ? styles.approved
+                        : open
+                          ? styles.ready
+                          : styles.changes
+                    }
+                  >
+                    {approved && <Icon name="check" />}
+                    {open
+                      ? "Ready for review"
+                      : approved
+                        ? "Approved"
+                        : "Changes requested"}
+                  </span>
+                  Version {current.version}
+                  {current.submittedAt &&
+                    ` · ${formatDay(current.submittedAt)}`}
+                </div>
+                <h2 className={styles.heading}>{delivery.title}</h2>
+                {delivery.summary && (
+                  <p className={styles.prose}>{delivery.summary}</p>
+                )}
+                <div className={styles.notes}>
+                  {current.notes && (
+                    <div>
+                      <h3>What changed</h3>
+                      <p className={styles.prose}>{current.notes}</p>
+                    </div>
+                  )}
+                  {open && current.reviewGuide && (
+                    <div>
+                      <h3>What to check</h3>
+                      <p className={styles.prose}>{current.reviewGuide}</p>
+                    </div>
+                  )}
+                </div>
+                {!open && (
+                  <div role="status" className={styles.receipt}>
+                    <strong>
+                      {approved ? "Approval recorded" : "Feedback recorded"}
+                      {current.reviewedAt &&
+                        ` · ${formatDay(current.reviewedAt)}`}
+                    </strong>
+                    {current.reviewNote && (
+                      <blockquote className={styles.prose}>
+                        {current.reviewNote}
+                      </blockquote>
+                    )}
+                    {!approved && (
+                      <p className={styles.hint}>
+                        You can review the revision when the team submits a new
+                        version.
+                      </p>
+                    )}
+                  </div>
+                )}
+                {open && !canDecide && (
+                  <p className={styles.hint}>
+                    You have view-only access to this review.
+                  </p>
+                )}
+                <div className={styles.actions}>
+                  {canDecide && (
+                    <DeliveryDecision
+                      key={current.id}
+                      title={delivery.title}
+                      version={current.version}
+                      versionId={current.id}
+                      reviewGuide={current.reviewGuide}
+                      notes={current.notes}
+                    />
+                  )}
+                  {demo && (
+                    <a
+                      href={demo}
+                      className={styles.secondary}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Open latest build <Icon name="external" />
+                    </a>
+                  )}
+                </div>
+                <div className={styles.links}>
+                  {walkthrough && (
+                    <a
+                      href={walkthrough}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Watch walkthrough <Icon name="external" />
+                    </a>
+                  )}
+                  <ProjectQuestion engagementId={id} context={title} />
+                </div>
+              </div>
+              {current.screenshotId && (
+                <Screenshot id={current.screenshotId} title={title} />
+              )}
+            </div>
+            <History versions={own} title={delivery.title} />
+          </article>
+        );
+      })}
     </div>
   );
 }

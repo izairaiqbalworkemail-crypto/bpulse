@@ -1,140 +1,207 @@
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/admin/ActionForm";
-import { displayDate } from "@/lib/admin/format";
 import { getProjectAdmin } from "@/lib/platform/admin-queries";
 import { saveMilestone } from "@/lib/platform/admin-actions";
-
+import { calendarDay, milestoneSummary } from "@/lib/platform/milestone-summary";
+import type { Milestone } from "@/lib/db/schema";
 import styles from "../../../admin.module.css";
+import panel from "@/components/admin/ProjectAuthoring.module.css";
 
 export const dynamic = "force-dynamic";
-
-const STATUS_LABEL: Record<string, string> = {
-  planned: "Planned",
-  active: "In progress",
-  awaiting_review: "Waiting on client",
-  completed: "Completed",
-  blocked: "Blocked",
-};
 
 export default async function ProjectMilestones({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const project = await getProjectAdmin(id);
   if (!project) notFound();
 
-  async function submit(formData: FormData) {
+  async function submit(
+    milestoneId: string | undefined,
+    expectedRevision: string | undefined,
+    form: FormData
+  ) {
     "use server";
+    const read = (key: string) => String(form.get(key) ?? "").trim();
     return saveMilestone({
       engagementId: id,
-      title: String(formData.get("title") ?? ""),
-      detail: String(formData.get("detail") ?? ""),
-      status: String(formData.get("status") ?? "planned"),
-      targetAt: String(formData.get("targetAt") ?? ""),
-      ownerName: String(formData.get("ownerName") ?? ""),
-      dependency: String(formData.get("dependency") ?? ""),
-      isEstimate: formData.get("isEstimate") === "on",
-      position: Number(formData.get("position") ?? 0),
+      id: milestoneId,
+      expectedRevision,
+      title: read("title"),
+      detail: read("detail"),
+      status: read("status"),
+      targetAt: read("targetAt"),
+      ownerName: read("ownerName"),
+      dependency: read("dependency"),
+      isEstimate: read("isEstimate") === "on",
+      position: Number(read("position")),
+      revisionReason: read("revisionReason"),
+      clientAction: read("clientAction"),
     });
   }
 
-  return (
-    <>
-      <section className={styles.section}>
-        <div className={styles.sectionHead}>
-          <h2 className={styles.sectionTitle}>Add a milestone</h2>
-          <p className={styles.sectionNote}>
-            Mark an estimate when the date is not committed. The client sees which
-            is which.
-          </p>
-        </div>
-        <ActionForm action={submit} submitLabel="Add milestone">
-          <div className={styles.field}>
-            <label className={styles.fieldLabel} htmlFor="m-title">Title</label>
-            <input id="m-title" name="title" className={styles.input} required maxLength={160} />
-          </div>
-          <div className={styles.field}>
-            <label className={styles.fieldLabel} htmlFor="m-status">Status</label>
-            <select id="m-status" name="status" className={styles.input} defaultValue="planned">
-              <option value="planned">Planned</option>
-              <option value="active">In progress</option>
-              <option value="awaiting_review">Waiting on client</option>
-              <option value="completed">Completed</option>
-              <option value="blocked">Blocked</option>
-            </select>
-          </div>
-          <div className={styles.field}>
-            <label className={styles.fieldLabel} htmlFor="m-target">Target date</label>
-            <input id="m-target" name="targetAt" type="date" className={styles.input} />
-          </div>
-          <div className={styles.field}>
-            <label className={styles.fieldLabel} htmlFor="m-owner">Owner</label>
-            <input id="m-owner" name="ownerName" className={styles.input} maxLength={120} />
-          </div>
-          <div className={styles.field}>
-            <label className={styles.fieldLabel} htmlFor="m-position">Order</label>
-            <input id="m-position" name="position" type="number" className={styles.input} defaultValue={project.milestones.length} />
-          </div>
-          <div className={styles.field}>
-            <label className={styles.fieldLabel} htmlFor="m-estimate">Estimate</label>
-            <select id="m-estimate" name="isEstimate" className={styles.input} defaultValue="off">
-              <option value="off">Commitment</option>
-              <option value="on">Estimate</option>
-            </select>
-          </div>
-          <div className={`${styles.field} ${styles.formGridFull}`}>
-            <label className={styles.fieldLabel} htmlFor="m-detail">Detail</label>
-            <textarea id="m-detail" name="detail" className={styles.textarea} rows={2} maxLength={2000} />
-          </div>
-          <div className={`${styles.field} ${styles.formGridFull}`}>
-            <label className={styles.fieldLabel} htmlFor="m-dependency">Waiting on (customer dependency)</label>
-            <input id="m-dependency" name="dependency" className={styles.input} maxLength={400} />
-          </div>
-        </ActionForm>
-      </section>
-
-      <section className={styles.section}>
-        <div className={styles.sectionHead}>
-          <h2 className={styles.sectionTitle}>Milestones</h2>
-          <p className={styles.sectionNote}>
-            {project.milestones.filter((milestone) => milestone.status === "completed").length} of{" "}
-            {project.milestones.length} complete
-          </p>
-        </div>
-        {project.milestones.length ? (
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th scope="col">Milestone</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Target</th>
-                  <th scope="col">Owner</th>
-                  <th scope="col">Type</th>
-                  <th scope="col">Waiting on</th>
-                </tr>
-              </thead>
-              <tbody>
-                {project.milestones.map((milestone) => (
-                  <tr key={milestone.id}>
-                    <td className={styles.cellStrong}>{milestone.title}</td>
-                    <td>
-                      <span className={milestone.status === "completed" ? styles.badgeGood : milestone.status === "blocked" || milestone.status === "awaiting_review" ? styles.badgeHot : styles.badge}>
-                        {STATUS_LABEL[milestone.status] ?? milestone.status}
-                      </span>
-                    </td>
-                    <td className={styles.cellMute}>{milestone.targetAt ? displayDate(milestone.targetAt) : "—"}</td>
-                    <td>{milestone.ownerName ?? "—"}</td>
-                    <td>{milestone.isEstimate ? "Estimate" : "Commitment"}</td>
-                    <td className={styles.cellMute}>{milestone.dependency ?? "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className={styles.sectionNote}>No milestones yet.</p>
+  const { milestones, engagement, engineers } = project;
+  function editor(item?: Milestone) {
+    const key = item ? `m-${item.id}` : "m";
+    return (
+      <ActionForm
+        action={submit.bind(null, item?.id, item?.updatedAt.toISOString())}
+        submitLabel={item ? "Save milestone" : "Add milestone"}
+        resetOnSuccess={!item}
+        className={panel.editor}
+      >
+        <label className={styles.field}>
+          <span className={styles.fieldLabel}>Title</span>
+          <input
+            id={key + "-title"}
+            name="title"
+            className={styles.input}
+            required
+            minLength={2}
+            maxLength={160}
+            defaultValue={item?.title}
+          />
+        </label>
+        <label className={styles.field}>
+          <span className={styles.fieldLabel}>Status</span>
+          <select
+            id={key + "-status"}
+            name="status"
+            className={styles.input}
+            defaultValue={item?.status ?? "planned"}
+          >
+            <option value="planned">Planned</option>
+            <option value="active">In progress</option>
+            <option value="awaiting_review">Awaiting client review</option>
+            <option value="completed">Completed</option>
+            <option value="blocked">Blocked</option>
+          </select>
+        </label>
+        <label className={styles.field}>
+          <span className={styles.fieldLabel}>Target date · {engagement.timeZone}</span>
+          <input
+            id={key + "-target"}
+            name="targetAt"
+            type="date"
+            className={styles.input}
+            defaultValue={calendarDay(item?.targetAt)}
+          />
+        </label>
+        <label className={styles.field}>
+          <span className={styles.fieldLabel}>Date type</span>
+          <select
+            id={key + "-estimate"}
+            name="isEstimate"
+            className={styles.input}
+            defaultValue={item?.isEstimate ? "on" : "off"}
+          >
+            <option value="off">Committed</option>
+            <option value="on">Estimated</option>
+          </select>
+        </label>
+        {item?.targetAt && (
+          <label className={`${styles.field} ${styles.formGridFull}`}>
+            <span className={styles.fieldLabel}>
+              Why the date changed · required if moving or removing the date
+            </span>
+            <input name="revisionReason" className={styles.input} maxLength={600} />
+          </label>
         )}
-      </section>
-    </>
+        <label className={styles.field}>
+          <span className={styles.fieldLabel}>Owner</span>
+          <input
+            id={key + "-owner"}
+            name="ownerName"
+            className={styles.input}
+            maxLength={120}
+            list="assigned-engineers"
+            defaultValue={item?.ownerName ?? ""}
+          />
+        </label>
+        <label className={styles.field}>
+          <span className={styles.fieldLabel}>Order</span>
+          <input
+            id={key + "-position"}
+            name="position"
+            type="number"
+            className={styles.input}
+            defaultValue={item?.position ?? milestones.length}
+          />
+        </label>
+        <label className={`${styles.field} ${styles.formGridFull}`}>
+          <span className={styles.fieldLabel}>What this covers</span>
+          <textarea
+            id={key + "-detail"}
+            name="detail"
+            className={styles.textarea}
+            rows={2}
+            maxLength={2000}
+            defaultValue={item?.detail ?? ""}
+          />
+        </label>
+        <label className={styles.field}>
+          <span className={styles.fieldLabel}>Dependency</span>
+          <input
+            id={key + "-dependency"}
+            name="dependency"
+            className={styles.input}
+            maxLength={400}
+            defaultValue={item?.dependency ?? ""}
+          />
+        </label>
+        <label className={styles.field}>
+          <span className={styles.fieldLabel}>What the client needs to do</span>
+          <input
+            name="clientAction"
+            className={styles.input}
+            maxLength={600}
+            defaultValue={item?.clientAction ?? ""}
+          />
+        </label>
+      </ActionForm>
+    );
+  }
+
+  return (
+    <section className={styles.section}>
+      <div className={styles.sectionHead}>
+        <h2 className={styles.sectionTitle}>Milestones</h2>
+        <p className={styles.sectionNote}>
+          {milestones.filter((milestone) => milestone.status === "completed").length} of {milestones.length}{" "}
+          complete
+        </p>
+      </div>
+      <datalist id="assigned-engineers">
+        {engineers.map((member) => (
+          <option key={member.name} value={member.name} />
+        ))}
+      </datalist>
+      <p className={styles.sectionNote}>
+        Saved changes appear on the client roadmap. Explain date changes so clients know what to expect.
+      </p>
+      <details className={panel.tools} open={!milestones.length}>
+        <summary>Add a milestone</summary>
+        {editor()}
+      </details>
+      {milestones.map((item) => {
+        const summary = milestoneSummary(item, engagement.timeZone);
+        return (
+          <details key={item.id} className={panel.row}>
+            <summary>
+              <span className={panel.title}>{item.title}</span>
+              <span className={panel.meta}>
+                {summary.label}
+                {summary.date && ` · ${summary.date}`}
+                {item.ownerName && ` · ${item.ownerName}`}
+              </span>
+              <span className={panel.edit}>Edit</span>
+            </summary>
+            {item.revisionReason && (
+              <p className={styles.sectionNote}>Last revision · {item.revisionReason}</p>
+            )}
+            {editor(item)}
+          </details>
+        );
+      })}
+    </section>
   );
 }

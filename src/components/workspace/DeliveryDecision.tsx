@@ -1,105 +1,195 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useId, useRef, useState, useTransition } from "react";
 
 import { decideDeliverable } from "@/lib/platform/client-actions";
-import styles from "@/app/workspace/workspace.module.css";
+import { Icon } from "./Icon";
+import styles from "./DeliveryReview.module.css";
 
-/**
- * The client's decision on one delivery version. The server re-checks that the
- * version is still the latest before recording anything, so a stale tab cannot
- * approve superseded work.
- */
+type Step = "review" | "approve" | "changes";
+
 export function DeliveryDecision({
   versionId,
-  status,
-  canDecide,
+  title,
+  version,
+  reviewGuide,
+  notes,
 }: {
   versionId: string;
-  status: string;
-  canDecide: boolean;
+  title: string;
+  version: number;
+  reviewGuide: string | null;
+  notes: string | null;
 }) {
-  const [note, setNote] = useState("");
+  const label = useId();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [step, setStep] = useState<Step>("review");
+  const [feedback, setFeedback] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const router = useRouter();
 
-  if (!canDecide) {
-    return (
-      <p className={styles.decisionClosed}>
-        {status === "approved"
-          ? "You approved this version."
-          : status === "changes_requested"
-            ? "You asked for changes to this version."
-            : "This version is no longer open for review."}
-      </p>
-    );
+  function move(next: Step) {
+    setStep(next);
+    setError(null);
+    heading.current?.focus();
   }
 
-  function decide(decision: "approved" | "changes_requested") {
+  function decide() {
+    if (pending || step === "review") return;
     setError(null);
-    setDone(null);
     startTransition(async () => {
-      const result = await decideDeliverable({ versionId, decision, note });
-      if (!result.ok) {
-        setError(result.error);
-        return;
+      try {
+        const result = await decideDeliverable({
+          versionId,
+          decision: step === "approve" ? "approved" : "changes_requested",
+          note: step === "changes" ? feedback : undefined,
+        });
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        // revalidatePath replaces this control with the saved decision.
+        dialog.current?.close();
+      } catch {
+        setError(
+          "We couldn’t confirm your decision. Check your connection and try again."
+        );
       }
-      setDone(
-        decision === "approved"
-          ? "Approved. The studio has been told."
-          : "Changes requested. The studio will revise this delivery.",
-      );
-      setNote("");
-      router.refresh();
     });
   }
 
   return (
-    <div className={styles.decision}>
-      <label className={styles.decisionLabel} htmlFor={"note-" + versionId}>
-        Note to the studio {status === "submitted" ? "(required to request changes)" : ""}
-      </label>
-      <textarea
-        id={"note-" + versionId}
-        className={styles.decisionInput}
-        value={note}
-        onChange={(event) => setNote(event.target.value)}
-        rows={3}
-        maxLength={4000}
-        placeholder="What should change, or what to check?"
-        disabled={pending}
-      />
-      <div className={styles.decisionActions}>
-        <button
-          type="button"
-          className={styles.decisionApprove}
-          onClick={() => decide("approved")}
-          disabled={pending}
-        >
-          {pending ? "Saving…" : "Approve this version"}
-        </button>
-        <button
-          type="button"
-          className={styles.decisionChanges}
-          onClick={() => decide("changes_requested")}
-          disabled={pending}
-        >
-          Request changes
-        </button>
-      </div>
-      {error ? (
-        <p className={styles.decisionError} role="alert">
-          {error}
-        </p>
-      ) : null}
-      {done ? (
-        <p className={styles.decisionDone} role="status">
-          {done}
-        </p>
-      ) : null}
-    </div>
+    <>
+      <button
+        type="button"
+        className={styles.primary}
+        aria-haspopup="dialog"
+        onClick={() => {
+          move("review");
+          dialog.current?.showModal();
+        }}
+      >
+        Review delivery <Icon name="arrow" />
+      </button>
+      <dialog
+        className={styles.dialog}
+        ref={dialog}
+        aria-labelledby={label}
+        onCancel={(event) => {
+          if (pending) event.preventDefault();
+        }}
+      >
+        <div className={styles.dialogHead}>
+          <p className={styles.eyebrow}>
+            {title} · Version {version}
+          </p>
+          <button
+            type="button"
+            aria-label="Close review"
+            disabled={pending}
+            className={styles.close}
+            onClick={() => dialog.current?.close()}
+          >
+            ×
+          </button>
+        </div>
+        <h3 ref={heading} id={label} tabIndex={-1} className={styles.heading}>
+          {step === "review"
+            ? "Review this version"
+            : step === "approve"
+              ? `Approve version ${version}?`
+              : "Request changes"}
+        </h3>
+        {step === "review" && (
+          <>
+            <p className={styles.prose}>
+              {reviewGuide ||
+                notes ||
+                "Check the delivery against your requirements."}
+            </p>
+            <p className={styles.hint}>
+              Approval closes this review. Any new version will need a separate
+              decision.
+            </p>
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className={styles.primary}
+                onClick={() => move("approve")}
+              >
+                Approve version {version}
+              </button>
+              <button
+                type="button"
+                className={styles.secondary}
+                onClick={() => move("changes")}
+              >
+                Request changes
+              </button>
+            </div>
+          </>
+        )}
+        {step !== "review" && (
+          <>
+            {step === "changes" ? (
+              <>
+                <label className={styles.label} htmlFor={`feedback-${label}`}>
+                  What would you like us to change?
+                </label>
+                <textarea
+                  id={`feedback-${label}`}
+                  className={styles.feedback}
+                  value={feedback}
+                  onChange={(event) => setFeedback(event.target.value)}
+                  rows={4}
+                  maxLength={4000}
+                  disabled={pending}
+                  aria-describedby={`hint-${label}`}
+                />
+                <p className={styles.hint} id={`hint-${label}`}>
+                  Use at least 10 characters. Sending this closes the review and
+                  shares your note with project participants.
+                </p>
+              </>
+            ) : (
+              <p className={styles.prose}>
+                The team will see this version as approved. Your decision will
+                be saved in the project history and cannot be undone.
+              </p>
+            )}
+            {error && (
+              <p role="alert" className={styles.error}>
+                {error}
+              </p>
+            )}
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className={styles.primary}
+                disabled={
+                  pending || (step === "changes" && feedback.trim().length < 10)
+                }
+                onClick={decide}
+              >
+                {pending
+                  ? "Saving…"
+                  : step === "approve"
+                    ? "Confirm approval"
+                    : "Send request"}
+              </button>
+              <button
+                type="button"
+                className={styles.secondary}
+                disabled={pending}
+                onClick={() => move("review")}
+              >
+                Back
+              </button>
+            </div>
+          </>
+        )}
+      </dialog>
+    </>
   );
 }

@@ -1,8 +1,11 @@
+import Link from "next/link";
+import { formatDateTime } from "@/lib/workspace/format";
 import { currentClient } from "@/lib/workspace/security";
 import { getNotificationCentre } from "@/lib/platform/queries";
 import { NotificationList } from "@/components/workspace/NotificationList";
 import Access from "../Access";
-import styles from "../workspace.module.css";
+import shell from "../workspace.module.css";
+import styles from "./notifications.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -13,16 +16,11 @@ export default async function NotificationsPage() {
   const { notifications } = await getNotificationCentre(client.id);
 
   return (
-    <>
-      <div className={styles.pageHead}>
-        <div>
-          <p className={styles.eyebrow}>Notifications</p>
-          <h1 className={styles.pageTitle}>What has happened</h1>
-          <p className={styles.pageSub}>
-            Messages, published updates and deliveries, newest first.
-          </p>
-        </div>
-      </div>
+    <div className={styles.centre}>
+      <header className={styles.header}>
+        <h1 className={shell.pageTitle}>Notifications</h1>
+        <Link href="/workspace/account#preferences">Email preferences</Link>
+      </header>
       <NotificationList
         notifications={notifications.map((item) => ({
           id: item.id,
@@ -33,8 +31,9 @@ export default async function NotificationsPage() {
           readAt: item.readAt ? item.readAt.toISOString() : null,
           delivery: item.delivery,
           createdAt: item.createdAt.toISOString(),
+          createdLabel: formatDateTime(item.createdAt),
         }))}
       />
-    </>
+    </div>
   );
 }

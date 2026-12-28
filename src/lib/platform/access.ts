@@ -48,6 +48,10 @@ export async function accessibleEngagement(clientId: string, engagementId: strin
       organizationId: engagements.organizationId,
       name: engagements.name,
       summary: engagements.summary,
+      timeZone: engagements.timeZone,
+      coverId: sql<string | null>`(select d.id from project_documents d
+        where d.id = engagements.cover_id and d.engagement_id = engagements.id
+          and d.status = 'available' and d.mime_type in ('image/png','image/jpeg','image/webp'))`,
       stage: engagements.stage,
       visibility: engagements.visibility,
       startAt: engagements.startAt,
@@ -88,6 +92,10 @@ export async function listAccessibleEngagements(clientId: string) {
       organizationId: engagements.organizationId,
       name: engagements.name,
       summary: engagements.summary,
+      timeZone: engagements.timeZone,
+      coverId: sql<string | null>`(select d.id from project_documents d
+        where d.id = engagements.cover_id and d.engagement_id = engagements.id
+          and d.status = 'available' and d.mime_type in ('image/png','image/jpeg','image/webp'))`,
       stage: engagements.stage,
       startAt: engagements.startAt,
       targetAt: engagements.targetAt,
@@ -155,7 +163,8 @@ export async function listEngagementsForSubmission(clientId: string, submissionI
     .select({ id: engagements.id, name: engagements.name, stage: engagements.stage })
     .from(engagementRequests)
     .innerJoin(engagements, eq(engagements.id, engagementRequests.engagementId))
-    .where(and(eq(engagementRequests.submissionId, submissionId), eq(engagements.visibility, "published")))
+    .where(and(eq(engagementRequests.submissionId, submissionId), eq(engagementRequests.clientId, clientId),
+      inArray(engagements.id, await accessibleEngagementIds(clientId))))
     .orderBy(asc(engagements.position));
 }
 
@@ -178,6 +187,10 @@ export async function getEngagementForStaff(engagementId: string) {
       organizationName: clientOrganizations.name,
       name: engagements.name,
       summary: engagements.summary,
+      timeZone: engagements.timeZone,
+      coverId: sql<string | null>`(select d.id from project_documents d
+        where d.id = engagements.cover_id and d.engagement_id = engagements.id
+          and d.status = 'available' and d.mime_type in ('image/png','image/jpeg','image/webp'))`,
       stage: engagements.stage,
       visibility: engagements.visibility,
       keptProjectRef: engagements.keptProjectRef,

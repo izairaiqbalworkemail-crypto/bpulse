@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 
-import { SectionRule } from "@/components/workspace/Workroom";
 import { currentClient } from "@/lib/workspace/security";
 import { formatDay } from "@/lib/workspace/format";
 import { getProjectHandover } from "@/lib/platform/queries";
@@ -43,14 +42,15 @@ export default async function HandoverPage({ params }: { params: Promise<{ id: s
   if (!data) notFound();
 
   const { items } = data;
+  const applicable = items.filter(item => item.status !== "not_applicable").length;
   const transferred = items.filter((item) => item.status === "transferred").length;
 
   return (
     <div>
-      <SectionRule title="Handover" />
       <p className={styles.entryText} style={{ padding: "14px 0 10px" }}>
-        {items.length
-          ? `${transferred} of ${items.length} areas transferred to you.`
+        {applicable
+          ? `${transferred} of ${applicable} areas transferred to you.`
+          : items.length ? "No transfers are required."
           : "The handover checklist has not been started."}
       </p>
 

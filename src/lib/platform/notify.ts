@@ -71,7 +71,7 @@ export async function participantsForEngagement(engagementId: string): Promise<s
         eq(clientMemberships.organizationId, engagements.organizationId),
       ),
     )
-    .where(and(eq(engagementParticipants.engagementId, engagementId), eq(clientMemberships.status, "active")));
+    .where(and(eq(engagementParticipants.engagementId, engagementId), eq(clientMemberships.status, "active"), eq(engagements.visibility, "published")));
   return rows.map((row) => row.clientId);
 }
 

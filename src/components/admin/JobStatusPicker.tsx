@@ -63,7 +63,7 @@ export function JobStatusPicker({
 
   return (
     <div className="flex items-center gap-2">
-      <select
+      <select aria-label="Job status"
         value={next}
         onChange={(event) => setNext(event.target.value as (typeof statuses)[number])}
         disabled={pending}

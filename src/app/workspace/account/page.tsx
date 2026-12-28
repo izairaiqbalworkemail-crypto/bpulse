@@ -1,13 +1,16 @@
 import { eq } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
-import { workspaceClients } from "@/lib/db/schema";
+import { notificationPreferences, workspaceClients } from "@/lib/db/schema";
 import { formatLongDay } from "@/lib/workspace/format";
 import { currentClient } from "@/lib/workspace/security";
 import { Icon } from "@/components/workspace/Icon";
 import Access from "../Access";
 import { SignOut } from "../SignOut";
-import styles from "../workspace.module.css";
+import { SettingsForm } from "./SettingsForm";
+import { emailOptions } from "./preferences";
+import shell from "../workspace.module.css";
+import styles from "./account.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -15,89 +18,90 @@ export default async function AccountPage() {
   const client = await currentClient();
   if (!client) return <Access />;
 
-  const [row] = await getDb()
-    .select({ createdAt: workspaceClients.createdAt, verifiedAt: workspaceClients.verifiedAt })
-    .from(workspaceClients)
-    .where(eq(workspaceClients.id, client.id))
-    .limit(1);
+  const [[row], choices] = await Promise.all([
+    getDb()
+      .select({ createdAt: workspaceClients.createdAt, verifiedAt: workspaceClients.verifiedAt })
+      .from(workspaceClients)
+      .where(eq(workspaceClients.id, client.id))
+      .limit(1),
+    getDb()
+      .select({ kind: notificationPreferences.kind, enabled: notificationPreferences.enabled })
+      .from(notificationPreferences)
+      .where(eq(notificationPreferences.clientId, client.id)),
+  ]);
+  const preferences = new Map(choices.map((item) => [item.kind, item.enabled]));
 
   return (
-    <>
-      <div className={styles.pageHead}>
-        <div>
-          <p className={styles.eyebrow}>Account</p>
-          <h1 className={styles.pageTitle}>Your account</h1>
-          <p className={styles.pageSub}>Your identity and access to this workspace.</p>
-        </div>
-      </div>
-
-      <div className={styles.gridMain}>
-        <section className={styles.panel}>
-          <div className={styles.panelHead}>
-            <h2 className={styles.panelTitle}>Profile</h2>
-          </div>
-          <div className={styles.settingsList}>
-            <div className={styles.settingRow}>
-              <div>
-                <p className={styles.settingLabel}>Name</p>
-                <p className={styles.settingNote}>How you are greeted in the workspace.</p>
-              </div>
-              <p className={styles.settingValue}>{client.displayName ?? "Not set"}</p>
-            </div>
-            <div className={styles.settingRow}>
-              <div>
-                <p className={styles.settingLabel}>Email</p>
-                <p className={styles.settingNote}>The address you use to sign in.</p>
-              </div>
-              <p className={styles.settingValue}>{client.email}</p>
-            </div>
-            <div className={styles.settingRow}>
-              <div>
-                <p className={styles.settingLabel}>Email verified</p>
-                <p className={styles.settingNote}>When you first confirmed this address.</p>
-              </div>
-              <p className={styles.settingValue}>
-                {row?.verifiedAt ? formatLongDay(row.verifiedAt) : "—"}
-              </p>
-            </div>
-            <div className={styles.settingRow}>
-              <div>
-                <p className={styles.settingLabel}>Client since</p>
-                <p className={styles.settingNote}>When this workspace was created.</p>
-              </div>
-              <p className={styles.settingValue}>{row ? formatLongDay(row.createdAt) : "—"}</p>
-            </div>
-          </div>
+    <div className={styles.account}>
+      <header className={shell.pageHead}>
+        <h1 className={shell.pageTitle}>Your account</h1>
+      </header>
+      <div className={styles.layout}>
+        <section id="profile" className={styles.panel} aria-labelledby="profile-title">
+          <h2 id="profile-title">Profile</h2>
+          <SettingsForm section="profile" clientId={client.id}>
+            <label className={styles.name}>
+              Display name
+              <input
+                type="text"
+                name="displayName"
+                autoComplete="name"
+                defaultValue={client.displayName ?? ""}
+                maxLength={100}
+                required
+              />
+            </label>
+          </SettingsForm>
+          <dl>
+            <dt>Sign-in email</dt>
+            <dd>{client.email}</dd>
+            {row?.verifiedAt && (
+              <>
+                <dt>Verified on</dt>
+                <dd>{formatLongDay(row.verifiedAt)}</dd>
+              </>
+            )}
+            {row?.createdAt && (
+              <>
+                <dt>Client since</dt>
+                <dd>{formatLongDay(row.createdAt)}</dd>
+              </>
+            )}
+          </dl>
         </section>
 
-        <div className={styles.stack}>
-          <section className={styles.panel}>
-            <div className={styles.panelHead}>
-              <h2 className={styles.panelTitle}>Security</h2>
+        <section id="preferences" className={styles.panel} aria-labelledby="preferences-title">
+          <h2 id="preferences-title">Email preferences</h2>
+          <p>
+            Choose which project notifications to receive by email when delivery is available. You’ll still
+            see all of them in your workspace.
+          </p>
+          <SettingsForm section="preferences" clientId={client.id}>
+            <div className={styles.choices}>
+              {emailOptions.map(([kind, label]) => (
+                <label key={kind} className={styles.choice}>
+                  {label}
+                  <input type="checkbox" name={kind} defaultChecked={preferences.get(kind) ?? true} />
+                </label>
+              ))}
             </div>
-            <div className={styles.panelBody}>
-              <p className={styles.settingNote} style={{ marginTop: 0 }}>
-                You sign in with a single-use link sent to your email. There is no password to
-                manage, and each link expires after 15 minutes.
-              </p>
-            </div>
-          </section>
+          </SettingsForm>
+        </section>
 
-          <section className={styles.panel}>
-            <div className={styles.panelBody}>
-              <p className={styles.settingNote} style={{ marginTop: 0, marginBottom: 14 }}>
-                Signed in on this device. Signing out ends this session.
-              </p>
-              <SignOut className={styles.buttonQuiet} />
-            </div>
-          </section>
-
-          <a className={styles.buttonQuiet} href="mailto:contact@bpulse.dev">
-            <Icon name="mail" />
-            Contact the studio
-          </a>
-        </div>
+        <section id="security" className={styles.panel} aria-labelledby="security-title">
+          <h2 id="security-title">Security</h2>
+          <p>
+            Your sign-in links work once and expire after 15 minutes. Sign out when you finish on a shared
+            device.
+          </p>
+          <div className={styles.actions}>
+            <SignOut className={styles.quiet} />
+            <a className={styles.contact} href="mailto:contact@bpulse.dev">
+              <Icon name="mail" /> Contact the studio
+            </a>
+          </div>
+        </section>
       </div>
-    </>
+    </div>
   );
 }

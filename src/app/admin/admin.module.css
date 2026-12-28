@@ -10,7 +10,7 @@
   */
   --ink: var(--bp-graphite);
   --soft: var(--bp-soft);
-  --mute: var(--bp-mute);
+  --mute: color-mix(in srgb, var(--bp-mute) 65%, var(--bp-soft));
   --line: var(--bp-line);
   --blue: var(--bp-blue);
   --blue-deep: var(--bp-blue-deep);
@@ -670,6 +670,25 @@ a.stat:hover { background: var(--bp-tint); }
   font-size: 9.5px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: color-mix(in srgb, var(--soft) 70%, transparent);
+  color: var(--soft);
 }
 .navGroupBar { display: flex; flex-direction: row; gap: 2px; }
+
+.sidebar {overflow-y:auto}
+.signOut {display:inline-flex;align-items:center;min-height:36px;flex:none;color:var(--soft);font-size:12px;font-weight:600;cursor:pointer}
+.signOut:hover {color:var(--blue-deep);text-decoration:underline}
+.projectMenu {display:none}
+.page :is(input,textarea,select,button,a,summary):focus-visible {outline:2px solid var(--blue);outline-offset:2px}
+.page summary {cursor:pointer}
+@media(max-width:760px){
+  .page .projectTabs {display:none}
+  .projectMenu {display:block;margin-bottom:14px;font-size:13px;font-weight:600;color:var(--soft)}
+  .projectMenu select {background:white;width:100%;padding-inline:12px;border:1px solid var(--line);border-radius:9px;min-height:44px;margin-top:6px}
+  .page :is(input:not([type="checkbox"]),textarea,select){font-size:16px;min-height:44px}
+  .page :is(.button,.buttonQuiet,.pickerButton,.navItem,.signOut){min-height:44px}
+  .page .button,.page .buttonQuiet {white-space:normal}
+  .page .formGrid {grid-template-columns:minmax(0,1fr)}
+  .mobileBar {padding:3px 16px}
+  .mobileNav {top:51px}
+  .page .navBar {padding-block:3px}
+}

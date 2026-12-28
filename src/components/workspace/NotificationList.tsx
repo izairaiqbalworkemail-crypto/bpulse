@@ -5,8 +5,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { markNotificationsRead } from "@/lib/platform/client-actions";
-import { formatDateTime } from "@/lib/workspace/format";
-import styles from "@/app/workspace/workspace.module.css";
+import styles from "@/app/workspace/notifications/notifications.module.css";
 
 type Notification = {
   id: string;
@@ -17,6 +16,7 @@ type Notification = {
   readAt: string | null;
   delivery: string;
   createdAt: string;
+  createdLabel: string;
 };
 
 const KIND_LABEL: Record<string, string> = {
@@ -36,71 +36,76 @@ export function NotificationList({ notifications }: { notifications: Notificatio
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   const unread = notifications.filter((item) => !item.readAt);
+  const recentOnly = notifications.length === 100;
 
-  function markAll() {
+  function markRead(ids: string[]) {
     setError(null);
     startTransition(async () => {
-      const result = await markNotificationsRead(unread.map((item) => item.id));
-      if (!result.ok) {
-        setError("Could not update. Check your connection and try again.");
+      const result = await markNotificationsRead(ids).catch(() => null);
+      if (!result?.ok) {
+        setError("Couldn’t mark these as read. Check your connection and try again.");
         return;
       }
       router.refresh();
     });
   }
 
-  return (
-    <div className={styles.notifications}>
-      <div className={styles.notificationHead}>
-        <p className={styles.listNote}>
-          {unread.length
-            ? `${unread.length} unread`
-            : notifications.length
-              ? "You have read everything here."
-              : "Nothing yet"}
-        </p>
-        {unread.length ? (
-          <button type="button" className={styles.buttonQuiet} onClick={markAll} disabled={pending}>
-            {pending ? "Updating…" : "Mark all read"}
-          </button>
-        ) : null}
-      </div>
-      {error ? (
-        <p className={styles.decisionError} role="alert">
-          {error}
-        </p>
-      ) : null}
+  if (!notifications.length)
+    return (
+      <section className={styles.empty}>
+        <h2>No notifications yet</h2>
+        <p>When your team publishes an update or shares work for review, it will appear here.</p>
+      </section>
+    );
 
-      {notifications.length ? (
-        <ul className={styles.notificationList}>
-          {notifications.map((item) => (
-            <li key={item.id} className={`${styles.notificationItem} ${item.readAt ? "" : styles.notificationUnread}`}>
-              <div className={styles.notificationTop}>
-                <span className={styles.notificationKind}>{KIND_LABEL[item.kind] ?? item.kind}</span>
-                <span className={styles.notificationTime}>{formatDateTime(item.createdAt)}</span>
+  return (
+    <>
+      <div className={styles.actions}>
+        <p role="status">
+          {recentOnly && "Latest 100 · "}
+          {pending
+            ? "Updating…"
+            : unread.length
+              ? `${unread.length} unread`
+              : recentOnly
+                ? "None unread here"
+                : "All caught up"}
+        </p>
+        {unread.length > 0 && (
+          <button type="button" onClick={() => markRead(unread.map((item) => item.id))} disabled={pending}>
+            {recentOnly ? "Mark these as read" : "Mark all read"}
+          </button>
+        )}
+      </div>
+      {error && <p role="alert">{error}</p>}
+      <ul className={styles.list}>
+        {notifications.map((item) => {
+          const link = item.href?.startsWith("/workspace/") ? item.href : null;
+          return (
+            <li key={item.id} data-unread={!item.readAt}>
+              <div className={styles.meta}>
+                <span>
+                  {KIND_LABEL[item.kind] ?? "Workspace"}
+                  {item.delivery === "failed" && " · Email delivery failed"}
+                </span>
+                <time dateTime={item.createdAt}>{item.createdLabel}</time>
               </div>
-              <p className={styles.notificationTitle}>
-                {item.href ? (
-                  <Link href={item.href}>{item.title}</Link>
-                ) : (
-                  item.title
-                )}
-              </p>
-              {item.body ? <p className={styles.notificationBody}>{item.body}</p> : null}
-              {item.delivery === "failed" ? (
-                <p className={styles.notificationMeta}>The email did not arrive. This item is in your workspace.</p>
-              ) : null}
+              <h2>{link ? <Link href={link}>{item.title}</Link> : item.title}</h2>
+              {item.body && <p>{item.body}</p>}
+              {!item.readAt && (
+                <button
+                  type="button"
+                  onClick={() => markRead([item.id])}
+                  disabled={pending}
+                  aria-label={`Mark as read — ${item.title}`}
+                >
+                  Mark as read
+                </button>
+              )}
             </li>
-          ))}
-        </ul>
-      ) : (
-        <section className={styles.empty}>
-          <p className={styles.emptyTitle}>Nothing needs you</p>
-          <p className={styles.emptyBody}>
-            Messages, published updates and deliveries appear here.
-          </p>
-        </section>
-      )}
-    </div>
+          );
+        })}
+      </ul>
+    </>
   );
 }

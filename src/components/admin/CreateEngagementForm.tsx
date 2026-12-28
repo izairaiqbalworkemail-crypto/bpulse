@@ -41,7 +41,7 @@ export function CreateEngagementForm({
           });
           if (result.ok) {
             setMessage(result.message ?? "Project created.");
-            event.currentTarget.reset();
+            form.current?.reset();
             router.push("/admin/projects/" + result.id);
             router.refresh();
           } else {

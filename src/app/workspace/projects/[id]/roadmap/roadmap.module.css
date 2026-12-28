@@ -1,0 +1,223 @@
+.roadmap {
+  --track: 36px;
+  max-width: 940px;
+}
+.empty {
+  padding: 20px 0;
+  color: var(--bp-soft);
+}
+.overview {
+  margin: 22px 0 28px;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: var(--bp-soft);
+  font-size: 13px;
+}
+.overview strong {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--bp-graphite);
+}
+.overview progress {
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  background-color: var(--bp-line);
+  border: none;
+  border-radius: 6px;
+}
+.overview progress::-webkit-progress-bar {
+  background: var(--bp-line);
+}
+.overview progress::-webkit-progress-value {
+  background: var(--bp-blue);
+  border-radius: 6px;
+}
+.overview progress::-moz-progress-bar {
+  background: var(--bp-blue);
+  border-radius: 6px;
+}
+.timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.step {
+  --fill: var(--bp-tint);
+  --text: var(--bp-soft);
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--track) minmax(0, 1fr);
+  gap: 20px;
+  padding: 0 0 14px;
+  scroll-margin-top: 100px;
+}
+.step[data-state="done"] {
+  --fill: var(--bp-mint);
+  --text: var(--bp-mint-deep);
+}
+.step[data-state="active"] {
+  --fill: var(--bp-mist);
+  --text: var(--bp-blue-deep);
+}
+.step[data-state="attention"] {
+  --fill: var(--bp-coral-soft);
+  --text: var(--bp-graphite);
+}
+.step:not(:last-child)::before {
+  position: absolute;
+  left: calc(var(--track) / 2 - 1px);
+  width: 2px;
+  top: 24px;
+  bottom: -24px;
+  content: "";
+  background: var(--bp-line);
+}
+.step[data-state="done"]::before {
+  background: var(--bp-mint-deep);
+}
+.marker {
+  z-index: 1;
+  width: var(--track);
+  height: var(--track);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 650;
+  margin-top: 16px;
+  border-radius: 50%;
+  outline: 4px solid var(--bp-cloud);
+  background: var(--fill);
+  color: var(--text);
+}
+.step[data-state="done"] .marker {
+  background: var(--bp-mint-deep);
+  color: white;
+}
+.step svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.card {
+  background: var(--bp-white);
+  border: 1px solid var(--bp-line);
+  border-radius: 16px;
+  padding: 20px 24px;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--bp-soft);
+}
+.step:target .card {
+  border-color: var(--bp-blue);
+}
+.topline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-weight: 500;
+  font-size: 13px;
+  gap: 6px 12px;
+}
+.tag {
+  color: var(--text);
+  background: var(--fill);
+  font-weight: 600;
+  border-radius: 30px;
+  padding: 3px 10px;
+  font-size: 12px;
+}
+.date {
+  margin-left: auto;
+}
+.card h2 {
+  margin: 10px 0 0;
+  font-weight: 625;
+  color: var(--bp-graphite);
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+.card p {
+  margin: 10px 0 0;
+  white-space: pre-line;
+}
+.card strong {
+  color: var(--bp-graphite);
+  font-weight: 600;
+}
+.card .owner {
+  font-size: 13px;
+  margin-top: 4px;
+}
+.card .action,
+.card .revised {
+  background: var(--bp-cloud);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+.revised span {
+  display: block;
+  margin-top: 4px;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 18px;
+  margin: 8px 0 -8px;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--bp-blue-deep);
+  font-size: 14px;
+  font-weight: 550;
+}
+.links a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 640px) {
+  .roadmap {
+    --track: 26px;
+  }
+  .overview {
+    margin: 16px 0 20px;
+    gap: 6px;
+  }
+  .overview progress {
+    margin-top: 6px;
+  }
+  .step {
+    gap: 10px;
+    padding-bottom: 10px;
+  }
+  .marker {
+    font-size: 12px;
+    margin-top: 14px;
+  }
+  .marker svg {
+    width: 15px;
+    height: 15px;
+  }
+  .card {
+    padding: 14px;
+    font-size: 14px;
+    border-radius: 14px;
+  }
+  .date {
+    width: 100%;
+  }
+  .topline {
+    gap: 4px 8px;
+  }
+}

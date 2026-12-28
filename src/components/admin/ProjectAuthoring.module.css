@@ -1,0 +1,102 @@
+.editor {
+  margin: 6px 0 18px;
+  padding: 18px;
+  background: var(--bp-cloud);
+  border-radius: 12px;
+}
+.editor :is(input, select, textarea, button) {
+  min-height: 40px;
+  max-width: 100%;
+}
+.editor :is(label, span) {
+  overflow-wrap: anywhere;
+}
+.editor > div:last-child {
+  flex-wrap: wrap;
+}
+.tools {
+  margin: 8px 0;
+}
+.tools summary,
+.tech summary,
+.row > summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--bp-blue-deep);
+  padding: 12px 0;
+  min-height: 44px;
+}
+.tools summary:hover,
+.row > summary:hover .edit {
+  text-decoration: underline;
+}
+.row {
+  border-top: 1px solid var(--bp-line);
+  padding-block: 4px;
+}
+.row > summary {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  row-gap: 2px;
+  list-style: none;
+}
+.row > summary::-webkit-details-marker {
+  display: none;
+}
+.edit {
+  grid-area: 1 / 2 / 3 / 3;
+}
+.edit::after {
+  content: " +";
+}
+.row[open] .edit::after {
+  content: " −";
+}
+.title,
+.meta {
+  overflow-wrap: anywhere;
+}
+.title {
+  color: var(--bp-graphite);
+  font-weight: 600;
+}
+.meta {
+  color: var(--bp-soft);
+  font-size: 13px;
+  font-weight: 400;
+}
+.buttons,
+.confirm {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.confirm {
+  flex-wrap: nowrap;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.buttons button {
+  min-height: 40px;
+}
+@media (max-width: 640px) {
+  .row > summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .edit {
+    grid-area: auto;
+    margin-top: 4px;
+  }
+  .editor {
+    padding: 12px;
+  }
+  .editor :is(input, select, textarea, button) {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}

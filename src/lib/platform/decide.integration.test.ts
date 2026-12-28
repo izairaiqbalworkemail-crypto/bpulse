@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
 import {
@@ -12,11 +12,11 @@ import {
   engagements,
   workspaceClients,
 } from "@/lib/db/schema";
-import { decideForClient } from "./client-actions";
+import { decideForClient } from "./delivery-decision";
 
 /**
  * Client delivery decisions. Runs against a real database with migrations
- * 0014–0017 applied. Enable with
+ * 0014–0018 applied. Enable with
  * `RUN_INTEGRATION_TESTS=true DATABASE_URL=...`. Every fixture is removed.
  */
 const enabled = process.env.RUN_INTEGRATION_TESTS === "true" && Boolean(process.env.DATABASE_URL);
@@ -24,6 +24,7 @@ const TAG = "m5-decide-test";
 
 describe.skipIf(!enabled)("Mission 005 — delivery decisions", { timeout: 60_000 }, () => {
   let clientId: string;
+  let organizationId: string;
   let otherClient: string;
   let engagementId: string;
   let deliverableId: string;
@@ -38,6 +39,7 @@ describe.skipIf(!enabled)("Mission 005 — delivery decisions", { timeout: 60_00
     otherClient = o.id;
 
     const [org] = await db.insert(clientOrganizations).values({ name: `${TAG} Org` }).returning({ id: clientOrganizations.id });
+    organizationId = org.id;
     await db.insert(clientMemberships).values({ organizationId: org.id, clientId, role: "owner", status: "active" });
     const [engagement] = await db
       .insert(engagements)
@@ -75,6 +77,7 @@ describe.skipIf(!enabled)("Mission 005 — delivery decisions", { timeout: 60_00
     await db.delete(engagementParticipants).where(inArray(engagementParticipants.clientId, ids));
     await db.delete(engagements).where(inArray(engagements.id, [engagementId]));
     await db.delete(clientMemberships).where(inArray(clientMemberships.clientId, ids));
+    await db.delete(clientOrganizations).where(eq(clientOrganizations.id, organizationId));
     await db.delete(workspaceClients).where(inArray(workspaceClients.id, ids));
   });
 
@@ -95,12 +98,35 @@ describe.skipIf(!enabled)("Mission 005 — delivery decisions", { timeout: 60_00
     expect(result.ok).toBe(false);
   });
 
+  it("refuses an observer even with membership and project access", async () => {
+    await getDb().insert(clientMemberships).values({ organizationId, clientId: otherClient, status: "active" });
+    await getDb().insert(engagementParticipants).values({ engagementId, clientId: otherClient, role: "observer" });
+    const result = await decideForClient(
+      { id: otherClient, email: `${TAG}-other@example.com`, displayName: null },
+      { versionId: version1, decision: "approved" },
+    );
+    expect(result.ok).toBe(false);
+  });
+
+  it("refuses a withdrawn delivery even when a version remains submitted", async () => {
+    await getDb().update(deliverables).set({ status: "withdrawn" }).where(eq(deliverables.id, deliverableId));
+    try {
+      const result = await decideForClient(
+        { id: clientId, email: `${TAG}-client@example.com`, displayName: null },
+        { versionId: version1, decision: "approved" },
+      );
+      expect(result.ok).toBe(false);
+    } finally {
+      await getDb().update(deliverables).set({ status: "ready" }).where(eq(deliverables.id, deliverableId));
+    }
+  });
+
   it("records an approval against the exact version", async () => {
     const result = await decideForClient(
       { id: clientId, email: `${TAG}-client@example.com`, displayName: "Client" },
       { versionId: version1, decision: "approved", note: "Looks right." },
     );
-    expect(result).toEqual({ ok: true, decision: "approved" });
+    expect(result).toMatchObject({ ok: true, decision: "approved" });
 
     const [version] = await getDb().select().from(deliverableVersions).where(inArray(deliverableVersions.id, [version1]));
     expect(version.status).toBe("approved");
@@ -129,6 +155,7 @@ describe.skipIf(!enabled)("Mission 005 — delivery decisions", { timeout: 60_00
       .values({ deliverableId, version: 2, status: "submitted", submittedAt: new Date() })
       .returning({ id: deliverableVersions.id });
     version2 = v2.id;
+    await getDb().update(deliverables).set({ status: "ready" }).where(eq(deliverables.id, deliverableId));
 
     // Version 1 is already approved; the guard for a newer version is exercised
     // by attempting a decision on a fresh, older version.
@@ -152,10 +179,37 @@ describe.skipIf(!enabled)("Mission 005 — delivery decisions", { timeout: 60_00
       { id: clientId, email: `${TAG}-client@example.com`, displayName: "Client" },
       { versionId: version2, decision: "changes_requested", note: "The contrast on the button still fails." },
     );
-    expect(result).toEqual({ ok: true, decision: "changes_requested" });
+    expect(result).toMatchObject({ ok: true, decision: "changes_requested" });
 
     const [version] = await getDb().select().from(deliverableVersions).where(inArray(deliverableVersions.id, [version2]));
     expect(version.status).toBe("changes_requested");
     expect(version.reviewNote).toContain("contrast");
+  });
+
+  it("cannot turn an existing change request into approval", async () => {
+    const result = await decideForClient(
+      { id: clientId, email: `${TAG}-client@example.com`, displayName: "Client" },
+      { versionId: version2, decision: "approved" },
+    );
+    expect(result.ok).toBe(false);
+    const reviews = await getDb().select().from(deliverableReviews).where(eq(deliverableReviews.deliverableVersionId, version2));
+    expect(reviews).toHaveLength(1);
+    expect(reviews[0].decision).toBe("changes_requested");
+  });
+
+  it("serializes competing review decisions and saves exactly one", async () => {
+    const [version] = await getDb().insert(deliverableVersions)
+      .values({ deliverableId, version: 3, status: "submitted", submittedAt: new Date() })
+      .returning({ id: deliverableVersions.id });
+    await getDb().update(deliverables).set({ status: "ready" }).where(eq(deliverables.id, deliverableId));
+    const actor = { id: clientId, email: `${TAG}-client@example.com`, displayName: "Client" };
+    const results = await Promise.all([
+      decideForClient(actor, { versionId: version.id, decision: "approved" }),
+      decideForClient(actor, { versionId: version.id, decision: "changes_requested", note: "Keep actions in view." }),
+    ]);
+    expect(results.filter((result) => result.ok)).toHaveLength(1);
+    const reviews = await getDb().select().from(deliverableReviews).where(eq(deliverableReviews.deliverableVersionId, version.id));
+    expect(reviews).toHaveLength(1);
+    expect(results.find((result) => result.ok)?.decision).toBe(reviews[0].decision);
   });
 });

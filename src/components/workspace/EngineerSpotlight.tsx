@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Portrait } from "@/components/pulse/Portrait";
 import { specialistFor } from "@/lib/workspace/projection";
 import styles from "@/app/workspace/workspace.module.css";
@@ -28,7 +29,9 @@ export function EngineerSpotlight({ slug }: { slug: string | null }) {
           ))}
         </div>
       ) : null}
-      {person.philosophy ? <p className={styles.spotlightQuote}>“{person.philosophy}”</p> : null}
+      <Link className={styles.question} href={"/team/" + person.id}>
+        View public profile
+      </Link>
     </div>
   );
 }

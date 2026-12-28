@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { milestoneSummary } from "@/lib/platform/milestone-summary";
 import { currentClient } from "@/lib/workspace/security";
 import { listClientProjects } from "@/lib/platform/queries";
 import { Icon } from "@/components/workspace/Icon";
@@ -31,7 +32,7 @@ export default async function ProjectsPage() {
           <p className={styles.pageSub}>
             {projects.length
               ? `${projects.length} project${projects.length === 1 ? "" : "s"} in your workspace`
-              : "Nothing here yet"}
+              : "Your projects will appear here when the team shares them."}
           </p>
         </div>
       </div>
@@ -50,8 +51,8 @@ export default async function ProjectsPage() {
                 ) : null}
                 <span className={styles.projectCardMeta}>
                   <span className={styles.projectStage}>{STAGE_LABEL[project.stage] ?? project.stage}</span>
-                  {project.nextMilestone ? <span>Next: {project.nextMilestone}</span> : null}
-                  {project.targetAt ? <span>Target {project.targetAt.slice(0, 10)}</span> : null}
+                  {project.nextMilestone ? <span>{project.nextMilestone}</span> : null}
+                  {project.targetAt ? <span>{project.stage === "completed" || project.stage==="archived" ? "" : milestoneSummary({status:project.stage,targetAt:project.targetAt},project.timeZone).date}</span> : null}
                 </span>
                 <span className={styles.projectCardFlags}>
                   {project.unreadMessages ? (
@@ -62,7 +63,7 @@ export default async function ProjectsPage() {
                       {project.readyDeliverables} ready to review
                     </span>
                   ) : null}
-                  {project.openMilestones ? <span>{project.openMilestones} open milestones</span> : null}
+                  {project.openMilestones ? <span>{project.openMilestones} milestones remaining</span> : null}
                 </span>
                 <span className={styles.projectCardOpen}>
                   Open project

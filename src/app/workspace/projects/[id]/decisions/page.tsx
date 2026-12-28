@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 
-import { SectionRule } from "@/components/workspace/Workroom";
 import { currentClient } from "@/lib/workspace/security";
 import { formatDay } from "@/lib/workspace/format";
 import { getProjectDecisions } from "@/lib/platform/queries";
@@ -21,7 +20,6 @@ export default async function DecisionsPage({ params }: { params: Promise<{ id: 
 
   return (
     <div>
-      <SectionRule title="Decisions" />
       <p className={styles.entryText} style={{ padding: "14px 0 10px" }}>
         Why the project is built the way it is, and what was traded away.
       </p>

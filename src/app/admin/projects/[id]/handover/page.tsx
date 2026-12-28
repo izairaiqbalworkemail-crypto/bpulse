@@ -6,6 +6,7 @@ import { getProjectAdmin } from "@/lib/platform/admin-queries";
 import { saveHandoverItem } from "@/lib/platform/admin-actions";
 
 import styles from "../../../admin.module.css";
+import panel from "@/components/admin/ProjectAuthoring.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -35,18 +36,131 @@ export default async function ProjectHandover({ params }: { params: Promise<{ id
   if (!project) notFound();
   const nextPosition = project.handover.length;
 
-  async function submit(formData: FormData) {
+  async function submit(
+    recordId: string | undefined,
+    expectedRevision: string | undefined,
+    formData: FormData
+  ) {
     "use server";
     return saveHandoverItem({
       engagementId: id,
+      id: recordId,
+      expectedRevision,
       area: String(formData.get("area") ?? "documentation"),
       label: String(formData.get("label") ?? ""),
       ownerParty: String(formData.get("ownerParty") ?? ""),
       status: String(formData.get("status") ?? "pending"),
       instructions: String(formData.get("instructions") ?? ""),
       credentialRef: String(formData.get("credentialRef") ?? ""),
-      position: nextPosition,
+      position: Number(formData.get("position") ?? nextPosition),
     });
+  }
+
+  const entries = project.handover;
+  function editor(entry?: (typeof entries)[number]) {
+    const fieldId = (key: string) => (entry ? key + "-" + entry.id : key);
+    return (
+      <ActionForm
+        action={submit.bind(null, entry?.id, entry?.updatedAt.toISOString())}
+        className={panel.editor}
+        resetOnSuccess={!entry}
+        submitLabel={entry ? "Save handover item" : "Add item"}
+      >
+        <div className={styles.field}>
+          <label className={styles.fieldLabel} htmlFor={fieldId("h-area")}>
+            Area
+          </label>
+          <select
+            id={fieldId("h-area")}
+            name="area"
+            defaultValue={entry?.area ?? AREAS[0][0]}
+            className={styles.input}
+          >
+            {AREAS.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className={styles.field}>
+          <label className={styles.fieldLabel} htmlFor={fieldId("h-label")}>
+            Label
+          </label>
+          <input
+            id={fieldId("h-label")}
+            name="label"
+            defaultValue={entry?.label ?? ""}
+            className={styles.input}
+            required
+            maxLength={160}
+          />
+        </div>
+        <div className={styles.field}>
+          <label className={styles.fieldLabel} htmlFor={fieldId("h-owner")}>
+            Responsible party
+          </label>
+          <input
+            id={fieldId("h-owner")}
+            name="ownerParty"
+            defaultValue={entry?.ownerParty ?? ""}
+            className={styles.input}
+            maxLength={160}
+          />
+        </div>
+        <div className={styles.field}>
+          <label className={styles.fieldLabel} htmlFor={fieldId("h-status")}>
+            Status
+          </label>
+          <select
+            id={fieldId("h-status")}
+            name="status"
+            defaultValue={entry?.status ?? "pending"}
+            className={styles.input}
+          >
+            <option value="pending">Not started</option>
+            <option value="in_progress">In progress</option>
+            <option value="transferred">Transferred</option>
+            <option value="not_applicable">Not applicable</option>
+          </select>
+        </div>
+        <div className={`${styles.field} ${styles.formGridFull}`}>
+          <label className={styles.fieldLabel} htmlFor={fieldId("h-instructions")}>
+            Instructions
+          </label>
+          <textarea
+            id={fieldId("h-instructions")}
+            name="instructions"
+            defaultValue={entry?.instructions ?? ""}
+            className={styles.textarea}
+            rows={2}
+            maxLength={4000}
+          />
+        </div>
+        <div className={`${styles.field} ${styles.formGridFull}`}>
+          <label className={styles.fieldLabel} htmlFor={fieldId("h-cred")}>
+            Credential reference
+          </label>
+          <input
+            id={fieldId("h-cred")}
+            name="credentialRef"
+            defaultValue={entry?.credentialRef ?? ""}
+            className={styles.input}
+            maxLength={200}
+            placeholder="1password://engineering/repo"
+          />
+        </div>
+        <label className={styles.field}>
+          <span className={styles.fieldLabel}>Order</span>
+          <input
+            className={styles.input}
+            name="position"
+            type="number"
+            defaultValue={entry?.position ?? nextPosition}
+          />
+        </label>
+      </ActionForm>
+    );
   }
 
   return (
@@ -55,45 +169,10 @@ export default async function ProjectHandover({ params }: { params: Promise<{ id
         <div className={styles.sectionHead}>
           <h2 className={styles.sectionTitle}>Add a handover item</h2>
           <p className={styles.sectionNote}>
-            Reference the credential manager. Never write a password or an API
-            key here.
+            Clients can see these fields. Include only a vault reference, never a password or key.
           </p>
         </div>
-        <ActionForm action={submit} submitLabel="Add item">
-          <div className={styles.field}>
-            <label className={styles.fieldLabel} htmlFor="h-area">Area</label>
-            <select id="h-area" name="area" className={styles.input}>
-              {AREAS.map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
-              ))}
-            </select>
-          </div>
-          <div className={styles.field}>
-            <label className={styles.fieldLabel} htmlFor="h-label">Label</label>
-            <input id="h-label" name="label" className={styles.input} required maxLength={160} />
-          </div>
-          <div className={styles.field}>
-            <label className={styles.fieldLabel} htmlFor="h-owner">Responsible party</label>
-            <input id="h-owner" name="ownerParty" className={styles.input} maxLength={160} />
-          </div>
-          <div className={styles.field}>
-            <label className={styles.fieldLabel} htmlFor="h-status">Status</label>
-            <select id="h-status" name="status" className={styles.input} defaultValue="pending">
-              <option value="pending">Not started</option>
-              <option value="in_progress">In progress</option>
-              <option value="transferred">Transferred</option>
-              <option value="not_applicable">Not applicable</option>
-            </select>
-          </div>
-          <div className={`${styles.field} ${styles.formGridFull}`}>
-            <label className={styles.fieldLabel} htmlFor="h-instructions">Instructions</label>
-            <textarea id="h-instructions" name="instructions" className={styles.textarea} rows={2} maxLength={4000} />
-          </div>
-          <div className={`${styles.field} ${styles.formGridFull}`}>
-            <label className={styles.fieldLabel} htmlFor="h-cred">Credential reference</label>
-            <input id="h-cred" name="credentialRef" className={styles.input} maxLength={200} placeholder="1password://engineering/repo" />
-          </div>
-        </ActionForm>
+        {editor()}
       </section>
 
       <section className={styles.section}>
@@ -101,40 +180,25 @@ export default async function ProjectHandover({ params }: { params: Promise<{ id
           <h2 className={styles.sectionTitle}>Handover</h2>
           <p className={styles.sectionNote}>
             {project.handover.filter((item) => item.status === "transferred").length} of{" "}
-            {project.handover.length} transferred
+            {project.handover.filter((item) => item.status !== "not_applicable").length} applicable items
+            transferred
           </p>
         </div>
-        {project.handover.length ? (
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th scope="col">Area</th>
-                  <th scope="col">Label</th>
-                  <th scope="col">Responsible</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Credentials</th>
-                  <th scope="col">Updated</th>
-                </tr>
-              </thead>
-              <tbody>
-                {project.handover.map((item) => (
-                  <tr key={item.id}>
-                    <td>{item.area.replace(/_/g, " ")}</td>
-                    <td className={styles.cellStrong}>{item.label}</td>
-                    <td>{item.ownerParty ?? "—"}</td>
-                    <td>
-                      <span className={item.status === "transferred" ? styles.badgeGood : item.status === "in_progress" ? styles.badge : styles.badgeQuiet}>
-                        {STATUS_LABEL[item.status] ?? item.status}
-                      </span>
-                    </td>
-                    <td className={styles.cellMono}>{item.credentialRef ?? "—"}</td>
-                    <td className={styles.cellMute}>{displayDate(item.updatedAt)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        {entries.length ? (
+          entries.map((entry) => (
+            <details className={panel.row} key={entry.id}>
+              <summary>
+                <span className={panel.title}>{entry.label}</span>
+                <span className={panel.meta}>
+                  {[STATUS_LABEL[entry.status], entry.ownerParty, displayDate(entry.updatedAt)]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+                <span className={panel.edit}>Edit</span>
+              </summary>
+              {editor(entry)}
+            </details>
+          ))
         ) : (
           <p className={styles.sectionNote}>No handover items yet.</p>
         )}

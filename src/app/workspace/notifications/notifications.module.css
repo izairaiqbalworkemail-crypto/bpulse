@@ -1,0 +1,140 @@
+.centre {
+  max-width: 920px;
+  overflow-wrap: anywhere;
+}
+.header,
+.actions,
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  flex-wrap: wrap;
+}
+.header {
+  margin-bottom: 12px;
+}
+.header a,
+.centre button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+  color: var(--bp-blue-deep);
+}
+.centre :focus-visible {
+  outline: 2px solid var(--bp-blue);
+  outline-offset: 3px;
+}
+.centre :is(button, a):hover {
+  text-decoration: underline;
+}
+.centre button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+.actions {
+  margin: 0 0 12px;
+  color: var(--bp-soft);
+  font-size: 14px;
+  min-height: 44px;
+}
+.actions button {
+  border: 1px solid var(--bp-line);
+  padding: 0 14px;
+  background: var(--bp-white);
+  border-radius: 10px;
+}
+.list,
+.empty {
+  margin: 0;
+  padding: 0;
+  background: var(--bp-white);
+  border: 1px solid var(--bp-line);
+  border-radius: 18px;
+  list-style: none;
+}
+.list li {
+  position: relative;
+  padding: 22px 26px 22px 40px;
+}
+.list li + li {
+  border-top: 1px solid var(--bp-line);
+}
+.list [data-unread="true"] {
+  padding-bottom: 8px;
+}
+.list [data-unread="true"]::before {
+  content: "";
+  position: absolute;
+  top: 27px;
+  left: 18px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--bp-blue);
+}
+.list [data-unread="true"] .meta span {
+  color: var(--bp-blue-deep);
+}
+.meta {
+  color: var(--bp-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.meta span {
+  font-weight: 600;
+}
+.list h2,
+.empty h2 {
+  font-size: 18px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  margin: 8px 0 0;
+}
+.list h2 a {
+  display: inline-block;
+  padding-block: 10px;
+  margin-block: -10px;
+}
+.list h2 a:hover {
+  color: var(--bp-blue-deep);
+}
+.list p,
+.empty p {
+  color: var(--bp-soft);
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 6px 0 0;
+  max-width: 72ch;
+}
+.empty {
+  padding: 22px;
+}
+@media (max-width: 540px) {
+  .header {
+    gap: 0;
+    margin-bottom: 6px;
+  }
+  .list li {
+    padding: 16px 15px 16px 26px;
+  }
+  .list [data-unread="true"]::before {
+    top: 21px;
+    left: 10px;
+  }
+  .meta {
+    font-size: 12px;
+  }
+  .list h2 {
+    font-size: 17px;
+  }
+  .list p {
+    font-size: 14px;
+  }
+}

@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 
-import { ProjectTabs } from "@/components/workspace/ProjectTabs";
+import { ProjectBreadcrumb } from "@/components/workspace/ProjectBreadcrumb";
 import { currentClient } from "@/lib/workspace/security";
-import { accessibleEngagement, engagementReference } from "@/lib/platform/access";
+import { accessibleEngagement } from "@/lib/platform/access";
 import Access from "../../Access";
 import styles from "../../workspace.module.css";
 
@@ -19,7 +19,7 @@ const STAGE_LABEL: Record<string, string> = {
 };
 
 /**
- * The project shell: one masthead, then the tabs, then the page.
+ * The project shell: shared navigation and a breadcrumb.
  *
  * The access check lives here, so every child page is rendered only for a
  * client who may read the project. A project the client cannot see is a 404,
@@ -43,18 +43,7 @@ export default async function ProjectLayout({
 
   return (
     <div>
-      <header className={styles.masthead}>
-        <p className={styles.mastheadEyebrow}>
-          {engagement.organizationName}
-          <span className={styles.dot} aria-hidden="true" />
-          {engagementReference(engagement.id)}
-          <span className={styles.dot} aria-hidden="true" />
-          {STAGE_LABEL[engagement.stage] ?? engagement.stage}
-        </p>
-        <h1 className={styles.mastheadTitle}>{engagement.name}</h1>
-        {engagement.summary ? <p className={styles.mastheadLede}>{engagement.summary}</p> : null}
-      </header>
-      <ProjectTabs projectId={engagement.id} />
+      <ProjectBreadcrumb projectId={id} name={engagement.name} stage={STAGE_LABEL[engagement.stage] ?? engagement.stage} />
       <div className={styles.projectBody}>{children}</div>
     </div>
   );

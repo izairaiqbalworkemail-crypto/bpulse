@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import styles from "@/app/workspace/workspace.module.css";
@@ -23,6 +23,24 @@ export function Composer({ submissionId }: { submissionId: string }) {
   const [state, setState] = useState<"idle" | "sending" | "error">("idle");
   const [draftId, setDraftId] = useState(newDraftId);
   const endRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (location.hash === "#message") document.getElementById("message")?.focus();
+  }, [submissionId]);
+
+  function insertTopic() {
+    if (location.hash !== "#message") return;
+    const key = "question:" + submissionId;
+    try {
+      const item = JSON.parse(sessionStorage.getItem(key) || "null");
+      sessionStorage.removeItem(key);
+      if (item?.expires > Date.now() && typeof item.topic === "string") {
+        setText((current) => current || `About ${item.topic.slice(0, 220)} — `);
+      }
+    } catch {
+      /* Browser storage is optional. */
+    }
+  }
 
   const canSend = text.trim().length >= MIN && state !== "sending";
 
@@ -57,6 +75,7 @@ export function Composer({ submissionId }: { submissionId: string }) {
         value={text}
         maxLength={MAX}
         rows={4}
+        onFocus={insertTopic}
         onChange={(event) => setText(event.target.value)}
         onKeyDown={(event) => {
           if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {

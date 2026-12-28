@@ -1,73 +1,71 @@
-import { NextResponse } from "next/server";
-
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
 import { projectDocuments } from "@/lib/db/schema";
-import { recordAuditEvent } from "@/lib/security/audit-log";
-import { extractClientIp, readSessionFromRequest, studioNotFound } from "@/lib/security/studio-auth";
-import { removeObject } from "@/lib/platform/storage";
+import { isUuid } from "@/lib/platform/access";
+import { documentResponse } from "@/lib/platform/document-content";
+import { changeDocumentStatus } from "@/lib/platform/document-management";
+import {
+  extractClientIp,
+  readSessionFromRequest,
+  studioNotFound,
+} from "@/lib/security/studio-auth";
+import { jsonBody, sameOrigin } from "@/lib/workspace/security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+type Context = { params: Promise<{ id: string }> };
 
-/**
- * Staff decision on an uploaded document.
- *
- * `clear` makes it readable by the client. `revoke` removes it from the client
- * view and deletes the bytes. Both are audited.
- */
-export async function POST(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
-  const session = readSessionFromRequest(request);
-  if (!session) return studioNotFound();
-
+export async function GET(request: Request, { params }: Context) {
+  if (!readSessionFromRequest(request)) return studioNotFound();
   const { id } = await params;
-  if (!UUID.test(id)) return NextResponse.json({ ok: false, error: "Invalid document." }, { status: 400 });
+  if (!isUuid(id)) return studioNotFound();
 
-  let body: Record<string, unknown>;
-  try {
-    body = (await request.json()) as Record<string, unknown>;
-  } catch {
-    return NextResponse.json({ ok: false, error: "Invalid body." }, { status: 400 });
-  }
-
-  const action = body.action;
-  if (action !== "clear" && action !== "revoke") {
-    return NextResponse.json({ ok: false, error: "Unknown action." }, { status: 400 });
-  }
-
-  const [document] = await getDb()
+  const preview = new URL(request.url).searchParams.get("preview") === "1";
+  const [row] = await getDb()
     .select()
     .from(projectDocuments)
-    .where(eq(projectDocuments.id, id))
+    .where(
+      and(
+        eq(projectDocuments.id, id),
+        inArray(
+          projectDocuments.status,
+          preview ? ["available", "quarantined"] : ["available"]
+        )
+      )
+    )
     .limit(1);
-  if (!document) return NextResponse.json({ ok: false, error: "Document not found." }, { status: 404 });
+  if (!row) return studioNotFound();
+  return documentResponse(row, preview);
+}
 
-  if (action === "clear") {
-    await getDb()
-      .update(projectDocuments)
-      .set({ status: "available" })
-      .where(eq(projectDocuments.id, id));
-  } else {
-    await getDb()
-      .update(projectDocuments)
-      .set({ status: "revoked", revokedAt: new Date() })
-      .where(and(eq(projectDocuments.id, id), eq(projectDocuments.status, "available")));
-    await removeObject(document.storageKey);
+export async function POST(request: Request, { params }: Context) {
+  const session = readSessionFromRequest(request);
+  if (!session) return studioNotFound();
+  if (!sameOrigin(request)) return new Response(null, { status: 403 });
+  const { id } = await params;
+  if (!isUuid(id))
+    return Response.json(
+      { ok: false, error: "Invalid document." },
+      { status: 400 }
+    );
+
+  const body = (await jsonBody(request, 1024)) as { action?: string } | null;
+  if (body?.action !== "clear" && body?.action !== "revoke") {
+    return Response.json(
+      { ok: false, error: "Unknown action." },
+      { status: 400 }
+    );
   }
-
-  await recordAuditEvent({
-    actor: session.email,
-    action: `admin.document.${action}`,
-    target: id,
-    ip: extractClientIp(request.headers),
-    metadata: { engagementId: document.engagementId },
-  });
-
-  return NextResponse.json({ ok: true, status: action === "clear" ? "available" : "revoked" });
+  const status = body.action === "clear" ? "available" : "revoked";
+  const result = await changeDocumentStatus(
+    id,
+    status,
+    session.email,
+    extractClientIp(request.headers)
+  );
+  return result.ok
+    ? Response.json({ ok: true, status, message: result.message })
+    : Response.json(result, { status: 409 });
 }

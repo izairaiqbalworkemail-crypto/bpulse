@@ -44,10 +44,13 @@ export function ActionForm({
         setMessage(null);
         setError(null);
         startTransition(async () => {
-          const result = await action(data);
+          const result: FormResult = await action(data).catch(() => ({
+            ok: false,
+            error: "Could not confirm the save. Check the project before retrying.",
+          }));
           if (result.ok) {
             setMessage(result.message ?? "Saved.");
-            if (resetOnSuccess) event.currentTarget.reset();
+            if (resetOnSuccess) form.current?.reset();
             router.refresh();
           } else {
             setError(result.error ?? "That did not work.");
@@ -103,7 +106,10 @@ export function ActionButton({
           setMessage(null);
           setError(null);
           startTransition(async () => {
-            const result = await action();
+            const result: FormResult = await action().catch(() => ({
+              ok: false,
+              error: "Could not confirm the change. Refresh to check the project.",
+            }));
             if (result.ok) {
               setMessage(result.message ?? "Done.");
               router.refresh();

@@ -11,6 +11,14 @@ export type IconName =
   | "back"
   | "external"
   | "mail"
+  | "message"
+  | "roadmap"
+  | "updates"
+  | "delivery"
+  | "documents"
+  | "handbook"
+  | "handover"
+  | "decisions"
   | "check"
   | "clock"
   | "chevron";
@@ -57,6 +65,25 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <rect x="3" y="5" width="18" height="14" rx="2" />
       <path d="m3 7 9 6 9-6" />
+    </>
+  ),
+  message: <path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2ZM8 9h8m-8 4h5" />,
+  roadmap: (
+    <>
+      <circle cx="6" cy="6" r="2.5" />
+      <circle cx="18" cy="18" r="2.5" />
+      <path d="M9 6h8a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h8" />
+    </>
+  ),
+  updates: <path d="M2 12h5l3-9 4 18 3-9h5" />,
+  delivery: <path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 20V12L3 7m9 5 9-5M7.5 4.5l9 5" />,
+  documents: <path d="M5 3h9l5 5v13H5V3Zm8 0v6h6M9 13h6m-6 4h5" />,
+  handbook: <path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14" />,
+  handover: <path d="M5 22V3m0 1q4-2 8 0t7 0v10q-4 2-8 0t-7 0" />,
+  decisions: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m8 12 3 3 5-6" />
     </>
   ),
   check: <path d="m5 13 4 4L19 7" />,

@@ -2,89 +2,187 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-/**
- * Private document storage.
- *
- * Bytes never live in `public/`. In development and test they live in a private
- * directory outside the repository's served assets; in production they require
- * object storage, configured with the environment variables below. If neither
- * is configured, writes fail rather than falling back to a public location.
- *
- * Production object storage is deliberately not wired here: no bucket or
- * credentials exist for this deployment, and inventing a signing scheme without
- * a bucket to test against would be untested code. See
- * docs/PLATFORM-CURRENT-STATE.md for the exact variables to set.
- */
+const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
-const KEY_PATTERN = /^[a-z0-9-]+(\/[a-z0-9._-]+)+$/i;
-
-/** A safe storage key for a new document. The client filename is never used. */
-export function documentKey(engagementId: string, originalName: string): string {
-  if (!/^[0-9a-f-]{36}$/i.test(engagementId)) throw new Error("Invalid engagement id.");
-  const extension = safeExtension(originalName);
-  return `engagements/${engagementId}/${randomUUID()}${extension}`;
+/** Private keys are generated here and never include a client-supplied path. */
+export function documentKey(
+  engagementId: string,
+  originalName: string
+): string {
+  if (!UUID.test(engagementId)) throw new Error("Invalid engagement id.");
+  const extension = extensionOf(originalName);
+  return `engagements/${engagementId}/${randomUUID()}${extension ? "." + extension : ""}`;
 }
 
-function safeExtension(name: string): string {
-  const match = /\.([a-z0-9]{1,10})$/i.exec(name.trim());
-  return match ? "." + match[1].toLowerCase() : "";
+export function extensionOf(name: string): string {
+  return /\.([a-z0-9]{1,10})$/i.exec(name.trim())?.[1]?.toLowerCase() ?? "";
 }
 
-function root(): string {
-  const configured = process.env.DOCUMENT_STORAGE_DIR;
-  if (configured) return path.resolve(configured);
-  if (process.env.NODE_ENV === "production") {
-    throw new Error(
-      "Document storage is not configured. Set DOCUMENT_STORAGE_DIR or DOCUMENT_S3_BUCKET.",
-    );
-  }
-  return path.resolve(process.cwd(), ".storage");
+function validKey(key: string) {
+  const [prefix, project, file, ...rest] = key.split("/");
+  return (
+    prefix === "engagements" &&
+    UUID.test(project) &&
+    !rest.length &&
+    UUID.test(file?.replace(/\.[a-z0-9]{1,10}$/i, ""))
+  );
+}
+
+export function localDocumentStorage() {
+  const adapter = process.env.DOCUMENT_STORAGE_ADAPTER;
+  if (!adapter)
+    return process.env.NODE_ENV !== "production" && !process.env.VERCEL;
+  // Exercise a production build only against an explicitly isolated local database.
+  return (
+    adapter === "local-test" &&
+    !process.env.VERCEL &&
+    !!process.env.DOCUMENT_STORAGE_DIR &&
+    !!process.env.DATABASE_URL &&
+    ["localhost", "127.0.0.1", "[::1]"].includes(
+      new URL(process.env.DATABASE_URL).hostname
+    )
+  );
 }
 
 function resolveKey(key: string): string {
-  if (!KEY_PATTERN.test(key) || key.includes("..")) throw new Error("Invalid storage key.");
-  const base = root();
-  const full = path.resolve(base, key);
-  if (!full.startsWith(base + path.sep)) throw new Error("Invalid storage key.");
-  return full;
+  const base = path.resolve(process.env.DOCUMENT_STORAGE_DIR || ".storage");
+  const publicRoot = path.resolve("public");
+  if (
+    base === publicRoot ||
+    base.startsWith(publicRoot + path.sep) ||
+    !validKey(key)
+  ) {
+    throw new Error("Invalid private storage location.");
+  }
+  return path.resolve(base, key);
+}
+
+/** Check the bucket before each operation. No signed or public URL reaches a browser. */
+async function remote(
+  key: string,
+  method: "GET" | "POST" | "DELETE",
+  bytes?: Buffer
+) {
+  const origin = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  const token = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const bucket = process.env.DOCUMENT_STORAGE_BUCKET;
+  if (
+    process.env.DOCUMENT_STORAGE_ADAPTER !== "supabase" ||
+    !origin ||
+    !/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(origin) ||
+    !token ||
+    !bucket ||
+    !/^[a-z0-9_-]+$/i.test(bucket) ||
+    !validKey(key)
+  ) {
+    throw new Error("Private document storage is not configured.");
+  }
+  const base = origin + "/storage/v1";
+  const headers = { apikey: token, Authorization: "Bearer " + token };
+  const options = {
+    redirect: "error",
+    cache: "no-store",
+    signal: AbortSignal.timeout(15000),
+  } as const;
+  const check = await fetch(base + "/bucket/" + bucket, {
+    ...options,
+    headers,
+  });
+  if (!check.ok || (await check.json()).public !== false)
+    throw new Error("Private bucket required.");
+  const object = base + "/object/" + bucket;
+  const response = await fetch(
+    method === "DELETE" ? object : object + "/" + key,
+    {
+      ...options,
+      method,
+      headers: {
+        ...headers,
+        "Content-Type":
+          method === "DELETE" ? "application/json" : "application/octet-stream",
+      },
+      body:
+        method === "DELETE"
+          ? JSON.stringify({ prefixes: [key] })
+          : bytes && new Uint8Array(bytes),
+    }
+  );
+  if (!response.ok) throw new Error("Private storage request failed.");
+  return response;
 }
 
 export type StoredObject = { bytes: Buffer; checksum: string };
 
-export async function putObject(key: string, bytes: Buffer): Promise<{ checksum: string }> {
-  const target = resolveKey(key);
-  await mkdir(path.dirname(target), { recursive: true });
-  await writeFile(target, bytes);
-  return { checksum: createHash("sha256").update(bytes).digest("hex") };
+const checksum = (bytes: Buffer) =>
+  createHash("sha256").update(bytes).digest("hex");
+
+export async function putObject(
+  key: string,
+  bytes: Buffer
+): Promise<{ checksum: string }> {
+  if (!bytes.length || bytes.length > DOCUMENT_LIMITS.maxBytes)
+    throw new Error("Invalid file size.");
+  if (localDocumentStorage()) {
+    const target = resolveKey(key);
+    await mkdir(path.dirname(target), { recursive: true, mode: 0o700 });
+    await writeFile(target, bytes, { flag: "wx", mode: 0o600 });
+  } else {
+    await remote(key, "POST", bytes);
+  }
+  return { checksum: checksum(bytes) };
 }
 
 export async function getObject(key: string): Promise<StoredObject | null> {
   try {
-    const bytes = await readFile(resolveKey(key));
-    return { bytes, checksum: createHash("sha256").update(bytes).digest("hex") };
+    const bytes = localDocumentStorage()
+      ? await readFile(resolveKey(key))
+      : Buffer.from(await (await remote(key, "GET")).arrayBuffer());
+    if (!bytes.length || bytes.length > DOCUMENT_LIMITS.maxBytes) return null;
+    return { bytes, checksum: checksum(bytes) };
   } catch {
     return null;
   }
 }
 
 export async function removeObject(key: string): Promise<void> {
+  if (!localDocumentStorage()) {
+    await remote(key, "DELETE");
+    return;
+  }
   try {
     await unlink(resolveKey(key));
-  } catch {
-    // A missing object is already gone.
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
 }
 
-/** The upload limits enforced at the route and here. */
+/** Reserve room for the multipart envelope under the default Vercel body limit. */
+export function documentUploadMiB() {
+  return process.env.VERCEL ? 4 : 25;
+}
+
 export const DOCUMENT_LIMITS = {
   maxBytes: 25 * 1024 * 1024,
-  /** Extensions allowed for client documents. Executable types are refused. */
   allowedExtensions: new Set([
-    "pdf", "png", "jpg", "jpeg", "webp", "gif", "svg", "txt", "md", "csv",
-    "json", "zip", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "mp4", "webm",
+    "pdf",
+    "png",
+    "jpg",
+    "jpeg",
+    "webp",
+    "gif",
+    "svg",
+    "txt",
+    "md",
+    "csv",
+    "json",
+    "zip",
+    "doc",
+    "docx",
+    "xls",
+    "xlsx",
+    "ppt",
+    "pptx",
+    "mp4",
+    "webm",
   ]),
 } as const;
-
-export function extensionOf(name: string): string {
-  return safeExtension(name).replace(/^\./, "");
-}

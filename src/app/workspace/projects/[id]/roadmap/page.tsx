@@ -1,28 +1,18 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
-
-import { SectionRule } from "@/components/workspace/Workroom";
+import { and, eq } from "drizzle-orm";
+import { Icon } from "@/components/workspace/Icon";
+import { ProjectQuestion } from "@/components/workspace/ProjectQuestion";
 import { currentClient } from "@/lib/workspace/security";
-import { formatDay } from "@/lib/workspace/format";
+import { formatLongDay } from "@/lib/workspace/format";
 import { getProjectRoadmap } from "@/lib/platform/queries";
+import { milestoneSummary } from "@/lib/platform/milestone-summary";
+import { getDb } from "@/lib/db";
+import { deliverables } from "@/lib/db/schema";
 import Access from "../../../Access";
-import styles from "../../../workspace.module.css";
+import styles from "./roadmap.module.css";
 
 export const dynamic = "force-dynamic";
-
-const STATUS_LABEL: Record<string, string> = {
-  planned: "Planned",
-  active: "In progress",
-  awaiting_review: "Waiting on you",
-  completed: "Completed",
-  blocked: "Blocked",
-};
-
-const STATUS_CLASS: Record<string, string> = {
-  completed: "milestoneStatusDone",
-  active: "milestoneStatusActive",
-  awaiting_review: "milestoneStatusWaiting",
-  blocked: "milestoneStatusWaiting",
-};
 
 export default async function RoadmapPage({ params }: { params: Promise<{ id: string }> }) {
   const client = await currentClient();
@@ -32,52 +22,105 @@ export default async function RoadmapPage({ params }: { params: Promise<{ id: st
   const data = await getProjectRoadmap(client.id, id);
   if (!data) notFound();
 
-  const { milestones } = data;
-  const done = milestones.filter((milestone) => milestone.status === "completed").length;
-  const blocked = milestones.filter((milestone) => milestone.status === "blocked").length;
-  const waiting = milestones.filter((milestone) => milestone.status === "awaiting_review").length;
+  const { milestones, engagement } = data;
+  if (!milestones.length) {
+    return (
+      <section>
+        <p className={styles.empty}>
+          Agreed milestones, owners and dates will appear here when your team publishes the schedule.
+        </p>
+        <ProjectQuestion engagementId={id} context="Project schedule" />
+      </section>
+    );
+  }
+
+  const ready = await getDb()
+    .select({ id: deliverables.id, title: deliverables.title, milestoneId: deliverables.milestoneId })
+    .from(deliverables)
+    .where(and(eq(deliverables.engagementId, id), eq(deliverables.status, "ready")));
+  const now = new Date();
+  const { timeZone } = engagement;
+  const done = milestones.filter((item) => item.status === "completed").length;
 
   return (
-    <div>
-      <SectionRule title="Roadmap" />
-      <p className={styles.entryText} style={{ padding: "14px 0 10px" }}>
-        {milestones.length
-          ? `${done} of ${milestones.length} milestones complete`
-          : "No milestones have been published yet."}
-        {blocked ? ` · ${blocked} blocked` : ""}
-        {waiting ? ` · ${waiting} waiting on you` : ""}
-      </p>
-
-      {milestones.length ? (
-        <ol className={styles.milestoneList}>
-          {milestones.map((milestone) => (
-            <li key={milestone.id} className={styles.milestoneItem}>
-              <div>
-                <h2 className={styles.milestoneTitle}>{milestone.title}</h2>
-                {milestone.detail ? <p className={styles.milestoneDetail}>{milestone.detail}</p> : null}
-                <p className={styles.milestoneMeta}>
-                  {milestone.isEstimate ? "Estimate" : "Commitment"}
-                  {milestone.targetAt ? ` · ${formatDay(milestone.targetAt)}` : ""}
-                  {milestone.completedAt ? ` · completed ${formatDay(milestone.completedAt)}` : ""}
-                  {milestone.ownerName ? ` · ${milestone.ownerName}` : ""}
-                </p>
-                {milestone.dependency ? (
-                  <p className={styles.milestoneDependency}>Waiting on: {milestone.dependency}</p>
-                ) : null}
-              </div>
-              <span className={`${styles.milestoneStatus} ${styles[STATUS_CLASS[milestone.status] ?? ""] ?? ""}`}>
-                {STATUS_LABEL[milestone.status] ?? milestone.status}
+    <section className={styles.roadmap}>
+      <div className={styles.overview}>
+        <strong>
+          {done} of {milestones.length} milestones complete
+        </strong>
+        <span>Dates in {timeZone.replaceAll("_", " ")}</span>
+        <progress value={done} max={milestones.length} aria-label="Milestones completed" />
+      </div>
+      <ol className={styles.timeline}>
+        {milestones.map((item, index) => {
+          const summary = milestoneSummary(item, timeZone, now);
+          const complete = item.status === "completed";
+          const waiting = item.status === "awaiting_review";
+          const attention = summary.delayed || waiting || item.status === "blocked";
+          const review = ready.filter((row) => row.milestoneId === item.id);
+          const completed =
+            complete &&
+            item.completedAt?.toLocaleDateString("en-GB", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+              timeZone,
+            });
+          return (
+            <li
+              key={item.id}
+              id={`milestone-${item.id}`}
+              className={styles.step}
+              data-state={complete ? "done" : attention ? "attention" : item.status}
+            >
+              <span className={styles.marker} aria-hidden="true">
+                {complete ? <Icon name="check" /> : index + 1}
               </span>
+              <div className={styles.card}>
+                <div className={styles.topline}>
+                  <span className={styles.tag}>{summary.label}</span>
+                  {summary.delayed && waiting && <span>Awaiting client</span>}
+                  {summary.delayed && item.status === "active" && <span>In progress</span>}
+                  {summary.delayed && item.status === "blocked" && <span>Blocked</span>}
+                  {(completed || summary.date) && (
+                    <span className={styles.date}>{completed || summary.date}</span>
+                  )}
+                </div>
+                <h2>{item.title}</h2>
+                {item.ownerName && <p className={styles.owner}>Led by {item.ownerName}</p>}
+                {item.detail && <p>{item.detail}</p>}
+                {summary.revised && item.previousTargetAt && (
+                  <p className={styles.revised}>
+                    <strong>{item.targetAt ? "Revised delivery date" : "Date under review"}</strong>
+                    {" · "}Previously {formatLongDay(item.previousTargetAt)}
+                    {item.revisionReason && <span>{item.revisionReason}</span>}
+                  </p>
+                )}
+                {!complete && item.dependency && (
+                  <p>
+                    <strong>Depends on</strong> · {item.dependency}
+                  </p>
+                )}
+                {!complete && item.clientAction && (
+                  <p className={styles.action}>
+                    <strong>Your next step</strong> · {item.clientAction}
+                  </p>
+                )}
+                {(review.length > 0 || (!complete && (item.clientAction || attention))) && (
+                  <div className={styles.links}>
+                    {review.map((row) => (
+                      <Link key={row.id} href={`/workspace/projects/${id}/deliverables#delivery-${row.id}`}>
+                        Review {row.title} <Icon name="arrow" />
+                      </Link>
+                    ))}
+                    {!complete && <ProjectQuestion engagementId={id} context={item.title} />}
+                  </div>
+                )}
+              </div>
             </li>
-          ))}
-        </ol>
-      ) : (
-        <p className={styles.entryText} style={{ padding: "18px 0" }}>
-          Once the studio agrees the milestones with you, they appear here with
-          their target dates. An estimate is marked as an estimate; a commitment
-          is marked as a commitment.
-        </p>
-      )}
-    </div>
+          );
+        })}
+      </ol>
+    </section>
   );
 }

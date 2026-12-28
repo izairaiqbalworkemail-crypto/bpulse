@@ -83,20 +83,20 @@ async function revokePublishedDiagnosticToken() {
 
 async function ensureSeeded() {
   if (seeded || !env.DATABASE_URL) return;
-  const db = getDb();
   await revokePublishedDiagnosticToken();
+  // Sample applicants must never be written by a real operations page.
+  if (process.env.NODE_ENV === "production" || process.env.CAREERS_DEMO !== "true" ||
+      !["localhost","127.0.0.1","[::1]"].includes(new URL(env.DATABASE_URL).hostname)) {
+    seeded = true;
+    return;
+  }
+  await getDb().transaction(async db => {
+  await db.execute(sql`select pg_advisory_xact_lock(180046)`);
   const count = await db
     .select({ c: sql<number>`count(*)` })
     .from(roles)
     .limit(1);
-  if ((count[0]?.c ?? 0) > 0) {
-    await db
-      .update(diagnostics)
-      .set({ token: "hK3wN8qR5tY2mP7c" })
-      .where(eq(diagnostics.id, "diag-001"));
-    seeded = true;
-    return;
-  }
+  if ((count[0]?.c ?? 0) > 0) return;
 
   await db.insert(roles).values([
     {
@@ -219,7 +219,7 @@ async function ensureSeeded() {
       noteInternal: "Borderline on estimation; second reviewer required.",
     },
   ]);
-
+  });
   seeded = true;
 }
 

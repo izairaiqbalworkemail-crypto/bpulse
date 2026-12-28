@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
@@ -150,7 +151,7 @@ export async function listProjectRows() {
   }));
 }
 
-export async function getProjectAdmin(engagementId: string) {
+export const getProjectAdmin = cache(async function getProjectAdmin(engagementId: string) {
   if (!isUuid(engagementId)) return null;
   const [engagement] = await getDb()
     .select({
@@ -159,6 +160,8 @@ export async function getProjectAdmin(engagementId: string) {
       organizationName: clientOrganizations.name,
       name: engagements.name,
       summary: engagements.summary,
+      coverId: engagements.coverId,
+      timeZone: engagements.timeZone,
       stage: engagements.stage,
       visibility: engagements.visibility,
       keptProjectRef: engagements.keptProjectRef,
@@ -190,7 +193,7 @@ export async function getProjectAdmin(engagementId: string) {
       getDb().select().from(milestones).where(eq(milestones.engagementId, engagementId)).orderBy(milestones.position, milestones.targetAt),
       getDb().select().from(projectUpdates).where(eq(projectUpdates.engagementId, engagementId)).orderBy(desc(projectUpdates.createdAt)).limit(100),
       getDb().select().from(deliverables).where(eq(deliverables.engagementId, engagementId)).orderBy(deliverables.position, desc(deliverables.createdAt)),
-      getDb().select().from(projectDocuments).where(eq(projectDocuments.engagementId, engagementId)).orderBy(desc(projectDocuments.createdAt)).limit(100),
+      getDb().select().from(projectDocuments).where(eq(projectDocuments.engagementId, engagementId)).orderBy(desc(projectDocuments.createdAt)),
       getDb().select().from(decisionRecords).where(eq(decisionRecords.engagementId, engagementId)).orderBy(desc(decisionRecords.decidedAt)),
       getDb().select().from(knowledgeArticles).where(eq(knowledgeArticles.engagementId, engagementId)).orderBy(desc(knowledgeArticles.updatedAt)),
       getDb().select().from(handoverItems).where(eq(handoverItems.engagementId, engagementId)).orderBy(handoverItems.position),
@@ -229,7 +232,7 @@ export async function getProjectAdmin(engagementId: string) {
     handover: handoverRows,
     requests,
   };
-}
+});
 
 export async function listUpdateQueue() {
   return getDb()
@@ -298,7 +301,7 @@ export async function listUnlinkedSubmissions() {
     })
     .from(submissions)
     .leftJoin(engagementRequests, eq(engagementRequests.submissionId, submissions.id))
-    .where(and(eq(submissions.outcome, "new"), sql`${submissions.clientId} is not null`))
+    .where(and(sql`${engagementRequests.submissionId} is null`, sql`${submissions.clientId} is not null`))
     .orderBy(desc(submissions.createdAt))
     .limit(50);
 }

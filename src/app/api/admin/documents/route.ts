@@ -1,100 +1,141 @@
-import { NextResponse } from "next/server";
+import { and, eq } from "drizzle-orm";
 
 import { getDb } from "@/lib/db";
-import { projectDocuments } from "@/lib/db/schema";
+import { deliverables } from "@/lib/db/schema";
+import { getEngagementForStaff, isUuid } from "@/lib/platform/access";
+import { documentMime } from "@/lib/platform/document-content";
+import { registerDocument } from "@/lib/platform/document-management";
+import {
+  documentUploadMiB,
+  documentKey,
+  putObject,
+  removeObject,
+} from "@/lib/platform/storage";
 import { recordAuditEvent } from "@/lib/security/audit-log";
-import { extractClientIp, readSessionFromRequest, studioNotFound } from "@/lib/security/studio-auth";
-import { DOCUMENT_LIMITS, documentKey, extensionOf, putObject } from "@/lib/platform/storage";
-import { getEngagementForStaff } from "@/lib/platform/access";
+import {
+  extractClientIp,
+  readSessionFromRequest,
+  studioNotFound,
+} from "@/lib/security/studio-auth";
+import { sameOrigin } from "@/lib/workspace/security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const categories = [
+  "general",
+  "deliverable",
+  "design",
+  "document",
+  "source",
+  "handover",
+];
+const fail = (error: string, status = 400) =>
+  Response.json({ ok: false, error }, { status });
 
-/**
- * Staff upload of a client document.
- *
- * The file is written to private storage and recorded as `quarantined`. It
- * becomes readable by the client only when a staff member explicitly clears it,
- * so an upload that was never reviewed is never exposed.
- */
 export async function POST(request: Request) {
   const session = readSessionFromRequest(request);
   if (!session) return studioNotFound();
+  if (!sameOrigin(request)) return new Response(null, { status: 403 });
 
+  // Bound the multipart envelope before parsing, then check the file itself.
+  const limit = documentUploadMiB();
+  const length = Number(request.headers.get("content-length"));
+  if (!Number.isSafeInteger(length) || length <= 0)
+    return fail("A file upload with a known size is required.", 411);
+  if (length > limit * 1024 * 1024 + 64 * 1024)
+    return fail(`This upload exceeds ${limit} MB.`, 413);
   let form: FormData;
   try {
     form = await request.formData();
   } catch {
-    return NextResponse.json({ ok: false, error: "Expected a file upload." }, { status: 400 });
+    return fail("Expected a file upload.");
   }
 
   const engagementId = form.get("engagementId");
-  const deliverableId = form.get("deliverableId");
-  const category = form.get("category");
+  const deliverableId = form.get("deliverableId") || null;
+  const category = form.get("category") ?? "general";
   const file = form.get("file");
 
-  if (typeof engagementId !== "string" || !UUID.test(engagementId)) {
-    return NextResponse.json({ ok: false, error: "Choose a project." }, { status: 400 });
-  }
-  if (!(file instanceof File) || file.size === 0) {
-    return NextResponse.json({ ok: false, error: "Choose a file to upload." }, { status: 400 });
-  }
-  if (file.size > DOCUMENT_LIMITS.maxBytes) {
-    return NextResponse.json(
-      { ok: false, error: "That file is larger than 25 MB." },
-      { status: 413 },
-    );
-  }
+  if (!isUuid(engagementId)) return fail("Choose a project.");
+  if (typeof category !== "string" || !categories.includes(category))
+    return fail("Choose a category.");
+  if (!(file instanceof File) || !file.size)
+    return fail("Choose a file to upload.");
+  if (file.size > limit * 1024 * 1024)
+    return fail(`This file exceeds ${limit} MB.`, 413);
+  const name = file.name.trim().normalize("NFC");
+  if (name.length > 200 || /[\p{Cc}\p{Cf}\\/]/u.test(name))
+    return fail("Choose a shorter, plain file name.");
+  if (!(await getEngagementForStaff(engagementId)))
+    return fail("Project not found.", 404);
 
-  const extension = extensionOf(file.name);
-  if (!DOCUMENT_LIMITS.allowedExtensions.has(extension)) {
-    return NextResponse.json(
-      { ok: false, error: "That file type is not accepted. Send a document, image, archive or video." },
-      { status: 415 },
-    );
+  if (deliverableId !== null) {
+    if (!isUuid(deliverableId))
+      return fail("Choose a deliverable for this project.");
+    const [row] = await getDb()
+      .select({ id: deliverables.id })
+      .from(deliverables)
+      .where(
+        and(
+          eq(deliverables.id, deliverableId),
+          eq(deliverables.engagementId, engagementId)
+        )
+      )
+      .limit(1);
+    if (!row) return fail("Choose a deliverable for this project.");
   }
-
-  const engagement = await getEngagementForStaff(engagementId);
-  if (!engagement) return NextResponse.json({ ok: false, error: "Project not found." }, { status: 404 });
-
-  let deliverable: string | null = null;
-  if (typeof deliverableId === "string" && UUID.test(deliverableId)) deliverable = deliverableId;
-
-  const safeCategory = typeof category === "string" && /^[a-z_]{2,20}$/.test(category) ? category : "general";
-  const key = documentKey(engagementId, file.name);
   const bytes = Buffer.from(await file.arrayBuffer());
-  const { checksum } = await putObject(key, bytes);
+  const mimeType = await documentMime(name, bytes);
+  if (!mimeType)
+    return fail(
+      "This file is damaged, unsupported or does not match its extension.",
+      415
+    );
 
-  const [row] = await getDb()
-    .insert(projectDocuments)
-    .values({
-      engagementId,
-      deliverableId: deliverable,
-      name: file.name.slice(0, 200),
-      category: safeCategory,
-      storageKey: key,
-      byteSize: bytes.byteLength,
-      mimeType: file.type || "application/octet-stream",
-      checksum,
-      uploadedBy: session.email,
+  const storageKey = documentKey(engagementId.toLowerCase(), name);
+  const ip = extractClientIp(request.headers);
+  let stored = false;
+  try {
+    const { checksum } = await putObject(storageKey, bytes);
+    stored = true;
+    const row = await registerDocument(
+      {
+        engagementId,
+        deliverableId,
+        name,
+        category,
+        storageKey,
+        byteSize: bytes.byteLength,
+        mimeType,
+        checksum,
+      },
+      session.email,
+      ip
+    );
+    return Response.json({
+      ok: true,
+      ...row,
       status: "quarantined",
-    })
-    .returning({ id: projectDocuments.id });
-
-  await recordAuditEvent({
-    actor: session.email,
-    action: "admin.document.upload",
-    target: row?.id ?? engagementId,
-    ip: extractClientIp(request.headers),
-    metadata: { engagementId, byteSize: bytes.byteLength, extension },
-  });
-
-  return NextResponse.json({
-    ok: true,
-    id: row?.id,
-    status: "quarantined",
-    message: "Uploaded. Clear it for the client when you have checked it.",
-  });
+      message: "Uploaded privately. Review the file before sharing it.",
+    });
+  } catch {
+    if (stored) {
+      try {
+        await removeObject(storageKey);
+      } catch {
+        await recordAuditEvent({
+          actor: session.email,
+          ip,
+          action: "admin.document.cleanup_required",
+          target: engagementId,
+          metadata: { storageKey },
+        });
+      }
+    }
+    return fail(
+      "Private storage could not save this file. Try again later.",
+      503
+    );
+  }
 }

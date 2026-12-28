@@ -1,9 +1,13 @@
+import { ReviewHero } from "@/components/workspace/ReviewHero";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { EngagementSettingsForm } from "@/components/admin/EngagementSettingsForm";
 import { displayDate, plural } from "@/lib/admin/format";
-import { getProjectAdmin } from "@/lib/platform/admin-queries";
+import { ActionForm } from "@/components/admin/ActionForm";
+import { linkSubmission } from "@/lib/platform/admin-actions";
+import { deliveryImage } from "@/lib/platform/delivery-media";
+import { getProjectAdmin, listUnlinkedSubmissions } from "@/lib/platform/admin-queries";
 
 import styles from "../../admin.module.css";
 
@@ -11,11 +15,29 @@ export const dynamic = "force-dynamic";
 
 export default async function ProjectOverview({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const project = await getProjectAdmin(id);
+  const [project, unlinked] = await Promise.all([getProjectAdmin(id), listUnlinkedSubmissions()]);
+  async function connect(form: FormData) {
+    "use server";
+    return linkSubmission({ engagementId: id, submissionId: String(form.get("submissionId")) });
+  }
   if (!project) notFound();
 
-  const { engagement, milestones, updates, deliverables, documents, decisions, articles, handover, people, requests } = project;
-  const published = updates.filter((update) => update.status === "published" || update.status === "corrected");
+  const {
+    engagement,
+    milestones,
+    updates,
+    deliverables,
+    documents,
+    decisions,
+    articles,
+    handover,
+    people,
+    requests,
+  } = project;
+  const eligible = unlinked.filter((item) => people.some((person) => person.clientId === item.clientId));
+  const published = updates.filter(
+    (update) => update.status === "published" || update.status === "corrected"
+  );
   const drafts = updates.filter((update) => update.status === "draft" || update.status === "review");
   const ready = deliverables.filter((deliverable) => deliverable.status === "ready");
   const openMilestones = milestones.filter((milestone) => milestone.status !== "completed");
@@ -23,6 +45,13 @@ export default async function ProjectOverview({ params }: { params: Promise<{ id
   return (
     <div className={styles.split}>
       <div className={styles.detail}>
+        <details className={styles.section}>
+          <summary className={styles.link}>Preview client workspace</summary>
+          <p className={styles.sectionNote}>
+            Shows the featured delivery or update. Client actions are disabled in this preview.
+          </p>
+          <ReviewHero data={project} preview />
+        </details>
         <section className={styles.section}>
           <div className={styles.sectionHead}>
             <h2 className={styles.sectionTitle}>The project at a glance</h2>
@@ -30,23 +59,33 @@ export default async function ProjectOverview({ params }: { params: Promise<{ id
           <div className={styles.stats}>
             <div className={styles.stat}>
               <span className={styles.statLabel}>Milestones</span>
-              <span className={styles.statValue}>{milestones.length - openMilestones.length} / {milestones.length}</span>
+              <span className={styles.statValue}>
+                {milestones.length - openMilestones.length} / {milestones.length}
+              </span>
               <span className={styles.statNote}>complete</span>
             </div>
             <div className={styles.stat}>
               <span className={styles.statLabel}>Published updates</span>
               <span className={styles.statValue}>{published.length}</span>
-              <span className={styles.statNote}>{drafts.length ? `${drafts.length} in draft` : "none in draft"}</span>
+              <span className={styles.statNote}>
+                {drafts.length ? `${drafts.length} in draft` : "none in draft"}
+              </span>
             </div>
             <div className={styles.stat}>
               <span className={styles.statLabel}>Ready for review</span>
               <span className={styles.statValue}>{ready.length}</span>
-              <span className={styles.statNote}>{ready.length ? "waiting on the client" : "nothing waiting"}</span>
+              <span className={styles.statNote}>
+                {ready.length ? "waiting on the client" : "nothing waiting"}
+              </span>
             </div>
             <div className={styles.stat}>
               <span className={styles.statLabel}>Documents</span>
-              <span className={styles.statValue}>{documents.filter((doc) => doc.status === "available").length}</span>
-              <span className={styles.statNote}>{documents.filter((doc) => doc.status === "quarantined").length} awaiting review</span>
+              <span className={styles.statValue}>
+                {documents.filter((doc) => doc.status === "available").length}
+              </span>
+              <span className={styles.statNote}>
+                {documents.filter((doc) => doc.status === "quarantined").length} awaiting review
+              </span>
             </div>
           </div>
         </section>
@@ -66,6 +105,11 @@ export default async function ProjectOverview({ params }: { params: Promise<{ id
               stage: engagement.stage,
               visibility: engagement.visibility,
               keptProjectRef: engagement.keptProjectRef,
+              coverId: engagement.coverId,
+              timeZone: engagement.timeZone,
+              images: documents
+                .filter(deliveryImage)
+                .map((doc) => ({ id: doc.id, name: doc.name + " · v" + doc.version })),
               targetAt: engagement.targetAt ? engagement.targetAt.toISOString() : null,
             }}
           />
@@ -76,6 +120,17 @@ export default async function ProjectOverview({ params }: { params: Promise<{ id
             <h2 className={styles.sectionTitle}>Linked requests</h2>
             <p className={styles.sectionNote}>{plural(requests.length, "request")}</p>
           </div>
+          {eligible.length > 0 && (
+            <ActionForm action={connect} compact submitLabel="Link request">
+              <select name="submissionId" aria-label="Unlinked request" required className={styles.input}>
+                {eligible.map((row) => (
+                  <option key={row.id} value={row.id}>
+                    {row.email} · {row.type} · {displayDate(row.createdAt)}
+                  </option>
+                ))}
+              </select>
+            </ActionForm>
+          )}
           {requests.length ? (
             <div className={styles.tableWrap}>
               <table className={styles.table}>
@@ -159,18 +214,6 @@ export default async function ProjectOverview({ params }: { params: Promise<{ id
               </li>
             ))}
           </ul>
-        </section>
-        <section className={styles.section}>
-          <div className={styles.sectionHead}>
-            <h2 className={styles.sectionTitle}>Client view</h2>
-          </div>
-          <p className={styles.sectionNote}>
-            This is what the client sees. Publishing an update or a deliverable
-            notifies every participant.
-          </p>
-          <Link className={styles.link} href={`/workspace/projects/${engagement.id}`}>
-            Open the client workroom
-          </Link>
         </section>
       </aside>
     </div>
