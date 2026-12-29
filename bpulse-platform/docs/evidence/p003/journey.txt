@@ -1,0 +1,56 @@
+0238cd3 / synthetic loopback / journey
+Verify and sign in
+Verify and sign in
+Verify and sign in
+Clients
+Add contact
+Invite
+Send invitation
+Accept invitation and verify email
+Projects
+New project
+Create project
+Add member
+Grant access
+Add member
+Grant access
+Projects
+Projects
+Add milestone
+Publish milestone
+Publish update
+Publish
+Activity
+Roadmap
+Publish
+Local mail templates [ 'event_notification', 'event_notification', 'invitation' ]
+New deliverable
+Submit version 1
+Today
+Review now
+Comment on screenshot
+Send to the studio
+Submit new version
+Submit for review
+Approve version 2
+Record
+Publish proposal
+Start discussion
+Decisions
+Accept proposal
+Item
+Save item
+Knowledge
+Write an article
+Publish
+Knowledge
+Download guide
+Decisions
+Documents
+Overview
+Confirm receipt
+Confirm receipt
+Projects
+Remove access for synthetic customer
+Remove access
+journey passed

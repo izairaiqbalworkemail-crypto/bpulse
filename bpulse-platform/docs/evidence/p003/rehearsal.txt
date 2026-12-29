@@ -1,0 +1,57 @@
+0238cd3 / synthetic loopback / rehearsal
+Gate 4 isolated migration rehearsal
+PASS  reset rehearsal databases — bpulse_legacy_rehearsal, bpulse_platform_rehearsal
+PASS  legacy ledger isolated — 22 drizzle files, schema_migrations absent
+applied 0001_bootstrap.sql
+applied 0002_tenancy_identity.sql
+applied 0003_consent_intake.sql
+applied 0004_projects.sql
+applied 0005_messaging.sql
+applied 0006_notifications_jobs.sql
+applied 0007_audit_integrations.sql
+applied 0008_rls_policies.sql
+applied 0009_policy_corrections.sql
+applied 0010_invitation_accept.sql
+applied 0011_outbox_relay.sql
+applied 0012_membership_self.sql
+applied 0013_project_updates.sql
+applied 0014_workspace_activity.sql
+applied 0015_knowledge.sql
+applied 0016_project_members.sql
+applied 0017_delivery_decisions.sql
+applied 0018_documents_handover_knowledge.sql
+applied 0019_realtime_storage_ops.sql
+applied 0020_scan_enqueue_and_prefs.sql
+applied 0021_milestone_notify.sql
+applied 0022_attachment_and_event_scope.sql
+applied 0023_visit_boundary_and_notice_prefs.sql
+applied 0024_product_access.sql
+applied 0025_roadmap.sql
+applied 0026_pending_project_access.sql
+applied 0027_decision_history.sql
+applied 0028_review_evidence.sql
+applied 0029_project_briefs.sql
+applied 0030_handbook_context.sql
+applied 0031_message_dispatch.sql
+applied 0032_thread_request.sql
+applied 0033_early_mail_receipts.sql
+33 migration(s) present, 0 already applied, 33 applied now
+platform migrations elapsed_ms=231
+PASS  platform ledger isolated — 33 platform migrations, 33 files
+PASS  overlapping numeric ids stay on separate ledgers — platform has 2 overlapping-style versions
+PASS  synthetic fixtures loaded — {"clients":"4","submissions":"2","messages":"3","reviews":"1","articles":"3","handover":"1","documents":"2","sessions":"1"}
+map elapsed_ms=143
+PASS  first mapping verified — {"users":"6","identities":"6","organizations":"3","memberships":"5","projects":"3","participants":"3","staff":"2","enquiries":"2","conversations":"1","messages":"3","reviews":"1","articles":"2","handover":"1","documents":"2","consent":"0","sessions":"0"}
+map elapsed_ms=144
+PASS  idempotent remap — {"users":"6","identities":"6","organizations":"3","memberships":"5","projects":"3","participants":"3","staff":"2","enquiries":"2","conversations":"1","messages":"3","reviews":"1","articles":"2","handover":"1","documents":"2","consent":"0","sessions":"0"}
+base dump elapsed_ms=73
+PASS  writes after base backup — 1000 new messages, 3 updated projects
+frozen dump with writes elapsed_ms=69
+PASS  destructive attempt damaged rehearsal only — messages=0
+base restore elapsed_ms=377
+PASS  rollback restored dump — {"users":"6","identities":"6","organizations":"3","memberships":"5","projects":"3","participants":"3","staff":"2","enquiries":"2","conversations":"1","messages":"3","reviews":"1","articles":"2","handover":"1","documents":"2","consent":"0","sessions":"0"}
+PASS  base omits later writes — base alone unsafe
+restore with writes elapsed_ms=379
+PASS  recovered post-cutover writes — all message and project rows match frozen state, no consent invented
+PASS  protected platform database catalog count preserved — catalog count 0 -> 0
+REHEARSAL OK

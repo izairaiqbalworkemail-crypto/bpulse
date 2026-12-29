@@ -1,0 +1,13 @@
+0238cd3 / synthetic restore / bpulse_app / four temporary client sessions
+assigned projects 200
+assigned projects/deliverables 200
+PASS approval still references historical version
+assigned projects/documents 200
+PASS published document metadata, no private object path
+assigned projects/updates 200
+PASS internal project hidden
+PASS historical bodies and post-cutover rows 1003 distinct across 21 pages
+PASS no project, documents, delivery or messages for revoked 404/200/200/404
+PASS no project, documents, delivery or messages for other 404/200/200/404
+PASS no project, documents, delivery or messages for invited 404/200/200/404
+Temporary sessions removed, consent records remain zero

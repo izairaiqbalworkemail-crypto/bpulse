@@ -2,6 +2,12 @@
 
 Updated 30 Dec 2026. The newest section supersedes historical notes below.
 
+## P003 · Production certification pending
+
+Local candidate `0238cd39324c75ba9c011811ea6dd0a1a5ed7b63` descends from `faa9833` with all 11 checkpoints preserved. See the [release record](../bpulse-platform/docs/P003.md), [four-role recording](../bpulse-platform/docs/evidence/p003/local-four-roles.mp4) and [performance report](../bpulse-platform/docs/P003-PERFORMANCE.md). The local checks cover two API processes, actual local MinIO and ClamAV, mail-catcher continuity, a Kept test server, permissions and recovery. Hosted staging, live Resend, approved providers and authorized customer migration remain open. Legacy Next.js stays authoritative. No cutover or new paid service.
+
+---
+
 ## P002 · Product Room local verification
 
 Start with the [mission report](../bpulse-platform/docs/P002.md), [operating guide](../bpulse-platform/docs/P002-FOUNDER.md) and [recording](../bpulse-platform/docs/evidence/p002/local-journey.mp4). Mission 014 was preserved at 881d59f. Product Room code through e5103e0 includes migrations 0024–0030, organization grants, assignment and revocation, onboarding, version review, contextual decisions, handbook, Inbox and mail preferences. Only disposable databases were migrated for this work. No production action or new service was authorized.

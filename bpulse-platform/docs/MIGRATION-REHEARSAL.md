@@ -1,3 +1,27 @@
+# P003 migration and recovery · 30 December 2026
+
+The [PostgreSQL 17 rehearsal](evidence/p003/rehearsal.txt) for `0238cd3` used two isolated rehearsal databases with 22 legacy files and 33 platform migrations. It applied the same synthetic dataset twice. Checks cover identities, pending and revoked access, private updates, the original three messages, version-specific approval, document metadata, articles, handover and zero transferred sessions or consent grants. No customer snapshot or object copy was available.
+
+| Measured phase | Elapsed ms |
+| --- | ---: |
+| Platform migrations | 231 |
+| First mapping | 143 |
+| Second mapping | 144 |
+| Initial backup | 73 |
+| Frozen backup after writes | 69 |
+| Initial restore | 377 |
+| Restore including later writes | 379 |
+
+The mapper and restore timings include local process startup. Restore includes recreation of the platform rehearsal database. Verification queries are separate. These small data timings cannot set the cutover window.
+
+After the initial backup the rehearsal wrote 1,000 new messages and renamed three projects. With writers stopped it took a second full backup before deleting rehearsal data. Restoring the first dump passed the original fixture assertions and lost all later changes. The second restore matched the frozen message and project row fingerprint and left consent empty. The runner now fails on any restore error. Reproduce with the isolated command in the P002 section below.
+
+An additional [restored API check](evidence/p003/restored.txt) ran the candidate on 127.0.0.1 port 8321 as `bpulse_app`. Four temporary synthetic sessions exercised the assigned, revoked, other-tenant and invited identities. The assigned user read 1,003 distinct messages in 21 pages of up to 50, including both historical message bodies checked by the probe. The exact historical approval version and published document metadata survived. The API omitted the private object key and draft update and hid the internal project. The three negative cases received 404 for project and message reads and empty document and deliverable lists. The temporary sessions were removed afterward.
+
+**Rollback remains open.** This demonstrated recovery to a newer platform backup with a write freeze. Returning to the legacy application after accepting writes still requires a tested reverse mapping, including files and provider side effects. The synthetic document checksums refer to fixtures without bytes. Never mark those files clean on import. The authorized snapshot, object versions, scan results, reconciliation and production-volume recovery measurements are outstanding. See the [staging runbook](P003-STAGING.md).
+
+---
+
 # P002 migration rehearsal · 30 December 2026
 
 The isolated PostgreSQL 17 run passed with 22 legacy SQL files and 30 platform migrations. [Sanitized output](evidence/p002/rehearsal.txt) records counts from the first mapping, second mapping and restored dump. The test deliberately deletes only rehearsal records between dump and restore.

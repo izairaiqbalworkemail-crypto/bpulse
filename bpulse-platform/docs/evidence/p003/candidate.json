@@ -1,0 +1,183 @@
+{
+  "secondsPerLevel": 40,
+  "tenants": 10,
+  "users": 500,
+  "messages": 50000,
+  "notifications": 25000,
+  "levels": [
+    {
+      "users": 10,
+      "connected": 10,
+      "disconnects": 0,
+      "foreign": 0,
+      "errors": {},
+      "metrics": {
+        "dashboard": {
+          "n": 1269,
+          "p50": 2.76,
+          "p95": 4.62,
+          "p99": 9.36,
+          "rps": 31.7
+        },
+        "history": {
+          "n": 1268,
+          "p50": 2.81,
+          "p95": 4.73,
+          "p99": 8.32,
+          "rps": 31.6
+        },
+        "notifications": {
+          "n": 1267,
+          "p50": 1.93,
+          "p95": 3.66,
+          "p99": 5.85,
+          "rps": 31.6
+        },
+        "send": {
+          "n": 91,
+          "p50": 4.91,
+          "p95": 8.62,
+          "p99": 31.04,
+          "rps": 2.3
+        }
+      },
+      "sse": {
+        "n": 91,
+        "p50": 5.95,
+        "p95": 10.85,
+        "p99": 33.94
+      },
+      "recipientSse": null,
+      "recipientMisses": 0,
+      "misses": 0,
+      "jobs": {
+        "outbox": 0,
+        "done": 91,
+        "queued": 0,
+        "dead": 0
+      }
+    },
+    {
+      "users": 100,
+      "connected": 100,
+      "disconnects": 0,
+      "foreign": 0,
+      "errors": {},
+      "metrics": {
+        "dashboard": {
+          "n": 12829,
+          "p50": 1.83,
+          "p95": 2.54,
+          "p99": 9.85,
+          "rps": 319.9
+        },
+        "history": {
+          "n": 12826,
+          "p50": 1.61,
+          "p95": 2.27,
+          "p99": 7.67,
+          "rps": 319.8
+        },
+        "notifications": {
+          "n": 12831,
+          "p50": 1.31,
+          "p95": 1.97,
+          "p99": 6.6,
+          "rps": 320
+        },
+        "send": {
+          "n": 984,
+          "p50": 2.73,
+          "p95": 4.12,
+          "p99": 12.47,
+          "rps": 24.5
+        }
+      },
+      "sse": {
+        "n": 984,
+        "p50": 3.85,
+        "p95": 5.5,
+        "p99": 13.61
+      },
+      "recipientSse": {
+        "n": 884,
+        "p50": 3.84,
+        "p95": 5.53,
+        "p99": 14.56
+      },
+      "recipientMisses": 0,
+      "misses": 0,
+      "jobs": {
+        "outbox": 0,
+        "done": 1075,
+        "queued": 0,
+        "dead": 0
+      }
+    },
+    {
+      "users": 500,
+      "connected": 500,
+      "disconnects": 0,
+      "foreign": 0,
+      "errors": {},
+      "metrics": {
+        "dashboard": {
+          "n": 62197,
+          "p50": 2.76,
+          "p95": 14.11,
+          "p99": 43.45,
+          "rps": 1547.7
+        },
+        "history": {
+          "n": 62222,
+          "p50": 2.34,
+          "p95": 13.07,
+          "p99": 41.99,
+          "rps": 1548.3
+        },
+        "notifications": {
+          "n": 62202,
+          "p50": 1.89,
+          "p95": 11.89,
+          "p99": 38.63,
+          "rps": 1547.8
+        },
+        "send": {
+          "n": 4774,
+          "p50": 3.68,
+          "p95": 20.02,
+          "p99": 84.86,
+          "rps": 118.8
+        }
+      },
+      "sse": {
+        "n": 4774,
+        "p50": 4.66,
+        "p95": 23.06,
+        "p99": 90.04
+      },
+      "recipientSse": {
+        "n": 4774,
+        "p50": 4.62,
+        "p95": 22.76,
+        "p99": 92.38
+      },
+      "recipientMisses": 0,
+      "misses": 0,
+      "jobs": {
+        "outbox": 0,
+        "done": 5849,
+        "queued": 0,
+        "dead": 0
+      }
+    }
+  ],
+  "drain": {
+    "elapsedMs": 22,
+    "sends": 5849,
+    "outbox": 0,
+    "done": 5849,
+    "queued": 0,
+    "dead": 0
+  }
+}

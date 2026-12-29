@@ -1,0 +1,3 @@
+0238cd3 / disposable P003 benchmark after measurement / local mail catcher only
+PASS email disabled after enqueue, worker suppressed the queued notification and wrote no mail
+PASS enabled while worker stopped, queued message processed on restart, one correctly addressed local file with conversation link after second restart

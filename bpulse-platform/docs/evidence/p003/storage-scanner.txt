@@ -1,0 +1,22 @@
+0238cd3 / synthetic loopback / storage-scanner
+Worker fault observed / attempt 1, error="scanner unavailable"
+PASS  isolated api health — 200
+PASS  upload accepted — status 201
+PASS  download refused before scan — status 409
+PASS  worker recorded failed scan — failed
+PASS  download blocked during outage — status 409
+PASS  publication blocked during outage — status 409
+Waiting for healthy worker
+PASS  same version recovered without resubmission — clean
+PASS  clean file passes ClamAV — clean
+PASS  publication — status 200
+PASS  authorized download matches digest — status 200
+PASS  cross-organization download denied — status 404
+PASS  repeat download stays authorized — status 200
+PASS  withdrawal revokes existing file link — status 404
+PASS  immutable new version accepted — status 201
+PASS  EICAR stays unclean — infected
+PASS  EICAR download refused — status 409
+PASS  interrupted upload does not succeed — status 500
+PASS  bucket listing is not public — status 403
+STORAGE CERT OK
