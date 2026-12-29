@@ -63,37 +63,55 @@ type Config struct {
 	MailCatcherDir     string
 	DBStatementTimeout time.Duration
 	SSEMaxConnections  int
+
+	KeptOrigin string
+	KeptKey    string
+	KeptSecret string
+
+	RelayContractVersion  string
+	RelayOrigin           string
+	RelayKey              string
+	RelaySecret           string
+	RelayProductionAgreed bool
 }
 
 func LoadConfig() (Config, error) {
 	c := Config{
-		Addr:                 env("ADDR", ":8080"),
-		DatabaseURL:          os.Getenv("DATABASE_URL"),
-		BaseURL:              env("BASE_URL", "http://localhost:8080"),
-		Environment:          env("ENVIRONMENT", "development"),
-		ClientSessionTTL:     duration("CLIENT_SESSION_TTL", 7*24*time.Hour),
-		StaffSessionTTL:      duration("STAFF_SESSION_TTL", 30*time.Minute),
-		CredentialTTL:        duration("CREDENTIAL_TTL", 15*time.Minute),
-		SessionCookie:        env("SESSION_COOKIE", "bpulse_session"),
-		ResendAPIKey:         os.Getenv("RESEND_API_KEY"),
-		ResendFrom:           os.Getenv("RESEND_FROM"),
-		ResendWebhookSecret:  os.Getenv("RESEND_WEBHOOK_SECRET"),
-		StaffAllowlist:       parseList(os.Getenv("STAFF_ALLOWLIST")),
-		DevInsecureMagicLink: env("DEV_INSECURE_MAGIC_LINK", "false") == "true",
-		DocumentStorageDir:   env("DOCUMENT_STORAGE_DIR", "data/documents"),
-		ClamdAddr:            os.Getenv("CLAMD_ADDR"),
-		StorageBackend:       env("STORAGE_BACKEND", "local"),
-		S3Endpoint:           os.Getenv("S3_ENDPOINT"),
-		S3Region:             env("S3_REGION", "us-east-1"),
-		S3Bucket:             os.Getenv("S3_BUCKET"),
-		S3AccessKey:          os.Getenv("S3_ACCESS_KEY"),
-		S3SecretKey:          os.Getenv("S3_SECRET_KEY"),
-		S3PathStyle:          env("S3_PATH_STYLE", "true") == "true",
-		DocumentMaxBytes:     int64(intEnv("DOCUMENT_MAX_BYTES", 50<<20)),
-		OrgStorageQuota:      int64(intEnv("ORG_STORAGE_QUOTA_BYTES", 2<<30)),
-		MailCatcherDir:       env("MAIL_CATCHER_DIR", "data/mail"),
-		DBStatementTimeout:   duration("DB_STATEMENT_TIMEOUT", 8*time.Second),
-		SSEMaxConnections:    intEnv("SSE_MAX_CONNECTIONS", 2000),
+		Addr:                  env("ADDR", ":8080"),
+		DatabaseURL:           os.Getenv("DATABASE_URL"),
+		BaseURL:               env("BASE_URL", "http://localhost:8080"),
+		Environment:           env("ENVIRONMENT", "development"),
+		ClientSessionTTL:      duration("CLIENT_SESSION_TTL", 7*24*time.Hour),
+		StaffSessionTTL:       duration("STAFF_SESSION_TTL", 30*time.Minute),
+		CredentialTTL:         duration("CREDENTIAL_TTL", 15*time.Minute),
+		SessionCookie:         env("SESSION_COOKIE", "bpulse_session"),
+		ResendAPIKey:          os.Getenv("RESEND_API_KEY"),
+		ResendFrom:            os.Getenv("RESEND_FROM"),
+		ResendWebhookSecret:   os.Getenv("RESEND_WEBHOOK_SECRET"),
+		StaffAllowlist:        parseList(os.Getenv("STAFF_ALLOWLIST")),
+		DevInsecureMagicLink:  env("DEV_INSECURE_MAGIC_LINK", "false") == "true",
+		DocumentStorageDir:    env("DOCUMENT_STORAGE_DIR", "data/documents"),
+		ClamdAddr:             os.Getenv("CLAMD_ADDR"),
+		StorageBackend:        env("STORAGE_BACKEND", "local"),
+		S3Endpoint:            os.Getenv("S3_ENDPOINT"),
+		S3Region:              env("S3_REGION", "us-east-1"),
+		S3Bucket:              os.Getenv("S3_BUCKET"),
+		S3AccessKey:           os.Getenv("S3_ACCESS_KEY"),
+		S3SecretKey:           os.Getenv("S3_SECRET_KEY"),
+		S3PathStyle:           env("S3_PATH_STYLE", "true") == "true",
+		DocumentMaxBytes:      int64(intEnv("DOCUMENT_MAX_BYTES", 50<<20)),
+		OrgStorageQuota:       int64(intEnv("ORG_STORAGE_QUOTA_BYTES", 2<<30)),
+		MailCatcherDir:        env("MAIL_CATCHER_DIR", "data/mail"),
+		DBStatementTimeout:    duration("DB_STATEMENT_TIMEOUT", 8*time.Second),
+		SSEMaxConnections:     intEnv("SSE_MAX_CONNECTIONS", 2000),
+		KeptOrigin:            os.Getenv("KEPT_ORIGIN"),
+		KeptKey:               os.Getenv("KEPT_INTEGRATION_KEY"),
+		KeptSecret:            os.Getenv("KEPT_INTEGRATION_SECRET"),
+		RelayContractVersion:  os.Getenv("RELAY_CONTRACT_VERSION"),
+		RelayOrigin:           os.Getenv("RELAY_ORIGIN"),
+		RelayKey:              os.Getenv("RELAY_INTEGRATION_KEY"),
+		RelaySecret:           os.Getenv("RELAY_INTEGRATION_SECRET"),
+		RelayProductionAgreed: env("RELAY_PRODUCTION_AGREED", "false") == "true",
 	}
 
 	if c.DatabaseURL == "" {
@@ -141,6 +159,23 @@ func env(key, fallback string) string {
 		return v
 	}
 	return fallback
+}
+
+// KeptEnabled reports whether the runtime may call Kept.
+func (c Config) KeptEnabled() bool {
+	return c.KeptOrigin != "" && c.KeptKey != "" && len(c.KeptSecret) >= 32
+}
+
+// RelayEnabled reports whether the versioned Relay contract may accept traffic.
+// Production stays closed until the contract is agreed.
+func (c Config) RelayEnabled() bool {
+	if c.RelayContractVersion != "1" || c.RelayKey == "" || len(c.RelaySecret) < 32 || c.RelayOrigin == "" {
+		return false
+	}
+	if c.Environment == "production" && !c.RelayProductionAgreed {
+		return false
+	}
+	return true
 }
 
 // StaffAllowed reports whether the normalized address may open the studio.

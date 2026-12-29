@@ -9,6 +9,7 @@ import {
   tokenFromMail,
   getProjects,
   getWorkspaceOverview,
+  postWorkspaceVisit,
   postAuthLogout,
   postAuthRequestLink,
   postAuthVerify,
@@ -84,6 +85,7 @@ export function App() {
         setOverview(nextOverview);
         setProjects(nextProjects.projects ?? []);
         setDataError("");
+        void postWorkspaceVisit();
       })
       .catch((error: unknown) => {
         setDataError(error instanceof ApiError ? error.message : "Could not load your workspace.");

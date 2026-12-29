@@ -4,6 +4,31 @@
 
 ---
 
+## 0k. Mission 014 locally measured, not ready for customers (29 Dec 2026)
+
+Mission 014 stopped adding features. The working tree on
+`mission/014-release-certification` sits on commit
+`6fd50526ba999e2a02fdade34210e468e4ceb81b` with uncommitted certification
+work. Live schema has 23 platform migrations, through
+`0023_visit_boundary_and_notice_prefs.sql`. Live data still has five
+projects. Nothing was deployed or cut over.
+
+Ordinary reads no longer write the visit clock. The client records a visit
+with `POST /api/v1/workspace/visit`. In-app notification preferences are
+enforced. Kept and Relay are wired and stay disabled without credentials
+and, for Relay, without an agreed production contract. ClamAV and MinIO
+were exercised on this machine. The isolated rehearsal passed at 23
+migrations.
+
+Direct API warm-read p95 at 10 concurrent users is about 4–23 ms, except
+message history at 52.4 ms. At 100 users the dashboard p95 is 154 ms.
+The 50 ms target is not met above about 10 concurrent users. The limiting
+resource is connection acquisition against a 25-connection pool and
+Postgres `max_connections=100`. Full record: `docs/MISSION-014.md`.
+
+The legacy Next.js application remains live and authoritative until a
+separate cutover decision.
+
 ## 0j. Mission 013 locally verified, not cut over (29 Dec 2026)
 
 The platform on `mission/011-platform-2` now has durable workspace SSE,

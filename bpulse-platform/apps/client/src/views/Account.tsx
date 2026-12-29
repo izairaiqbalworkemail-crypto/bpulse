@@ -285,23 +285,24 @@ function PreferenceToggles() {
   const toast = useToast();
   const prefs = useAsync(async () => {
     const response = await fetch("/api/v1/workspace/notification-preferences", { credentials: "include" });
-    if (!response.ok) return [] as { event_type: string; email: boolean }[];
-    const body = (await response.json()) as { preferences?: { event_type: string; email: boolean }[] };
+    if (!response.ok) return [] as { event_type: string; email: boolean; in_app: boolean }[];
+    const body = (await response.json()) as { preferences?: { event_type: string; email: boolean; in_app: boolean }[] };
     return body.preferences ?? [];
   }, []);
 
-  const enabled = (eventType: string) => {
+  const enabled = (eventType: string, channel: "email" | "in_app") => {
     const row = (prefs.data ?? []).find((item) => item.event_type === eventType);
-    return row ? row.email : true;
+    if (!row) return true;
+    return channel === "email" ? row.email : row.in_app;
   };
 
-  const toggle = async (eventType: string, email: boolean) => {
+  const toggle = async (eventType: string, email: boolean, inApp: boolean) => {
     try {
       await fetch("/api/v1/workspace/notification-preferences", {
         method: "PUT",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ preferences: [{ event_type: eventType, email, in_app: true }] }),
+        body: JSON.stringify({ preferences: [{ event_type: eventType, email, in_app: inApp }] }),
       });
       prefs.reload();
       toast("success", "Preference saved");
@@ -317,10 +318,18 @@ function PreferenceToggles() {
           <label>
             <input
               type="checkbox"
-              checked={enabled(item.id)}
-              onChange={(event) => void toggle(item.id, event.target.checked)}
+              checked={enabled(item.id, "email")}
+              onChange={(event) => void toggle(item.id, event.target.checked, enabled(item.id, "in_app"))}
             />{" "}
             Email me about {item.label.toLowerCase()}
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={enabled(item.id, "in_app")}
+              onChange={(event) => void toggle(item.id, enabled(item.id, "email"), event.target.checked)}
+            />{" "}
+            Show {item.label.toLowerCase()} in the workspace
           </label>
         </li>
       ))}

@@ -7,7 +7,10 @@
 package documents
 
 import (
+	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -406,7 +409,7 @@ func (s *Service) SetPublication(ctx context.Context, actor platform.Actor, orgI
 // The verdict gate lives here: no clean scan, no bytes, for anyone.
 func (s *Service) Open(ctx context.Context, actor platform.Actor, orgID, documentID, versionID uuid.UUID) (io.ReadCloser, Version, error) {
 	var v Version
-	var key string
+	var key, checksum string
 
 	err := s.db.Tenant(ctx, orgID, actor, func(ctx context.Context, tx pgx.Tx) error {
 		// Row-level security applies the participant and publication rules;
@@ -414,12 +417,12 @@ func (s *Service) Open(ctx context.Context, actor platform.Actor, orgID, documen
 		err := tx.QueryRow(ctx, `
 			SELECT v.id, v.number, v.filename, v.content_type, v.byte_size,
 			       v.scan_status, v.scan_detail, v.scanned_at, v.uploaded_by_name,
-			       v.uploaded_at, v.storage_key
+			       v.uploaded_at, v.storage_key, v.checksum_sha256
 			  FROM document_versions v
 			 WHERE v.id = $1 AND v.document_id = $2`, versionID, documentID).
 			Scan(&v.ID, &v.Number, &v.Filename, &v.ContentType, &v.ByteSize,
 				&v.ScanStatus, &v.ScanDetail, &v.ScannedAt, &v.UploadedByName,
-				&v.UploadedAt, &key)
+				&v.UploadedAt, &key, &checksum)
 		if err != nil {
 			if err == pgx.ErrNoRows {
 				return ErrNotFound
@@ -440,7 +443,16 @@ func (s *Service) Open(ctx context.Context, actor platform.Actor, orgID, documen
 	if err != nil {
 		return nil, v, fmt.Errorf("open stored object: %w", err)
 	}
-	return r, v, nil
+	raw, err := io.ReadAll(r)
+	_ = r.Close()
+	if err != nil {
+		return nil, v, fmt.Errorf("read stored object: %w", err)
+	}
+	sum := sha256.Sum256(raw)
+	if checksum == "" || hex.EncodeToString(sum[:]) != checksum {
+		return nil, v, platform.Conflict("digest_mismatch", "the stored file no longer matches its recorded digest")
+	}
+	return io.NopCloser(bytes.NewReader(raw)), v, nil
 }
 
 // Rescan re-queues scanning for a version whose verdict is not clean. A
@@ -506,11 +518,12 @@ func (s *Service) HandleScan(scanner storage.Scanner) func(ctx context.Context, 
 			return fmt.Errorf("scan payload version id: %w", err)
 		}
 
-		var key string
+		var key, checksum string
 		err = s.db.StaffSystem(ctx, func(ctx context.Context, tx pgx.Tx) error {
 			return tx.QueryRow(ctx, `
-				SELECT storage_key FROM document_versions WHERE id = $1 AND scan_status = 'pending'`,
-				versionID).Scan(&key)
+				SELECT storage_key, checksum_sha256 FROM document_versions
+				 WHERE id = $1 AND scan_status = 'pending'`,
+				versionID).Scan(&key, &checksum)
 		})
 		if err != nil {
 			if err == pgx.ErrNoRows {
@@ -523,8 +536,16 @@ func (s *Service) HandleScan(scanner storage.Scanner) func(ctx context.Context, 
 		if err != nil {
 			return s.recordVerdict(ctx, versionID, "failed", "object unreadable: "+err.Error())
 		}
-		verdict, scanErr := scanner.Scan(ctx, r)
+		raw, readErr := io.ReadAll(r)
 		_ = r.Close()
+		if readErr != nil {
+			return s.recordVerdict(ctx, versionID, "failed", "object unreadable")
+		}
+		sum := sha256.Sum256(raw)
+		if checksum == "" || hex.EncodeToString(sum[:]) != checksum {
+			return s.recordVerdict(ctx, versionID, "failed", "stored digest does not match the uploaded version")
+		}
+		verdict, scanErr := scanner.Scan(ctx, bytes.NewReader(raw))
 		if scanErr != nil {
 			// The scanner itself failed: record and let the job retry.
 			_ = s.recordVerdict(ctx, versionID, "failed", scanErr.Error())

@@ -458,8 +458,9 @@ func (s *Service) Send(ctx context.Context, actor platform.Actor, in SendInput) 
 		// the outbox event are written here, in this transaction.
 		if _, err := tx.Exec(ctx, `
 			INSERT INTO notifications
-				(organization_id, user_id, kind, title, body, href, resource_type, resource_id)
-			SELECT $1, p.user_id, 'message', $2, $3, $4, 'message', $5
+				(organization_id, user_id, kind, title, body, href, resource_type, resource_id, event_type, suppressed_at)
+			SELECT $1, p.user_id, 'message', $2, $3, $4, 'message', $5, 'message.created',
+			       CASE WHEN public.bp_in_app_allowed(p.user_id, $1, 'message.created') THEN NULL ELSE now() END
 			  FROM conversation_participants p
 			 WHERE p.conversation_id = $6 AND p.left_at IS NULL AND p.user_id <> $7
 			ON CONFLICT DO NOTHING`,

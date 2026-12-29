@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/mail"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/google/uuid"
@@ -336,10 +337,11 @@ func (s *Service) Verify(ctx context.Context, rawToken, kind, ip, userAgent stri
 
 // Session is a validated session with its owner.
 type Session struct {
-	ID        uuid.UUID
-	UserID    uuid.UUID
-	Kind      string
-	ExpiresAt time.Time
+	ID             uuid.UUID
+	UserID         uuid.UUID
+	Kind           string
+	ExpiresAt      time.Time
+	OrganizationID uuid.UUID
 }
 
 // Authenticate validates a cookie token against the database. The HMAC
@@ -362,7 +364,7 @@ func (s *Service) Authenticate(ctx context.Context, token string) (Session, erro
 		return sess, platform.Unauthorized("sign in to continue")
 	}
 
-	err = s.db.Auth(ctx, platform.Actor{}, func(ctx context.Context, tx pgx.Tx) error {
+	err = s.db.Auth(ctx, platform.Actor{UserID: userID}, func(ctx context.Context, tx pgx.Tx) error {
 		var (
 			digest    string
 			expiresAt time.Time
@@ -393,12 +395,20 @@ func (s *Service) Authenticate(ctx context.Context, token string) (Session, erro
 		}
 
 		sess = Session{ID: sessionID, UserID: userID, Kind: claims.Kind, ExpiresAt: expiresAt}
-
-		// Last-seen is best effort and throttled to once a minute so a busy
-		// client does not write on every request.
-		_, _ = tx.Exec(ctx, `
-			UPDATE sessions SET last_seen_at = now()
-			 WHERE id = $1 AND last_seen_at < now() - interval '1 minute'`, sessionID)
+		// Default organization is resolved here so an ordinary read does not
+		// spend a second pooled transaction on the same membership lookup.
+		// A caller with no membership stays unscoped; that is a real state.
+		var orgID uuid.UUID
+		orgErr := tx.QueryRow(ctx, `
+			SELECT organization_id FROM organization_memberships
+			 WHERE user_id = $1 AND status = 'active'
+			 ORDER BY created_at
+			 LIMIT 1`, userID).Scan(&orgID)
+		if orgErr == nil {
+			sess.OrganizationID = orgID
+		} else if !errors.Is(orgErr, pgx.ErrNoRows) {
+			return orgErr
+		}
 		return nil
 	})
 	if err != nil {
@@ -406,6 +416,30 @@ func (s *Service) Authenticate(ctx context.Context, token string) (Session, erro
 	}
 
 	return sess, nil
+}
+
+var sessionTouch sync.Map
+
+// Touch records session activity away from the request path. A crash may
+// lose one stamp; it must not delay or fail the read that noticed the visit.
+func (s *Service) Touch(sessionID uuid.UUID) {
+	now := time.Now()
+	if previous, ok := sessionTouch.Load(sessionID); ok {
+		if now.Sub(previous.(time.Time)) < time.Minute {
+			return
+		}
+	}
+	sessionTouch.Store(sessionID, now)
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		_ = s.db.Auth(ctx, platform.Actor{}, func(ctx context.Context, tx pgx.Tx) error {
+			_, err := tx.Exec(ctx, `
+				UPDATE sessions SET last_seen_at = now()
+				 WHERE id = $1 AND last_seen_at < now() - interval '1 minute'`, sessionID)
+			return err
+		})
+	}()
 }
 
 // Revoke ends one session.

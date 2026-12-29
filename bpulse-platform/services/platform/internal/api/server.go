@@ -16,6 +16,7 @@ import (
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/handover"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/identity"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/intake"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/integrations/keptsync"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/knowledge"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/messaging"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/notifications"
@@ -39,6 +40,7 @@ type Server struct {
 	delivery  *delivery.Service
 	documents *documents.Service
 	handover  *handover.Service
+	kept      *keptsync.Syncer
 
 	mux *http.ServeMux
 }
@@ -82,6 +84,9 @@ func New(
 	s.routes()
 	return s
 }
+
+// SetKept attaches the runtime reconciler. A nil syncer leaves Kept disabled.
+func (s *Server) SetKept(syncer *keptsync.Syncer) { s.kept = syncer }
 
 func (s *Server) Handler() http.Handler {
 	var h http.Handler = s.mux
@@ -160,11 +165,14 @@ func (s *Server) routes() {
 
 	// Intake and consent.
 	s.mux.HandleFunc("POST /api/v1/enquiries", s.handleCreateEnquiry)
+	s.mux.HandleFunc("POST /api/v1/integrations/relay/v1/enquiries", s.handleRelayEnquiry)
+	s.mux.HandleFunc("POST /api/v1/admin/integrations/kept/reconcile", s.withStaff(s.handleKeptReconcile))
 	s.mux.HandleFunc("GET /api/v1/enquiries", s.withStaff(s.handleListEnquiries))
 	s.mux.HandleFunc("POST /api/v1/invitations/accept", s.handleAcceptInvitation)
 
 	// Workspace.
 	s.mux.HandleFunc("GET /api/v1/workspace/overview", s.withSession(s.handleOverview))
+	s.mux.HandleFunc("POST /api/v1/workspace/visit", s.withSession(s.handleVisit))
 	s.mux.HandleFunc("GET /api/v1/workspace/notifications", s.withSession(s.handleNotifications))
 	s.mux.HandleFunc("POST /api/v1/workspace/notifications/{id}/read", s.withSession(s.handleReadNotification))
 	s.mux.HandleFunc("GET /api/v1/workspace/notification-preferences", s.withSession(s.handlePreferencesGet))
@@ -267,6 +275,7 @@ func (s *Server) withSession(next func(http.ResponseWriter, *http.Request, ident
 			platform.WriteErr(w, err)
 			return
 		}
+		s.identity.Touch(sess.ID)
 
 		next(w, r.WithContext(context.WithValue(r.Context(), sessionCtxKey{}, sess)), sess)
 	}
@@ -365,20 +374,9 @@ func (s *Server) resolveOrg(ctx context.Context, sess identity.Session, requeste
 		return id, nil
 	}
 
-	var orgID uuid.UUID
-	err := s.db.Auth(ctx, platform.Actor{UserID: sess.UserID}, func(ctx context.Context, tx pgx.Tx) error {
-		return tx.QueryRow(ctx, `
-			SELECT organization_id FROM organization_memberships
-			 WHERE user_id = $1 AND status = 'active'
-			 ORDER BY created_at
-			 LIMIT 1`, sess.UserID).Scan(&orgID)
-	})
-	if err != nil {
-		// A verified customer with no organization yet is a real lifecycle
-		// state, not an error. Callers render the pre-activation workspace.
-		return uuid.Nil, nil
-	}
-	return orgID, nil
+	// Authenticate already loaded the default membership in the session
+	// transaction. An explicit ?org= is still checked above.
+	return sess.OrganizationID, nil
 }
 
 // noOrg reports whether the request has no organization scope. Handlers that

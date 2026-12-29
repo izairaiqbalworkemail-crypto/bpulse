@@ -259,8 +259,8 @@ type Overview struct {
 	// review; nil when nothing waits.
 	NextReview *NextReview `json:"next_review"`
 
-	// PreviousSeenAt is when this person last opened the workspace. It is
-	// read once and then advanced, so "what changed" is a real question.
+	// PreviousSeenAt is the visit before the current one. Overview reads it
+	// and does not advance it. An explicit visit records the boundary.
 	PreviousSeenAt *time.Time `json:"previous_seen_at"`
 
 	UpcomingMilestones []MilestoneBrief `json:"upcoming_milestones"`
@@ -301,29 +301,21 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request, sess ide
 
 	out := Overview{UpcomingMilestones: []MilestoneBrief{}, RecentUpdates: []UpdateBrief{}}
 
-	// The previous visit is read and advanced in the identity transaction:
-	// `users` is only reachable in auth mode, and the two cannot be combined
-	// with the tenant-scoped reads below.
-	err = s.db.Auth(r.Context(), platform.Actor{UserID: sess.UserID}, func(ctx context.Context, tx pgx.Tx) error {
-		if err := tx.QueryRow(ctx, `SELECT last_seen_at FROM users WHERE id = $1`, sess.UserID).Scan(&out.PreviousSeenAt); err != nil {
+	err = s.db.Tenant(r.Context(), orgID, actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
+		// The caller may read their own user row. This does not write:
+		// concurrent dashboard requests must not advance the visit and hide
+		// unread activity.
+		if err := tx.QueryRow(ctx, `
+			SELECT CASE
+			         WHEN visit_started_at IS NOT NULL
+			          AND visit_started_at > now() - interval '30 minutes'
+			         THEN previous_seen_at
+			         ELSE last_seen_at
+			       END
+			  FROM users WHERE id = $1`, sess.UserID).Scan(&out.PreviousSeenAt); err != nil {
 			return err
 		}
-		// A no-op UPDATE still takes a row lock. Concurrent overviews for the
-		// same person were serializing on that lock, so the visit stamp moves
-		// only when it is actually stale.
-		_, err := tx.Exec(ctx, `
-			UPDATE users
-			   SET last_seen_at = now(), updated_at = now()
-			 WHERE id = $1
-			   AND (last_seen_at IS NULL OR last_seen_at < now() - interval '30 seconds')`, sess.UserID)
-		return err
-	})
-	if err != nil {
-		platform.WriteErr(w, err)
-		return
-	}
 
-	err = s.db.Tenant(r.Context(), orgID, actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
 		staff := sess.Kind == "staff"
 		visible := func(alias string) string {
 			if staff {
@@ -351,8 +343,10 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request, sess ide
 		}
 
 		if err := tx.QueryRow(ctx, `
-			SELECT count(*)::int FROM notifications
-			 WHERE user_id = $1 AND organization_id = $2 AND read_at IS NULL`,
+			SELECT count(*)::int FROM notifications n
+			 WHERE n.user_id = $1 AND n.organization_id = $2 AND n.read_at IS NULL
+			   AND n.suppressed_at IS NULL
+			   AND `+notifyVisibleSQL("n"),
 			sess.UserID, orgID).Scan(&out.Unread); err != nil {
 			return err
 		}
@@ -485,6 +479,57 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request, sess ide
 	platform.WriteJSON(w, http.StatusOK, out)
 }
 
+// handleVisit records an explicit workspace visit. Concurrent tabs share one
+// visit for 30 minutes, so a second tab cannot advance the previous-visit
+// clock and hide activity the first tab has not finished showing.
+func (s *Server) handleVisit(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	var previous *time.Time
+	err := s.db.Auth(r.Context(), platform.Actor{UserID: sess.UserID}, func(ctx context.Context, tx pgx.Tx) error {
+		return tx.QueryRow(ctx, `
+			UPDATE users
+			   SET previous_seen_at = CASE
+			         WHEN visit_started_at IS NULL OR visit_started_at < now() - interval '30 minutes'
+			         THEN last_seen_at
+			         ELSE previous_seen_at
+			       END,
+			       last_seen_at = CASE
+			         WHEN visit_started_at IS NULL OR visit_started_at < now() - interval '30 minutes'
+			         THEN now()
+			         ELSE last_seen_at
+			       END,
+			       visit_started_at = CASE
+			         WHEN visit_started_at IS NULL OR visit_started_at < now() - interval '30 minutes'
+			         THEN now()
+			         ELSE visit_started_at
+			       END,
+			       updated_at = now()
+			 WHERE id = $1
+			 RETURNING previous_seen_at`, sess.UserID).Scan(&previous)
+	})
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	platform.WriteJSON(w, http.StatusOK, map[string]any{"previous_seen_at": previous})
+}
+
+func notifyVisibleSQL(alias string) string {
+	return `NOT EXISTS (
+		SELECT 1 FROM notification_preferences pref
+		 WHERE pref.user_id = ` + alias + `.user_id
+		   AND pref.organization_id = ` + alias + `.organization_id
+		   AND pref.in_app = false
+		   AND pref.event_type = coalesce(` + alias + `.event_type, CASE ` + alias + `.kind
+		         WHEN 'message' THEN 'message.created'
+		         WHEN 'deliverable' THEN 'deliverable.submitted'
+		         WHEN 'update' THEN 'update.published'
+		         WHEN 'milestone' THEN 'milestone.updated'
+		         WHEN 'decision' THEN 'deliverable.reviewed'
+		         ELSE ''
+		       END)
+	)`
+}
+
 func (s *Server) handleNotifications(w http.ResponseWriter, r *http.Request, sess identity.Session) {
 	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
 	if err != nil {
@@ -501,8 +546,10 @@ func (s *Server) handleNotifications(w http.ResponseWriter, r *http.Request, ses
 	err = s.db.Tenant(r.Context(), orgID, actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
 		rows, err := tx.Query(ctx, `
 			SELECT id, kind, title, body, href, resource_type, resource_id, read_at, created_at
-			  FROM notifications
-			 WHERE user_id = $1 AND organization_id = $2
+			  FROM notifications n
+			 WHERE n.user_id = $1 AND n.organization_id = $2
+			   AND n.suppressed_at IS NULL
+			   AND `+notifyVisibleSQL("n")+`
 			 ORDER BY created_at DESC
 			 LIMIT 50`, sess.UserID, orgID)
 		if err != nil {

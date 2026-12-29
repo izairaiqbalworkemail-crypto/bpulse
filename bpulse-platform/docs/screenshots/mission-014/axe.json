@@ -1,0 +1,109 @@
+{
+  "findings": [
+    {
+      "label": "chromium client workroom",
+      "serious": []
+    },
+    {
+      "label": "chromium client today",
+      "serious": []
+    },
+    {
+      "label": "chromium client today forced-colors",
+      "serious": []
+    },
+    {
+      "label": "firefox client today",
+      "serious": []
+    },
+    {
+      "label": "firefox client today forced-colors",
+      "serious": []
+    },
+    {
+      "label": "webkit client today",
+      "serious": []
+    },
+    {
+      "label": "webkit client today forced-colors",
+      "serious": []
+    },
+    {
+      "label": "chromium studio overview",
+      "serious": []
+    },
+    {
+      "label": "firefox studio overview",
+      "serious": []
+    },
+    {
+      "label": "webkit studio overview",
+      "serious": []
+    },
+    {
+      "label": "chromium studio overview forced-colors",
+      "serious": []
+    },
+    {
+      "label": "firefox studio overview forced-colors",
+      "serious": []
+    },
+    {
+      "label": "webkit studio overview forced-colors",
+      "serious": []
+    }
+  ],
+  "interactions": [
+    {
+      "label": "knowledge overflow at 390",
+      "ok": true,
+      "detail": "scrollWidth excess 0px"
+    },
+    {
+      "label": "mobile navigation opens",
+      "ok": true,
+      "detail": "drawer"
+    },
+    {
+      "label": "mobile navigation closes on Escape",
+      "ok": true,
+      "detail": "escape"
+    },
+    {
+      "label": "first tab reaches a focusable control",
+      "ok": true,
+      "detail": "Inbox"
+    },
+    {
+      "label": "command palette opens",
+      "ok": true,
+      "detail": "dialog Go to"
+    },
+    {
+      "label": "command palette closes on Escape",
+      "ok": true,
+      "detail": "escape"
+    },
+    {
+      "label": "composer already visible",
+      "ok": true,
+      "detail": "message field"
+    },
+    {
+      "label": "composer is labelled Message",
+      "ok": true,
+      "detail": "aria-label Message"
+    },
+    {
+      "label": "composer accepts keyboard focus",
+      "ok": true,
+      "detail": "focus"
+    },
+    {
+      "label": "studio delivery overflow at 390",
+      "ok": true,
+      "detail": "scrollWidth excess 0px"
+    }
+  ],
+  "studio_recapture": "signed-in studio views recaptured after the first pass photographed the token form"
+}

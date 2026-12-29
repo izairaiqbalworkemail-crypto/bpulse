@@ -92,6 +92,32 @@ func (d *DB) Pool() *pgxpool.Pool { return d.pool }
 
 func (d *DB) Ping(ctx context.Context) error { return d.pool.Ping(ctx) }
 
+// PoolStat is a snapshot of connection acquisition. It carries no query text.
+type PoolStat struct {
+	AcquiredConns   int32
+	IdleConns       int32
+	TotalConns      int32
+	MaxConns        int32
+	EmptyAcquire    int64
+	AcquireCount    int64
+	AcquireDuration time.Duration
+	CanceledAcquire int64
+}
+
+func (d *DB) PoolStat() PoolStat {
+	stat := d.pool.Stat()
+	return PoolStat{
+		AcquiredConns:   stat.AcquiredConns(),
+		IdleConns:       stat.IdleConns(),
+		TotalConns:      stat.TotalConns(),
+		MaxConns:        stat.MaxConns(),
+		EmptyAcquire:    stat.EmptyAcquireCount(),
+		AcquireCount:    stat.AcquireCount(),
+		AcquireDuration: stat.AcquireDuration(),
+		CanceledAcquire: stat.CanceledAcquireCount(),
+	}
+}
+
 // Tenant runs fn inside a transaction whose row-level security context is
 // the given organization. SET LOCAL is used, so the context cannot survive
 // the transaction and a pooled connection cannot leak it to the next user.
@@ -147,15 +173,21 @@ func (d *DB) inTx(ctx context.Context, settings map[string]string, fn func(conte
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 
-	// A stable order keeps the setting statements deterministic.
-	for _, key := range []string{"app.tenant_id", "app.actor_id", "app.is_staff", "app.auth_mode"} {
-		value, ok := settings[key]
-		if !ok {
-			continue
+	// One round trip sets every authorization key. Missing keys become empty,
+	// which the RLS helpers treat as unset. is_local ends with the transaction.
+	value := func(key string) string {
+		if settings == nil {
+			return ""
 		}
-		if _, err := tx.Exec(ctx, "SELECT set_config($1, $2, true)", key, value); err != nil {
-			return fmt.Errorf("set %s: %w", key, err)
-		}
+		return settings[key]
+	}
+	if _, err := tx.Exec(ctx, `
+		SELECT set_config('app.tenant_id', $1, true),
+		       set_config('app.actor_id', $2, true),
+		       set_config('app.is_staff', $3, true),
+		       set_config('app.auth_mode', $4, true)`,
+		value("app.tenant_id"), value("app.actor_id"), value("app.is_staff"), value("app.auth_mode")); err != nil {
+		return fmt.Errorf("set authorization context: %w", err)
 	}
 
 	if err := fn(ctx, tx); err != nil {

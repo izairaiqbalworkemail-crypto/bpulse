@@ -132,14 +132,44 @@ func TestOverviewAdvancesTheLastVisit(t *testing.T) {
 		t.Fatalf("projects = %d, want 1", first.Projects)
 	}
 
-	// The second visit can name the first one. "What changed since your last
-	// visit" is only answerable if this is a real recorded time.
-	var second struct {
+	// A second read must not advance the visit. Otherwise a reload hides
+	// activity that arrived after the person opened the workspace.
+	var again struct {
 		PreviousSeenAt *string `json:"previous_seen_at"`
 	}
 	resp, body = a.do(t, http.MethodGet, "/api/v1/workspace/overview", nil)
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("second overview = %d, body = %s", resp.StatusCode, body)
+	}
+	if err := json.Unmarshal(body, &again); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if again.PreviousSeenAt != nil {
+		t.Fatal("overview advanced the visit without an explicit visit")
+	}
+
+	resp, body = a.do(t, http.MethodPost, "/api/v1/workspace/visit", nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("visit = %d, body = %s", resp.StatusCode, body)
+	}
+
+	if _, err := admin.Exec(t.Context(), `
+		UPDATE users SET visit_started_at = now() - interval '31 minutes',
+		                 last_seen_at = now() - interval '31 minutes'
+		 WHERE id = $1`, userID); err != nil {
+		t.Fatal(err)
+	}
+
+	resp, body = a.do(t, http.MethodPost, "/api/v1/workspace/visit", nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("second visit = %d, body = %s", resp.StatusCode, body)
+	}
+	var second struct {
+		PreviousSeenAt *string `json:"previous_seen_at"`
+	}
+	resp, body = a.do(t, http.MethodGet, "/api/v1/workspace/overview", nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("overview after visit = %d, body = %s", resp.StatusCode, body)
 	}
 	if err := json.Unmarshal(body, &second); err != nil {
 		t.Fatalf("decode: %v", err)

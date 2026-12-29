@@ -13,6 +13,8 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/documents"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/integrations/kept"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/integrations/keptsync"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/jobs"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/notifications"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/platform"
@@ -70,6 +72,13 @@ func main() {
 		log.Warn("malware scanning uses the built-in EICAR check; set CLAMD_ADDR for a real daemon")
 	}
 	registry.Register("document.scan", documentService.HandleScan(scanner))
+	if cfg.KeptEnabled() {
+		syncer := keptsync.New(db, kept.New(kept.Config{Origin: cfg.KeptOrigin, Key: cfg.KeptKey, Secret: cfg.KeptSecret}))
+		registry.Register("kept.reconcile", syncer.HandleJob)
+		go enqueueKeptReconcile(ctx, db, log)
+	} else {
+		log.Info("kept integration disabled")
+	}
 
 	worker := jobs.NewWorker(db, registry, workerIdentity(), log)
 	relay := notifications.NewRelay(db)
@@ -206,6 +215,34 @@ func cleanupAbandonedUploads(ctx context.Context, db *platform.DB, store storage
 			if len(keys) > 0 {
 				log.Info("removed abandoned uploads", "count", len(keys))
 			}
+		}
+	}
+}
+
+func enqueueKeptReconcile(ctx context.Context, db *platform.DB, log *slog.Logger) {
+	tick := func() {
+		err := db.StaffSystem(ctx, func(ctx context.Context, tx pgx.Tx) error {
+			_, err := tx.Exec(ctx, `
+				INSERT INTO platform_jobs (kind, payload)
+				SELECT 'kept.reconcile', '{}'::jsonb
+				 WHERE NOT EXISTS (
+				   SELECT 1 FROM platform_jobs
+				    WHERE kind = 'kept.reconcile' AND state IN ('ready', 'running', 'retry_wait'))`)
+			return err
+		})
+		if err != nil {
+			log.Error("kept reconcile enqueue failed", "error", err)
+		}
+	}
+	tick()
+	ticker := time.NewTicker(2 * time.Minute)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			tick()
 		}
 	}
 }

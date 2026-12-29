@@ -17,6 +17,8 @@ import (
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/handover"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/identity"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/intake"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/integrations/kept"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/integrations/keptsync"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/knowledge"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/messaging"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/notifications"
@@ -98,6 +100,14 @@ func main() {
 	handoverService := handover.NewService(db)
 
 	server := api.New(cfg, log, db, ident, in, msg, hub, emailer, relay, projectService, knowledgeService, deliveryService, documentService, handoverService)
+	if cfg.KeptEnabled() {
+		server.SetKept(keptsync.New(db, kept.New(kept.Config{Origin: cfg.KeptOrigin, Key: cfg.KeptKey, Secret: cfg.KeptSecret})))
+	} else {
+		log.Info("kept integration disabled")
+	}
+	if !cfg.RelayEnabled() {
+		log.Info("relay integration disabled")
+	}
 
 	httpServer := &http.Server{
 		Addr:              cfg.Addr,

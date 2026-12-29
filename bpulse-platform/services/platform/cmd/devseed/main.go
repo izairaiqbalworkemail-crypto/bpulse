@@ -35,7 +35,12 @@ type output struct {
 func main() {
 	url := flag.String("url", os.Getenv("ADMIN_DATABASE_URL"), "administrative database url")
 	secret := flag.String("secret", os.Getenv("SESSION_SECRET"), "session secret")
+	confirm := flag.Bool("confirm-truncate", false, "required: this command truncates the named local database")
 	flag.Parse()
+	if !*confirm {
+		fmt.Fprintln(os.Stderr, "devseed: refusing to truncate without -confirm-truncate")
+		os.Exit(1)
+	}
 
 	if *url == "" || *secret == "" {
 		fmt.Fprintln(os.Stderr, "devseed: -url and -secret are required")
@@ -43,6 +48,10 @@ func main() {
 	}
 	if !isLocal(*url) {
 		fmt.Fprintln(os.Stderr, "devseed: refusing a non-local database")
+		os.Exit(1)
+	}
+	if err := refuseUnsafeSeed(*url); err != nil {
+		fmt.Fprintln(os.Stderr, "devseed:", err)
 		os.Exit(1)
 	}
 
@@ -66,6 +75,21 @@ func main() {
 		fail(err)
 	}
 	fmt.Println(string(encoded))
+}
+
+// refuseUnsafeSeed blocks the destructive rebuild unless the operator names
+// the database and confirms the truncate. The live local database
+// bpulse_platform is refused unless DEVSEED_ALLOW_LIVE=1 is also set.
+func refuseUnsafeSeed(raw string) error {
+	if os.Getenv("DEVSEED_TRUNCATE") != "1" {
+		return fmt.Errorf("refusing to truncate; set DEVSEED_TRUNCATE=1 and pass -confirm-truncate")
+	}
+	lower := strings.ToLower(raw)
+	live := strings.Contains(lower, "/bpulse_platform?") || strings.HasSuffix(strings.Split(lower, "?")[0], "/bpulse_platform")
+	if live && os.Getenv("DEVSEED_ALLOW_LIVE") != "1" {
+		return fmt.Errorf("refusing to truncate bpulse_platform; use a disposable database or set DEVSEED_ALLOW_LIVE=1")
+	}
+	return nil
 }
 
 func isLocal(raw string) bool {

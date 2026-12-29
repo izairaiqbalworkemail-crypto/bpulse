@@ -213,10 +213,11 @@ function main() {
     PLATFORM_DB,
     "SELECT count(*) FROM information_schema.tables WHERE table_name = 'rehearsal_legacy_migrations'",
   );
+  const migrationFiles = readdirSync(join(ROOT, "database/migrations")).filter((name) => name.endsWith(".sql")).length;
   record(
     "platform ledger isolated",
-    Number(platformLedger) >= 20 && drizzleOnPlatform === "0",
-    `${platformLedger} platform migrations`,
+    Number(platformLedger) === migrationFiles && drizzleOnPlatform === "0",
+    `${platformLedger} platform migrations, ${migrationFiles} files`,
   );
 
   const overlap = scalar(

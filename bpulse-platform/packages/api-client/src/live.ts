@@ -1,6 +1,10 @@
 // Live workspace subscription. Events are hints: the caller re-fetches
 // authorized content. Last-Event-ID is sent automatically on reconnect.
 
+export async function postWorkspaceVisit(): Promise<void> {
+  await fetch("/api/v1/workspace/visit", { method: "POST", credentials: "include" });
+}
+
 export type WorkspaceEvent = {
   seq?: number;
   type: string;

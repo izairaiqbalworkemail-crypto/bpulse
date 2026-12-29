@@ -135,8 +135,9 @@ Record: `../../docs/MISSION-013.md`.
   publication. A conversation participant can open a clean attachment.
   Someone on the project who is not in the conversation cannot. Uploads can
   be cancelled, and earlier clean versions are listed.
-- `storage.Store` has a local adapter and an S3 adapter. The S3 adapter is
-  unit-tested against a local compatible stub. MinIO is not installed here.
+- `storage.Store` has a local adapter and an S3 adapter. Mission 013 unit-tested
+  the adapter against a local stub. Mission 014 later exercised it against MinIO
+  on an isolated API. The live development API still uses disk.
 - Notification preferences separate essential security mail from optional
   project mail, including `milestone.updated` and `message.created`.
 - Rate limiting uses `bp_rate_limit_allow` outside the test environment for
@@ -147,7 +148,7 @@ Record: `../../docs/MISSION-013.md`.
   queue depth. In production, `/opsz` requires a staff session. Local
   development still allows the review curl.
 - Gate 4 ownership is in `GATE4-OWNERSHIP.md`. The isolated rehearsal passed
-  on synthetic fixtures. See `MIGRATION-REHEARSAL.md`.
+  on synthetic fixtures through migration 23. See `MIGRATION-REHEARSAL.md`.
 
 ## Gate 4: rehearsed locally, not connected to production
 
@@ -168,26 +169,27 @@ production rollback rehearsal.
 | No read receipts | The read cursor is per user and row-level security hides other people's cursors. Showing "seen" would expose when one person read a message. That is a privacy decision, not an implementation one, so the message stream shows Sent, Sending and Failed instead. |
 | No sqlc | Compile-time column safety is replaced by integration tests. See ADR-0006. |
 | No TanStack Query | Data fetching is a small hook; live updates re-fetch rather than patching a normalized cache. |
-| Development scanner is EICAR-only | ClamAV is not installed on this machine. Without `CLAMD_ADDR`, scanning detects only the EICAR test signature. Production refuses to start without `CLAMD_ADDR`. |
-| S3 not exercised against a real daemon | The adapter and config validation exist. This machine has no MinIO or S3 endpoint, so local runs still use disk. Production refuses `STORAGE_BACKEND=local`. |
-| Original concurrency targets unmet | Local warm-read p95 on 29 December 2026 was about 20–29 ms at 10 users, 246–278 ms at 100, and 930–1228 ms at 500. See `BENCHMARK-MISSION-013.md`. |
+| Production scanner supervision | ClamAV 1.5.5 ran locally for Mission 014 and failed closed when stopped. The deployed environment still needs a supervised daemon and current signatures. |
+| Production object storage | MinIO certified the S3 adapter locally. The live development API still uses disk. Production refuses `STORAGE_BACKEND=local` and still needs real credentials. |
+| Original concurrency targets unmet | Direct API warm-read p95 on 29 December 2026 met 50 ms at 10 users for ordinary reads other than message history at 52.4 ms. At 100 users the dashboard p95 was 154 ms. See `BENCHMARK-MISSION-014.md`. |
 | Sessions do not slide | Activity updates `last_seen_at`. Expiry stays at the original deadline. |
 | No public platform enquiry page | The platform accepts `POST /api/v1/enquiries`. The public marketing form remains the legacy `/start` route until cutover. |
 | No dedicated invitation page | Invitation acceptance is the single-use token. The studio can send the invitation; the client journey uses the token step. |
 | No reply-by-email | Replies go to the portal or a monitored inbox. |
 | No commercial ledger | No invoice, balance or payment surface. Nothing is invented. |
 | No AI companion | Not required for core operations, and no model spend was approved. |
-| Accessibility scanned, not screen-reader-tested | Mission 013 automated Chromium, Firefox and WebKit across the reachable client and studio views. Human VoiceOver, NVDA and real Safari checks are still outstanding. See `A11Y-MISSION-013.md`. |
+| Accessibility scanned, not screen-reader-tested | Mission 014 recaptured the 32-file baseline and reran Chromium, Firefox and WebKit, including forced colors. Human VoiceOver, NVDA and real Safari checks are still outstanding. See `A11Y-MISSION-014.md`. |
 | No i18n | English only. |
 | No soft delete on messages | Withdrawal is a status, not a delete. History is preserved. |
 | Multi-replica runtime not stood up | Shared rate limiting and `LISTEN/NOTIFY` are built for more than one API process. This machine ran one API process. |
-| Kept and Relay adapters not wired into the live API | The adapters are contract-tested against loopback stubs. The running API and worker do not call them. Live Kept and Relay were not contacted. |
-| In-app notification preference is stored, not enforced | Account always saves `in_app: true`. Turning email off suppresses mail. In-app rows are still written. |
+| Kept and Relay not activated against production | The API and worker can call Kept when credentials exist. The running local processes keep both integrations disabled. Live Kept was not contacted. Relay production stays closed until contract v1 is agreed. |
+| Kept revision is not on the wire | The Kept contract returns status and representative only. The syncer cannot reject a stale revision. An outage keeps the last projection. |
 
 ## Honest status statement
 
 This is a working local platform with real authorization, real tenancy, real
-durability and real tests. Mission 013 made collaboration, uploads and
-operations locally usable. It is **not** a replacement for the legacy
-application yet. The legacy application remains live, authoritative and
-untouched. Nothing in this file is staging verified or production verified.
+durability and real tests. Mission 014 measured it. It is **not** ready to
+serve real customers at the 50 ms ordinary-read target above about 10
+concurrent users on this host, and it is **not** a replacement for the
+legacy application yet. The legacy application remains live, authoritative
+and untouched. Nothing in this file is staging verified or production verified.

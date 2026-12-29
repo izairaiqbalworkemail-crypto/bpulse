@@ -63,12 +63,13 @@ func Participants(ctx context.Context, tx pgx.Tx, e Event) error {
 
 	if _, err := tx.Exec(ctx, `
 		INSERT INTO notifications
-			(organization_id, user_id, kind, title, body, href, resource_type, resource_id)
-		SELECT $1, r.user_id, $2, $3, NULLIF($4, ''), NULLIF($5, ''), $6, $7
+			(organization_id, user_id, kind, title, body, href, resource_type, resource_id, event_type, suppressed_at)
+		SELECT $1, r.user_id, $2, $3, NULLIF($4, ''), NULLIF($5, ''), $6, $7, $10,
+		       CASE WHEN public.bp_in_app_allowed(r.user_id, $1, $10) THEN NULL ELSE now() END
 		  FROM (`+recipients+`) r
 		 WHERE r.user_id <> $9`,
 		e.OrganizationID, e.Kind, e.Title, e.Body, e.Href,
-		e.ResourceType, e.ResourceID, e.ProjectID, e.ActorID); err != nil {
+		e.ResourceType, e.ResourceID, e.ProjectID, e.ActorID, e.EventType); err != nil {
 		return err
 	}
 

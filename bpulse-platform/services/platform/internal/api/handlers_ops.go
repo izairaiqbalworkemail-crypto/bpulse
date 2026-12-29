@@ -525,13 +525,31 @@ func (s *Server) handleOpsHealth(w http.ResponseWriter, r *http.Request) {
 	if s.hub != nil {
 		connections = s.hub.ConnectionCount()
 	}
+	pool := s.db.PoolStat()
+	keptState := "disabled"
+	if s.cfg.KeptEnabled() {
+		keptState = "configured"
+	}
+	relayState := "disabled"
+	if s.cfg.RelayEnabled() {
+		relayState = "configured"
+	}
 	platform.WriteJSON(w, status, map[string]any{
-		"status":          state,
-		"database":        dbOK,
-		"worker_seen_at":  workerSeen,
-		"queue_ready":     queueReady,
-		"queue_dead":      queueDead,
-		"outbox_pending":  outboxPending,
-		"sse_connections": connections,
+		"status":             state,
+		"database":           dbOK,
+		"worker_seen_at":     workerSeen,
+		"queue_ready":        queueReady,
+		"queue_dead":         queueDead,
+		"outbox_pending":     outboxPending,
+		"sse_connections":    connections,
+		"pool_acquired":      pool.AcquiredConns,
+		"pool_idle":          pool.IdleConns,
+		"pool_total":         pool.TotalConns,
+		"pool_max":           pool.MaxConns,
+		"pool_empty_acquire": pool.EmptyAcquire,
+		"pool_acquire_count": pool.AcquireCount,
+		"pool_acquire_ms":    pool.AcquireDuration.Milliseconds(),
+		"kept":               keptState,
+		"relay":              relayState,
 	})
 }

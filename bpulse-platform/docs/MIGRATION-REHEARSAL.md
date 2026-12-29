@@ -30,13 +30,13 @@ The rehearsal script:
 
 ## Result
 
-**PASS.** The 29 December 2026 rerun, after migration `0021`, printed `REHEARSAL OK`. The live platform database later received `0022_attachment_and_event_scope.sql`. That migration was not part of this rehearsal. Use PostgreSQL 17 `pg_dump`; the script now prefers `/opt/homebrew/opt/postgresql@17/bin` when that directory exists.
+**PASS.** The 29 December 2026 Mission 014 rerun printed `REHEARSAL OK` after applying all 23 platform migrations, including `0022_attachment_and_event_scope.sql` and `0023_visit_boundary_and_notice_prefs.sql`. Use PostgreSQL 17 `pg_dump`; the script prefers `/opt/homebrew/opt/postgresql@17/bin` when that directory exists.
 
 | Check | Result |
 | --- | --- |
 | Reset only the two rehearsal databases | PASS |
 | Legacy ledger isolated (22 drizzle files, no `schema_migrations`) | PASS |
-| Platform ledger isolated (21 platform migrations) | PASS |
+| Platform ledger isolated (23 platform migrations) | PASS |
 | Overlapping numeric ids stay on separate databases | PASS |
 | Synthetic fixtures loaded | PASS |
 | First mapping verified | PASS |
@@ -89,7 +89,7 @@ hosts): **PASS**.
 | `consent_records` | 0 (none fabricated) |
 | `sessions` | 0 |
 | `credentials` | 0 |
-| `schema_migrations` | 21 |
+| `schema_migrations` | 23 |
 
 The second mapping produced the same platform counts. After the destructive
 delete, `messages` was 0 on the rehearsal database. Restore brought every
