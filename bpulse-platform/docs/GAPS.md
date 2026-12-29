@@ -1,7 +1,12 @@
 # What is not done
 
-This list exists so the work is not mistaken for more than it is. Anything not
-listed here is either implemented and tested, or explicitly out of scope.
+## Current assessment · P002 · 30 December 2026
+
+Use [P002](P002.md#remaining-production-blockers) for the current release decision and [product parity](P002.md#product-parity-against-legacy) for outstanding feature work. Local evidence covers Product Rooms, delivery, decisions, briefs, handbook, access, messaging and preferences. No authorization for production cutover. Real staging, mailbox delivery, scanner and object storage certification, matched legacy benchmarks, remaining communication and update links, accessibility and customer snapshot reconciliation are open.
+
+## Historical baseline before P002
+
+The following sections describe earlier gates and are retained for traceability.
 
 ## Gates 0–1: complete
 

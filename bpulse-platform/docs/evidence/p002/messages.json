@@ -1,0 +1,23 @@
+{
+  "bytes": {
+    "workspace/overview": 2905,
+    "projects": 1046,
+    "history": 10926,
+    "workspace/notifications": 2430
+  },
+  "writes": {
+    "samples": 16,
+    "p50": 7.54,
+    "p95": 13.57,
+    "p99": 13.57,
+    "errors": 0,
+    "rps": 114.6
+  },
+  "sse": {
+    "samples": 16,
+    "p50": 8.45,
+    "p95": 14.41,
+    "p99": 14.41,
+    "missed": 0
+  }
+}

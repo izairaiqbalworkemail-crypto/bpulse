@@ -1,0 +1,28 @@
+?   	github.com/breakthrough-pulse/bpulse-platform/services/platform/cmd/api	[no test files]
+ok  	github.com/breakthrough-pulse/bpulse-platform/services/platform/cmd/devseed	0.413s
+?   	github.com/breakthrough-pulse/bpulse-platform/services/platform/cmd/migrate	[no test files]
+?   	github.com/breakthrough-pulse/bpulse-platform/services/platform/cmd/seedbench	[no test files]
+?   	github.com/breakthrough-pulse/bpulse-platform/services/platform/cmd/studio-access	[no test files]
+?   	github.com/breakthrough-pulse/bpulse-platform/services/platform/cmd/worker	[no test files]
+ok  	github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/api	0.566s
+?   	github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/audit	[no test files]
+?   	github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/consent	[no test files]
+?   	github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/delivery	[no test files]
+?   	github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/documents	[no test files]
+?   	github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/handover	[no test files]
+ok  	github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/identity	1.257s
+?   	github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/intake	[no test files]
+ok  	github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/integrations/kept	1.775s
+?   	github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/integrations/keptsync	[no test files]
+ok  	github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/integrations/relay	0.891s
+?   	github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/jobs	[no test files]
+?   	github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/knowledge	[no test files]
+ok  	github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/messaging	2.784s
+?   	github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/migrate	[no test files]
+?   	github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/notifications	[no test files]
+?   	github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/notify	[no test files]
+ok  	github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/platform	3.230s
+?   	github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/projects	[no test files]
+?   	github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/realtime	[no test files]
+ok  	github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/storage	2.288s
+ok  	github.com/breakthrough-pulse/bpulse-platform/services/platform/tests/integration	4.851s

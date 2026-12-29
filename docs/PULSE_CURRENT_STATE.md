@@ -1,6 +1,12 @@
 # bpulse — current state
 
-**For the next agent.** Read this instead of re-deriving the repository. Updated 29 Dec 2026.
+Updated 30 Dec 2026. The newest section supersedes historical notes below.
+
+## P002 · Product Room local verification
+
+Start with the [mission report](../bpulse-platform/docs/P002.md), [operating guide](../bpulse-platform/docs/P002-FOUNDER.md) and [recording](../bpulse-platform/docs/evidence/p002/local-journey.mp4). Mission 014 was preserved at 881d59f. Product Room code through e5103e0 includes migrations 0024–0030, organization grants, assignment and revocation, onboarding, version review, contextual decisions, handbook, Inbox and mail preferences. Only disposable databases were migrated for this work. No production action or new service was authorized.
+
+Go tests and vet, typecheck and production builds passed. Browser evidence includes three engines and six widths. The synthetic PG17 migration and restore passed. Staging, external mail, customer snapshot reconciliation and high-concurrency performance remain open. Legacy Next.js stays authoritative. See P002 for the complete parity and blocker lists.
 
 ---
 

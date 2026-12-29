@@ -1,0 +1,26 @@
+✓   1 [webkit] › tests/e2e/verification.spec.ts:29:1 › client workspace renders (3.2s)
+✓   3 [chromium] › tests/e2e/verification.spec.ts:29:1 › client workspace renders (4.0s)
+✓   4 [webkit] › tests/e2e/verification.spec.ts:36:1 › studio renders (1.1s)
+✓   5 [chromium] › tests/e2e/verification.spec.ts:36:1 › studio renders (790ms)
+✓   2 [firefox] › tests/e2e/verification.spec.ts:29:1 › client workspace renders (3.4s)
+✓   8 [firefox] › tests/e2e/verification.spec.ts:36:1 › studio renders (1.4s)
+✓   7 [chromium] › tests/e2e/verification.spec.ts:41:1 › client project workroom renders journal, documents and decisions (3.1s)
+✓   9 [firefox] › tests/e2e/verification.spec.ts:41:1 › client project workroom renders journal, documents and decisions (1.7s)
+-  11 [firefox] › tests/e2e/verification.spec.ts:56:1 › axe: client Today has no serious violations
+-  12 [firefox] › tests/e2e/verification.spec.ts:68:1 › axe: client project workroom has no serious violations
+-  13 [firefox] › tests/e2e/verification.spec.ts:85:1 › axe: studio delivery queue has no serious violations
+✓  14 [firefox] › tests/e2e/verification.spec.ts:100:1 › keyboard-only: palette navigates to a project (1.6s)
+✓   6 [webkit] › tests/e2e/verification.spec.ts:41:1 › client project workroom renders journal, documents and decisions (6.1s)
+-  16 [webkit] › tests/e2e/verification.spec.ts:56:1 › axe: client Today has no serious violations
+-  17 [webkit] › tests/e2e/verification.spec.ts:68:1 › axe: client project workroom has no serious violations
+-  18 [webkit] › tests/e2e/verification.spec.ts:85:1 › axe: studio delivery queue has no serious violations
+-  19 [webkit] › tests/e2e/verification.spec.ts:100:1 › keyboard-only: palette navigates to a project
+✓  10 [chromium] › tests/e2e/verification.spec.ts:56:1 › axe: client Today has no serious violations (3.7s)
+✓  15 [firefox] › tests/e2e/verification.spec.ts:110:1 › keyboard-only: tab reaches the review action (1.4s)
+✓  20 [webkit] › tests/e2e/verification.spec.ts:110:1 › keyboard-only: tab reaches the review action (1.3s)
+✓  21 [chromium] › tests/e2e/verification.spec.ts:68:1 › axe: client project workroom has no serious violations (3.2s)
+✓  22 [chromium] › tests/e2e/verification.spec.ts:85:1 › axe: studio delivery queue has no serious violations (1.8s)
+✓  23 [chromium] › tests/e2e/verification.spec.ts:100:1 › keyboard-only: palette navigates to a project (1.9s)
+✓  24 [chromium] › tests/e2e/verification.spec.ts:110:1 › keyboard-only: tab reaches the review action (1.8s)
+7 skipped
+17 passed (21.0s)

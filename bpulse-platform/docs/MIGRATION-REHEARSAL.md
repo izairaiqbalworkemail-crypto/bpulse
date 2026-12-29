@@ -1,4 +1,32 @@
-# Gate 4 migration rehearsal
+# P002 migration rehearsal · 30 December 2026
+
+The isolated PostgreSQL 17 run passed with 22 legacy SQL files and 30 platform migrations. [Sanitized output](evidence/p002/rehearsal.txt) records counts from the first mapping, second mapping and restored dump. The test deliberately deletes only rehearsal records between dump and restore.
+
+Use an isolated local cluster with a disposable migration role. The command drops and recreates bpulse_legacy_rehearsal and bpulse_platform_rehearsal.
+
+```sh
+PGHOST=127.0.0.1 PGPORT=56543 PGUSER=bpulse_migrator REHEARSAL_ISOLATED=1 node scripts/migration-rehearsal.mjs
+```
+
+The mapper passes the actual cluster port and role to dblink. This cluster contained zero protected platform databases before and after the run. The first rehearsal exposed an incorrect default-port connection, which was fixed before the successful runs.
+
+| Synthetic fixture | Verified outcome |
+|---|---|
+| 4 clients plus synthetic engineers | 6 users and identities, 3 organizations, 5 memberships, 3 projects, 3 participants, 2 assignments |
+| 2 enquiries and 1 conversation | 3 historical messages, internal note excluded |
+| 2 milestones and 2 updates | Delay preserved, unpublished update private |
+| 1 approval | Exact historical version ID and parent delivery ID retained |
+| 2 documents | Metadata retained, no version pre-cleared as clean |
+| 3 guides | 2 scoped articles and revisions, draft preserved, 1 global article held back |
+| 1 transfer | 1 completed checklist item, no receipt generated |
+| 1 source session | Zero imported sessions or new consent records |
+
+This is synthetic evidence. Authorization on a restored customer snapshot, historical object contents, long threads, complete notification history and production-volume recovery time remain open. See the [mapping ledger](MIGRATION-MAPPING.md).
+
+---
+
+## Historical Mission 014 report · 29 December 2026
+
 
 Isolated rehearsal of the legacy → platform mapping. No production snapshot
 was used. No live Kept or Relay host was called. `bpulse_platform` and
@@ -11,7 +39,7 @@ Date: 29 December 2026. Host: Homebrew PostgreSQL 17 at `127.0.0.1:5432`.
 ```bash
 # From bpulse-platform/
 go test ./services/platform/internal/integrations/kept ./services/platform/internal/integrations/relay -count=1
-node scripts/migration-rehearsal.mjs
+REHEARSAL_ISOLATED=1 PGPORT=56543 node scripts/migration-rehearsal.mjs
 ```
 
 The rehearsal script:
