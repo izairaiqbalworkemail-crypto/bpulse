@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { metadataFor, seoCopy } from "@/content/seo-copy";
 import { getProject } from "@/content/projects";
-import { ServiceJsonLd, WebPageJsonLd } from "@/lib/JsonLd";
+import { BreadcrumbJsonLd, ServiceJsonLd, WebPageJsonLd } from "@/lib/JsonLd";
+import { canonicalUrl } from "@/lib/seo";
 import { ProjectIllustration } from "@/components/pulse/work/ProjectIllustration";
 import { buildSteps, offerNote } from "@/components/pulse/pricing3/data";
 import { Audit, Workspace } from "./Examples";
@@ -301,6 +302,12 @@ export default function CleanupPage() {
         <style>{`[data-cleanup-js]{display:none!important}`}</style>
       </noscript>
       <WebPageJsonLd name={copy.h1} description={copy.description} path={path} />
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Services", url: canonicalUrl("/services") },
+          { name: "Vibe Code Cleanup", url: canonicalUrl(path) },
+        ]}
+      />
       <ServiceJsonLd
         name="Vibe Code Cleanup"
         path={path}
