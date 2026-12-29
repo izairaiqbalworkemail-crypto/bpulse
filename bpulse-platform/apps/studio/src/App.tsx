@@ -1,37 +1,72 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   ApiError,
   configureClient,
-  getAdminDeliveries,
-  getAdminOverview,
+  getAdminOrganizations,
+  fetchDevMail,
   getAuthSession,
-  getEnquiries,
-  postAdminInvitations,
+  subscribeWorkspace,
+  tokenFromMail,
   postAuthLogout,
   postAuthRequestLink,
   postAuthVerify,
-  type Delivery,
-  type Enquiry,
-  type AdminOverview,
+  type Organization,
   type Session,
 } from "@api";
-import { Button, Card, Empty, Eyebrow, Field, Notice } from "@ui";
+import {
+  AppShell,
+  CommandPalette,
+  Button,
+  Card,
+  Eyebrow,
+  Field,
+  Icon,
+  Input,
+  Notice,
+  ToastProvider,
+  useToast,
+  type NavItem,
+} from "@ui";
+
+import { Clients } from "./views/Clients";
+import { Delivery } from "./views/Delivery";
+import { KnowledgeStudio } from "./views/KnowledgeStudio";
+import { Overview } from "./views/Overview";
+import { Projects } from "./views/Projects";
+import { StudioInbox } from "./views/Inbox";
+import { Operations } from "./views/Operations";
+import "./app.css";
 
 configureClient();
 
-type View = "overview" | "enquiries" | "deliveries";
+export type View = "overview" | "inbox" | "clients" | "projects" | "delivery" | "knowledge" | "operations";
+
+const NAV: NavItem[] = [
+  { key: "overview", label: "Overview", icon: "overview" },
+  { key: "inbox", label: "Inbox", icon: "inbox" },
+  { key: "clients", label: "Clients", icon: "clients", group: "Work" },
+  { key: "projects", label: "Projects", icon: "projects", group: "Work" },
+  { key: "delivery", label: "Delivery", icon: "delivery", group: "Studio" },
+  { key: "knowledge", label: "Knowledge", icon: "knowledge", group: "Studio" },
+  { key: "operations", label: "Operations", icon: "operations", group: "Studio" },
+];
 
 export function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [view, setView] = useState<View>("overview");
+  const [visited, setVisited] = useState<View[]>(["overview"]);
+  const [organizations, setOrganizations] = useState<Organization[]>([]);
+  const [orgId, setOrgId] = useState("");
+  // A deep link into one project, set by the Delivery queue.
+  const [openProjectId, setOpenProjectId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     getAuthSession()
-      .then((s) => {
-        if (!cancelled) setSession(s);
+      .then((value) => {
+        if (!cancelled) setSession(value);
       })
       .catch(() => {
         if (!cancelled) setSession(null);
@@ -44,10 +79,44 @@ export function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!session) return;
+    getAdminOrganizations()
+      .then((page) => {
+        const list = page.organizations ?? [];
+        setOrganizations(list);
+        setOrgId((current) => {
+          if (current) return current;
+          const busiest = [...list].sort(
+            (left, right) => (right.projects ?? 0) - (left.projects ?? 0),
+          )[0];
+          return busiest?.id ?? "";
+        });
+      })
+      .catch(() => setOrganizations([]));
+  }, [session]);
+
+  useEffect(() => {
+    if (!session) return;
+    return subscribeWorkspace(() => undefined, { studio: true, org: orgId || undefined });
+  }, [session, orgId]);
+
+  const navigate = useCallback((key: string) => {
+    const next = key as View;
+    setView(next);
+    setVisited((current) => (current.includes(next) ? current : [...current, next]));
+  }, []);
+
+  const organization = useMemo(
+    () => organizations.find((entry) => entry.id === orgId) ?? null,
+    [organizations, orgId],
+  );
+
   if (checking) {
     return (
-      <div className="signin">
-        <p className="muted">Checking your session…</p>
+      <div className="boot">
+        <span className="boot__mark" aria-hidden="true" />
+        <p className="muted">Opening the studio…</p>
       </div>
     );
   }
@@ -56,48 +125,146 @@ export function App() {
     return <StaffSignIn onSignedIn={setSession} />;
   }
 
-  return (
-    <div className="shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <span className="brand__mark" aria-hidden="true">B</span>
-          Breakthrough Pulse Studio
-        </div>
-        <nav className="nav" aria-label="Studio">
-          <button aria-current={view === "overview" ? "page" : undefined} onClick={() => setView("overview")}>
-            Overview
-          </button>
-          <button aria-current={view === "enquiries" ? "page" : undefined} onClick={() => setView("enquiries")}>
-            Enquiries
-          </button>
-          <button aria-current={view === "deliveries" ? "page" : undefined} onClick={() => setView("deliveries")}>
-            Deliveries
-          </button>
-        </nav>
-        <div className="sidebar__foot">
-          <Button
-            variant="quiet"
-            style={{ width: "100%" }}
-            onClick={async () => {
-              await postAuthLogout().catch(() => undefined);
-              setSession(null);
-            }}
-          >
-            Sign out
-          </Button>
-        </div>
-      </aside>
+  const commands = NAV.map((item) => ({
+    id: item.key,
+    label: item.label,
+    icon: item.icon,
+    group: "Go to",
+    onSelect: () => navigate(item.key),
+  }));
 
-      <main className="main">
-        {view === "overview" ? <Overview /> : null}
-        {view === "enquiries" ? <Enquiries /> : null}
-        {view === "deliveries" ? <Deliveries /> : null}
-      </main>
-    </div>
+  return (
+    <ToastProvider>
+      <CommandPalette commands={commands} />
+      <AppShell
+        brand="Breakthrough Pulse"
+        brandCaption="Studio"
+        nav={NAV}
+        active={view}
+        onNavigate={navigate}
+        account={{
+          name: session.name || "Studio",
+          meta: session.email || "Staff session",
+          initials: initialsOf(session.name || session.email || "?"),
+          items: [
+            { kind: "item", label: "Sign out", tone: "danger", onSelect: () => void doSignOut(setSession) },
+          ],
+        }}
+        railHeader={
+          <OrgSwitcher
+            organizations={organizations}
+            value={orgId}
+            onChange={setOrgId}
+            label={organization?.name}
+          />
+        }
+        topbar={
+          <OrgSwitcher
+            organizations={organizations}
+            value={orgId}
+            onChange={setOrgId}
+            label={organization?.name}
+            compact
+          />
+        }
+      >
+        {organizations.length === 0 ? (
+          <Notice tone="warn" className="page-notice">
+            No organization is available to this staff account. Access is granted per organization.
+          </Notice>
+        ) : null}
+
+        <div hidden={view !== "overview"}>
+          {visited.includes("overview") ? <Overview orgId={orgId} onNavigate={navigate} /> : null}
+        </div>
+        <div hidden={view !== "inbox"}>
+          {visited.includes("inbox") ? <StudioInbox orgId={orgId} /> : null}
+        </div>
+        <div hidden={view !== "clients"}>
+          {visited.includes("clients") ? <Clients orgId={orgId} /> : null}
+        </div>
+        <div hidden={view !== "projects"}>
+          {visited.includes("projects") ? (
+            <Projects
+              orgId={orgId}
+              openId={openProjectId}
+              onOpenConsumed={() => setOpenProjectId(null)}
+            />
+          ) : null}
+        </div>
+        <div hidden={view !== "delivery"}>
+          {visited.includes("delivery") ? (
+            <Delivery
+              orgId={orgId}
+              onOpenProject={(projectId) => {
+                setOpenProjectId(projectId);
+                navigate("projects");
+              }}
+            />
+          ) : null}
+        </div>
+        <div hidden={view !== "knowledge"}>
+          {visited.includes("knowledge") ? <KnowledgeStudio orgId={orgId} /> : null}
+        </div>
+        <div hidden={view !== "operations"}>
+          {visited.includes("operations") ? <Operations orgId={orgId} /> : null}
+        </div>
+      </AppShell>
+    </ToastProvider>
   );
 }
 
-function StaffSignIn({ onSignedIn }: { onSignedIn: (s: Session) => void }) {
+async function doSignOut(setSession: (value: Session | null) => void) {
+  await postAuthLogout().catch(() => undefined);
+  setSession(null);
+}
+
+function initialsOf(value: string): string {
+  const parts = value.trim().split(/[\s@.]+/).filter(Boolean);
+  const first = parts[0]?.[0] ?? "?";
+  const second = parts.length > 1 ? (parts[1]?.[0] ?? "") : "";
+  return (first + second).toUpperCase();
+}
+
+function OrgSwitcher({
+  organizations,
+  value,
+  onChange,
+  compact,
+}: {
+  organizations: Organization[];
+  value: string;
+  onChange: (value: string) => void;
+  label?: string;
+  compact?: boolean;
+}) {
+  if (organizations.length === 0) return null;
+
+  return (
+    <span className={compact ? "org-switcher org-switcher--compact" : "org-switcher"}>
+      <Icon name="clients" size={14} />
+      <select
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-label="Organization"
+      >
+        {organizations.map((organization) => (
+          <option key={organization.id} value={organization.id}>
+            {organization.name}
+          </option>
+        ))}
+      </select>
+      <span className="org-switcher__caret" aria-hidden="true">
+        <Icon name="chevronDown" size={12} />
+      </span>
+    </span>
+  );
+}
+
+// ── Sign in ───────────────────────────────────────────────────────────
+
+function StaffSignIn({ onSignedIn }: { onSignedIn: (session: Session) => void }) {
+  const toast = useToast();
   const [email, setEmail] = useState("");
   const [token, setToken] = useState("");
   const [step, setStep] = useState<"email" | "token">("email");
@@ -111,6 +278,16 @@ function StaffSignIn({ onSignedIn }: { onSignedIn: (s: Session) => void }) {
     try {
       await postAuthRequestLink({ email, kind: "staff" });
       setStep("token");
+      toast("neutral", "Link requested", "If that address is allowlisted, a link is on its way.");
+      for (let attempt = 0; attempt < 8; attempt += 1) {
+        await new Promise((resolve) => window.setTimeout(resolve, 400));
+        const caught = await fetchDevMail(email).catch(() => ({ messages: [] }));
+        const tokenFromCatcher = tokenFromMail(caught.messages[0]?.text);
+        if (tokenFromCatcher) {
+          setToken(tokenFromCatcher);
+          break;
+        }
+      }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not send the link.");
     } finally {
@@ -133,289 +310,69 @@ function StaffSignIn({ onSignedIn }: { onSignedIn: (s: Session) => void }) {
   };
 
   return (
-    <div className="signin">
-      <Card as="div" className="signin__card">
-        <Eyebrow>Studio</Eyebrow>
-        <h1 className="page-title">Staff sign in</h1>
-        <p className="page-lede">
+    <div className="auth">
+      <div className="auth__brand">
+        <span className="rail__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M4 17V7l8 10V7l8 10" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+        <span>Breakthrough Pulse Studio</span>
+      </div>
+
+      <Card as="div" className="auth__card">
+        <Eyebrow>Staff</Eyebrow>
+        <h1 className="auth__title">Studio sign in</h1>
+        <p className="auth__lede">
           Only allowlisted work addresses can open the studio. Sessions last thirty minutes.
         </p>
 
         {step === "email" ? (
           <form className="stack" onSubmit={requestLink}>
             <Field label="Work email">
-              <input
+              <Input
                 type="email"
                 required
                 autoComplete="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(event) => setEmail(event.target.value)}
                 placeholder="you@bpulse.dev"
               />
             </Field>
-            {error ? <p className="error">{error}</p> : null}
-            <Button type="submit" disabled={busy} arrow>
-              {busy ? "Sending…" : "Send sign in link"}
+            {error ? <Notice tone="warn">{error}</Notice> : null}
+            <Button type="submit" loading={busy} arrow block>
+              Send sign in link
             </Button>
           </form>
         ) : (
           <form className="stack" onSubmit={verify}>
-            <Notice>
+            <Notice tone="info">
               If that address is allowlisted, a link is on its way. Paste the token to continue.
             </Notice>
             <Field label="Token">
-              <input
-                className="token-input"
+              <Input
+                className="mono"
                 required
                 value={token}
-                onChange={(e) => setToken(e.target.value)}
+                onChange={(event) => setToken(event.target.value)}
                 placeholder="paste the token"
               />
             </Field>
-            {error ? <p className="error">{error}</p> : null}
-            <Button type="submit" disabled={busy} arrow>
-              {busy ? "Verifying…" : "Verify and open studio"}
+            {error ? <Notice tone="warn">{error}</Notice> : null}
+            <Button type="submit" loading={busy} arrow block>
+              Verify and open studio
             </Button>
-            <Button type="button" variant="quiet" onClick={() => setStep("email")}>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setStep("email")}>
               Use a different address
             </Button>
           </form>
         )}
       </Card>
+
+      <p className="auth__foot">
+        A staff session can read every organization, but only inside the organization it names. The
+        service rechecks the grant on every request.
+      </p>
     </div>
-  );
-}
-
-function Overview() {
-  const [counters, setCounters] = useState<AdminOverview | null>(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    getAdminOverview()
-      .then(setCounters)
-      .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load operations."));
-  }, []);
-
-  const tiles: Array<[keyof AdminOverview, string]> = [
-    ["new_enquiries", "New enquiries"],
-    ["pending_registrations", "Awaiting verification"],
-    ["pending_invitations", "Pending invitations"],
-    ["active_organizations", "Active organizations"],
-    ["outbox_pending", "Outbox pending"],
-    ["jobs_dead", "Dead jobs"],
-  ];
-
-  const actionable = counters
-    ? (counters.new_enquiries ?? 0) +
-      (counters.pending_invitations ?? 0) +
-      (counters.outbox_pending ?? 0) +
-      (counters.jobs_dead ?? 0) +
-      (counters.delivery_failures ?? 0)
-    : 0;
-
-  return (
-    <>
-      <header className="page-head">
-        <div>
-          <Eyebrow>Operations</Eyebrow>
-          <h1 className="page-title">What needs attention</h1>
-          <p className="page-lede">
-            Counts from the live system. A failed delivery is shown, never hidden.
-          </p>
-        </div>
-      </header>
-
-      {error ? <Notice tone="warn">{error}</Notice> : null}
-
-      {!counters ? <Empty>Loading…</Empty> : null}
-
-      {counters && actionable === 0 ? (
-        <Notice tone="ok">
-          Nothing needs attention. No new enquiries, no pending invitations, no queued email and
-          no dead jobs.
-        </Notice>
-      ) : null}
-
-      {counters ? (
-        <div className="grid-3" style={{ marginTop: 18 }}>
-          {tiles.map(([key, label]) => (
-            <Card key={key}>
-              <p className="stat__value">{counters[key] ?? 0}</p>
-              <p className="stat__label">{label}</p>
-            </Card>
-          ))}
-        </div>
-      ) : null}
-    </>
-  );
-}
-
-function Enquiries() {
-  const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
-  const [orgId, setOrgId] = useState("");
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState<"client" | "engineer" | "project_lead" | "support" | "admin">("client");
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  const load = useCallback(async () => {
-    try {
-      const data = await getEnquiries();
-      setEnquiries(data.enquiries ?? []);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not load enquiries.");
-    }
-  }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  const invite = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    setMessage("");
-    try {
-      await postAdminInvitations({
-        organization_id: orgId,
-        email: inviteEmail,
-        role: inviteRole,
-      });
-      setMessage("Invitation queued. It is not access until it is accepted.");
-      setInviteEmail("");
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not send the invitation.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <>
-      <header className="page-head">
-        <div>
-          <Eyebrow>Intake</Eyebrow>
-          <h1 className="page-title">Enquiries</h1>
-          <p className="page-lede">
-            A submitted enquiry is not an account. Consent creates a pending registration only.
-          </p>
-        </div>
-      </header>
-
-      {error ? <Notice tone="warn">{error}</Notice> : null}
-      {message ? <Notice tone="ok">{message}</Notice> : null}
-
-      <Card>
-        {enquiries.length === 0 ? (
-          <Empty>No enquiries yet.</Empty>
-        ) : (
-          enquiries.map((enquiry) => (
-            <div key={enquiry.id} className="row">
-              <div>
-                <p className="row__title">
-                  {enquiry.name} · {enquiry.reference}
-                </p>
-                <p className="row__meta">
-                  {enquiry.company ?? "No company"} · consent {enquiry.workspace_consent ? "given" : "not given"}
-                </p>
-              </div>
-              <span className="row__meta">{enquiry.status}</span>
-            </div>
-          ))
-        )}
-      </Card>
-
-      <div style={{ marginTop: 22 }}>
-        <Card>
-          <h2 style={{ fontSize: 16, fontWeight: 650, marginBottom: 12 }}>Invite a client contact</h2>
-          <form className="stack" onSubmit={invite}>
-            <Field label="Organization id" hint="The internal organization the person joins.">
-              <input
-                required
-                value={orgId}
-                onChange={(e) => setOrgId(e.target.value)}
-                placeholder="00000000-0000-0000-0000-000000000000"
-              />
-            </Field>
-            <Field label="Email">
-              <input
-                type="email"
-                required
-                value={inviteEmail}
-                onChange={(e) => setInviteEmail(e.target.value)}
-                placeholder="client@company.com"
-              />
-            </Field>
-            <Field label="Role">
-              <select
-                value={inviteRole}
-                onChange={(e) =>
-                  setInviteRole(e.target.value as typeof inviteRole)
-                }
-              >
-                <option value="client">Client</option>
-                <option value="engineer">Engineer</option>
-                <option value="project_lead">Project lead</option>
-                <option value="support">Support</option>
-                <option value="admin">Admin</option>
-              </select>
-            </Field>
-            <div>
-              <Button type="submit" disabled={busy} arrow>
-                {busy ? "Sending…" : "Send invitation"}
-              </Button>
-            </div>
-          </form>
-        </Card>
-      </div>
-    </>
-  );
-}
-
-function Deliveries() {
-  const [deliveries, setDeliveries] = useState<Delivery[]>([]);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    getAdminDeliveries()
-      .then((data) => setDeliveries(data.deliveries ?? []))
-      .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load deliveries."));
-  }, []);
-
-  return (
-    <>
-      <header className="page-head">
-        <div>
-          <Eyebrow>Email</Eyebrow>
-          <h1 className="page-title">Delivery ledger</h1>
-          <p className="page-lede">
-            Accepted is not delivered. A failure is recorded against the message and retried.
-          </p>
-        </div>
-      </header>
-
-      {error ? <Notice tone="warn">{error}</Notice> : null}
-
-      <Card>
-        {deliveries.length === 0 ? (
-          <Empty>Nothing has been sent yet.</Empty>
-        ) : (
-          deliveries.map((delivery) => (
-            <div key={delivery.id} className="row">
-              <div>
-                <p className="row__title">{delivery.recipient}</p>
-                <p className="row__meta">
-                  {delivery.template} · {delivery.attempts} attempt{delivery.attempts === 1 ? "" : "s"}
-                  {delivery.last_error ? ` · ${delivery.last_error}` : ""}
-                </p>
-              </div>
-              <span className="row__meta">{delivery.status}</span>
-            </div>
-          ))
-        )}
-      </Card>
-    </>
   );
 }

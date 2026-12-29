@@ -1,1639 +1,4344 @@
 {
-  "openapi": "3.1.0",
-  "info": {
-    "title": "Breakthrough Pulse Platform API",
-    "version": "1.0.0",
-    "description": "The canonical contract for the platform. The frontend applications generate their client from this document; the Go service implements it. Anything not described here is not part of the public surface."
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Breakthrough Pulse Platform API",
+  "version": "1.0.0",
+  "description": "The canonical contract for the platform. The frontend applications generate their client from this document; the Go service implements it. Anything not described here is not part of the public surface."
+ },
+ "servers": [
+  {
+   "url": "/api/v1"
+  }
+ ],
+ "tags": [
+  {
+   "name": "auth"
   },
-  "servers": [
-    {
-      "url": "/api/v1"
-    }
-  ],
-  "tags": [
-    {
-      "name": "auth"
-    },
-    {
-      "name": "intake"
-    },
-    {
-      "name": "workspace"
-    },
-    {
-      "name": "projects"
-    },
-    {
-      "name": "messaging"
-    },
-    {
-      "name": "operations"
-    },
-    {
-      "name": "webhooks"
-    }
-  ],
-  "paths": {
-    "/auth/request-link": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Request a single-use sign-in link",
-        "description": "Always answers 202. The response never reveals whether the address exists.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RequestLinkInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": "Accepted",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StatusMessage"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          }
-        }
-      }
-    },
-    "/auth/verify": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Redeem a single-use token for a session",
-        "description": "A GET never redeems a token; this POST is the only path. The token is spent once.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/VerifyInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Authenticated",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Verified"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      }
-    },
-    "/auth/logout": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Revoke the current session",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Signed out"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      }
-    },
-    "/auth/session": {
-      "get": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "The current session",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Session",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Session"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      }
-    },
-    "/auth/sessions": {
-      "get": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "List active sessions (device history)",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Sessions",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SessionList"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/sessions/{id}": {
-      "delete": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Revoke one session",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/SessionId"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Revoked"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          }
-        }
-      }
-    },
-    "/enquiries": {
-      "post": {
-        "tags": [
-          "intake"
-        ],
-        "summary": "Submit an enquiry",
-        "description": "An enquiry never creates an active account. Workspace consent creates a pending registration only.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EnquiryInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Received",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Enquiry"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "intake"
-        ],
-        "summary": "List enquiries (staff)",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Enquiries",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "enquiries": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Enquiry"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          }
-        }
-      }
-    },
-    "/invitations/accept": {
-      "post": {
-        "tags": [
-          "intake"
-        ],
-        "summary": "Accept an invitation and open a session",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "token"
-                ],
-                "properties": {
-                  "token": {
-                    "type": "string"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Authenticated"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      }
-    },
-    "/workspace/overview": {
-      "get": {
-        "tags": [
-          "workspace"
-        ],
-        "summary": "Today: counts for the signed-in customer",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Overview",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Overview"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/workspace/notifications": {
-      "get": {
-        "tags": [
-          "workspace"
-        ],
-        "summary": "In-app notifications",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Notifications",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "notifications": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Notification"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/workspace/notifications/{id}/read": {
-      "post": {
-        "tags": [
-          "workspace"
-        ],
-        "summary": "Mark one notification read",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Read"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          }
-        }
-      }
-    },
-    "/projects": {
-      "get": {
-        "tags": [
-          "projects"
-        ],
-        "summary": "Projects the caller may see",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Projects",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "projects": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/ProjectSummary"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/projects/{id}": {
-      "get": {
-        "tags": [
-          "projects"
-        ],
-        "summary": "One project with its milestones",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Project",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProjectDetail"
-                }
-              }
-            }
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          }
-        }
-      }
-    },
-    "/conversations": {
-      "get": {
-        "tags": [
-          "messaging"
-        ],
-        "summary": "Conversations with unread counts",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Conversations",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "conversations": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Conversation"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "messaging"
-        ],
-        "summary": "Start a conversation",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "project_id": {
-                    "type": "string",
-                    "format": "uuid"
-                  },
-                  "topic": {
-                    "type": "string",
-                    "maxLength": 120
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Conversation"
-                }
-              }
-            }
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          }
-        }
-      }
-    },
-    "/conversations/{id}/messages": {
-      "get": {
-        "tags": [
-          "messaging"
-        ],
-        "summary": "Messages, newest first, cursor paginated",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "before",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Messages",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessagePage"
-                }
-              }
-            }
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "messaging"
-        ],
-        "summary": "Send a message",
-        "description": "Persists the message and its outbox event in one transaction. A repeated operation_id returns the original message.",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SendMessageInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Message"
-                }
-              }
-            }
-          },
-          "409": {
-            "$ref": "#/components/responses/Conflict"
-          }
-        }
-      }
-    },
-    "/conversations/{id}/draft": {
-      "get": {
-        "tags": [
-          "messaging"
-        ],
-        "summary": "Read the caller's draft",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Draft or null"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "messaging"
-        ],
-        "summary": "Save a draft with an expected revision",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "body"
-                ],
-                "properties": {
-                  "body": {
-                    "type": "string",
-                    "maxLength": 10000
-                  },
-                  "expected_revision": {
-                    "type": "integer"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Saved"
-          },
-          "409": {
-            "$ref": "#/components/responses/Conflict"
-          }
-        }
-      }
-    },
-    "/conversations/{id}/read": {
-      "post": {
-        "tags": [
-          "messaging"
-        ],
-        "summary": "Advance the read cursor",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Read"
-          }
-        }
-      }
-    },
-    "/messages/{id}/save": {
-      "post": {
-        "tags": [
-          "messaging"
-        ],
-        "summary": "Toggle a personal save",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Toggled"
-          }
-        }
-      }
-    },
-    "/messages/{id}/reactions": {
-      "post": {
-        "tags": [
-          "messaging"
-        ],
-        "summary": "Add a reaction",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "kind"
-                ],
-                "properties": {
-                  "kind": {
-                    "type": "string",
-                    "enum": [
-                      "ack",
-                      "thanks",
-                      "eyes",
-                      "question"
-                    ]
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Recorded"
-          }
-        }
-      }
-    },
-    "/events": {
-      "get": {
-        "tags": [
-          "messaging"
-        ],
-        "summary": "Server-sent events for one conversation",
-        "description": "Authorization happens at subscribe time. A revoked participant must reconnect to be refused.",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "conversation",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Event stream",
-            "content": {
-              "text/event-stream": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/admin/overview": {
-      "get": {
-        "tags": [
-          "operations"
-        ],
-        "summary": "Operational counters (staff)",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Operational counters",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminOverview"
-                }
-              }
-            }
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          }
-        }
-      }
-    },
-    "/admin/deliveries": {
-      "get": {
-        "tags": [
-          "operations"
-        ],
-        "summary": "Email delivery ledger (staff)",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Delivery ledger",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DeliveryList"
-                }
-              }
-            }
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          }
-        }
-      }
-    },
-    "/admin/invitations": {
-      "post": {
-        "tags": [
-          "operations"
-        ],
-        "summary": "Invite a client contact (staff)",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "organization_id",
-                  "email",
-                  "role"
-                ],
-                "properties": {
-                  "organization_id": {
-                    "type": "string",
-                    "format": "uuid"
-                  },
-                  "email": {
-                    "type": "string"
-                  },
-                  "role": {
-                    "type": "string",
-                    "enum": [
-                      "owner",
-                      "admin",
-                      "project_lead",
-                      "engineer",
-                      "support",
-                      "client"
-                    ]
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Invited"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          }
-        }
-      }
-    },
-    "/webhooks/resend": {
-      "post": {
-        "tags": [
-          "webhooks"
-        ],
-        "summary": "Resend delivery events",
-        "description": "Signed with Svix. Fails closed when no secret is configured.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Processed"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      }
-    }
+  {
+   "name": "intake"
   },
-  "components": {
-    "securitySchemes": {
-      "sessionCookie": {
-        "type": "apiKey",
-        "in": "cookie",
-        "name": "bpulse_session"
+  {
+   "name": "workspace"
+  },
+  {
+   "name": "projects"
+  },
+  {
+   "name": "knowledge"
+  },
+  {
+   "name": "messaging"
+  },
+  {
+   "name": "operations"
+  },
+  {
+   "name": "webhooks"
+  }
+ ],
+ "paths": {
+  "/auth/request-link": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Request a single-use sign-in link",
+    "description": "Always answers 202. The response never reveals whether the address exists.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RequestLinkInput"
+       }
       }
-    },
-    "parameters": {
-      "SessionId": {
-        "name": "id",
-        "in": "path",
-        "required": true,
-        "schema": {
-          "type": "string",
-          "format": "uuid"
-        }
-      }
+     }
     },
     "responses": {
-      "BadRequest": {
-        "description": "Invalid input",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/Problem"
-            }
-          }
+     "202": {
+      "description": "Accepted",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StatusMessage"
         }
-      },
-      "Unauthorized": {
-        "description": "Not authenticated",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/Problem"
-            }
-          }
-        }
-      },
-      "Forbidden": {
-        "description": "Not permitted",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/Problem"
-            }
-          }
-        }
-      },
-      "NotFound": {
-        "description": "Not found",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/Problem"
-            }
-          }
-        }
-      },
-      "Conflict": {
-        "description": "Conflict",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/Problem"
-            }
-          }
-        }
-      },
-      "RateLimited": {
-        "description": "Rate limited",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/Problem"
-            }
-          }
-        }
+       }
       }
-    },
-    "schemas": {
-      "Problem": {
-        "type": "object",
-        "required": [
-          "type",
-          "title",
-          "status"
-        ],
-        "properties": {
-          "type": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "status": {
-            "type": "integer"
-          },
-          "detail": {
-            "type": "string"
-          },
-          "code": {
-            "type": "string"
-          }
-        }
-      },
-      "RequestLinkInput": {
-        "type": "object",
-        "required": [
-          "email"
-        ],
-        "properties": {
-          "email": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "client",
-              "staff"
-            ]
-          }
-        }
-      },
-      "VerifyInput": {
-        "type": "object",
-        "required": [
-          "token"
-        ],
-        "properties": {
-          "token": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "client",
-              "staff"
-            ]
-          }
-        }
-      },
-      "StatusMessage": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string"
-          },
-          "message": {
-            "type": "string"
-          }
-        }
-      },
-      "Verified": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string"
-          },
-          "expires": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "Session": {
-        "type": "object",
-        "properties": {
-          "authenticated": {
-            "type": "boolean"
-          },
-          "user_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "client",
-              "staff"
-            ]
-          },
-          "expires": {
-            "type": "string"
-          },
-          "organization": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          }
-        }
-      },
-      "SessionList": {
-        "type": "object",
-        "properties": {
-          "sessions": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "kind": {
-                  "type": "string"
-                },
-                "ip": {
-                  "type": "string"
-                },
-                "user_agent": {
-                  "type": "string"
-                },
-                "created_at": {
-                  "type": "string"
-                },
-                "last_seen_at": {
-                  "type": "string"
-                },
-                "expires_at": {
-                  "type": "string"
-                },
-                "current": {
-                  "type": "boolean"
-                }
-              }
-            }
-          }
-        }
-      },
-      "EnquiryInput": {
-        "type": "object",
-        "required": [
-          "name",
-          "email",
-          "message"
-        ],
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 2,
-            "maxLength": 120
-          },
-          "email": {
-            "type": "string"
-          },
-          "company": {
-            "type": "string"
-          },
-          "role": {
-            "type": "string"
-          },
-          "message": {
-            "type": "string",
-            "minLength": 10,
-            "maxLength": 8000
-          },
-          "source": {
-            "type": "string"
-          },
-          "landing_path": {
-            "type": "string"
-          },
-          "referrer_host": {
-            "type": "string"
-          },
-          "campaign": {
-            "type": "string"
-          },
-          "workspace_consent": {
-            "type": "boolean"
-          },
-          "marketing_consent": {
-            "type": "boolean"
-          }
-        }
-      },
-      "Enquiry": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "reference": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "company": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "workspace_consent": {
-            "type": "boolean"
-          },
-          "created_at": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "reference",
-          "status"
-        ]
-      },
-      "Overview": {
-        "type": "object",
-        "properties": {
-          "projects": {
-            "type": "integer"
-          },
-          "unread": {
-            "type": "integer"
-          },
-          "open_reviews": {
-            "type": "integer"
-          },
-          "milestones": {
-            "type": "integer"
-          }
-        }
-      },
-      "Notification": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "body": {
-            "type": "string",
-            "nullable": true
-          },
-          "href": {
-            "type": "string",
-            "nullable": true
-          },
-          "read": {
-            "type": "boolean"
-          },
-          "created_at": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "kind",
-          "title",
-          "read"
-        ]
-      },
-      "ProjectSummary": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "reference": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "summary": {
-            "type": "string",
-            "nullable": true
-          },
-          "stage": {
-            "type": "string"
-          },
-          "health": {
-            "type": "string"
-          },
-          "milestones_done": {
-            "type": "integer"
-          },
-          "milestones_total": {
-            "type": "integer"
-          }
-        },
-        "required": [
-          "id",
-          "reference",
-          "name",
-          "stage",
-          "health"
-        ]
-      },
-      "ProjectDetail": {
-        "type": "object",
-        "properties": {
-          "project": {
-            "$ref": "#/components/schemas/ProjectSummary"
-          },
-          "milestones": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            }
-          }
-        }
-      },
-      "Conversation": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "project_id": {
-            "type": "string",
-            "nullable": true
-          },
-          "kind": {
-            "type": "string"
-          },
-          "topic": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "last_message_at": {
-            "type": "string",
-            "nullable": true
-          },
-          "unread": {
-            "type": "integer"
-          },
-          "participant_count": {
-            "type": "integer"
-          }
-        },
-        "required": [
-          "id",
-          "kind",
-          "status"
-        ]
-      },
-      "Message": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "conversation_id": {
-            "type": "string"
-          },
-          "author_id": {
-            "type": "string",
-            "nullable": true
-          },
-          "author_kind": {
-            "type": "string"
-          },
-          "author_name": {
-            "type": "string"
-          },
-          "body": {
-            "type": "string"
-          },
-          "format": {
-            "type": "string"
-          },
-          "reply_to_id": {
-            "type": "string",
-            "nullable": true
-          },
-          "status": {
-            "type": "string"
-          },
-          "revision": {
-            "type": "integer"
-          },
-          "created_at": {
-            "type": "string"
-          },
-          "edited_at": {
-            "type": "string",
-            "nullable": true
-          },
-          "pending": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "id",
-          "conversation_id",
-          "body",
-          "status"
-        ]
-      },
-      "MessagePage": {
-        "type": "object",
-        "properties": {
-          "messages": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Message"
-            }
-          },
-          "next": {
-            "type": "string",
-            "description": "Cursor for the next page; empty when there is none."
-          }
-        }
-      },
-      "SendMessageInput": {
-        "type": "object",
-        "required": [
-          "body"
-        ],
-        "properties": {
-          "body": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 10000
-          },
-          "reply_to_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "operation_id": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Idempotency key. A retry returns the original message."
-          }
-        }
-      },
-      "AdminOverview": {
-        "type": "object",
-        "properties": {
-          "new_enquiries": {
-            "type": "integer"
-          },
-          "pending_registrations": {
-            "type": "integer"
-          },
-          "pending_invitations": {
-            "type": "integer"
-          },
-          "active_organizations": {
-            "type": "integer"
-          },
-          "outbox_pending": {
-            "type": "integer"
-          },
-          "jobs_ready": {
-            "type": "integer"
-          },
-          "jobs_dead": {
-            "type": "integer"
-          },
-          "delivery_failures": {
-            "type": "integer"
-          }
-        }
-      },
-      "Delivery": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "recipient": {
-            "type": "string"
-          },
-          "template": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "attempts": {
-            "type": "integer"
-          },
-          "last_error": {
-            "type": "string"
-          },
-          "sent_at": {
-            "type": "string",
-            "nullable": true
-          },
-          "created_at": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "recipient",
-          "template",
-          "status",
-          "attempts"
-        ]
-      },
-      "DeliveryList": {
-        "type": "object",
-        "properties": {
-          "deliveries": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Delivery"
-            }
-          }
-        }
-      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
     }
+   }
+  },
+  "/auth/verify": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Redeem a single-use token for a session",
+    "description": "A GET never redeems a token; this POST is the only path. The token is spent once.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VerifyInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Authenticated",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Verified"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    }
+   }
+  },
+  "/auth/logout": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Revoke the current session",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Signed out"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    }
+   }
+  },
+  "/auth/session": {
+   "get": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "The current session",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Session",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Session"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    }
+   }
+  },
+  "/auth/sessions": {
+   "get": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "List active sessions (device history)",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Sessions",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionList"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/sessions/{id}": {
+   "delete": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Revoke one session",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/SessionId"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Revoked"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     }
+    }
+   }
+  },
+  "/enquiries": {
+   "post": {
+    "tags": [
+     "intake"
+    ],
+    "summary": "Submit an enquiry",
+    "description": "An enquiry never creates an active account. Workspace consent creates a pending registration only.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EnquiryInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Received",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Enquiry"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "intake"
+    ],
+    "summary": "List enquiries (staff)",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Enquiries",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "enquiries": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Enquiry"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/invitations/accept": {
+   "post": {
+    "tags": [
+     "intake"
+    ],
+    "summary": "Accept an invitation and open a session",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "token"
+        ],
+        "properties": {
+         "token": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Authenticated"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    }
+   }
+  },
+  "/workspace/overview": {
+   "get": {
+    "tags": [
+     "workspace"
+    ],
+    "summary": "Today: counts for the signed-in customer",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Overview",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Overview"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/workspace/notifications": {
+   "get": {
+    "tags": [
+     "workspace"
+    ],
+    "summary": "In-app notifications",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Notifications",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "notifications": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Notification"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/workspace/notifications/{id}/read": {
+   "post": {
+    "tags": [
+     "workspace"
+    ],
+    "summary": "Mark one notification read",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Read"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     }
+    }
+   }
+  },
+  "/projects": {
+   "get": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "Projects the caller may see",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Projects",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "projects": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/ProjectSummary"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/projects/{id}": {
+   "get": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "One project with its milestones",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Project",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProjectDetail"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     }
+    }
+   }
+  },
+  "/conversations": {
+   "get": {
+    "tags": [
+     "messaging"
+    ],
+    "summary": "Conversations with unread counts",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Conversations",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "conversations": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Conversation"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "messaging"
+    ],
+    "summary": "Start a conversation",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "project_id": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "topic": {
+          "type": "string",
+          "maxLength": 120
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Conversation"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     }
+    }
+   }
+  },
+  "/conversations/{id}/messages": {
+   "get": {
+    "tags": [
+     "messaging"
+    ],
+    "summary": "Messages, newest first, cursor paginated",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Messages",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessagePage"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "messaging"
+    ],
+    "summary": "Send a message",
+    "description": "Persists the message and its outbox event in one transaction. A repeated operation_id returns the original message.",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SendMessageInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Message"
+        }
+       }
+      }
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     }
+    }
+   }
+  },
+  "/conversations/{id}/draft": {
+   "get": {
+    "tags": [
+     "messaging"
+    ],
+    "summary": "Read the caller's draft for a conversation",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Draft or null",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "draft": {
+           "type": "object",
+           "nullable": true,
+           "properties": {
+            "body": {
+             "type": "string"
+            },
+            "revision": {
+             "type": "integer"
+            },
+            "updated_at": {
+             "type": "string"
+            },
+            "expires_at": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "messaging"
+    ],
+    "summary": "Save a draft with an expected revision",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "body": {
+          "type": "string"
+         },
+         "expected_revision": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "body"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Saved draft",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Draft"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/conversations/{id}/read": {
+   "post": {
+    "tags": [
+     "messaging"
+    ],
+    "summary": "Advance the read cursor",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Read"
+     }
+    }
+   }
+  },
+  "/messages/{id}/save": {
+   "post": {
+    "tags": [
+     "messaging"
+    ],
+    "summary": "Toggle a personal save",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Toggled"
+     }
+    }
+   }
+  },
+  "/messages/{id}/reactions": {
+   "post": {
+    "tags": [
+     "messaging"
+    ],
+    "summary": "Add a reaction",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "kind"
+        ],
+        "properties": {
+         "kind": {
+          "type": "string",
+          "enum": [
+           "ack",
+           "thanks",
+           "eyes",
+           "question"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Recorded"
+     }
+    }
+   }
+  },
+  "/events": {
+   "get": {
+    "tags": [
+     "messaging"
+    ],
+    "summary": "Server-sent events for one conversation",
+    "description": "Authorization happens at subscribe time. A revoked participant must reconnect to be refused.",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "conversation",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Event stream",
+      "content": {
+       "text/event-stream": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/overview": {
+   "get": {
+    "tags": [
+     "operations"
+    ],
+    "summary": "Operational counters (staff)",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Operational counters",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AdminOverview"
+        }
+       }
+      }
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/admin/deliveries": {
+   "get": {
+    "tags": [
+     "operations"
+    ],
+    "summary": "Email delivery ledger (staff)",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Delivery ledger",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DeliveryList"
+        }
+       }
+      }
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/admin/invitations": {
+   "post": {
+    "tags": [
+     "operations"
+    ],
+    "summary": "Invite a client contact (staff)",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "organization_id",
+         "email",
+         "role"
+        ],
+        "properties": {
+         "organization_id": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "email": {
+          "type": "string"
+         },
+         "role": {
+          "type": "string",
+          "enum": [
+           "owner",
+           "admin",
+           "project_lead",
+           "engineer",
+           "support",
+           "client"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Invited"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/webhooks/resend": {
+   "post": {
+    "tags": [
+     "webhooks"
+    ],
+    "summary": "Resend delivery events",
+    "description": "Signed with Svix. Fails closed when no secret is configured.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Processed"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     }
+    }
+   }
+  },
+  "/knowledge": {
+   "get": {
+    "tags": [
+     "knowledge"
+    ],
+    "summary": "Product knowledge, grouped by category",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Categories",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "categories": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/KnowledgeCategory"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/knowledge/{slug}": {
+   "get": {
+    "tags": [
+     "knowledge"
+    ],
+    "summary": "One knowledge article",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Article",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "article": {
+           "$ref": "#/components/schemas/KnowledgeArticle"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/projects/{id}/updates": {
+   "get": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "Published updates a customer may read",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Updates",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "updates": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/ProjectUpdate"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/projects/{id}/members": {
+   "get": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "Who has access to a project",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Members",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "members": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/ProjectMember"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/workspace/enquiries": {
+   "get": {
+    "tags": [
+     "workspace"
+    ],
+    "summary": "The signed-in person's own enquiry history",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Enquiries",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "enquiries": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Enquiry"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/projects": {
+   "post": {
+    "tags": [
+     "operations"
+    ],
+    "summary": "Start a project inside an organization",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "organization_id": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         },
+         "reference": {
+          "type": "string"
+         },
+         "summary": {
+          "type": "string"
+         },
+         "stage": {
+          "type": "string"
+         },
+         "enquiry_id": {
+          "type": "string",
+          "nullable": true
+         }
+        },
+        "required": [
+         "organization_id",
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProjectSummary"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/projects/{id}": {
+   "get": {
+    "tags": [
+     "operations"
+    ],
+    "summary": "A project with its members and updates",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Project detail",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AdminProjectDetail"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/projects/{id}/members": {
+   "post": {
+    "tags": [
+     "operations"
+    ],
+    "summary": "Grant a person access to a project",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         },
+         "role": {
+          "type": "string",
+          "enum": [
+           "engineer",
+           "stakeholder",
+           "client"
+          ]
+         },
+         "invite": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "email",
+         "role"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProjectMember"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ]
+   }
+  },
+  "/admin/projects/{id}/updates": {
+   "post": {
+    "tags": [
+     "operations"
+    ],
+    "summary": "Publish a progress note",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "body": {
+          "type": "string"
+         },
+         "client_visible": {
+          "type": "boolean"
+         },
+         "why": {
+          "type": "string"
+         },
+         "problem": {
+          "type": "string"
+         },
+         "can_test": {
+          "type": "string"
+         },
+         "technical": {
+          "type": "string"
+         },
+         "limitations": {
+          "type": "string"
+         },
+         "next_action": {
+          "type": "string"
+         },
+         "milestone_id": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+         },
+         "deliverable_id": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+         }
+        },
+        "required": [
+         "title",
+         "body"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProjectUpdate"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ]
+   }
+  },
+  "/admin/clients": {
+   "get": {
+    "tags": [
+     "operations"
+    ],
+    "summary": "The studio's client contacts",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Clients",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "clients": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/ClientContact"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "operations"
+    ],
+    "summary": "Record a client contact",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name",
+         "email"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CreatedClient"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/organizations": {
+   "get": {
+    "tags": [
+     "operations"
+    ],
+    "summary": "Every customer organization",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Organizations",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "organizations": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Organization"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/projects/{id}/deliverables": {
+   "get": {
+    "tags": [
+     "delivery"
+    ],
+    "summary": "A project's deliverables with version and review history",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "deliverables": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Deliverable"
+           }
+          }
+         },
+         "required": [
+          "deliverables"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deliverables/{id}/versions/{versionId}/review": {
+   "post": {
+    "tags": [
+     "delivery"
+    ],
+    "summary": "Record a client verdict on one exact version",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "versionId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "action": {
+          "type": "string",
+          "enum": [
+           "approved",
+           "changes_requested"
+          ]
+         },
+         "note": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "action"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "deliverable": {
+           "$ref": "#/components/schemas/Deliverable"
+          }
+         },
+         "required": [
+          "deliverable"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/projects/{id}/deliverables": {
+   "post": {
+    "tags": [
+     "operations"
+    ],
+    "summary": "Create a deliverable with version one",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "milestone_id": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+         },
+         "title": {
+          "type": "string"
+         },
+         "summary": {
+          "type": "string"
+         },
+         "what_changed": {
+          "type": "string"
+         },
+         "demo_url": {
+          "type": "string"
+         },
+         "testing_notes": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "title",
+         "what_changed"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "deliverable": {
+           "$ref": "#/components/schemas/Deliverable"
+          }
+         },
+         "required": [
+          "deliverable"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/deliverables/{id}/versions": {
+   "post": {
+    "tags": [
+     "operations"
+    ],
+    "summary": "Submit the next version for review",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "what_changed": {
+          "type": "string"
+         },
+         "demo_url": {
+          "type": "string"
+         },
+         "testing_notes": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "what_changed"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "version": {
+           "$ref": "#/components/schemas/DeliverableVersion"
+          }
+         },
+         "required": [
+          "version"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/projects/{id}/decisions": {
+   "get": {
+    "tags": [
+     "delivery"
+    ],
+    "summary": "The permanent project decision record",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "decisions": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Decision"
+           }
+          }
+         },
+         "required": [
+          "decisions"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/projects/{id}/decisions": {
+   "post": {
+    "tags": [
+     "operations"
+    ],
+    "summary": "Record a decision",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "decision": {
+          "type": "string"
+         },
+         "reason": {
+          "type": "string"
+         },
+         "alternatives": {
+          "type": "string"
+         },
+         "implications": {
+          "type": "string"
+         },
+         "decided_by_name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "title",
+         "decision",
+         "reason"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "decision": {
+           "$ref": "#/components/schemas/Decision"
+          }
+         },
+         "required": [
+          "decision"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/projects/{id}/documents": {
+   "get": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "A project's documents with version and scan state",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "documents": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Document"
+           }
+          }
+         },
+         "required": [
+          "documents"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/documents/{id}/versions/{versionId}/download": {
+   "get": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Download one clean, authorized version. Never cached, never public.",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "versionId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "File bytes",
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/projects/{id}/documents": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Upload a new document (multipart: title, category, file)",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "category": {
+          "type": "string"
+         },
+         "file": {
+          "type": "string",
+          "format": "binary"
+         }
+        },
+        "required": [
+         "file"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "document": {
+           "$ref": "#/components/schemas/Document"
+          }
+         },
+         "required": [
+          "document"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/documents/{id}/versions": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Upload the next version (multipart: file)",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string",
+          "format": "binary"
+         }
+        },
+        "required": [
+         "file"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "document": {
+           "$ref": "#/components/schemas/Document"
+          }
+         },
+         "required": [
+          "document"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/documents/{id}/publication": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Publish or withdraw a document",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "publish": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "publish"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "document": {
+           "$ref": "#/components/schemas/Document"
+          }
+         },
+         "required": [
+          "document"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/documents/{id}/versions/{versionId}/rescan": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Queue a non-clean version for scanning again",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "versionId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "Accepted",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "status"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/projects/{id}/handover": {
+   "get": {
+    "tags": [
+     "handover"
+    ],
+    "summary": "The handover record with derived completion",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HandoverState"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/projects/{id}/handover/confirm": {
+   "post": {
+    "tags": [
+     "handover"
+    ],
+    "summary": "Client acknowledgement of a complete handover",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "note": {
+          "type": "string"
+         }
+        },
+        "required": []
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "confirmation": {
+           "$ref": "#/components/schemas/HandoverConfirmation"
+          }
+         },
+         "required": [
+          "confirmation"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/projects/{id}/handover/items": {
+   "put": {
+    "tags": [
+     "handover"
+    ],
+    "summary": "Create or update one handover item",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "item_id": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+         },
+         "area": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         },
+         "detail": {
+          "type": "string"
+         },
+         "status": {
+          "type": "string"
+         },
+         "owner_name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "area",
+         "title"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "item": {
+           "$ref": "#/components/schemas/HandoverItem"
+          }
+         },
+         "required": [
+          "item"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/knowledge/articles": {
+   "post": {
+    "tags": [
+     "knowledge"
+    ],
+    "summary": "Author or revise an article",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "article_id": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+         },
+         "category_id": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+         },
+         "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+         },
+         "slug": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         },
+         "summary": {
+          "type": "string"
+         },
+         "body": {
+          "type": "string"
+         },
+         "publish": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "title",
+         "body"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "article": {
+           "$ref": "#/components/schemas/KnowledgeArticle"
+          }
+         },
+         "required": [
+          "article"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/knowledge/articles/{id}/status": {
+   "post": {
+    "tags": [
+     "knowledge"
+    ],
+    "summary": "Publish or withdraw an article",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "publish": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "publish"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "article": {
+           "$ref": "#/components/schemas/KnowledgeArticle"
+          }
+         },
+         "required": [
+          "article"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/knowledge/categories": {
+   "post": {
+    "tags": [
+     "knowledge"
+    ],
+    "summary": "Create a category",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "slug": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "title"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "category": {
+           "$ref": "#/components/schemas/KnowledgeCategory"
+          }
+         },
+         "required": [
+          "category"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/reviews": {
+   "get": {
+    "tags": [
+     "operations"
+    ],
+    "summary": "Cross-project review queue: the current version of every deliverable",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "reviews": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/ReviewRow"
+           }
+          }
+         },
+         "required": [
+          "reviews"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
   }
+ },
+ "components": {
+  "securitySchemes": {
+   "sessionCookie": {
+    "type": "apiKey",
+    "in": "cookie",
+    "name": "bpulse_session"
+   }
+  },
+  "parameters": {
+   "SessionId": {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string",
+     "format": "uuid"
+    }
+   }
+  },
+  "responses": {
+   "BadRequest": {
+    "description": "Invalid input",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Problem"
+      }
+     }
+    }
+   },
+   "Unauthorized": {
+    "description": "Not authenticated",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Problem"
+      }
+     }
+    }
+   },
+   "Forbidden": {
+    "description": "Not permitted",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Problem"
+      }
+     }
+    }
+   },
+   "NotFound": {
+    "description": "Not found",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Problem"
+      }
+     }
+    }
+   },
+   "Conflict": {
+    "description": "Conflict",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Problem"
+      }
+     }
+    }
+   },
+   "RateLimited": {
+    "description": "Rate limited",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Problem"
+      }
+     }
+    }
+   }
+  },
+  "schemas": {
+   "Problem": {
+    "type": "object",
+    "required": [
+     "type",
+     "title",
+     "status"
+    ],
+    "properties": {
+     "type": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "status": {
+      "type": "integer"
+     },
+     "detail": {
+      "type": "string"
+     },
+     "code": {
+      "type": "string"
+     }
+    }
+   },
+   "RequestLinkInput": {
+    "type": "object",
+    "required": [
+     "email"
+    ],
+    "properties": {
+     "email": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "client",
+       "staff"
+      ]
+     }
+    }
+   },
+   "VerifyInput": {
+    "type": "object",
+    "required": [
+     "token"
+    ],
+    "properties": {
+     "token": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "client",
+       "staff"
+      ]
+     }
+    }
+   },
+   "StatusMessage": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string"
+     },
+     "message": {
+      "type": "string"
+     }
+    }
+   },
+   "Verified": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string"
+     },
+     "expires": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Session": {
+    "type": "object",
+    "properties": {
+     "authenticated": {
+      "type": "boolean"
+     },
+     "user_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "client",
+       "staff"
+      ]
+     },
+     "expires": {
+      "type": "string"
+     },
+     "organization": {
+      "type": "string",
+      "format": "uuid",
+      "nullable": true
+     },
+     "name": {
+      "type": "string"
+     },
+     "email": {
+      "type": "string"
+     }
+    }
+   },
+   "SessionList": {
+    "type": "object",
+    "properties": {
+     "sessions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "kind": {
+         "type": "string"
+        },
+        "ip": {
+         "type": "string"
+        },
+        "user_agent": {
+         "type": "string"
+        },
+        "created_at": {
+         "type": "string"
+        },
+        "last_seen_at": {
+         "type": "string"
+        },
+        "expires_at": {
+         "type": "string"
+        },
+        "current": {
+         "type": "boolean"
+        }
+       }
+      }
+     }
+    }
+   },
+   "EnquiryInput": {
+    "type": "object",
+    "required": [
+     "name",
+     "email",
+     "message"
+    ],
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 120
+     },
+     "email": {
+      "type": "string"
+     },
+     "company": {
+      "type": "string"
+     },
+     "role": {
+      "type": "string"
+     },
+     "message": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 8000
+     },
+     "source": {
+      "type": "string"
+     },
+     "landing_path": {
+      "type": "string"
+     },
+     "referrer_host": {
+      "type": "string"
+     },
+     "campaign": {
+      "type": "string"
+     },
+     "workspace_consent": {
+      "type": "boolean"
+     },
+     "marketing_consent": {
+      "type": "boolean"
+     }
+    }
+   },
+   "Enquiry": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "reference": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "company": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "workspace_consent": {
+      "type": "boolean"
+     },
+     "created_at": {
+      "type": "string"
+     },
+     "email": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "reference",
+     "status"
+    ]
+   },
+   "Overview": {
+    "type": "object",
+    "properties": {
+     "projects": {
+      "type": "integer"
+     },
+     "active_projects": {
+      "type": "integer"
+     },
+     "unread": {
+      "type": "integer"
+     },
+     "open_reviews": {
+      "type": "integer"
+     },
+     "milestones": {
+      "type": "integer"
+     },
+     "previous_seen_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "upcoming_milestones": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/MilestoneBrief"
+      }
+     },
+     "recent_updates": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/UpdateBrief"
+      }
+     },
+     "unread_conversations": {
+      "type": "integer"
+     },
+     "next_review": {
+      "type": "object",
+      "nullable": true,
+      "properties": {
+       "project_id": {
+        "type": "string",
+        "format": "uuid"
+       },
+       "project_name": {
+        "type": "string"
+       },
+       "deliverable_id": {
+        "type": "string",
+        "format": "uuid"
+       },
+       "title": {
+        "type": "string"
+       },
+       "number": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "project_id",
+       "project_name",
+       "deliverable_id",
+       "title",
+       "number"
+      ]
+     }
+    }
+   },
+   "Notification": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "body": {
+      "type": "string",
+      "nullable": true
+     },
+     "href": {
+      "type": "string",
+      "nullable": true
+     },
+     "read": {
+      "type": "boolean"
+     },
+     "created_at": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "title",
+     "read"
+    ]
+   },
+   "ProjectSummary": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "reference": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "summary": {
+      "type": "string",
+      "nullable": true
+     },
+     "stage": {
+      "type": "string"
+     },
+     "health": {
+      "type": "string"
+     },
+     "milestones_done": {
+      "type": "integer"
+     },
+     "milestones_total": {
+      "type": "integer"
+     },
+     "enquiry_id": {
+      "type": "string",
+      "nullable": true
+     },
+     "created_at": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "reference",
+     "name",
+     "stage",
+     "health"
+    ]
+   },
+   "ProjectDetail": {
+    "type": "object",
+    "properties": {
+     "project": {
+      "$ref": "#/components/schemas/ProjectSummary"
+     },
+     "milestones": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Milestone"
+      }
+     }
+    }
+   },
+   "Conversation": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "project_id": {
+      "type": "string",
+      "nullable": true
+     },
+     "kind": {
+      "type": "string"
+     },
+     "topic": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "last_message_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "unread": {
+      "type": "integer"
+     },
+     "participant_count": {
+      "type": "integer"
+     },
+     "project_name": {
+      "type": "string"
+     },
+     "last_message_preview": {
+      "type": "string"
+     },
+     "last_message_author": {
+      "type": "string"
+     },
+     "last_message_author_kind": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "status"
+    ]
+   },
+   "Message": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "conversation_id": {
+      "type": "string"
+     },
+     "author_id": {
+      "type": "string",
+      "nullable": true
+     },
+     "author_kind": {
+      "type": "string"
+     },
+     "author_name": {
+      "type": "string"
+     },
+     "body": {
+      "type": "string"
+     },
+     "format": {
+      "type": "string"
+     },
+     "reply_to_id": {
+      "type": "string",
+      "nullable": true
+     },
+     "status": {
+      "type": "string"
+     },
+     "revision": {
+      "type": "integer"
+     },
+     "created_at": {
+      "type": "string"
+     },
+     "edited_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "pending": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "conversation_id",
+     "body",
+     "status"
+    ]
+   },
+   "MessagePage": {
+    "type": "object",
+    "properties": {
+     "messages": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Message"
+      }
+     },
+     "next": {
+      "type": "string",
+      "description": "Cursor for the next page; empty when there is none."
+     }
+    }
+   },
+   "SendMessageInput": {
+    "type": "object",
+    "required": [
+     "body"
+    ],
+    "properties": {
+     "body": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000
+     },
+     "reply_to_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "operation_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Idempotency key. A retry returns the original message."
+     }
+    }
+   },
+   "AdminOverview": {
+    "type": "object",
+    "properties": {
+     "new_enquiries": {
+      "type": "integer"
+     },
+     "pending_registrations": {
+      "type": "integer"
+     },
+     "pending_invitations": {
+      "type": "integer"
+     },
+     "active_organizations": {
+      "type": "integer"
+     },
+     "outbox_pending": {
+      "type": "integer"
+     },
+     "jobs_ready": {
+      "type": "integer"
+     },
+     "jobs_dead": {
+      "type": "integer"
+     },
+     "delivery_failures": {
+      "type": "integer"
+     }
+    }
+   },
+   "Delivery": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "recipient": {
+      "type": "string"
+     },
+     "template": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "attempts": {
+      "type": "integer"
+     },
+     "last_error": {
+      "type": "string"
+     },
+     "sent_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "created_at": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "recipient",
+     "template",
+     "status",
+     "attempts"
+    ]
+   },
+   "DeliveryList": {
+    "type": "object",
+    "properties": {
+     "deliveries": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Delivery"
+      }
+     }
+    }
+   },
+   "MilestoneBrief": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "project_id": {
+      "type": "string"
+     },
+     "project_name": {
+      "type": "string"
+     },
+     "target_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "is_estimate": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "status",
+     "project_id",
+     "project_name"
+    ]
+   },
+   "UpdateBrief": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "summary": {
+      "type": "string"
+     },
+     "project_id": {
+      "type": "string"
+     },
+     "project_name": {
+      "type": "string"
+     },
+     "author_name": {
+      "type": "string"
+     },
+     "published_at": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "project_id",
+     "project_name"
+    ]
+   },
+   "ProjectUpdate": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "body": {
+      "type": "string"
+     },
+     "author_name": {
+      "type": "string"
+     },
+     "client_visible": {
+      "type": "boolean"
+     },
+     "published_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "created_at": {
+      "type": "string"
+     },
+     "why": {
+      "type": "string"
+     },
+     "problem": {
+      "type": "string"
+     },
+     "can_test": {
+      "type": "string"
+     },
+     "technical": {
+      "type": "string"
+     },
+     "limitations": {
+      "type": "string"
+     },
+     "next_action": {
+      "type": "string"
+     },
+     "milestone_title": {
+      "type": "string"
+     },
+     "deliverable_title": {
+      "type": "string"
+     },
+     "milestone_id": {
+      "type": "string",
+      "format": "uuid",
+      "nullable": true
+     },
+     "deliverable_id": {
+      "type": "string",
+      "format": "uuid",
+      "nullable": true
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "body",
+     "client_visible"
+    ]
+   },
+   "ProjectMember": {
+    "type": "object",
+    "properties": {
+     "user_id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "email": {
+      "type": "string"
+     },
+     "role": {
+      "type": "string"
+     },
+     "visibility": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "user_id",
+     "role",
+     "visibility"
+    ]
+   },
+   "Milestone": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "target_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "is_estimate": {
+      "type": "boolean"
+     },
+     "completed_at": {
+      "type": "string",
+      "nullable": true
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "status"
+    ]
+   },
+   "AdminProjectDetail": {
+    "type": "object",
+    "properties": {
+     "project": {
+      "$ref": "#/components/schemas/ProjectSummary"
+     },
+     "members": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ProjectMember"
+      }
+     },
+     "updates": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ProjectUpdate"
+      }
+     }
+    }
+   },
+   "KnowledgeArticle": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "summary": {
+      "type": "string"
+     },
+     "body": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "author_name": {
+      "type": "string"
+     },
+     "category_id": {
+      "type": "string"
+     },
+     "category_title": {
+      "type": "string"
+     },
+     "reading_minutes": {
+      "type": "integer"
+     },
+     "published_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "updated_at": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "slug",
+     "title",
+     "body",
+     "status"
+    ]
+   },
+   "KnowledgeCategory": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     },
+     "position": {
+      "type": "integer"
+     },
+     "articles": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/KnowledgeArticle"
+      }
+     }
+    },
+    "required": [
+     "id",
+     "slug",
+     "title"
+    ]
+   },
+   "ClientContact": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "email": {
+      "type": "string"
+     },
+     "created_at": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "email"
+    ]
+   },
+   "CreatedClient": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "email": {
+      "type": "string"
+     },
+     "message": {
+      "type": "string"
+     }
+    }
+   },
+   "Draft": {
+    "type": "object",
+    "properties": {
+     "body": {
+      "type": "string"
+     },
+     "revision": {
+      "type": "integer"
+     },
+     "updated_at": {
+      "type": "string"
+     },
+     "expires_at": {
+      "type": "string"
+     }
+    }
+   },
+   "Organization": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "created_at": {
+      "type": "string"
+     },
+     "members": {
+      "type": "integer"
+     },
+     "projects": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "slug",
+     "status"
+    ]
+   },
+   "DeliverableReview": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "version_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "action": {
+      "type": "string",
+      "enum": [
+       "approved",
+       "changes_requested"
+      ]
+     },
+     "note": {
+      "type": "string"
+     },
+     "actor_name": {
+      "type": "string"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "id",
+     "version_id",
+     "action",
+     "note",
+     "actor_name",
+     "created_at"
+    ]
+   },
+   "DeliverableVersion": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "number": {
+      "type": "integer"
+     },
+     "what_changed": {
+      "type": "string"
+     },
+     "demo_url": {
+      "type": "string"
+     },
+     "testing_notes": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "submitted",
+       "superseded",
+       "changes_requested",
+       "approved"
+      ]
+     },
+     "submitted_by_name": {
+      "type": "string"
+     },
+     "submitted_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "reviews": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/DeliverableReview"
+      }
+     }
+    },
+    "required": [
+     "id",
+     "number",
+     "what_changed",
+     "demo_url",
+     "testing_notes",
+     "status",
+     "submitted_by_name",
+     "submitted_at",
+     "reviews"
+    ]
+   },
+   "Deliverable": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "project_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "milestone_id": {
+      "type": "string",
+      "format": "uuid",
+      "nullable": true
+     },
+     "milestone_title": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "summary": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "in_review",
+       "changes_requested",
+       "approved"
+      ]
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "versions": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/DeliverableVersion"
+      }
+     }
+    },
+    "required": [
+     "id",
+     "project_id",
+     "milestone_title",
+     "title",
+     "summary",
+     "status",
+     "created_at",
+     "versions"
+    ]
+   },
+   "Decision": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "title": {
+      "type": "string"
+     },
+     "decision": {
+      "type": "string"
+     },
+     "reason": {
+      "type": "string"
+     },
+     "alternatives": {
+      "type": "string"
+     },
+     "implications": {
+      "type": "string"
+     },
+     "decided_by_name": {
+      "type": "string"
+     },
+     "decided_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "decision",
+     "reason",
+     "alternatives",
+     "implications",
+     "decided_by_name",
+     "decided_at"
+    ]
+   },
+   "DocumentVersion": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "number": {
+      "type": "integer"
+     },
+     "filename": {
+      "type": "string"
+     },
+     "content_type": {
+      "type": "string"
+     },
+     "byte_size": {
+      "type": "integer"
+     },
+     "scan_status": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "clean",
+       "infected",
+       "failed"
+      ]
+     },
+     "scan_detail": {
+      "type": "string"
+     },
+     "scanned_at": {
+      "type": "string",
+      "format": "date-time",
+      "nullable": true
+     },
+     "uploaded_by_name": {
+      "type": "string"
+     },
+     "uploaded_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "id",
+     "number",
+     "filename",
+     "content_type",
+     "byte_size",
+     "scan_status",
+     "scan_detail",
+     "uploaded_by_name",
+     "uploaded_at"
+    ]
+   },
+   "Document": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "project_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "title": {
+      "type": "string"
+     },
+     "category": {
+      "type": "string",
+      "enum": [
+       "contract",
+       "design",
+       "report",
+       "evidence",
+       "handover",
+       "other"
+      ]
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "private",
+       "published"
+      ]
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "versions": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/DocumentVersion"
+      }
+     }
+    },
+    "required": [
+     "id",
+     "project_id",
+     "title",
+     "category",
+     "status",
+     "created_at",
+     "versions"
+    ]
+   },
+   "HandoverItem": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "area": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "detail": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "in_progress",
+       "done",
+       "not_applicable"
+      ]
+     },
+     "owner_name": {
+      "type": "string"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "id",
+     "area",
+     "title",
+     "detail",
+     "status",
+     "owner_name",
+     "updated_at"
+    ]
+   },
+   "HandoverConfirmation": {
+    "type": "object",
+    "properties": {
+     "confirmed_name": {
+      "type": "string"
+     },
+     "note": {
+      "type": "string"
+     },
+     "confirmed_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "confirmed_name",
+     "note",
+     "confirmed_at"
+    ]
+   },
+   "HandoverState": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/HandoverItem"
+      }
+     },
+     "done": {
+      "type": "integer"
+     },
+     "applicable": {
+      "type": "integer"
+     },
+     "confirmation": {
+      "type": "object",
+      "nullable": true,
+      "properties": {
+       "confirmed_name": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       },
+       "confirmed_at": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "required": [
+       "confirmed_name",
+       "note",
+       "confirmed_at"
+      ]
+     }
+    },
+    "required": [
+     "items",
+     "done",
+     "applicable"
+    ]
+   },
+   "ReviewRow": {
+    "type": "object",
+    "properties": {
+     "deliverable_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "version_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "project_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "project_name": {
+      "type": "string"
+     },
+     "project_reference": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "number": {
+      "type": "integer"
+     },
+     "status": {
+      "type": "string"
+     },
+     "submitted_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "submitted_by_name": {
+      "type": "string"
+     },
+     "last_review_note": {
+      "type": "string"
+     },
+     "last_review_actor": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "deliverable_id",
+     "version_id",
+     "project_id",
+     "project_name",
+     "project_reference",
+     "title",
+     "number",
+     "status",
+     "submitted_at",
+     "submitted_by_name",
+     "last_review_note",
+     "last_review_actor"
+    ]
+   },
+   "NextReview": {
+    "type": "object",
+    "properties": {
+     "project_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "project_name": {
+      "type": "string"
+     },
+     "deliverable_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "title": {
+      "type": "string"
+     },
+     "number": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "project_id",
+     "project_name",
+     "deliverable_id",
+     "title",
+     "number"
+    ]
+   }
+  }
+ }
 }

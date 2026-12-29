@@ -145,6 +145,15 @@ for (const [path, item] of Object.entries(spec.paths ?? {})) {
     const hasBody = Boolean(operation.requestBody);
     const responseType = successSchema(operation);
 
+    // Multipart and binary operations are hand-written in uploads.ts; the
+    // generated client covers the JSON surface only.
+    if (hasBody && !operation.requestBody.content["application/json"]) continue;
+    const jsonResponse = Object.values(operation.responses ?? {}).some(
+      (r) => r.content?.["application/json"],
+    );
+    const anyContent = Object.values(operation.responses ?? {}).some((r) => r.content);
+    if (anyContent && !jsonResponse) continue;
+
     const bodyType = hasBody
       ? toTs(operation.requestBody.content["application/json"].schema)
       : null;
@@ -174,6 +183,8 @@ ${Object.keys(spec.components?.schemas ?? {})
 export type RequestOptions = {
   signal?: AbortSignal;
   headers?: Record<string, string>;
+  /** Query parameters. Undefined and empty values are omitted. */
+  query?: Record<string, string | number | boolean | undefined>;
 };
 
 export class ApiError extends Error {
@@ -199,7 +210,14 @@ async function request<T>(
   body: unknown,
   options: RequestOptions,
 ): Promise<T> {
-  const response = await fetch(\`\${baseUrl}/api/v1\${path}\`, {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(options.query ?? {})) {
+    if (value === undefined || value === "") continue;
+    query.set(key, String(value));
+  }
+  const suffix = query.size > 0 ? \`?\${query.toString()}\` : "";
+
+  const response = await fetch(\`\${baseUrl}/api/v1\${path}\${suffix}\`, {
     method,
     credentials: "include",
     signal: options.signal,
@@ -229,7 +247,7 @@ ${functions.join("\n\n")}
 await writeFile(resolve(outDir, "client.ts"), client);
 await writeFile(
   resolve(outDir, "index.ts"),
-  `${header}export * from "./schema";\nexport * from "./client";\n`,
+  `${header}export * from "./schema";\nexport * from "./client";\nexport * from "./uploads";\n`,
 );
 
 console.log(`generated ${typeBlocks.length} types and ${operations.length} operations in ${outDir}`);

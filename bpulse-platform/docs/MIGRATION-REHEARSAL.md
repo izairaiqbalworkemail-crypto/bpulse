@@ -1,0 +1,132 @@
+# Gate 4 migration rehearsal
+
+Isolated rehearsal of the legacy → platform mapping. No production snapshot
+was used. No live Kept or Relay host was called. `bpulse_platform` and
+`bpulse_platform_test` were not opened, migrated, truncated or restored.
+
+Date: 29 December 2026. Host: Homebrew PostgreSQL 17 at `127.0.0.1:5432`.
+
+## Commands
+
+```bash
+# From bpulse-platform/
+go test ./services/platform/internal/integrations/kept ./services/platform/internal/integrations/relay -count=1
+node scripts/migration-rehearsal.mjs
+```
+
+The rehearsal script:
+
+1. Drops and recreates only `bpulse_legacy_rehearsal` and `bpulse_platform_rehearsal`.
+2. Applies the 22 SQL files in `drizzle/` to the legacy rehearsal database.
+   `src/lib/db` holds the ORM schema; the executable legacy migrations live in
+   `drizzle/`. The legacy ledger is `rehearsal_legacy_migrations`.
+3. Applies `database/migrations` to the platform rehearsal database through
+   `cmd/migrate`. The platform ledger is `schema_migrations`.
+4. Loads synthetic fixtures from `scripts/rehearsal/fixtures.sql`.
+5. Maps with `scripts/rehearsal/map.sql` and asserts with `scripts/rehearsal/verify.sql`.
+6. Re-runs the mapping and checks that counts did not change.
+7. Dumps the platform rehearsal database, deletes messages/conversations/documents
+   on that rehearsal database only, restores the dump, and re-runs the assertions.
+
+## Result
+
+**PASS.** The 29 December 2026 rerun, after migration `0021`, printed `REHEARSAL OK`. The live platform database later received `0022_attachment_and_event_scope.sql`. That migration was not part of this rehearsal. Use PostgreSQL 17 `pg_dump`; the script now prefers `/opt/homebrew/opt/postgresql@17/bin` when that directory exists.
+
+| Check | Result |
+| --- | --- |
+| Reset only the two rehearsal databases | PASS |
+| Legacy ledger isolated (22 drizzle files, no `schema_migrations`) | PASS |
+| Platform ledger isolated (21 platform migrations) | PASS |
+| Overlapping numeric ids stay on separate databases | PASS |
+| Synthetic fixtures loaded | PASS |
+| First mapping verified | PASS |
+| Idempotent remap | PASS |
+| Pre-destruction dump taken | PASS |
+| Destructive attempt damaged rehearsal only | PASS |
+| Rollback restored dump | PASS |
+| Live `bpulse_platform` / `bpulse_platform_test` still present and unopened | PASS |
+
+Adapter contract tests (loopback stub servers, no credentials, no production
+hosts): **PASS**.
+
+## Counts
+
+### Legacy rehearsal (`bpulse_legacy_rehearsal`)
+
+| Table | Count |
+| --- | ---: |
+| `workspace_clients` | 4 |
+| `client_organizations` | 2 |
+| `client_memberships` | 4 |
+| `engagements` | 3 |
+| `engagement_engineers` | 2 |
+| `conversation_messages` | 3 |
+| `deliverable_reviews` | 1 |
+| `project_documents` | 2 |
+| `submission_lead` | 1 |
+| `workspace_sessions` | 1 (fixture only; not migrated) |
+| `workspace_message_drafts` | 1 (fixture only; not migrated) |
+| `rehearsal_legacy_migrations` | 22 |
+
+### Platform rehearsal after mapping (`bpulse_platform_rehearsal`)
+
+| Table | Count |
+| --- | ---: |
+| `users` | 6 (4 customers + 2 engineers) |
+| `identities` | 6 |
+| `organizations` | 3 (2 customers + studio) |
+| `organization_memberships` | 5 (invited Dana omitted; Bob revoked kept) |
+| `projects` | 3 |
+| `project_participants` | 3 |
+| `staff_assignments` | 2 |
+| `enquiries` | 2 |
+| `conversations` | 1 |
+| `messages` | 3 |
+| `deliverable_reviews` | 1 |
+| `documents` | 2 |
+| `document_versions` | 2 |
+| `integration_bindings` (`kept`) | 3 |
+| `consent_records` | 0 (none fabricated) |
+| `sessions` | 0 |
+| `credentials` | 0 |
+| `schema_migrations` | 21 |
+
+The second mapping produced the same platform counts. After the destructive
+delete, `messages` was 0 on the rehearsal database. Restore brought every
+asserted count back.
+
+## What the assertions proved
+
+- Identity ids and verified emails carried over; Dana stayed unverified.
+- Organizations and memberships preserved tenant separation.
+- Invited membership did not become access. Revoked membership stayed revoked.
+- Internal project participants stayed `visibility = 'internal'`.
+- Engineer responsibility text survived onto `staff_assignments`.
+- Enquiry attribution (`/check`, `spring-rehearsal`) survived; `workspace_consent` stayed false.
+- Historical message ids and bodies survived.
+- Version-specific approval history survived.
+- Document checksums and re-pointed keys survived; scan status stayed `pending`.
+- Session tokens, link digests and drafts did not migrate.
+- Commercial lead notes did not leak into messages.
+- Kept project references landed on `integration_bindings`, not on a client-visible project column.
+
+## What could not be rehearsed
+
+- A sanitised **production** snapshot. This run used synthetic `.invalid` fixtures only, as required.
+- Production-volume duration and a cutover window measurement.
+- File **bytes**. Only metadata and re-pointed keys were mapped. No object store copy ran.
+- A new malware scan of migrated files. Downloads would stay closed until `scan_status = 'clean'`.
+- Durable **consent evidence**. The legacy schema has no consent table, so the rehearsal proved that no grant was fabricated. It could not replay a historical terms acceptance that was never stored.
+- `submission_lead` commercial desk fields. The platform has no lead-desk table. The fixture row stayed on the legacy rehearsal database.
+- Knowledge articles and handover items. Schema exists on both sides; this rehearsal did not load those fixtures.
+- Read cursors and unread state. Intentionally not migrated.
+- Replaying an approved-deliverable or long-conversation workflow through the live API against mapped data, including RLS as `bpulse_app`.
+- Live Kept or Relay. Production pairing remains unverified. The Kept adapter was proven against a local stub. Relay has no production HTTP contract in this repository; the adapter refuses non-loopback origins.
+- Backup/restore of `bpulse_platform`. Forbidden for this mission. Rollback was proven only on `bpulse_platform_rehearsal`.
+
+## Safety
+
+The script refuses any database name other than the two rehearsal names when
+acting as a writer. Dump and restore targeted `bpulse_platform_rehearsal`
+only. Catalog listing after the run still showed `bpulse_platform` and
+`bpulse_platform_test`.

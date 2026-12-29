@@ -60,15 +60,18 @@ the remaining weight is the application itself.
 
 ## What is not measured, and why it matters
 
-- **Concurrency.** The specification asks for 10, 100 and 500 concurrent users.
-  That has not been run. Sequential latency says nothing about pool saturation
-  or lock contention under load.
+- **Concurrency.** Sequential latency says nothing about pool saturation or
+  lock contention. Mission 013 ran 10, 100 and 500 concurrent users on this
+  laptop. Those results are in `BENCHMARK-MISSION-013.md`. The original warm-read
+  p95 target of 50 ms was met at 10 users and not met at 100 or 500. The table
+  above remains the earlier sequential measurement.
 - **Cold start.** Every measurement is warm. A fresh process, an empty pool and
   an unprimed PostgreSQL cache will be slower.
 - **Remote database.** Production will not be on loopback. Network round trips
   will dominate every number above.
 - **Production hardware.** Container CPU limits, shared database, disk speed.
-- **Time to interactive.** No browser-level measurement, no Lighthouse run.
+- **Time to interactive.** Mission 013 recorded a throttled Playwright timing
+  in `BENCHMARK-MISSION-013.md`. That is not a Lighthouse or field measurement.
 - **Email latency.** The API never waits for email, so it is not in these
   numbers by design. Queue delay under a provider outage is unmeasured.
 

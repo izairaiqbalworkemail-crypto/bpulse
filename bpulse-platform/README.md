@@ -4,8 +4,11 @@ A Go modular monolith, a PostgreSQL schema with row-level security, and two Reac
 applications: the customer workspace and the staff studio.
 
 This is the **first engineering mission** of the 2.0 specification. It completes
-Gate 0 and Gate 1 and ships the messaging and email vertical slice from Gate 2,
-as the specification requires. Gates 3–5 are separate missions.
+Gate 0 and Gate 1, ships the messaging and email vertical slice from Gate 2, and
+then replaces the functional shells with the product experience: one design
+system, a customer workspace (Today, Inbox, Projects, Knowledge, Account) and a
+staff studio (Overview, Inbox, Clients, Projects, Delivery, Operations), both
+built on the same records. Gates 3–5 are separate missions.
 
 > **Status: staging-grade, not production.** It has not been deployed. The
 > legacy Next.js application is untouched and still serves `www.bpulse.dev`.
@@ -69,6 +72,16 @@ application role** (`bpulse_app`), which is not the table owner and has neither
 security as it behaves in production, not a simulation of it.
 
 ---
+
+## Design system
+
+`packages/design-tokens` holds the tokens: a warm paper ground, deep ink type,
+one action blue, and a restrained set of semantic accents. `packages/ui` holds
+the components and the shared application shell. The customer workspace and the
+staff studio import both, so a control behaves the same in each.
+
+Geist is self-hosted from `packages/design-tokens/fonts`. There is no font CDN
+request at runtime.
 
 ## Layout
 

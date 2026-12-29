@@ -22,7 +22,7 @@ export default defineConfig({
     proxy: {
       // Keep the original Host so the API's same-origin check matches the
       // browser's Origin. Rewriting it would reject every write in development.
-      "/api": { target: "http://127.0.0.1:8080", changeOrigin: false },
+      "/api": { target: process.env.BPULSE_API_TARGET ?? "http://127.0.0.1:8080", changeOrigin: false },
     },
   },
   build: {

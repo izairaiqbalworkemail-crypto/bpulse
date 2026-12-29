@@ -3,38 +3,69 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ApiError,
   configureClient,
+  fetchDevMail,
   getAuthSession,
-  getConversations,
-  getConversationsByIdMessages,
+  subscribeWorkspace,
+  tokenFromMail,
   getProjects,
-  getWorkspaceNotifications,
+  getWorkspaceOverview,
   postAuthLogout,
   postAuthRequestLink,
   postAuthVerify,
-  postConversationsByIdMessages,
-  postConversationsByIdRead,
-  type Conversation,
-  type Message,
-  type Notification,
+  type Overview,
   type ProjectSummary,
   type Session,
 } from "@api";
-import { Button, Card, Empty, Eyebrow, Field, Notice } from "@ui";
+import {
+  AppShell,
+  Button,
+  CommandPalette,
+  Card,
+  Eyebrow,
+  Field,
+  Notice,
+  ToastProvider,
+  useToast,
+  type NavItem,
+} from "@ui";
+
+import { Account } from "./views/Account";
+import { Inbox } from "./views/Inbox";
+import { Knowledge } from "./views/Knowledge";
+import { Projects } from "./views/Projects";
+import { Today } from "./views/Today";
+import "./app.css";
 
 configureClient();
 
-type View = "today" | "inbox";
+export type View = "today" | "inbox" | "projects" | "knowledge" | "account";
+
+const NAV: NavItem[] = [
+  { key: "today", label: "Today", icon: "today" },
+  { key: "inbox", label: "Inbox", icon: "inbox" },
+  { key: "projects", label: "Projects", icon: "projects", group: "Workspace" },
+  { key: "knowledge", label: "Knowledge", icon: "knowledge" },
+  { key: "account", label: "Account", icon: "account", group: "Account" },
+];
 
 export function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [view, setView] = useState<View>("today");
+  const [visited, setVisited] = useState<View[]>(["today"]);
+  // A deep link into one project: set by Today's review spotlight, consumed
+  // by the Projects view, then cleared.
+  const [openProjectId, setOpenProjectId] = useState<string | null>(null);
+
+  const [overview, setOverview] = useState<Overview | null>(null);
+  const [projects, setProjects] = useState<ProjectSummary[]>([]);
+  const [dataError, setDataError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
     getAuthSession()
-      .then((s) => {
-        if (!cancelled) setSession(s);
+      .then((value) => {
+        if (!cancelled) setSession(value);
       })
       .catch(() => {
         if (!cancelled) setSession(null);
@@ -47,15 +78,101 @@ export function App() {
     };
   }, []);
 
+  const loadWorkspace = useCallback(() => {
+    Promise.all([getWorkspaceOverview(), getProjects()])
+      .then(([nextOverview, nextProjects]) => {
+        setOverview(nextOverview);
+        setProjects(nextProjects.projects ?? []);
+        setDataError("");
+      })
+      .catch((error: unknown) => {
+        setDataError(error instanceof ApiError ? error.message : "Could not load your workspace.");
+      });
+  }, []);
+
+  useEffect(() => {
+    if (session) loadWorkspace();
+  }, [session, loadWorkspace]);
+
+  useEffect(() => {
+    if (!session) return;
+    return subscribeWorkspace((event) => {
+      if (event.type === "session.revoked") {
+        setSession(null);
+        setOverview(null);
+        setProjects([]);
+        return;
+      }
+      if (event.type === "membership.revoked") {
+        setOverview(null);
+        setProjects([]);
+        void getAuthSession()
+          .then((next) => {
+            setSession(next);
+            if (next.organization) loadWorkspace();
+          })
+          .catch(() => {
+            setSession(null);
+          });
+        return;
+      }
+      loadWorkspace();
+    });
+  }, [session, loadWorkspace]);
+
+  const navigate = useCallback((key: string) => {
+    const next = key as View;
+    setView(next);
+    setVisited((current) => (current.includes(next) ? current : [...current, next]));
+  }, []);
+
+  const [focusDeliverableId, setFocusDeliverableId] = useState<string | null>(null);
+  const [focusVersionId, setFocusVersionId] = useState<string | null>(null);
+  const [focusDocumentId, setFocusDocumentId] = useState<string | null>(null);
+  const [openConversationId, setOpenConversationId] = useState<string | null>(null);
+
+  const openProject = useCallback(
+    (projectId: string, deliverableId?: string, documentId?: string, versionId?: string) => {
+      setOpenProjectId(projectId);
+      setFocusDeliverableId(deliverableId ?? null);
+      setFocusVersionId(versionId ?? null);
+      setFocusDocumentId(documentId ?? null);
+      navigate("projects");
+    },
+    [navigate],
+  );
+
+  const openHref = useCallback(
+    (href: string | undefined) => {
+      if (!href) return;
+      const projectId = href.match(/\/projects\/([0-9a-f-]+)/i)?.[1];
+      const deliverableId = href.match(/[?&]deliverable=([0-9a-f-]+)/i)?.[1];
+      const versionId = href.match(/[?&]version=([0-9a-f-]+)/i)?.[1];
+      const documentId = href.match(/[?&]document=([0-9a-f-]+)/i)?.[1];
+      const conversationId = href.match(/\/inbox\/([0-9a-f-]+)/i)?.[1];
+      if (projectId) openProject(projectId, deliverableId, documentId, versionId);
+      else if (conversationId) {
+        setOpenConversationId(conversationId);
+        navigate("inbox");
+      } else if (href.includes("/inbox")) navigate("inbox");
+      else if (href.includes("/account")) navigate("account");
+      else if (href.includes("/knowledge")) navigate("knowledge");
+    },
+    [navigate, openProject],
+  );
+
   const signOut = useCallback(async () => {
     await postAuthLogout().catch(() => undefined);
     setSession(null);
+    setOverview(null);
+    setProjects([]);
   }, []);
 
   if (checking) {
     return (
-      <div className="signin">
-        <p className="muted">Checking your session…</p>
+      <div className="boot">
+        <span className="boot__mark" aria-hidden="true" />
+        <p className="muted">Opening your workspace…</p>
       </div>
     );
   }
@@ -64,37 +181,106 @@ export function App() {
     return <SignIn onSignedIn={setSession} />;
   }
 
-  return (
-    <div className="shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <span className="brand__mark" aria-hidden="true">B</span>
-          Breakthrough Pulse
-        </div>
-        <nav className="nav" aria-label="Workspace">
-          <button aria-current={view === "today" ? "page" : undefined} onClick={() => setView("today")}>
-            Today
-          </button>
-          <button aria-current={view === "inbox" ? "page" : undefined} onClick={() => setView("inbox")}>
-            Inbox
-          </button>
-        </nav>
-        <div className="sidebar__foot">
-          <p className="muted">{session.kind === "staff" ? "Studio" : "Client"}</p>
-          <Button variant="quiet" onClick={signOut} style={{ marginTop: 8, width: "100%" }}>
-            Sign out
-          </Button>
-        </div>
-      </aside>
+  const unread = overview?.unread_conversations ?? 0;
 
-      <main className="main">{view === "today" ? <Today /> : <Inbox />}</main>
-    </div>
+  const commands = [
+    ...NAV.map((item) => ({
+      id: item.key,
+      label: item.label,
+      icon: item.icon,
+      group: "Go to",
+      onSelect: () => navigate(item.key),
+    })),
+    ...projects.map((project) => ({
+      id: project.id,
+      label: project.name,
+      hint: project.reference,
+      icon: "projects" as const,
+      group: "Projects",
+      onSelect: () => openProject(project.id),
+    })),
+  ];
+
+  return (
+    <ToastProvider>
+      <CommandPalette commands={commands} />
+      <AppShell
+        brand="Breakthrough Pulse"
+        brandCaption="Client workspace"
+        nav={NAV.map((item) => (item.key === "inbox" && unread > 0 ? { ...item, badge: unread } : item))}
+        active={view}
+        onNavigate={navigate}
+        account={{
+          name: session.name || "Your account",
+          meta: session.email || "Signed in",
+          initials: initialsOf(session.name || session.email || "?"),
+          items: [
+            { kind: "item", label: "Account and sessions", onSelect: () => navigate("account") },
+            { kind: "separator" },
+            { kind: "item", label: "Sign out", tone: "danger", onSelect: () => void signOut() },
+          ],
+        }}
+      >
+        {dataError ? (
+          <Notice tone="warn" className="page-notice">
+            {dataError}
+          </Notice>
+        ) : null}
+
+        {/* Every visited view stays mounted, so switching sections keeps its
+            scroll position and its loaded data. */}
+        <div hidden={view !== "today"}>
+          {visited.includes("today") ? (
+            <Today
+              overview={overview}
+              projects={projects}
+              onNavigate={navigate}
+              onOpenProject={openProject}
+              onOpenHref={openHref}
+              onReload={loadWorkspace}
+            />
+          ) : null}
+        </div>
+        <div hidden={view !== "inbox"}>
+          {visited.includes("inbox") ? <Inbox openId={openConversationId} /> : null}
+        </div>
+        <div hidden={view !== "projects"}>
+          {visited.includes("projects") ? (
+            <Projects
+              projects={projects}
+              onReload={loadWorkspace}
+              openId={openProjectId}
+              focusDeliverableId={focusDeliverableId}
+              focusVersionId={focusVersionId}
+              focusDocumentId={focusDocumentId}
+              onOpenConsumed={() => setOpenProjectId(null)}
+            />
+          ) : null}
+        </div>
+        <div hidden={view !== "knowledge"}>
+          {visited.includes("knowledge") ? <Knowledge /> : null}
+        </div>
+        <div hidden={view !== "account"}>
+          {visited.includes("account") ? (
+            <Account session={session} onSignOut={signOut} onOpenHref={openHref} />
+          ) : null}
+        </div>
+      </AppShell>
+    </ToastProvider>
   );
+}
+
+function initialsOf(value: string): string {
+  const parts = value.trim().split(/[\s@.]+/).filter(Boolean);
+  const first = parts[0]?.[0] ?? "?";
+  const second = parts.length > 1 ? (parts[1]?.[0] ?? "") : "";
+  return (first + second).toUpperCase();
 }
 
 // ── Sign in ───────────────────────────────────────────────────────────
 
-function SignIn({ onSignedIn }: { onSignedIn: (s: Session) => void }) {
+function SignIn({ onSignedIn }: { onSignedIn: (session: Session) => void }) {
+  const toast = useToast();
   const [email, setEmail] = useState("");
   const [token, setToken] = useState("");
   const [step, setStep] = useState<"email" | "token">("email");
@@ -108,6 +294,16 @@ function SignIn({ onSignedIn }: { onSignedIn: (s: Session) => void }) {
     try {
       await postAuthRequestLink({ email, kind: "client" });
       setStep("token");
+      toast("neutral", "Link requested", "If that address can open a workspace, a link is on its way.");
+      for (let attempt = 0; attempt < 8; attempt += 1) {
+        await new Promise((resolve) => window.setTimeout(resolve, 400));
+        const caught = await fetchDevMail(email).catch(() => ({ messages: [] }));
+        const tokenFromCatcher = tokenFromMail(caught.messages[0]?.text);
+        if (tokenFromCatcher) {
+          setToken(tokenFromCatcher);
+          break;
+        }
+      }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not send the link.");
     } finally {
@@ -130,11 +326,20 @@ function SignIn({ onSignedIn }: { onSignedIn: (s: Session) => void }) {
   };
 
   return (
-    <div className="signin">
-      <Card as="div" className="signin__card">
-        <Eyebrow>Workspace</Eyebrow>
-        <h1 className="page-title">Sign in to Breakthrough Pulse</h1>
-        <p className="page-lede">
+    <div className="auth">
+      <div className="auth__brand">
+        <span className="rail__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M4 17V7l8 10V7l8 10" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+        <span>Breakthrough Pulse</span>
+      </div>
+
+      <Card as="div" className="auth__card">
+        <Eyebrow>Client workspace</Eyebrow>
+        <h1 className="auth__title">Sign in</h1>
+        <p className="auth__lede">
           We email a single-use link. It expires in fifteen minutes and cannot be used twice.
         </p>
 
@@ -142,330 +347,50 @@ function SignIn({ onSignedIn }: { onSignedIn: (s: Session) => void }) {
           <form className="stack" onSubmit={requestLink}>
             <Field label="Work email" hint="The address your studio knows you by.">
               <input
+                className="input"
                 type="email"
                 required
                 autoComplete="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(event) => setEmail(event.target.value)}
                 placeholder="you@company.com"
               />
             </Field>
-            {error ? <p className="error">{error}</p> : null}
-            <Button type="submit" disabled={busy} arrow>
-              {busy ? "Sending…" : "Email me a link"}
+            {error ? <Notice tone="warn">{error}</Notice> : null}
+            <Button type="submit" loading={busy} arrow block>
+              Email me a link
             </Button>
           </form>
         ) : (
           <form className="stack" onSubmit={verify}>
-            <Notice>
-              If that address can open a workspace, a link is on its way. Paste the token from the link
-              below to continue.
+            <Notice tone="info">
+              If that address can open a workspace, a link is on its way. Paste the token from that
+              link to continue.
             </Notice>
             <Field label="Token" hint="The part of the link after token=.">
               <input
-                className="token-input"
+                className="input mono"
                 required
                 value={token}
-                onChange={(e) => setToken(e.target.value)}
+                onChange={(event) => setToken(event.target.value)}
                 placeholder="paste the token"
               />
             </Field>
-            {error ? <p className="error">{error}</p> : null}
-            <Button type="submit" disabled={busy} arrow>
-              {busy ? "Verifying…" : "Open workspace"}
+            {error ? <Notice tone="warn">{error}</Notice> : null}
+            <Button type="submit" loading={busy} arrow block>
+              Open workspace
             </Button>
-            <Button type="button" variant="quiet" onClick={() => setStep("email")}>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setStep("email")}>
               Use a different address
             </Button>
           </form>
         )}
       </Card>
+
+      <p className="auth__foot">
+        Access to a project needs an account, membership of the organization, and participation on
+        the project. All three are checked.
+      </p>
     </div>
-  );
-}
-
-// ── Today ─────────────────────────────────────────────────────────────
-
-function Today() {
-  const [projects, setProjects] = useState<ProjectSummary[]>([]);
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    Promise.all([getProjects(), getWorkspaceNotifications()])
-      .then(([p, n]) => {
-        if (cancelled) return;
-        setProjects(p.projects ?? []);
-        setNotifications((n.notifications ?? []).filter((item) => !item.read));
-      })
-      .catch((err) => {
-        if (!cancelled) setError(err instanceof ApiError ? err.message : "Could not load your workspace.");
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const openMilestones = projects.reduce(
-    (sum, project) => sum + Math.max(0, (project.milestones_total ?? 0) - (project.milestones_done ?? 0)),
-    0,
-  );
-
-  return (
-    <>
-      <header className="page-head">
-        <div>
-          <Eyebrow>Today</Eyebrow>
-          <h1 className="page-title">Where your product stands</h1>
-          <p className="page-lede">
-            {projects.length === 0
-              ? "Your workspace is ready. Nothing is estimated here."
-              : `${projects.length} project${projects.length === 1 ? "" : "s"}, ${openMilestones} milestone${openMilestones === 1 ? "" : "s"} still open.`}
-          </p>
-        </div>
-      </header>
-
-      {error ? <Notice tone="warn">{error}</Notice> : null}
-
-      {loading ? <Empty>Loading your workspace…</Empty> : null}
-
-      {!loading && projects.length === 0 ? (
-        <Card>
-          <h2 className="section-title">No project is visible yet</h2>
-          <p className="page-lede">
-            When the studio starts work, the project appears here with its roadmap, updates and
-            deliveries. Nothing is shown before it is real.
-          </p>
-        </Card>
-      ) : null}
-
-      {!loading && projects.length > 0 ? (
-        <div className="today-grid">
-          <section className="stack">
-            <h2 className="section-title">Your projects</h2>
-            {projects.map((project) => {
-              const total = project.milestones_total ?? 0;
-              const done = project.milestones_done ?? 0;
-              const percent = total > 0 ? Math.round((done / total) * 100) : 0;
-
-              return (
-                <Card key={project.id} as="article">
-                  <div className="row" style={{ paddingTop: 0 }}>
-                    <div>
-                      <p className="row__title">{project.name}</p>
-                      <p className="row__meta">
-                        {project.reference} · {project.stage}
-                        {project.health && project.health !== "unknown" ? ` · ${project.health.replace("_", " ")}` : ""}
-                      </p>
-                    </div>
-                    <span className="progress__label">
-                      {done}/{total}
-                    </span>
-                  </div>
-
-                  <div
-                    className="progress"
-                    role="progressbar"
-                    aria-valuenow={percent}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-label={`${project.name} milestones complete`}
-                  >
-                    <span style={{ width: `${percent}%` }} />
-                  </div>
-
-                  <p className="row__meta" style={{ marginTop: 10 }}>
-                    {total === 0
-                      ? "No milestones published yet."
-                      : total - done === 0
-                        ? "All milestones complete."
-                        : `${total - done} still open.`}
-                  </p>
-                </Card>
-              );
-            })}
-          </section>
-
-          <aside className="stack">
-            <h2 className="section-title">Needs you</h2>
-            <Card>
-              {notifications.length === 0 ? (
-                <p className="muted">Nothing needs you right now.</p>
-              ) : (
-                notifications.slice(0, 6).map((item) => (
-                  <div key={item.id} className="row">
-                    <div>
-                      <p className="row__title">{item.title}</p>
-                      {item.body ? <p className="row__meta">{item.body}</p> : null}
-                    </div>
-                  </div>
-                ))
-              )}
-            </Card>
-          </aside>
-        </div>
-      ) : null}
-    </>
-  );
-}
-
-// ── Inbox ─────────────────────────────────────────────────────────────
-
-function Inbox() {
-  const [conversations, setConversations] = useState<Conversation[]>([]);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [draft, setDraft] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  const loadConversations = useCallback(async () => {
-    try {
-      const result = await getConversations();
-      setConversations(result.conversations ?? []);
-      setSelected((current) => current ?? result.conversations?.[0]?.id ?? null);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not load your inbox.");
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadConversations();
-  }, [loadConversations]);
-
-  const loadMessages = useCallback(async (conversationId: string) => {
-    try {
-      const page = await getConversationsByIdMessages(conversationId);
-      setMessages(page.messages ?? []);
-      await postConversationsByIdRead(conversationId).catch(() => undefined);
-      await loadConversations();
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not load this conversation.");
-    }
-  }, [loadConversations]);
-
-  useEffect(() => {
-    if (selected) void loadMessages(selected);
-  }, [selected, loadMessages]);
-
-  // A client-supplied operation id makes a retry safe: the server returns the
-  // original message instead of creating a second one.
-  const send = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!selected || !draft.trim()) return;
-
-    setBusy(true);
-    setError("");
-    try {
-      await postConversationsByIdMessages(selected, {
-        body: draft.trim(),
-        operation_id: crypto.randomUUID(),
-      });
-      setDraft("");
-      await loadMessages(selected);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Your message was not sent.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const unreadTotal = useMemo(
-    () => conversations.reduce((sum, c) => sum + (c.unread ?? 0), 0),
-    [conversations],
-  );
-
-  return (
-    <>
-      <header className="page-head">
-        <div>
-          <Eyebrow>Inbox</Eyebrow>
-          <h1 className="page-title">Conversations</h1>
-          <p className="page-lede">
-            {unreadTotal > 0 ? `${unreadTotal} unread across your threads.` : "Everything is read."}
-          </p>
-        </div>
-      </header>
-
-      {error ? <Notice tone="warn">{error}</Notice> : null}
-
-      <div className="split">
-        <div className="thread-list" role="list">
-          {conversations.length === 0 ? (
-            <Empty>No conversations yet. When the studio replies to a request, it appears here.</Empty>
-          ) : (
-            conversations.map((conversation) => (
-              <button
-                key={conversation.id}
-                className="thread"
-                aria-current={selected === conversation.id ? "true" : undefined}
-                onClick={() => setSelected(conversation.id)}
-              >
-                <span className="row__title">{conversation.topic || "Project conversation"}</span>
-                <span className="row__meta">
-                  {conversation.status}
-                  {conversation.unread ? ` · ${conversation.unread} unread` : ""}
-                </span>
-              </button>
-            ))
-          )}
-        </div>
-
-        <Card>
-          {selected ? (
-            <>
-              <div className="thread-head">
-                <h2>{conversations.find((c) => c.id === selected)?.topic || "Conversation"}</h2>
-                <span className="muted">{messages.length} messages</span>
-              </div>
-
-              <div className="messages">
-                {messages.length === 0 ? (
-                  <Empty>Nothing here yet. Send the first message.</Empty>
-                ) : (
-                  messages
-                    .slice()
-                    .reverse()
-                    .map((message) => (
-                      <div
-                        key={message.id}
-                        className={`message${message.author_kind === "staff" ? "" : " message--mine"}`}
-                      >
-                        <span className="message__by">
-                          {message.author_name || (message.author_kind === "staff" ? "Studio" : "You")}
-                        </span>
-                        <span>{message.body}</span>
-                      </div>
-                    ))
-                )}
-              </div>
-
-              <form className="composer" onSubmit={send}>
-                <Field label="Message">
-                  <textarea
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    placeholder="Write a reply…"
-                    maxLength={10000}
-                  />
-                </Field>
-                <div>
-                  <Button type="submit" disabled={busy || !draft.trim()} arrow>
-                    {busy ? "Sending…" : "Send"}
-                  </Button>
-                </div>
-              </form>
-            </>
-          ) : (
-            <Empty>Select a conversation.</Empty>
-          )}
-        </Card>
-      </div>
-    </>
   );
 }

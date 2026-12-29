@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -108,13 +107,36 @@ func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request, sess ident
 func (s *Server) handleSession(w http.ResponseWriter, r *http.Request, sess identity.Session) {
 	orgID, _ := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
 
+	// The account screen and the greeting both need a name. Reading the
+	// caller's own row is allowed without auth mode, but the verified email
+	// lives on the identity, so this one query uses it.
+	var name, email string
+	_ = s.db.Auth(r.Context(), platform.Actor{UserID: sess.UserID}, func(ctx context.Context, tx pgx.Tx) error {
+		_ = tx.QueryRow(ctx, `
+			SELECT coalesce(u.display_name, ''), coalesce(i.email_normalized, '')
+			  FROM users u
+			  LEFT JOIN identities i ON i.user_id = u.id AND i.verified_at IS NOT NULL
+			 WHERE u.id = $1
+			 LIMIT 1`, sess.UserID).Scan(&name, &email)
+		return nil
+	})
+
 	platform.WriteJSON(w, http.StatusOK, map[string]any{
 		"authenticated": true,
 		"user_id":       sess.UserID,
 		"kind":          sess.Kind,
+		"name":          name,
+		"email":         email,
 		"expires":       sess.ExpiresAt.UTC().Format(time.RFC3339),
-		"organization":  orgID,
+		"organization":  orgOrNil(orgID),
 	})
+}
+
+func orgOrNil(orgID uuid.UUID) any {
+	if orgID == uuid.Nil {
+		return nil
+	}
+	return orgID
 }
 
 func (s *Server) handleListSessions(w http.ResponseWriter, r *http.Request, sess identity.Session) {
@@ -142,6 +164,9 @@ func (s *Server) handleRevokeSession(w http.ResponseWriter, r *http.Request, ses
 // ── Intake ────────────────────────────────────────────────────────────
 
 func (s *Server) handleCreateEnquiry(w http.ResponseWriter, r *http.Request) {
+	if !s.allowShared(w, r, "enquiry:"+platform.ClientIP(r), 0.05, 3) {
+		return
+	}
 	var in intake.EnquiryInput
 	if err := platform.DecodeJSON(r, &in); err != nil {
 		platform.WriteErr(w, err)
@@ -212,6 +237,57 @@ func (s *Server) handleListEnquiries(w http.ResponseWriter, r *http.Request, ses
 
 // ── Workspace ─────────────────────────────────────────────────────────
 
+// NextReview names the exact pending review for the Today spotlight.
+type NextReview struct {
+	ProjectID     uuid.UUID `json:"project_id"`
+	ProjectName   string    `json:"project_name"`
+	DeliverableID uuid.UUID `json:"deliverable_id"`
+	Title         string    `json:"title"`
+	Number        int       `json:"number"`
+}
+
+// Overview is the Today screen's data. Every field is a count or a row that
+// exists; nothing is estimated and nothing is invented.
+type Overview struct {
+	Projects    int `json:"projects"`
+	Active      int `json:"active_projects"`
+	Unread      int `json:"unread"`
+	OpenReviews int `json:"open_reviews"`
+	Milestones  int `json:"milestones"`
+
+	// NextReview deep-links the oldest version awaiting this caller's
+	// review; nil when nothing waits.
+	NextReview *NextReview `json:"next_review"`
+
+	// PreviousSeenAt is when this person last opened the workspace. It is
+	// read once and then advanced, so "what changed" is a real question.
+	PreviousSeenAt *time.Time `json:"previous_seen_at"`
+
+	UpcomingMilestones []MilestoneBrief `json:"upcoming_milestones"`
+	RecentUpdates      []UpdateBrief    `json:"recent_updates"`
+	UnreadThreads      int              `json:"unread_conversations"`
+}
+
+type MilestoneBrief struct {
+	ID          string     `json:"id"`
+	Title       string     `json:"title"`
+	Status      string     `json:"status"`
+	ProjectID   string     `json:"project_id"`
+	ProjectName string     `json:"project_name"`
+	TargetAt    *time.Time `json:"target_at"`
+	IsEstimate  bool       `json:"is_estimate"`
+}
+
+type UpdateBrief struct {
+	ID          string     `json:"id"`
+	Title       string     `json:"title"`
+	Summary     string     `json:"summary"`
+	ProjectID   string     `json:"project_id"`
+	ProjectName string     `json:"project_name"`
+	AuthorName  string     `json:"author_name"`
+	PublishedAt *time.Time `json:"published_at"`
+}
+
 func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request, sess identity.Session) {
 	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
 	if err != nil {
@@ -219,26 +295,58 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request, sess ide
 		return
 	}
 
-	var out struct {
-		Projects    int `json:"projects"`
-		Unread      int `json:"unread"`
-		OpenReviews int `json:"open_reviews"`
-		Milestones  int `json:"milestones"`
+	if noOrg(w, orgID, Overview{}) {
+		return
 	}
 
-	if noOrg(w, orgID, out) {
+	out := Overview{UpcomingMilestones: []MilestoneBrief{}, RecentUpdates: []UpdateBrief{}}
+
+	// The previous visit is read and advanced in the identity transaction:
+	// `users` is only reachable in auth mode, and the two cannot be combined
+	// with the tenant-scoped reads below.
+	err = s.db.Auth(r.Context(), platform.Actor{UserID: sess.UserID}, func(ctx context.Context, tx pgx.Tx) error {
+		if err := tx.QueryRow(ctx, `SELECT last_seen_at FROM users WHERE id = $1`, sess.UserID).Scan(&out.PreviousSeenAt); err != nil {
+			return err
+		}
+		// A no-op UPDATE still takes a row lock. Concurrent overviews for the
+		// same person were serializing on that lock, so the visit stamp moves
+		// only when it is actually stale.
+		_, err := tx.Exec(ctx, `
+			UPDATE users
+			   SET last_seen_at = now(), updated_at = now()
+			 WHERE id = $1
+			   AND (last_seen_at IS NULL OR last_seen_at < now() - interval '30 seconds')`, sess.UserID)
+		return err
+	})
+	if err != nil {
+		platform.WriteErr(w, err)
 		return
 	}
 
 	err = s.db.Tenant(r.Context(), orgID, actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
+		staff := sess.Kind == "staff"
+		visible := func(alias string) string {
+			if staff {
+				return "true"
+			}
+			return `EXISTS (
+				SELECT 1 FROM project_participants pp
+				 WHERE pp.project_id = ` + alias + `.id AND pp.user_id = $3
+				   AND pp.revoked_at IS NULL AND pp.visibility = 'published')`
+		}
+
 		if err := tx.QueryRow(ctx, `
 			SELECT count(*)::int FROM projects p
-			 WHERE p.organization_id = $1
-			   AND ($2 OR EXISTS (
-			     SELECT 1 FROM project_participants pp
-			      WHERE pp.project_id = p.id AND pp.user_id = $3
-			        AND pp.revoked_at IS NULL AND pp.visibility = 'published'))`,
-			orgID, sess.Kind == "staff", sess.UserID).Scan(&out.Projects); err != nil {
+			 WHERE p.organization_id = $1 AND ($2 OR `+visible("p")+`)`, orgID, staff, sess.UserID).
+			Scan(&out.Projects); err != nil {
+			return err
+		}
+
+		if err := tx.QueryRow(ctx, `
+			SELECT count(*)::int FROM projects p
+			 WHERE p.organization_id = $1 AND p.stage IN ('scoping', 'active')
+			   AND ($2 OR `+visible("p")+`)`, orgID, staff, sess.UserID).
+			Scan(&out.Active); err != nil {
 			return err
 		}
 
@@ -255,7 +363,119 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request, sess ide
 			return err
 		}
 
-		return nil
+		// A review is a submitted deliverable version awaiting the client's
+		// decision. Row scope matches what the caller can actually open.
+		if err := tx.QueryRow(ctx, `
+			SELECT count(*)::int FROM deliverable_versions v
+			  JOIN deliverables d ON d.id = v.deliverable_id
+			  JOIN projects p ON p.id = d.project_id
+			 WHERE v.organization_id = $1 AND v.status = 'submitted'
+			   AND ($2 OR `+visible("p")+`)`, orgID, staff, sess.UserID).
+			Scan(&out.OpenReviews); err != nil {
+			return err
+		}
+
+		if out.OpenReviews > 0 {
+			var nr NextReview
+			err := tx.QueryRow(ctx, `
+				SELECT p.id, p.name, d.id, d.title, v.number
+				  FROM deliverable_versions v
+				  JOIN deliverables d ON d.id = v.deliverable_id
+				  JOIN projects p ON p.id = d.project_id
+				 WHERE v.organization_id = $1 AND v.status = 'submitted'
+				   AND ($2 OR `+visible("p")+`)
+				 ORDER BY v.submitted_at
+				 LIMIT 1`, orgID, staff, sess.UserID).
+				Scan(&nr.ProjectID, &nr.ProjectName, &nr.DeliverableID, &nr.Title, &nr.Number)
+			if err == nil {
+				out.NextReview = &nr
+			} else if err != pgx.ErrNoRows {
+				return err
+			}
+		}
+
+		rows, err := tx.Query(ctx, `
+			SELECT m.id, m.title, m.status, m.project_id, p.name, m.target_at, m.is_estimate
+			  FROM milestones m
+			  JOIN projects p ON p.id = m.project_id
+			 WHERE m.organization_id = $1
+			   AND m.status IN ('planned', 'in_progress')
+			   AND ($2 OR EXISTS (
+			     SELECT 1 FROM project_participants pp
+			      WHERE pp.project_id = m.project_id AND pp.user_id = $3
+			        AND pp.revoked_at IS NULL AND pp.visibility = 'published'))
+			 ORDER BY m.target_at NULLS LAST, m.created_at
+			 LIMIT 4`, orgID, staff, sess.UserID)
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+
+		for rows.Next() {
+			var m MilestoneBrief
+			if err := rows.Scan(&m.ID, &m.Title, &m.Status, &m.ProjectID, &m.ProjectName,
+				&m.TargetAt, &m.IsEstimate); err != nil {
+				return err
+			}
+			out.UpcomingMilestones = append(out.UpcomingMilestones, m)
+		}
+		if err := rows.Err(); err != nil {
+			return err
+		}
+
+		updates, err := tx.Query(ctx, `
+			SELECT u.id, u.title,
+			       -- Cut at a word boundary. A preview that ends mid-word reads
+			       -- as a rendering bug rather than a summary.
+			       CASE WHEN length(u.body) > 200
+			            THEN regexp_replace(left(u.body, 200), '\s+\S*$', '') || '…'
+			            ELSE u.body END,
+			       u.project_id, p.name, u.author_name, u.published_at
+			  FROM project_updates u
+			  JOIN projects p ON p.id = u.project_id
+			 WHERE u.organization_id = $1
+			   AND u.client_visible = true
+			   AND u.published_at IS NOT NULL
+			   AND ($2 OR EXISTS (
+			     SELECT 1 FROM project_participants pp
+			      WHERE pp.project_id = u.project_id AND pp.user_id = $3
+			        AND pp.revoked_at IS NULL AND pp.visibility = 'published'))
+			 ORDER BY u.published_at DESC NULLS LAST
+			 LIMIT 3`, orgID, staff, sess.UserID)
+		if err != nil {
+			return err
+		}
+		defer updates.Close()
+
+		for updates.Next() {
+			var u UpdateBrief
+			if err := updates.Scan(&u.ID, &u.Title, &u.Summary, &u.ProjectID, &u.ProjectName,
+				&u.AuthorName, &u.PublishedAt); err != nil {
+				return err
+			}
+			out.RecentUpdates = append(out.RecentUpdates, u)
+		}
+		if err := updates.Err(); err != nil {
+			return err
+		}
+
+		return tx.QueryRow(ctx, `
+			SELECT count(*)::int FROM conversations c
+			 WHERE c.organization_id = $1 AND c.status <> 'archived'
+			   AND EXISTS (SELECT 1 FROM conversation_participants p
+			                WHERE p.conversation_id = c.id AND p.user_id = $2 AND p.left_at IS NULL)
+			   AND ($3 OR c.project_id IS NULL OR EXISTS (
+			         SELECT 1 FROM project_participants pp
+			          WHERE pp.project_id = c.project_id AND pp.user_id = $2
+			            AND pp.revoked_at IS NULL AND pp.visibility = 'published'))
+			   AND EXISTS (
+			     SELECT 1 FROM messages m
+			      WHERE m.conversation_id = c.id AND m.status = 'published'
+			        AND m.author_id IS DISTINCT FROM $2
+			        AND m.created_at > COALESCE((
+			          SELECT last_read_at FROM read_cursors rc
+			           WHERE rc.conversation_id = c.id AND rc.user_id = $2), to_timestamp(0)))`,
+			orgID, sess.UserID, staff).Scan(&out.UnreadThreads)
 	})
 	if err != nil {
 		platform.WriteErr(w, err)
@@ -322,6 +542,9 @@ func (s *Server) handleReadNotification(w http.ResponseWriter, r *http.Request, 
 	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
 	if err != nil {
 		platform.WriteErr(w, err)
+		return
+	}
+	if refuseNoOrg(w, orgID, "notification") {
 		return
 	}
 	id, err := uuid.Parse(r.PathValue("id"))
@@ -414,6 +637,9 @@ func (s *Server) handleGetProject(w http.ResponseWriter, r *http.Request, sess i
 	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
 	if err != nil {
 		platform.WriteErr(w, err)
+		return
+	}
+	if refuseNoOrg(w, orgID, "project") {
 		return
 	}
 	id, err := uuid.Parse(r.PathValue("id"))
@@ -516,6 +742,9 @@ func (s *Server) handleCreateConversation(w http.ResponseWriter, r *http.Request
 		platform.WriteErr(w, err)
 		return
 	}
+	if refuseNoOrg(w, orgID, "organization") {
+		return
+	}
 
 	var in struct {
 		ProjectID *uuid.UUID `json:"project_id"`
@@ -612,6 +841,9 @@ func (s *Server) handleListMessages(w http.ResponseWriter, r *http.Request, sess
 		platform.WriteErr(w, err)
 		return
 	}
+	if refuseNoOrg(w, orgID, "conversation") {
+		return
+	}
 	id, err := uuid.Parse(r.PathValue("id"))
 	if err != nil {
 		platform.WriteProblem(w, platform.BadRequest("invalid_id", "unknown conversation"))
@@ -644,6 +876,12 @@ func (s *Server) handleSendMessage(w http.ResponseWriter, r *http.Request, sess 
 		platform.WriteErr(w, err)
 		return
 	}
+	if refuseNoOrg(w, orgID, "conversation") {
+		return
+	}
+	if !s.allowShared(w, r, "message:"+sess.UserID.String(), 1, 20) {
+		return
+	}
 	conversationID, err := uuid.Parse(r.PathValue("id"))
 	if err != nil {
 		platform.WriteProblem(w, platform.BadRequest("invalid_id", "unknown conversation"))
@@ -651,9 +889,10 @@ func (s *Server) handleSendMessage(w http.ResponseWriter, r *http.Request, sess 
 	}
 
 	var in struct {
-		Body        string     `json:"body"`
-		ReplyToID   *uuid.UUID `json:"reply_to_id"`
-		OperationID *uuid.UUID `json:"operation_id"`
+		Body        string      `json:"body"`
+		ReplyToID   *uuid.UUID  `json:"reply_to_id"`
+		OperationID *uuid.UUID  `json:"operation_id"`
+		DocumentIDs []uuid.UUID `json:"document_ids"`
 	}
 	if err := platform.DecodeJSON(r, &in); err != nil {
 		platform.WriteErr(w, err)
@@ -679,6 +918,7 @@ func (s *Server) handleSendMessage(w http.ResponseWriter, r *http.Request, sess 
 		Body:           in.Body,
 		ReplyToID:      in.ReplyToID,
 		OperationID:    in.OperationID,
+		DocumentIDs:    in.DocumentIDs,
 		IP:             platform.ClientIP(r),
 	})
 	if err != nil {
@@ -693,6 +933,9 @@ func (s *Server) handlePutDraft(w http.ResponseWriter, r *http.Request, sess ide
 	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
 	if err != nil {
 		platform.WriteErr(w, err)
+		return
+	}
+	if refuseNoOrg(w, orgID, "conversation") {
 		return
 	}
 	id, err := uuid.Parse(r.PathValue("id"))
@@ -724,6 +967,9 @@ func (s *Server) handleGetDraft(w http.ResponseWriter, r *http.Request, sess ide
 		platform.WriteErr(w, err)
 		return
 	}
+	if refuseNoOrg(w, orgID, "conversation") {
+		return
+	}
 	id, err := uuid.Parse(r.PathValue("id"))
 	if err != nil {
 		platform.WriteProblem(w, platform.BadRequest("invalid_id", "unknown conversation"))
@@ -748,6 +994,9 @@ func (s *Server) handleMarkRead(w http.ResponseWriter, r *http.Request, sess ide
 		platform.WriteErr(w, err)
 		return
 	}
+	if refuseNoOrg(w, orgID, "conversation") {
+		return
+	}
 	id, err := uuid.Parse(r.PathValue("id"))
 	if err != nil {
 		platform.WriteProblem(w, platform.BadRequest("invalid_id", "unknown conversation"))
@@ -765,6 +1014,9 @@ func (s *Server) handleToggleSave(w http.ResponseWriter, r *http.Request, sess i
 	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
 	if err != nil {
 		platform.WriteErr(w, err)
+		return
+	}
+	if refuseNoOrg(w, orgID, "message") {
 		return
 	}
 	id, err := uuid.Parse(r.PathValue("id"))
@@ -787,6 +1039,9 @@ func (s *Server) handleReaction(w http.ResponseWriter, r *http.Request, sess ide
 		platform.WriteErr(w, err)
 		return
 	}
+	if refuseNoOrg(w, orgID, "message") {
+		return
+	}
 	id, err := uuid.Parse(r.PathValue("id"))
 	if err != nil {
 		platform.WriteProblem(w, platform.BadRequest("invalid_id", "unknown message"))
@@ -806,76 +1061,6 @@ func (s *Server) handleReaction(w http.ResponseWriter, r *http.Request, sess ide
 		return
 	}
 	platform.WriteJSON(w, http.StatusOK, map[string]string{"status": "recorded"})
-}
-
-// ── Real time ─────────────────────────────────────────────────────────
-
-// handleEvents streams activity for one conversation. Authorization happens
-// once, at subscribe time; a revoked participant must reconnect to be
-// refused, and the connection is short-lived by design.
-func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request, sess identity.Session) {
-	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
-	if err != nil {
-		platform.WriteErr(w, err)
-		return
-	}
-	conversationID, err := uuid.Parse(r.URL.Query().Get("conversation"))
-	if err != nil {
-		platform.WriteProblem(w, platform.BadRequest("invalid_conversation", "a conversation is required"))
-		return
-	}
-
-	flusher, ok := w.(http.Flusher)
-	if !ok {
-		platform.WriteProblem(w, platform.Internal("streaming is not supported"))
-		return
-	}
-
-	// Prove access before opening the stream.
-	if _, err := s.messaging.GetConversation(r.Context(), actorFor(sess), orgID, conversationID); err != nil {
-		platform.WriteErr(w, err)
-		return
-	}
-
-	w.Header().Set("Content-Type", "text/event-stream")
-	w.Header().Set("Connection", "keep-alive")
-	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("X-Accel-Buffering", "no")
-	w.WriteHeader(http.StatusOK)
-
-	events, cancel := s.hub.Subscribe(orgID, conversationID)
-	defer cancel()
-
-	// A comment keeps proxies from closing an idle connection.
-	fmt.Fprint(w, ": connected\n\n")
-	flusher.Flush()
-
-	heartbeat := time.NewTicker(25 * time.Second)
-	defer heartbeat.Stop()
-
-	for {
-		select {
-		case <-r.Context().Done():
-			return
-		case <-heartbeat.C:
-			fmt.Fprint(w, ": ping\n\n")
-			flusher.Flush()
-		case ev, open := <-events:
-			if !open {
-				return
-			}
-			payload, err := json.Marshal(map[string]string{
-				"type":         "message.created",
-				"conversation": ev.ConversationID.String(),
-				"message":      ev.MessageID.String(),
-			})
-			if err != nil {
-				continue
-			}
-			fmt.Fprintf(w, "event: message\ndata: %s\n\n", payload)
-			flusher.Flush()
-		}
-	}
 }
 
 // ── Operations ────────────────────────────────────────────────────────

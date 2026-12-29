@@ -3,3 +3,6 @@
 
 export * from "./schema";
 export * from "./client";
+export * from "./uploads";
+export * from "./live";
+export * from "./ops";

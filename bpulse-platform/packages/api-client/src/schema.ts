@@ -41,6 +41,8 @@ export type Session = {
   kind?: "client" | "staff";
   expires?: string;
   organization?: string | null | null;
+  name?: string;
+  email?: string;
 };
 
 /** SessionList */
@@ -81,14 +83,27 @@ export type Enquiry = {
   status: string;
   workspace_consent?: boolean;
   created_at?: string;
+  email?: string;
 };
 
 /** Overview */
 export type Overview = {
   projects?: number;
+  active_projects?: number;
   unread?: number;
   open_reviews?: number;
   milestones?: number;
+  previous_seen_at?: string | null | null;
+  upcoming_milestones?: Array<MilestoneBrief>;
+  recent_updates?: Array<UpdateBrief>;
+  unread_conversations?: number;
+  next_review?: {
+    project_id: string;
+    project_name: string;
+    deliverable_id: string;
+    title: string;
+    number: number;
+  } | null;
 };
 
 /** Notification */
@@ -112,12 +127,14 @@ export type ProjectSummary = {
   health: string;
   milestones_done?: number;
   milestones_total?: number;
+  enquiry_id?: string | null | null;
+  created_at?: string;
 };
 
 /** ProjectDetail */
 export type ProjectDetail = {
   project?: ProjectSummary;
-  milestones?: Array<Record<string, unknown>>;
+  milestones?: Array<Milestone>;
 };
 
 /** Conversation */
@@ -130,6 +147,10 @@ export type Conversation = {
   last_message_at?: string | null | null;
   unread?: number;
   participant_count?: number;
+  project_name?: string;
+  last_message_preview?: string;
+  last_message_author?: string;
+  last_message_author_kind?: string;
 };
 
 /** Message */
@@ -147,6 +168,13 @@ export type Message = {
   created_at?: string;
   edited_at?: string | null | null;
   pending?: boolean;
+  attachments?: Array<{
+    document_id: string;
+    version_id: string;
+    title: string;
+    filename: string;
+    scan_status: string;
+  }>;
 };
 
 /** MessagePage */
@@ -160,6 +188,7 @@ export type SendMessageInput = {
   body: string;
   reply_to_id?: string;
   operation_id?: string;
+  document_ids?: string[];
 };
 
 /** AdminOverview */
@@ -189,4 +218,263 @@ export type Delivery = {
 /** DeliveryList */
 export type DeliveryList = {
   deliveries?: Array<Delivery>;
+};
+
+/** MilestoneBrief */
+export type MilestoneBrief = {
+  id: string;
+  title: string;
+  status: string;
+  project_id: string;
+  project_name: string;
+  target_at?: string | null | null;
+  is_estimate?: boolean;
+};
+
+/** UpdateBrief */
+export type UpdateBrief = {
+  id: string;
+  title: string;
+  summary?: string;
+  project_id: string;
+  project_name: string;
+  author_name?: string;
+  published_at?: string | null | null;
+};
+
+/** ProjectUpdate */
+export type ProjectUpdate = {
+  id: string;
+  title: string;
+  body: string;
+  author_name?: string;
+  client_visible: boolean;
+  published_at?: string | null | null;
+  created_at?: string;
+  why?: string;
+  problem?: string;
+  can_test?: string;
+  technical?: string;
+  limitations?: string;
+  next_action?: string;
+  milestone_title?: string;
+  deliverable_title?: string;
+  milestone_id?: string | null | null;
+  deliverable_id?: string | null | null;
+};
+
+/** ProjectMember */
+export type ProjectMember = {
+  user_id: string;
+  name?: string;
+  email?: string;
+  role: string;
+  visibility: string;
+};
+
+/** Milestone */
+export type Milestone = {
+  id: string;
+  title: string;
+  status: string;
+  target_at?: string | null | null;
+  is_estimate?: boolean;
+  completed_at?: string | null | null;
+};
+
+/** AdminProjectDetail */
+export type AdminProjectDetail = {
+  project?: ProjectSummary;
+  members?: Array<ProjectMember>;
+  updates?: Array<ProjectUpdate>;
+};
+
+/** KnowledgeArticle */
+export type KnowledgeArticle = {
+  id: string;
+  slug: string;
+  title: string;
+  summary?: string;
+  body: string;
+  status: string;
+  author_name?: string;
+  category_id?: string;
+  category_title?: string;
+  reading_minutes?: number;
+  published_at?: string | null | null;
+  updated_at?: string;
+};
+
+/** KnowledgeCategory */
+export type KnowledgeCategory = {
+  id: string;
+  slug: string;
+  title: string;
+  description?: string;
+  position?: number;
+  articles?: Array<KnowledgeArticle>;
+};
+
+/** ClientContact */
+export type ClientContact = {
+  id: string;
+  name: string;
+  title?: string;
+  email: string;
+  created_at?: string;
+};
+
+/** CreatedClient */
+export type CreatedClient = {
+  id?: string;
+  name?: string;
+  email?: string;
+  message?: string;
+};
+
+/** Draft */
+export type Draft = {
+  body?: string;
+  revision?: number;
+  updated_at?: string;
+  expires_at?: string;
+};
+
+/** Organization */
+export type Organization = {
+  id: string;
+  name: string;
+  slug: string;
+  status: string;
+  created_at?: string;
+  members?: number;
+  projects?: number;
+};
+
+/** DeliverableReview */
+export type DeliverableReview = {
+  id: string;
+  version_id: string;
+  action: "approved" | "changes_requested";
+  note: string;
+  actor_name: string;
+  created_at: string;
+};
+
+/** DeliverableVersion */
+export type DeliverableVersion = {
+  id: string;
+  number: number;
+  what_changed: string;
+  demo_url: string;
+  testing_notes: string;
+  status: "submitted" | "superseded" | "changes_requested" | "approved";
+  submitted_by_name: string;
+  submitted_at: string;
+  reviews: Array<DeliverableReview>;
+};
+
+/** Deliverable */
+export type Deliverable = {
+  id: string;
+  project_id: string;
+  milestone_id?: string | null | null;
+  milestone_title: string;
+  title: string;
+  summary: string;
+  status: "in_review" | "changes_requested" | "approved";
+  created_at: string;
+  versions: Array<DeliverableVersion>;
+};
+
+/** Decision */
+export type Decision = {
+  id: string;
+  title: string;
+  decision: string;
+  reason: string;
+  alternatives: string;
+  implications: string;
+  decided_by_name: string;
+  decided_at: string;
+};
+
+/** DocumentVersion */
+export type DocumentVersion = {
+  id: string;
+  number: number;
+  filename: string;
+  content_type: string;
+  byte_size: number;
+  scan_status: "pending" | "clean" | "infected" | "failed";
+  scan_detail: string;
+  scanned_at?: string | null | null;
+  uploaded_by_name: string;
+  uploaded_at: string;
+};
+
+/** Document */
+export type Document = {
+  id: string;
+  project_id: string;
+  title: string;
+  category: "contract" | "design" | "report" | "evidence" | "handover" | "other";
+  status: "private" | "published";
+  created_at: string;
+  versions: Array<DocumentVersion>;
+};
+
+/** HandoverItem */
+export type HandoverItem = {
+  id: string;
+  area: string;
+  title: string;
+  detail: string;
+  status: "pending" | "in_progress" | "done" | "not_applicable";
+  owner_name: string;
+  updated_at: string;
+};
+
+/** HandoverConfirmation */
+export type HandoverConfirmation = {
+  confirmed_name: string;
+  note: string;
+  confirmed_at: string;
+};
+
+/** HandoverState */
+export type HandoverState = {
+  items: Array<HandoverItem>;
+  done: number;
+  applicable: number;
+  confirmation?: {
+    confirmed_name: string;
+    note: string;
+    confirmed_at: string;
+  } | null;
+};
+
+/** ReviewRow */
+export type ReviewRow = {
+  deliverable_id: string;
+  version_id: string;
+  project_id: string;
+  project_name: string;
+  project_reference: string;
+  title: string;
+  number: number;
+  status: string;
+  submitted_at: string;
+  submitted_by_name: string;
+  last_review_note: string;
+  last_review_actor: string;
+};
+
+/** NextReview */
+export type NextReview = {
+  project_id: string;
+  project_name: string;
+  deliverable_id: string;
+  title: string;
+  number: number;
 };

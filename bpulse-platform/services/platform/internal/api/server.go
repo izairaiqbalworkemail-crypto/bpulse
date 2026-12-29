@@ -11,11 +11,16 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/delivery"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/documents"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/handover"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/identity"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/intake"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/knowledge"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/messaging"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/notifications"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/platform"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/projects"
 )
 
 // Server is the API. Every dependency is explicit.
@@ -29,6 +34,11 @@ type Server struct {
 	hub       *messaging.Hub
 	emailer   *notifications.Emailer
 	relay     *notifications.Relay
+	projects  *projects.Service
+	knowledge *knowledge.Service
+	delivery  *delivery.Service
+	documents *documents.Service
+	handover  *handover.Service
 
 	mux *http.ServeMux
 }
@@ -43,6 +53,11 @@ func New(
 	hub *messaging.Hub,
 	emailer *notifications.Emailer,
 	relay *notifications.Relay,
+	projectService *projects.Service,
+	knowledgeService *knowledge.Service,
+	deliveryService *delivery.Service,
+	documentService *documents.Service,
+	handoverService *handover.Service,
 ) *Server {
 	if log == nil {
 		log = slog.Default()
@@ -57,6 +72,11 @@ func New(
 		hub:       hub,
 		emailer:   emailer,
 		relay:     relay,
+		projects:  projectService,
+		knowledge: knowledgeService,
+		delivery:  deliveryService,
+		documents: documentService,
+		handover:  handoverService,
 		mux:       http.NewServeMux(),
 	}
 	s.routes()
@@ -69,6 +89,7 @@ func (s *Server) Handler() http.Handler {
 	h = platform.SecurityHeaders(h)
 	h = platform.Recoverer(h)
 	h = s.logRequests(h)
+	h = platform.Tracing(h)
 	h = platform.RequestID(h)
 	return h
 }
@@ -84,12 +105,15 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 			return
 		}
 
+		trace := platform.TraceFrom(r.Context())
 		s.log.Info("request",
 			"method", r.Method,
 			"path", r.URL.Path,
 			"status", sw.status,
 			"ms", time.Since(start).Milliseconds(),
 			"request_id", platform.RequestIDFrom(r.Context()),
+			"trace_id", trace.TraceID,
+			"span_id", trace.SpanID,
 		)
 	})
 }
@@ -111,10 +135,20 @@ func (s *statusRecorder) Write(b []byte) (int, error) {
 	return s.ResponseWriter.Write(b)
 }
 
+func (s *statusRecorder) Flush() {
+	if f, ok := s.ResponseWriter.(http.Flusher); ok {
+		f.Flush()
+	}
+}
+
+func (s *statusRecorder) Unwrap() http.ResponseWriter { return s.ResponseWriter }
+
 func (s *Server) routes() {
 	// Health and readiness. No authentication, no tenant data.
 	s.mux.HandleFunc("GET /healthz", s.handleHealth)
 	s.mux.HandleFunc("GET /readyz", s.handleReady)
+	s.mux.HandleFunc("GET /opsz", s.handleOpsHealth)
+	s.mux.HandleFunc("GET /api/v1/dev/mail", s.handleDevMail)
 
 	// Identity.
 	s.mux.HandleFunc("POST /api/v1/auth/request-link", s.handleRequestLink)
@@ -133,6 +167,8 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET /api/v1/workspace/overview", s.withSession(s.handleOverview))
 	s.mux.HandleFunc("GET /api/v1/workspace/notifications", s.withSession(s.handleNotifications))
 	s.mux.HandleFunc("POST /api/v1/workspace/notifications/{id}/read", s.withSession(s.handleReadNotification))
+	s.mux.HandleFunc("GET /api/v1/workspace/notification-preferences", s.withSession(s.handlePreferencesGet))
+	s.mux.HandleFunc("PUT /api/v1/workspace/notification-preferences", s.withSession(s.handlePreferencesPut))
 
 	// Projects.
 	s.mux.HandleFunc("GET /api/v1/projects", s.withSession(s.handleListProjects))
@@ -151,6 +187,53 @@ func (s *Server) routes() {
 
 	// Real time.
 	s.mux.HandleFunc("GET /api/v1/events", s.withSession(s.handleEvents))
+
+	// Project delivery (studio).
+	s.mux.HandleFunc("POST /api/v1/admin/projects", s.withStaff(s.handleAdminCreateProject))
+	s.mux.HandleFunc("GET /api/v1/admin/projects/{id}", s.withStaff(s.handleAdminProjectDetail))
+	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/members", s.withStaff(s.handleAdminAddMember))
+	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/members/{userId}/revoke", s.withStaff(s.handleAdminRevokeMember))
+	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/updates", s.withStaff(s.handleAdminPublishUpdate))
+	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/status", s.withStaff(s.handleAdminProjectStatus))
+	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/milestones/{milestoneId}", s.withStaff(s.handleAdminMilestone))
+	s.mux.HandleFunc("POST /api/v1/admin/jobs/{id}/requeue", s.withStaff(s.handleAdminRequeueJob))
+	s.mux.HandleFunc("GET /api/v1/admin/clients", s.withStaff(s.handleAdminListClients))
+	s.mux.HandleFunc("POST /api/v1/admin/clients", s.withStaff(s.handleAdminCreateClient))
+	s.mux.HandleFunc("GET /api/v1/admin/organizations", s.withStaff(s.handleAdminOrganizations))
+
+	// Customer project history.
+	s.mux.HandleFunc("GET /api/v1/projects/{id}/updates", s.withSession(s.handleProjectUpdates))
+	s.mux.HandleFunc("GET /api/v1/projects/{id}/members", s.withSession(s.handleProjectMembers))
+	s.mux.HandleFunc("GET /api/v1/workspace/enquiries", s.withSession(s.handleOwnEnquiries))
+
+	// Customer knowledge.
+	// Gate 3: deliverables, version reviews, decisions.
+	s.mux.HandleFunc("GET /api/v1/projects/{id}/deliverables", s.withSession(s.handleListDeliverables))
+	s.mux.HandleFunc("POST /api/v1/deliverables/{id}/versions/{versionId}/review", s.withSession(s.handleReviewVersion))
+	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/deliverables", s.withStaff(s.handleAdminCreateDeliverable))
+	s.mux.HandleFunc("POST /api/v1/admin/deliverables/{id}/versions", s.withStaff(s.handleAdminSubmitVersion))
+	s.mux.HandleFunc("GET /api/v1/projects/{id}/decisions", s.withSession(s.handleListDecisions))
+	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/decisions", s.withStaff(s.handleAdminRecordDecision))
+
+	// Gate 3: documents, handover, knowledge authoring, review queue.
+	s.mux.HandleFunc("GET /api/v1/projects/{id}/documents", s.withSession(s.handleListDocuments))
+	s.mux.HandleFunc("POST /api/v1/projects/{id}/documents", s.withSession(s.handleClientUpload(false)))
+	s.mux.HandleFunc("POST /api/v1/documents/{id}/versions", s.withSession(s.handleClientUpload(true)))
+	s.mux.HandleFunc("GET /api/v1/documents/{id}/versions/{versionId}/download", s.withSession(s.handleDownloadVersion))
+	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/documents", s.withStaff(s.handleAdminUploadDocument(false)))
+	s.mux.HandleFunc("POST /api/v1/admin/documents/{id}/versions", s.withStaff(s.handleAdminUploadDocument(true)))
+	s.mux.HandleFunc("POST /api/v1/admin/documents/{id}/publication", s.withStaff(s.handleAdminPublishDocument))
+	s.mux.HandleFunc("POST /api/v1/admin/documents/{id}/versions/{versionId}/rescan", s.withStaff(s.handleAdminRescanVersion))
+	s.mux.HandleFunc("GET /api/v1/projects/{id}/handover", s.withSession(s.handleGetHandover))
+	s.mux.HandleFunc("POST /api/v1/projects/{id}/handover/confirm", s.withSession(s.handleConfirmHandover))
+	s.mux.HandleFunc("PUT /api/v1/admin/projects/{id}/handover/items", s.withStaff(s.handleAdminUpsertHandoverItem))
+	s.mux.HandleFunc("POST /api/v1/admin/knowledge/articles", s.withStaff(s.handleAdminAuthorArticle))
+	s.mux.HandleFunc("POST /api/v1/admin/knowledge/articles/{id}/status", s.withStaff(s.handleAdminArticleStatus))
+	s.mux.HandleFunc("POST /api/v1/admin/knowledge/categories", s.withStaff(s.handleAdminCreateCategory))
+	s.mux.HandleFunc("GET /api/v1/admin/reviews", s.withStaff(s.handleAdminReviewQueue))
+
+	s.mux.HandleFunc("GET /api/v1/knowledge", s.withSession(s.handleKnowledgeIndex))
+	s.mux.HandleFunc("GET /api/v1/knowledge/{slug}", s.withSession(s.handleKnowledgeArticle))
 
 	// Operations.
 	s.mux.HandleFunc("GET /api/v1/admin/overview", s.withStaff(s.handleAdminOverview))
@@ -264,7 +347,10 @@ func (s *Server) resolveOrg(ctx context.Context, sess identity.Session, requeste
 			return uuid.Nil, platform.BadRequest("invalid_org", "unknown organization")
 		}
 		var ok bool
-		err = s.db.Auth(ctx, platform.Actor{UserID: sess.UserID}, func(ctx context.Context, tx pgx.Tx) error {
+		// The staff flag has to travel with the actor here. Without it the
+		// organizations lookup runs without staff privileges, row-level
+		// security returns nothing, and every ?org= request silently fails.
+		err = s.db.Auth(ctx, platform.Actor{UserID: sess.UserID, Staff: sess.Kind == "staff"}, func(ctx context.Context, tx pgx.Tx) error {
 			if sess.Kind == "staff" {
 				return tx.QueryRow(ctx, `SELECT true FROM organizations WHERE id = $1`, id).Scan(&ok)
 			}
@@ -302,5 +388,15 @@ func noOrg(w http.ResponseWriter, orgID uuid.UUID, empty any) bool {
 		return false
 	}
 	platform.WriteJSON(w, http.StatusOK, empty)
+	return true
+}
+
+// refuseNoOrg turns a missing organization into a not-found response so a
+// revoked member never reaches a tenant transaction with a zero id.
+func refuseNoOrg(w http.ResponseWriter, orgID uuid.UUID, what string) bool {
+	if orgID != uuid.Nil {
+		return false
+	}
+	platform.WriteProblem(w, platform.NotFound(what+" not found"))
 	return true
 }

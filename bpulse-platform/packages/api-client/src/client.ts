@@ -22,11 +22,36 @@ import type {
   AdminOverview,
   Delivery,
   DeliveryList,
+  MilestoneBrief,
+  UpdateBrief,
+  ProjectUpdate,
+  ProjectMember,
+  Milestone,
+  AdminProjectDetail,
+  KnowledgeArticle,
+  KnowledgeCategory,
+  ClientContact,
+  CreatedClient,
+  Draft,
+  Organization,
+  DeliverableReview,
+  DeliverableVersion,
+  Deliverable,
+  Decision,
+  DocumentVersion,
+  Document,
+  HandoverItem,
+  HandoverConfirmation,
+  HandoverState,
+  ReviewRow,
+  NextReview,
 } from "./schema";
 
 export type RequestOptions = {
   signal?: AbortSignal;
   headers?: Record<string, string>;
+  /** Query parameters. Undefined and empty values are omitted. */
+  query?: Record<string, string | number | boolean | undefined>;
 };
 
 export class ApiError extends Error {
@@ -52,7 +77,14 @@ async function request<T>(
   body: unknown,
   options: RequestOptions,
 ): Promise<T> {
-  const response = await fetch(`${baseUrl}/api/v1${path}`, {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(options.query ?? {})) {
+    if (value === undefined || value === "") continue;
+    query.set(key, String(value));
+  }
+  const suffix = query.size > 0 ? `?${query.toString()}` : "";
+
+  const response = await fetch(`${baseUrl}/api/v1${path}${suffix}`, {
     method,
     credentials: "include",
     signal: options.signal,
@@ -169,15 +201,29 @@ export function postConversationsByIdMessages(id: string, body: SendMessageInput
   return request<Message>("POST", `/conversations/${encodeURIComponent(id)}/messages`, body, options);
 }
 
-export function getConversationsByIdDraft(id: string, options: RequestOptions = {}): Promise<void> {
-  return request<void>("GET", `/conversations/${encodeURIComponent(id)}/draft`, undefined, options);
+export function getConversationsByIdDraft(id: string, options: RequestOptions = {}): Promise<{
+  draft?: {
+    body?: string;
+    revision?: number;
+    updated_at?: string;
+    expires_at?: string;
+  } | null;
+}> {
+  return request<{
+  draft?: {
+    body?: string;
+    revision?: number;
+    updated_at?: string;
+    expires_at?: string;
+  } | null;
+}>("GET", `/conversations/${encodeURIComponent(id)}/draft`, undefined, options);
 }
 
 export function putConversationsByIdDraft(id: string, body: {
   body: string;
   expected_revision?: number;
-}, options: RequestOptions = {}): Promise<void> {
-  return request<void>("PUT", `/conversations/${encodeURIComponent(id)}/draft`, body, options);
+}, options: RequestOptions = {}): Promise<Draft> {
+  return request<Draft>("PUT", `/conversations/${encodeURIComponent(id)}/draft`, body, options);
 }
 
 export function postConversationsByIdRead(id: string, options: RequestOptions = {}): Promise<void> {
@@ -192,10 +238,6 @@ export function postMessagesByIdReactions(id: string, body: {
   kind: "ack" | "thanks" | "eyes" | "question";
 }, options: RequestOptions = {}): Promise<void> {
   return request<void>("POST", `/messages/${encodeURIComponent(id)}/reactions`, body, options);
-}
-
-export function getEvents(options: RequestOptions = {}): Promise<void> {
-  return request<void>("GET", `/events`, undefined, options);
 }
 
 export function getAdminOverview(options: RequestOptions = {}): Promise<AdminOverview> {
@@ -216,4 +258,279 @@ export function postAdminInvitations(body: {
 
 export function postWebhooksResend(body: Record<string, unknown>, options: RequestOptions = {}): Promise<void> {
   return request<void>("POST", `/webhooks/resend`, body, options);
+}
+
+export function getKnowledge(options: RequestOptions = {}): Promise<{
+  categories?: Array<KnowledgeCategory>;
+}> {
+  return request<{
+  categories?: Array<KnowledgeCategory>;
+}>("GET", `/knowledge`, undefined, options);
+}
+
+export function getKnowledgeBySlug(slug: string, options: RequestOptions = {}): Promise<{
+  article?: KnowledgeArticle;
+}> {
+  return request<{
+  article?: KnowledgeArticle;
+}>("GET", `/knowledge/${encodeURIComponent(slug)}`, undefined, options);
+}
+
+export function getProjectsByIdUpdates(id: string, options: RequestOptions = {}): Promise<{
+  updates?: Array<ProjectUpdate>;
+}> {
+  return request<{
+  updates?: Array<ProjectUpdate>;
+}>("GET", `/projects/${encodeURIComponent(id)}/updates`, undefined, options);
+}
+
+export function getProjectsByIdMembers(id: string, options: RequestOptions = {}): Promise<{
+  members?: Array<ProjectMember>;
+}> {
+  return request<{
+  members?: Array<ProjectMember>;
+}>("GET", `/projects/${encodeURIComponent(id)}/members`, undefined, options);
+}
+
+export function getWorkspaceEnquiries(options: RequestOptions = {}): Promise<{
+  enquiries?: Array<Enquiry>;
+}> {
+  return request<{
+  enquiries?: Array<Enquiry>;
+}>("GET", `/workspace/enquiries`, undefined, options);
+}
+
+export function postAdminProjects(body: {
+  organization_id: string;
+  name: string;
+  reference?: string;
+  summary?: string;
+  stage?: string;
+  enquiry_id?: string | null | null;
+}, options: RequestOptions = {}): Promise<ProjectSummary> {
+  return request<ProjectSummary>("POST", `/admin/projects`, body, options);
+}
+
+export function getAdminProjectsById(id: string, options: RequestOptions = {}): Promise<AdminProjectDetail> {
+  return request<AdminProjectDetail>("GET", `/admin/projects/${encodeURIComponent(id)}`, undefined, options);
+}
+
+export function postAdminProjectsByIdMembers(id: string, body: {
+  email: string;
+  name?: string;
+  role: "engineer" | "stakeholder" | "client";
+  invite?: boolean;
+}, options: RequestOptions = {}): Promise<ProjectMember> {
+  return request<ProjectMember>("POST", `/admin/projects/${encodeURIComponent(id)}/members`, body, options);
+}
+
+export function postAdminProjectsByIdUpdates(id: string, body: {
+  title: string;
+  body: string;
+  client_visible?: boolean;
+  why?: string;
+  problem?: string;
+  can_test?: string;
+  technical?: string;
+  limitations?: string;
+  next_action?: string;
+  milestone_id?: string | null | null;
+  deliverable_id?: string | null | null;
+}, options: RequestOptions = {}): Promise<ProjectUpdate> {
+  return request<ProjectUpdate>("POST", `/admin/projects/${encodeURIComponent(id)}/updates`, body, options);
+}
+
+export function getAdminClients(options: RequestOptions = {}): Promise<{
+  clients?: Array<ClientContact>;
+}> {
+  return request<{
+  clients?: Array<ClientContact>;
+}>("GET", `/admin/clients`, undefined, options);
+}
+
+export function postAdminClients(body: {
+  name: string;
+  email: string;
+  title?: string;
+}, options: RequestOptions = {}): Promise<CreatedClient> {
+  return request<CreatedClient>("POST", `/admin/clients`, body, options);
+}
+
+export function getAdminOrganizations(options: RequestOptions = {}): Promise<{
+  organizations?: Array<Organization>;
+}> {
+  return request<{
+  organizations?: Array<Organization>;
+}>("GET", `/admin/organizations`, undefined, options);
+}
+
+export function getProjectsByIdDeliverables(id: string, options: RequestOptions = {}): Promise<{
+  deliverables: Array<Deliverable>;
+}> {
+  return request<{
+  deliverables: Array<Deliverable>;
+}>("GET", `/projects/${encodeURIComponent(id)}/deliverables`, undefined, options);
+}
+
+export function postDeliverablesByIdVersionsByVersionIdReview(id: string, versionId: string, body: {
+  action: "approved" | "changes_requested";
+  note?: string;
+}, options: RequestOptions = {}): Promise<{
+  deliverable: Deliverable;
+}> {
+  return request<{
+  deliverable: Deliverable;
+}>("POST", `/deliverables/${encodeURIComponent(id)}/versions/${encodeURIComponent(versionId)}/review`, body, options);
+}
+
+export function postAdminProjectsByIdDeliverables(id: string, body: {
+  milestone_id?: string | null | null;
+  title: string;
+  summary?: string;
+  what_changed: string;
+  demo_url?: string;
+  testing_notes?: string;
+}, options: RequestOptions = {}): Promise<{
+  deliverable: Deliverable;
+}> {
+  return request<{
+  deliverable: Deliverable;
+}>("POST", `/admin/projects/${encodeURIComponent(id)}/deliverables`, body, options);
+}
+
+export function postAdminDeliverablesByIdVersions(id: string, body: {
+  what_changed: string;
+  demo_url?: string;
+  testing_notes?: string;
+}, options: RequestOptions = {}): Promise<{
+  version: DeliverableVersion;
+}> {
+  return request<{
+  version: DeliverableVersion;
+}>("POST", `/admin/deliverables/${encodeURIComponent(id)}/versions`, body, options);
+}
+
+export function getProjectsByIdDecisions(id: string, options: RequestOptions = {}): Promise<{
+  decisions: Array<Decision>;
+}> {
+  return request<{
+  decisions: Array<Decision>;
+}>("GET", `/projects/${encodeURIComponent(id)}/decisions`, undefined, options);
+}
+
+export function postAdminProjectsByIdDecisions(id: string, body: {
+  title: string;
+  decision: string;
+  reason: string;
+  alternatives?: string;
+  implications?: string;
+  decided_by_name?: string;
+}, options: RequestOptions = {}): Promise<{
+  decision: Decision;
+}> {
+  return request<{
+  decision: Decision;
+}>("POST", `/admin/projects/${encodeURIComponent(id)}/decisions`, body, options);
+}
+
+export function getProjectsByIdDocuments(id: string, options: RequestOptions = {}): Promise<{
+  documents: Array<Document>;
+}> {
+  return request<{
+  documents: Array<Document>;
+}>("GET", `/projects/${encodeURIComponent(id)}/documents`, undefined, options);
+}
+
+export function postAdminDocumentsByIdPublication(id: string, body: {
+  publish: boolean;
+}, options: RequestOptions = {}): Promise<{
+  document: Document;
+}> {
+  return request<{
+  document: Document;
+}>("POST", `/admin/documents/${encodeURIComponent(id)}/publication`, body, options);
+}
+
+export function postAdminDocumentsByIdVersionsByVersionIdRescan(id: string, versionId: string, options: RequestOptions = {}): Promise<{
+  status: string;
+}> {
+  return request<{
+  status: string;
+}>("POST", `/admin/documents/${encodeURIComponent(id)}/versions/${encodeURIComponent(versionId)}/rescan`, undefined, options);
+}
+
+export function getProjectsByIdHandover(id: string, options: RequestOptions = {}): Promise<HandoverState> {
+  return request<HandoverState>("GET", `/projects/${encodeURIComponent(id)}/handover`, undefined, options);
+}
+
+export function postProjectsByIdHandoverConfirm(id: string, body: {
+  note?: string;
+}, options: RequestOptions = {}): Promise<{
+  confirmation: HandoverConfirmation;
+}> {
+  return request<{
+  confirmation: HandoverConfirmation;
+}>("POST", `/projects/${encodeURIComponent(id)}/handover/confirm`, body, options);
+}
+
+export function putAdminProjectsByIdHandoverItems(id: string, body: {
+  item_id?: string | null | null;
+  area: string;
+  title: string;
+  detail?: string;
+  status?: string;
+  owner_name?: string;
+}, options: RequestOptions = {}): Promise<{
+  item: HandoverItem;
+}> {
+  return request<{
+  item: HandoverItem;
+}>("PUT", `/admin/projects/${encodeURIComponent(id)}/handover/items`, body, options);
+}
+
+export function postAdminKnowledgeArticles(body: {
+  article_id?: string | null | null;
+  category_id?: string | null | null;
+  project_id?: string | null | null;
+  slug?: string;
+  title: string;
+  summary?: string;
+  body: string;
+  publish?: boolean;
+}, options: RequestOptions = {}): Promise<{
+  article: KnowledgeArticle;
+}> {
+  return request<{
+  article: KnowledgeArticle;
+}>("POST", `/admin/knowledge/articles`, body, options);
+}
+
+export function postAdminKnowledgeArticlesByIdStatus(id: string, body: {
+  publish: boolean;
+}, options: RequestOptions = {}): Promise<{
+  article: KnowledgeArticle;
+}> {
+  return request<{
+  article: KnowledgeArticle;
+}>("POST", `/admin/knowledge/articles/${encodeURIComponent(id)}/status`, body, options);
+}
+
+export function postAdminKnowledgeCategories(body: {
+  slug?: string;
+  title: string;
+  description?: string;
+}, options: RequestOptions = {}): Promise<{
+  category: KnowledgeCategory;
+}> {
+  return request<{
+  category: KnowledgeCategory;
+}>("POST", `/admin/knowledge/categories`, body, options);
+}
+
+export function getAdminReviews(options: RequestOptions = {}): Promise<{
+  reviews: Array<ReviewRow>;
+}> {
+  return request<{
+  reviews: Array<ReviewRow>;
+}>("GET", `/admin/reviews`, undefined, options);
 }

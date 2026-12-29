@@ -22,6 +22,7 @@ import (
 
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/audit"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/platform"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/realtime"
 )
 
 // Access errors are deliberately distinct from "not found" only where the
@@ -36,10 +37,14 @@ var (
 type Conversation struct {
 	ID               uuid.UUID  `json:"id"`
 	ProjectID        *uuid.UUID `json:"project_id"`
+	ProjectName      string     `json:"project_name"`
 	Kind             string     `json:"kind"`
 	Topic            string     `json:"topic"`
 	Status           string     `json:"status"`
 	LastMessageAt    *time.Time `json:"last_message_at"`
+	LastMessageBody  string     `json:"last_message_preview"`
+	LastMessageBy    string     `json:"last_message_author"`
+	LastMessageKind  string     `json:"last_message_author_kind"`
 	Unread           int        `json:"unread"`
 	ParticipantCount int        `json:"participant_count"`
 }
@@ -60,7 +65,18 @@ type Message struct {
 	EditedAt       *time.Time `json:"edited_at"`
 	// Pending is only ever set by a client optimistically. The server always
 	// returns a committed message, so this is false here.
-	Pending bool `json:"pending"`
+	Pending     bool         `json:"pending"`
+	Attachments []Attachment `json:"attachments,omitempty"`
+}
+
+// Attachment is a document version linked to a message. The bytes stay
+// behind the document download gate; this record is only a name and an id.
+type Attachment struct {
+	DocumentID uuid.UUID `json:"document_id"`
+	VersionID  uuid.UUID `json:"version_id"`
+	Title      string    `json:"title"`
+	Filename   string    `json:"filename"`
+	ScanStatus string    `json:"scan_status"`
 }
 
 type Service struct {
@@ -161,7 +177,9 @@ func (s *Service) ListConversations(ctx context.Context, actor platform.Actor, o
 
 	err := s.db.Tenant(ctx, orgID, actor, func(ctx context.Context, tx pgx.Tx) error {
 		rows, err := tx.Query(ctx, `
-			SELECT c.id, c.project_id, c.kind, coalesce(c.topic, ''), c.status, c.last_message_at,
+			SELECT c.id, c.project_id, coalesce(p.name, ''), c.kind, coalesce(c.topic, ''), c.status,
+			       c.last_message_at,
+			       coalesce(lm.body, ''), coalesce(lm.author_name, ''), coalesce(lm.author_kind, ''),
 			       (SELECT count(*)::int FROM messages m
 			         WHERE m.conversation_id = c.id
 			           AND m.status = 'published'
@@ -170,6 +188,14 @@ func (s *Service) ListConversations(ctx context.Context, actor platform.Actor, o
 			       (SELECT count(*)::int FROM conversation_participants p
 			         WHERE p.conversation_id = c.id AND p.left_at IS NULL) AS participants
 			  FROM conversations c
+			  LEFT JOIN projects p ON p.id = c.project_id
+			  LEFT JOIN LATERAL (
+			    SELECT left(m.body, 160) AS body, m.author_name, m.author_kind
+			      FROM messages m
+			     WHERE m.conversation_id = c.id AND m.status = 'published'
+			     ORDER BY m.created_at DESC, m.id DESC
+			     LIMIT 1
+			  ) lm ON true
 			  LEFT JOIN read_cursors rc ON rc.conversation_id = c.id AND rc.user_id = $1
 			 WHERE c.organization_id = $2
 			   AND c.status <> 'archived'
@@ -195,7 +221,9 @@ func (s *Service) ListConversations(ctx context.Context, actor platform.Actor, o
 
 		for rows.Next() {
 			var c Conversation
-			if err := rows.Scan(&c.ID, &c.ProjectID, &c.Kind, &c.Topic, &c.Status, &c.LastMessageAt, &c.Unread, &c.ParticipantCount); err != nil {
+			if err := rows.Scan(&c.ID, &c.ProjectID, &c.ProjectName, &c.Kind, &c.Topic, &c.Status,
+				&c.LastMessageAt, &c.LastMessageBody, &c.LastMessageBy, &c.LastMessageKind,
+				&c.Unread, &c.ParticipantCount); err != nil {
 				return err
 			}
 			out = append(out, c)
@@ -298,6 +326,9 @@ func (s *Service) ListMessages(ctx context.Context, actor platform.Actor, orgID,
 		if err := rows.Err(); err != nil {
 			return err
 		}
+		if err := loadAttachments(ctx, tx, out); err != nil {
+			return err
+		}
 
 		// One extra row was fetched to decide whether another page exists.
 		if len(out) > limit {
@@ -327,6 +358,7 @@ type SendInput struct {
 	Body           string
 	ReplyToID      *uuid.UUID
 	OperationID    *uuid.UUID
+	DocumentIDs    []uuid.UUID
 	IP             string
 }
 
@@ -336,8 +368,11 @@ func (s *Service) Send(ctx context.Context, actor platform.Actor, in SendInput) 
 	var out Message
 
 	body := strings.TrimSpace(in.Body)
-	if body == "" {
+	if body == "" && len(in.DocumentIDs) == 0 {
 		return out, platform.BadRequest("invalid_body", "write a message first")
+	}
+	if body == "" {
+		body = "Shared a file"
 	}
 	if len(body) > 10000 {
 		return out, ErrBodyTooLong
@@ -471,16 +506,25 @@ func (s *Service) Send(ctx context.Context, actor platform.Actor, in SendInput) 
 			return err
 		}
 
-		return nil
+		if err := attachDocuments(ctx, tx, actor, in, out.ID); err != nil {
+			return err
+		}
+		attached := []Message{out}
+		if err := loadAttachments(ctx, tx, attached); err != nil {
+			return err
+		}
+		out.Attachments = attached[0].Attachments
+
+		return realtime.Emit(ctx, tx, realtime.Event{
+			Type:           "message.created",
+			OrganizationID: in.OrganizationID,
+			ConversationID: in.ConversationID,
+			ResourceType:   "message",
+			ResourceID:     out.ID,
+		})
 	})
 	if err != nil {
 		return out, err
-	}
-
-	// Transactional NOTIFY fires only on commit, so subscribers never see a
-	// message that rolled back.
-	if s.hub != nil {
-		s.hub.Publish(in.OrganizationID, in.ConversationID, out.ID)
 	}
 
 	return out, nil
@@ -694,6 +738,75 @@ func (s *Service) AddReaction(ctx context.Context, actor platform.Actor, orgID, 
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────
+
+func attachDocuments(ctx context.Context, tx pgx.Tx, actor platform.Actor, in SendInput, messageID uuid.UUID) error {
+	if len(in.DocumentIDs) == 0 {
+		return nil
+	}
+	if len(in.DocumentIDs) > 5 {
+		return platform.BadRequest("too_many_files", "attach at most five files")
+	}
+	var projectID *uuid.UUID
+	if err := tx.QueryRow(ctx, `SELECT project_id FROM conversations WHERE id = $1`, in.ConversationID).Scan(&projectID); err != nil {
+		return err
+	}
+	for _, documentID := range in.DocumentIDs {
+		var versionID uuid.UUID
+		err := tx.QueryRow(ctx, `
+			SELECT v.id
+			  FROM documents d
+			  JOIN document_versions v ON v.document_id = d.id
+			 WHERE d.id = $1 AND d.organization_id = $2
+			   AND ($3::uuid IS NULL OR d.project_id = $3)
+			   AND ($4::boolean OR d.created_by = $5)
+			 ORDER BY v.number DESC
+			 LIMIT 1`, documentID, in.OrganizationID, projectID, actor.Staff, in.AuthorID).Scan(&versionID)
+		if err != nil {
+			if err == pgx.ErrNoRows {
+				return platform.BadRequest("invalid_attachment", "that file cannot be attached to this conversation")
+			}
+			return err
+		}
+		if _, err := tx.Exec(ctx, `
+			INSERT INTO message_attachments (organization_id, message_id, document_id, version_id)
+			VALUES ($1, $2, $3, $4)`, in.OrganizationID, messageID, documentID, versionID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func loadAttachments(ctx context.Context, tx pgx.Tx, messages []Message) error {
+	if len(messages) == 0 {
+		return nil
+	}
+	ids := make([]string, len(messages))
+	index := map[uuid.UUID]int{}
+	for i, message := range messages {
+		ids[i] = message.ID.String()
+		index[message.ID] = i
+	}
+	rows, err := tx.Query(ctx, `
+		SELECT a.message_id, a.document_id, a.version_id, d.title, v.filename, v.scan_status
+		  FROM message_attachments a
+		  JOIN documents d ON d.id = a.document_id
+		  JOIN document_versions v ON v.id = a.version_id
+		 WHERE a.message_id = ANY($1::uuid[])`, ids)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var messageID uuid.UUID
+		var item Attachment
+		if err := rows.Scan(&messageID, &item.DocumentID, &item.VersionID, &item.Title, &item.Filename, &item.ScanStatus); err != nil {
+			return err
+		}
+		i := index[messageID]
+		messages[i].Attachments = append(messages[i].Attachments, item)
+	}
+	return rows.Err()
+}
 
 func encodeCursor(t time.Time, id uuid.UUID) string {
 	raw := t.UTC().Format(time.RFC3339Nano) + "|" + id.String()

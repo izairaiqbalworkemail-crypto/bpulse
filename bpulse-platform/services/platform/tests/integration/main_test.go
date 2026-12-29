@@ -79,6 +79,11 @@ func TestMain(m *testing.M) {
 		os.Exit(1)
 	}
 
+	if _, err := platform.InitTracing("bpulse-test"); err != nil {
+		fmt.Println("FAIL: tracing:", err)
+		os.Exit(1)
+	}
+
 	cfg = platform.Config{
 		SessionSecret:    []byte("integration-test-secret-at-least-32-bytes"),
 		BaseURL:          "http://localhost:8080",

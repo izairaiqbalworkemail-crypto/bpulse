@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"time"
 
 	"github.com/google/uuid"
@@ -58,6 +59,19 @@ func OpenDB(ctx context.Context, url string) (*DB, error) {
 	// safe to reuse across pooled transactions without prepared-statement
 	// state leaking between tenants.
 	cfg.ConnConfig.DefaultQueryExecMode = pgx.QueryExecModeExec
+
+	if cfg.ConnConfig.RuntimeParams == nil {
+		cfg.ConnConfig.RuntimeParams = map[string]string{}
+	}
+	if _, ok := cfg.ConnConfig.RuntimeParams["statement_timeout"]; !ok {
+		timeout := os.Getenv("DB_STATEMENT_TIMEOUT")
+		if timeout == "" {
+			timeout = "8s"
+		}
+		if d, err := time.ParseDuration(timeout); err == nil {
+			cfg.ConnConfig.RuntimeParams["statement_timeout"] = fmt.Sprintf("%d", d.Milliseconds())
+		}
+	}
 
 	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
@@ -117,6 +131,13 @@ func (d *DB) System(ctx context.Context, fn func(context.Context, pgx.Tx) error)
 // not people, and they must not be granted a user identity they never had.
 func (d *DB) StaffSystem(ctx context.Context, fn func(context.Context, pgx.Tx) error) error {
 	return d.inTx(ctx, map[string]string{"app.is_staff": "true"}, fn)
+}
+
+// Actor runs fn as a specific person with no tenant scope. It is for
+// platform-level rows a person owns regardless of organization, such as their
+// own enquiries. It deliberately does not enable auth mode.
+func (d *DB) Actor(ctx context.Context, actor Actor, fn func(context.Context, pgx.Tx) error) error {
+	return d.inTx(ctx, actor.config(), fn)
 }
 
 func (d *DB) inTx(ctx context.Context, settings map[string]string, fn func(context.Context, pgx.Tx) error) error {

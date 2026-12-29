@@ -41,6 +41,28 @@ type Config struct {
 	// DevInsecureMagicLink prints sign-in links to the log. Never enabled
 	// outside development, and LoadConfig refuses it in production.
 	DevInsecureMagicLink bool
+
+	// DocumentStorageDir is the private object store root for the local
+	// adapter. Bytes under it are served only through authorized downloads.
+	DocumentStorageDir string
+
+	// ClamdAddr points at a ClamAV daemon (host:port). Empty selects the
+	// built-in EICAR scanner, which is for development only.
+	ClamdAddr string
+
+	StorageBackend string
+	S3Endpoint     string
+	S3Region       string
+	S3Bucket       string
+	S3AccessKey    string
+	S3SecretKey    string
+	S3PathStyle    bool
+
+	DocumentMaxBytes   int64
+	OrgStorageQuota    int64
+	MailCatcherDir     string
+	DBStatementTimeout time.Duration
+	SSEMaxConnections  int
 }
 
 func LoadConfig() (Config, error) {
@@ -58,6 +80,20 @@ func LoadConfig() (Config, error) {
 		ResendWebhookSecret:  os.Getenv("RESEND_WEBHOOK_SECRET"),
 		StaffAllowlist:       parseList(os.Getenv("STAFF_ALLOWLIST")),
 		DevInsecureMagicLink: env("DEV_INSECURE_MAGIC_LINK", "false") == "true",
+		DocumentStorageDir:   env("DOCUMENT_STORAGE_DIR", "data/documents"),
+		ClamdAddr:            os.Getenv("CLAMD_ADDR"),
+		StorageBackend:       env("STORAGE_BACKEND", "local"),
+		S3Endpoint:           os.Getenv("S3_ENDPOINT"),
+		S3Region:             env("S3_REGION", "us-east-1"),
+		S3Bucket:             os.Getenv("S3_BUCKET"),
+		S3AccessKey:          os.Getenv("S3_ACCESS_KEY"),
+		S3SecretKey:          os.Getenv("S3_SECRET_KEY"),
+		S3PathStyle:          env("S3_PATH_STYLE", "true") == "true",
+		DocumentMaxBytes:     int64(intEnv("DOCUMENT_MAX_BYTES", 50<<20)),
+		OrgStorageQuota:      int64(intEnv("ORG_STORAGE_QUOTA_BYTES", 2<<30)),
+		MailCatcherDir:       env("MAIL_CATCHER_DIR", "data/mail"),
+		DBStatementTimeout:   duration("DB_STATEMENT_TIMEOUT", 8*time.Second),
+		SSEMaxConnections:    intEnv("SSE_MAX_CONNECTIONS", 2000),
 	}
 
 	if c.DatabaseURL == "" {
@@ -75,8 +111,29 @@ func LoadConfig() (Config, error) {
 	if c.Environment == "production" && c.DevInsecureMagicLink {
 		return c, fmt.Errorf("DEV_INSECURE_MAGIC_LINK cannot be enabled in production")
 	}
+	if c.Environment == "production" && c.ClamdAddr == "" {
+		return c, fmt.Errorf("CLAMD_ADDR is required in production; the EICAR checker is not malware scanning")
+	}
+	if c.Environment == "production" && strings.EqualFold(c.StorageBackend, "local") {
+		return c, fmt.Errorf("STORAGE_BACKEND=local is not allowed in production")
+	}
+	if strings.EqualFold(c.StorageBackend, "s3") && (c.S3Bucket == "" || c.S3AccessKey == "" || c.S3SecretKey == "") {
+		return c, fmt.Errorf("S3_BUCKET, S3_ACCESS_KEY and S3_SECRET_KEY are required for S3 storage")
+	}
 
 	return c, nil
+}
+
+func intEnv(key string, fallback int) int {
+	raw := os.Getenv(key)
+	if raw == "" {
+		return fallback
+	}
+	n, err := strconv.Atoi(raw)
+	if err != nil {
+		return fallback
+	}
+	return n
 }
 
 func env(key, fallback string) string {

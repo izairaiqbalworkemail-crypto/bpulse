@@ -7,6 +7,9 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
+	"sync"
 	"time"
 )
 
@@ -125,3 +128,33 @@ func (c *CaptureMailer) LastTo(email string) *Mail {
 type NoopMailer struct{}
 
 func (NoopMailer) Send(context.Context, Mail) (string, error) { return "", nil }
+
+// FileMailer writes each message as JSON under one directory. It is the
+// development mail catcher: the sign-in screen can read the latest message
+// for an address without an external inbox. Never enabled in production.
+type FileMailer struct {
+	Dir string
+	mu  sync.Mutex
+	n   int
+}
+
+func (f *FileMailer) Send(_ context.Context, m Mail) (string, error) {
+	if f.Dir == "" {
+		return "", fmt.Errorf("mail catcher directory is required")
+	}
+	if err := os.MkdirAll(f.Dir, 0o700); err != nil {
+		return "", err
+	}
+	raw, err := json.Marshal(m)
+	if err != nil {
+		return "", err
+	}
+	f.mu.Lock()
+	f.n++
+	name := fmt.Sprintf("%d-%d.json", time.Now().UnixNano(), f.n)
+	f.mu.Unlock()
+	if err := os.WriteFile(filepath.Join(f.Dir, name), raw, 0o600); err != nil {
+		return "", err
+	}
+	return "catcher-" + name, nil
+}

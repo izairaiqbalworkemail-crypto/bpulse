@@ -10,9 +10,13 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/jackc/pgx/v5"
+
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/documents"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/jobs"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/notifications"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/platform"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/storage"
 )
 
 func main() {
@@ -24,8 +28,15 @@ func main() {
 
 	log := platform.NewLogger(cfg.Environment)
 
+	shutdownTrace, err := platform.InitTracing("bpulse-worker")
+	if err != nil {
+		log.Error("tracing unavailable", "error", err)
+		os.Exit(1)
+	}
+
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
+	defer func() { _ = shutdownTrace(context.Background()) }()
 
 	db, err := platform.OpenDB(ctx, cfg.DatabaseURL)
 	if err != nil {
@@ -39,6 +50,26 @@ func main() {
 	registry := jobs.NewRegistry()
 	emailer := notifications.NewEmailer(db, mailer, cfg)
 	registry.Register("email.message_notification", emailer.HandleMessageNotification)
+	registry.Register("email.event_notification", emailer.HandleEventNotification)
+
+	store, err := storage.Open(storage.BackendConfig{
+		Backend:  cfg.StorageBackend,
+		LocalDir: cfg.DocumentStorageDir,
+		S3: storage.S3Config{
+			Endpoint: cfg.S3Endpoint, Region: cfg.S3Region, Bucket: cfg.S3Bucket,
+			AccessKey: cfg.S3AccessKey, SecretKey: cfg.S3SecretKey, PathStyle: cfg.S3PathStyle,
+		},
+	})
+	if err != nil {
+		log.Error("document storage unavailable", "error", err)
+		os.Exit(1)
+	}
+	documentService := documents.NewService(db, store)
+	scanner := storage.NewScannerFor(cfg.ClamdAddr, cfg.Environment)
+	if cfg.ClamdAddr == "" {
+		log.Warn("malware scanning uses the built-in EICAR check; set CLAMD_ADDR for a real daemon")
+	}
+	registry.Register("document.scan", documentService.HandleScan(scanner))
 
 	worker := jobs.NewWorker(db, registry, workerIdentity(), log)
 	relay := notifications.NewRelay(db)
@@ -84,6 +115,9 @@ func main() {
 		}
 	}()
 
+	go heartbeat(ctx, db, workerIdentity(), log)
+	go cleanupAbandonedUploads(ctx, db, store, log)
+
 	log.Info("worker started", "identity", workerIdentity())
 	worker.Run(ctx)
 	log.Info("worker stopped")
@@ -111,11 +145,76 @@ func itoa(n int) string {
 	return string(buf[i:])
 }
 
+func heartbeat(ctx context.Context, db *platform.DB, identity string, log *slog.Logger) {
+	ticker := time.NewTicker(15 * time.Second)
+	defer ticker.Stop()
+	beat := func() {
+		err := db.StaffSystem(ctx, func(ctx context.Context, tx pgx.Tx) error {
+			_, err := tx.Exec(ctx, `
+				INSERT INTO worker_heartbeats (identity, seen_at, queue_ready, queue_dead)
+				VALUES ($1, now(),
+				        (SELECT count(*) FROM platform_jobs WHERE state IN ('ready','retry_wait')),
+				        (SELECT count(*) FROM platform_jobs WHERE state = 'dead'))
+				ON CONFLICT (identity) DO UPDATE
+				  SET seen_at = now(), queue_ready = EXCLUDED.queue_ready, queue_dead = EXCLUDED.queue_dead`, identity)
+			return err
+		})
+		if err != nil {
+			log.Error("worker heartbeat failed", "error", err)
+		}
+	}
+	beat()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			beat()
+		}
+	}
+}
+
+func cleanupAbandonedUploads(ctx context.Context, db *platform.DB, store storage.Store, log *slog.Logger) {
+	ticker := time.NewTicker(10 * time.Minute)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			rows, err := db.Pool().Query(ctx, `
+				SELECT i.storage_key
+				  FROM storage_upload_intents i
+				  LEFT JOIN document_versions v ON v.storage_key = i.storage_key
+				 WHERE i.created_at < now() - interval '1 hour'
+				   AND v.id IS NULL`)
+			if err != nil {
+				continue
+			}
+			var keys []string
+			for rows.Next() {
+				var key string
+				if rows.Scan(&key) == nil {
+					keys = append(keys, key)
+				}
+			}
+			rows.Close()
+			for _, key := range keys {
+				_ = store.Delete(ctx, key)
+				_, _ = db.Pool().Exec(ctx, `DELETE FROM storage_upload_intents WHERE storage_key = $1`, key)
+			}
+			if len(keys) > 0 {
+				log.Info("removed abandoned uploads", "count", len(keys))
+			}
+		}
+	}
+}
+
 func buildMailer(cfg platform.Config, log *slog.Logger) platform.Mailer {
 	if cfg.ResendAPIKey == "" {
 		if cfg.DevInsecureMagicLink {
-			log.Warn("email disabled: capturing messages in memory only")
-			return &platform.CaptureMailer{}
+			log.Warn("email disabled: writing messages to the local mail catcher", "dir", cfg.MailCatcherDir)
+			return &platform.FileMailer{Dir: cfg.MailCatcherDir}
 		}
 		log.Warn("email disabled: RESEND_API_KEY is not set")
 		return platform.NoopMailer{}

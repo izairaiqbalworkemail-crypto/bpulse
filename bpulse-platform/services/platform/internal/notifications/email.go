@@ -147,6 +147,15 @@ func (e *Emailer) HandleMessageNotification(ctx context.Context, payload []byte)
 			return errSuppressed
 		}
 
+		emailOK := true
+		_ = tx.QueryRow(ctx, `
+			SELECT email FROM notification_preferences
+			 WHERE user_id = $1 AND organization_id = $2 AND event_type = 'message.created'`,
+			in.RecipientID, in.OrganizationID).Scan(&emailOK)
+		if !emailOK {
+			return errSuppressed
+		}
+
 		return nil
 	})
 	if errors.Is(err, errSuppressed) {

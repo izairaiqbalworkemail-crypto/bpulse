@@ -9,7 +9,6 @@ package intake
 import (
 	"context"
 	"crypto/rand"
-	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -248,31 +247,12 @@ If you did not ask for this, you can ignore this message.`,
 	return out, nil
 }
 
-// ensureIdentity returns the existing identity for an email or creates an
-// unverified one. It never reveals whether the address was already known.
+// ensureIdentity delegates to identity.Ensure. There is exactly one place a
+// person comes into existence, so an enquiry and a staff invitation cannot
+// produce two different shapes of account.
 func ensureIdentity(ctx context.Context, tx pgx.Tx, email string) (uuid.UUID, error) {
-	var id uuid.UUID
-
-	err := tx.QueryRow(ctx, `SELECT id FROM identities WHERE email_normalized = $1`, email).Scan(&id)
-	if err == nil {
-		return id, nil
-	}
-	if !errors.Is(err, pgx.ErrNoRows) {
-		return uuid.Nil, err
-	}
-
-	err = tx.QueryRow(ctx, `
-		WITH new_user AS (
-			INSERT INTO users (status) VALUES ('pending') RETURNING id
-		)
-		INSERT INTO identities (user_id, email, email_normalized)
-		SELECT id, $1::citext, lower($1::text) FROM new_user
-		RETURNING id`, email).Scan(&id)
-	if err != nil {
-		return uuid.Nil, fmt.Errorf("create identity: %w", err)
-	}
-
-	return id, nil
+	identityID, _, err := identity.Ensure(ctx, tx, email, "", "")
+	return identityID, err
 }
 
 // InvitationInput is what an authorized staff member supplies.
@@ -394,4 +374,58 @@ func newReference() (string, error) {
 		out[i] = alphabet[int(b)%len(alphabet)]
 	}
 	return "BP-" + string(out), nil
+}
+
+// EnquiryHistory is one enquiry as the person who sent it sees it, including
+// the project it became if there is one.
+type EnquiryHistory struct {
+	ID        uuid.UUID  `json:"id"`
+	Reference string     `json:"reference"`
+	Company   string     `json:"company"`
+	Status    string     `json:"status"`
+	Message   string     `json:"message"`
+	Consented bool       `json:"workspace_consent"`
+	ProjectID *uuid.UUID `json:"project_id"`
+	Project   string     `json:"project_name"`
+	CreatedAt time.Time  `json:"created_at"`
+}
+
+// ListOwnEnquiries returns the enquiries belonging to the signed-in person.
+//
+// Ownership is the verified email, not a guess: an address the person has not
+// proven is not theirs to read. Row-level security applies the same rule.
+func (s *Service) ListOwnEnquiries(ctx context.Context, actor platform.Actor) ([]EnquiryHistory, error) {
+	var out []EnquiryHistory
+
+	err := s.db.Actor(ctx, actor, func(ctx context.Context, tx pgx.Tx) error {
+		rows, err := tx.Query(ctx, `
+			SELECT e.id, e.reference, coalesce(e.company, ''), e.status, e.message,
+			       e.workspace_consent, p.id, coalesce(p.name, ''), e.created_at
+			  FROM enquiries e
+			  LEFT JOIN projects p ON p.enquiry_id = e.id
+			 WHERE e.email_normalized IN (
+			     SELECT i.email_normalized FROM identities i
+			      WHERE i.user_id = $1 AND i.verified_at IS NOT NULL)
+			 ORDER BY e.created_at DESC
+			 LIMIT 50`, actor.UserID)
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+
+		for rows.Next() {
+			var h EnquiryHistory
+			if err := rows.Scan(&h.ID, &h.Reference, &h.Company, &h.Status, &h.Message,
+				&h.Consented, &h.ProjectID, &h.Project, &h.CreatedAt); err != nil {
+				return err
+			}
+			out = append(out, h)
+		}
+		return rows.Err()
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return out, nil
 }

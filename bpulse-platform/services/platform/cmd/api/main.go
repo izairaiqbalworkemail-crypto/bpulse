@@ -12,11 +12,17 @@ import (
 	"time"
 
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/api"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/delivery"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/documents"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/handover"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/identity"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/intake"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/knowledge"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/messaging"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/notifications"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/platform"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/projects"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/storage"
 )
 
 func main() {
@@ -37,8 +43,15 @@ func main() {
 
 	log := platform.NewLogger(cfg.Environment)
 
+	shutdownTrace, err := platform.InitTracing("bpulse-api")
+	if err != nil {
+		log.Error("tracing unavailable", "error", err)
+		os.Exit(1)
+	}
+
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
+	defer func() { _ = shutdownTrace(context.Background()) }()
 
 	db, err := platform.OpenDB(ctx, cfg.DatabaseURL)
 	if err != nil {
@@ -66,8 +79,25 @@ func main() {
 	msg := messaging.NewService(db, hub)
 	emailer := notifications.NewEmailer(db, mailer, cfg)
 	relay := notifications.NewRelay(db)
+	projectService := projects.NewService(db, mailer, cfg.BaseURL)
+	knowledgeService := knowledge.NewService(db)
+	deliveryService := delivery.NewService(db)
+	store, err := storage.Open(storage.BackendConfig{
+		Backend:  cfg.StorageBackend,
+		LocalDir: cfg.DocumentStorageDir,
+		S3: storage.S3Config{
+			Endpoint: cfg.S3Endpoint, Region: cfg.S3Region, Bucket: cfg.S3Bucket,
+			AccessKey: cfg.S3AccessKey, SecretKey: cfg.S3SecretKey, PathStyle: cfg.S3PathStyle,
+		},
+	})
+	if err != nil {
+		log.Error("document storage unavailable", "error", err)
+		os.Exit(1)
+	}
+	documentService := documents.NewService(db, store)
+	handoverService := handover.NewService(db)
 
-	server := api.New(cfg, log, db, ident, in, msg, hub, emailer, relay)
+	server := api.New(cfg, log, db, ident, in, msg, hub, emailer, relay, projectService, knowledgeService, deliveryService, documentService, handoverService)
 
 	httpServer := &http.Server{
 		Addr:              cfg.Addr,
@@ -101,8 +131,8 @@ func main() {
 func buildMailer(cfg platform.Config, log *slog.Logger) platform.Mailer {
 	if cfg.ResendAPIKey == "" {
 		if cfg.DevInsecureMagicLink {
-			log.Warn("email disabled: capturing messages in memory only")
-			return &platform.CaptureMailer{}
+			log.Warn("email disabled: writing messages to the local mail catcher", "dir", cfg.MailCatcherDir)
+			return &platform.FileMailer{Dir: cfg.MailCatcherDir}
 		}
 		log.Warn("email disabled: RESEND_API_KEY is not set; sign-in links will not be delivered")
 		return platform.NoopMailer{}

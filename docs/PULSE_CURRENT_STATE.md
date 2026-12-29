@@ -1,8 +1,85 @@
 # bpulse — current state
 
-**For the next agent.** Read this instead of re-deriving the repository. Updated 24 Dec 2026.
+**For the next agent.** Read this instead of re-deriving the repository. Updated 29 Dec 2026.
 
 ---
+
+## 0j. Mission 013 locally verified, not cut over (29 Dec 2026)
+
+The platform on `mission/011-platform-2` now has durable workspace SSE,
+client uploads, an S3 adapter, notification preferences, shared rate
+limiting, request ids, OpenTelemetry hooks, health/readiness/ops endpoints,
+and a Gate 4 ownership record plus an isolated migration rehearsal.
+The work is on `mission/011-platform-2`. Live schema has 22 platform
+migrations, through `0022_attachment_and_event_scope.sql`. Nothing has
+been deployed or cut over.
+
+Local stack left running: API `:8081`, client `:5175`, studio `:5176`,
+Homebrew PostgreSQL 17 on `:5432`, database `bpulse_platform`. Sign in
+through the real screens; the development mail catcher fills the token.
+
+Local browser evidence: a studio delivery appeared on the client in 520 ms,
+and a client change request appeared on the studio queue in 180 ms.
+Meridian could not see Northwind projects. A revoked member now gets 404,
+not 500. EICAR stayed quarantined. Production still requires ClamAV and
+non-local storage.
+
+A later pass closed gaps the first Mission 013 record left open. A
+conversation participant can open a clean attachment. Workspace hints for
+another project or conversation are not delivered to a client who cannot
+open that record. Message email honors the `message.created` preference.
+Uploads can be cancelled, and earlier clean versions are listed. Enquiries,
+messages and uploads use the shared rate limiter. In production, `/opsz`
+requires a staff session.
+
+Warm-read p95 on this laptop, two repeats, zero errors: about 20–29 ms at
+10 users, 246–278 ms at 100, 930–1228 ms at 500. The original 100 and 500
+targets are unmet. Full record: `docs/MISSION-013.md`,
+`bpulse-platform/docs/GAPS.md`,
+`bpulse-platform/docs/BENCHMARK-MISSION-013.md`.
+
+The legacy Next.js application remains live and authoritative until a
+separate cutover decision.
+
+## 0i. Platform Gate 3 complete (29 Dec 2026, second session)
+
+Same mission, continued. Gate 3 is now whole: documents (private storage
+abstraction, scan-gated downloads, EICAR/ClamAV worker job, explicit
+publication, quarantine with re-scan), handover (items per area, derived
+completion, credential-text refusal, stakeholder-only idempotent
+confirmation, closed record), knowledge authoring (drafts, revisions,
+withdrawal, client preview, studio Knowledge view), delivery notifications
+(in-app rows + outbox events in the business transaction, type-routed relay,
+generic email job with send-time re-authorization), a cross-project review
+queue on the studio Delivery view, the Project Journal (structured entries,
+weekly grouping, Today deep-link into the exact pending review), and a ⌘K
+command palette in both apps. Migration `0018`; new packages
+`internal/{storage,documents,handover,notify}`; tests in `gate3_test.go`;
+cross-browser (Chromium/Firefox/WebKit), axe and keyboard-only checks in
+`tests/e2e/verification.spec.ts`. Measured: ~2,300 req/s at 500 concurrent
+users with zero errors (CPU-bound, single process); LCP 136 ms; CLS fixed
+0.33 → 0.0025 (Today now holds a skeleton until the overview exists);
+contrast tokens darkened to pass 4.5:1 (`--ink-faint` was 2.6:1). Evidence:
+`bpulse-platform/docs/screenshots/gate3-complete/`. Remaining honest gaps:
+`bpulse-platform/docs/GAPS.md`.
+
+## 0h. Platform Gate 3: delivery and decisions (29 Dec 2026)
+
+The 2.0 platform (`bpulse-platform/`, separate from this Next.js app) now has
+the deliverable lifecycle: migration `0017_delivery_decisions.sql`,
+`internal/delivery`, six API endpoints, and panels in both React apps.
+A deliverable holds immutable submitted versions; a client stakeholder
+approves or requests changes on an exact version (stale version → 409,
+repeat approval → idempotent, unique partial index enforces one approval
+per version). Decisions are a client-visible permanent record. The client
+Today screen spotlights "a delivery is waiting for your review" from the
+real `open_reviews` count. Integration tests: `delivery_test.go`.
+Docker Postgres was dead on this machine, so the dev stack runs on the
+Homebrew PostgreSQL 17 at :5432, databases `bpulse_platform` and
+`bpulse_platform_test` (roles `bpulse_migrator`/`bpulse_app`); API :8081,
+client :5175, studio :5176. Vite proxy target is overridable with
+`BPULSE_API_TARGET`. Record: `bpulse-platform/docs/GAPS.md`, screenshots in
+`bpulse-platform/docs/screenshots/gate3/`. Legacy app untouched.
 
 ## 0f. Client workspace is durable (28 Dec 2026)
 Mission 003 replaced the live Kept call in `/workspace` with a local projection.

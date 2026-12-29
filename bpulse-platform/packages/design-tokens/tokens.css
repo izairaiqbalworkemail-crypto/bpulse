@@ -1,35 +1,147 @@
-/* Design tokens shared by the client and the studio.
-   Bright ground, one cobalt accent, coral for attention. No gradients, no
-   decorative imagery. */
+/* Breakthrough Pulse design tokens.
+   Premium editorial minimalism: a warm paper ground, deep ink type, one
+   confident blue for action, and a restrained set of semantic accents.
+   Nothing here is decorative; every value is a decision another screen
+   will reuse. */
 
-:root {
-  --ground: #fbfbf9;
-  --surface: #ffffff;
-  --surface-sunk: #f4f4f1;
-  --ink: #14161a;
-  --soft: #4a5058;
-  --mute: #7b828c;
-  --line: rgba(20, 22, 26, 0.08);
-  --line-strong: rgba(20, 22, 26, 0.14);
-  --blue: #2340d8;
-  --blue-deep: #1a2fa8;
-  --coral: #d2452c;
-  --ok: #1f7a4d;
-
-  --radius-sm: 10px;
-  --radius: 16px;
-  --radius-lg: 22px;
-
-  --shadow-card: 0 1px 2px rgba(20, 22, 26, 0.04), 0 8px 24px rgba(20, 22, 26, 0.05);
-  --shadow-lift: 0 2px 4px rgba(20, 22, 26, 0.05), 0 18px 48px rgba(20, 22, 26, 0.09);
-
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-
-  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/geist-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-* {
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/geist-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* ── Ground and surface ─────────────────────────────────────────── */
+  --paper: #faf9f6;
+  --paper-sunk: #f3f1ec;
+  --surface: #ffffff;
+  --surface-raised: #fffefc;
+  --surface-sunk: #f6f4f0;
+
+  /* ── Ink ────────────────────────────────────────────────────────── */
+  --ink: #12131a;
+  --ink-strong: #0a0b10;
+  --ink-soft: #3c404d;
+  --ink-mute: #5e6476; /* ≥5.2:1 on every surface */
+  --ink-faint: #565c6b; /* ≥4.5:1 on tinted notice and palette surfaces */
+  --on-blue: #ffffff;
+
+  /* ── Line ───────────────────────────────────────────────────────── */
+  --line: #e9e6e0;
+  --line-soft: #f0eee9;
+  --line-strong: #d8d4cb;
+  --line-blue: #c3c9f4;
+
+  /* ── Action ─────────────────────────────────────────────────────── */
+  --blue: #2733c9;
+  --blue-hover: #1e28a3;
+  --blue-active: #17207f;
+  --blue-soft: #eef0fe;
+  --blue-softer: #f5f6ff;
+
+  /* ── Semantic, restrained ───────────────────────────────────────── */
+  --coral: #c43316; /* ≥4.5:1 on white for danger actions */
+  --coral-soft: #fdeee9;
+  --amber: #835506; /* 5.7:1 on amber-soft */
+  --amber-soft: #fbf1de;
+  --green: #14724b;
+  --green-soft: #e8f5ee;
+  --violet: #6446d8;
+  --violet-soft: #f0ecfe;
+
+  /* ── Radius ─────────────────────────────────────────────────────── */
+  --r-xs: 5px;
+  --r-sm: 7px;
+  --r-md: 9px;
+  --r-lg: 11px;
+  --r-xl: 14px;
+  --r-pill: 999px;
+
+  /* ── Elevation ──────────────────────────────────────────────────── */
+  --shadow-xs: 0 1px 1px rgba(18, 19, 26, 0.02);
+  --shadow-sm: 0 1px 2px rgba(18, 19, 26, 0.03), 0 2px 6px -3px rgba(18, 19, 26, 0.03);
+  --shadow-md: 0 1px 2px rgba(18, 19, 26, 0.03), 0 8px 20px -14px rgba(18, 19, 26, 0.14);
+  --shadow-pop: 0 2px 6px rgba(18, 19, 26, 0.04), 0 24px 48px -22px rgba(18, 19, 26, 0.22);
+  --ring: 0 0 0 2px rgba(39, 51, 201, 0.14);
+
+  /* ── Motion ─────────────────────────────────────────────────────── */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 280ms;
+  --dur-4: 520ms;
+
+  /* ── Type scale ─────────────────────────────────────────────────── */
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --t-display: clamp(1.7rem, 1.5rem + 1vw, 2.1rem);
+  --t-h1: clamp(1.3rem, 1.2rem + 0.4vw, 1.55rem);
+  --t-h2: 1.125rem;
+  --t-h3: 0.9375rem;
+  --t-body: 0.875rem;
+  --t-small: 0.8125rem;
+  --t-micro: 0.6875rem;
+
+  --lh-tight: 1.2;
+  --lh-snug: 1.35;
+  --lh-body: 1.55;
+
+  --track-tight: -0.032em;
+  --track-snug: -0.015em;
+  --track-wide: 0.14em;
+
+  /* ── Space scale ────────────────────────────────────────────────── */
+  --s-1: 3px;
+  --s-2: 6px;
+  --s-3: 10px;
+  --s-4: 14px;
+  --s-5: 18px;
+  --s-6: 22px;
+  --s-7: 28px;
+  --s-8: 36px;
+  --s-9: 44px;
+  --s-10: 56px;
+  --s-11: 72px;
+  --s-12: 88px;
+
+  /* ── Layout ─────────────────────────────────────────────────────── */
+  --rail: 224px;
+  --rail-narrow: 196px;
+  --content-max: 1160px;
+  --reading-max: 66ch;
+
+  --bp-sm: 640px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1280px;
+
+  --z-sticky: 20;
+  --z-overlay: 60;
+  --z-toast: 80;
+  --z-menu: 70;
+}
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -40,36 +152,84 @@ body,
   min-height: 100%;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  background: var(--ground);
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.55;
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  letter-spacing: -0.006em;
+  font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
 h1,
 h2,
 h3,
-p {
+h4,
+p,
+figure {
   margin: 0;
 }
 
-button {
+button,
+input,
+select,
+textarea {
   font: inherit;
   color: inherit;
+}
+
+button {
+  cursor: pointer;
 }
 
 a {
   color: inherit;
 }
 
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
 :focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: var(--r-xs);
+}
+
+::selection {
+  background: rgba(39, 51, 201, 0.16);
+}
+
+/* Scrollbars that belong on a warm paper surface. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: var(--r-pill);
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -77,6 +237,8 @@ a {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

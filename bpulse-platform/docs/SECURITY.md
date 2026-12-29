@@ -54,9 +54,12 @@ certification.
   `bp_relay_outbox`) run as the owner. They are narrow and take no dynamic SQL,
   but they are the sharpest tools in the schema and should be reviewed on every
   change.
-- **No malware scanning.** Uploads are not implemented in this mission, so this
-  is not yet reachable. It remains a Gate 3 blocker.
-- **No OpenTelemetry.** Logs carry a request id; traces do not exist yet.
+- **Malware scanning is implemented, and production fails closed.** A download
+  requires a `clean` verdict. Development without `CLAMD_ADDR` uses the EICAR
+  check only. That check is not production malware scanning. Production refuses
+  to start without `CLAMD_ADDR`.
+- **OpenTelemetry hooks exist.** Traces export only when
+  `OTEL_TRACES_EXPORTER=stdout`. No collector is configured on this machine.
 
 ## Not yet done
 

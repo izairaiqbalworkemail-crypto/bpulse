@@ -8,23 +8,55 @@ import (
 	"net/http/cookiejar"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/google/uuid"
 
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/api"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/delivery"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/documents"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/handover"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/identity"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/intake"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/knowledge"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/messaging"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/notifications"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/platform"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/projects"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/storage"
 )
+
+var (
+	sharedStoreOnce sync.Once
+	sharedStoreVal  *storage.Local
+)
+
+// sharedStore is one object store for the whole test process: two API
+// instances in one test must see the same bytes, exactly like two API
+// replicas sharing a bucket in production.
+func sharedStore(t *testing.T) *storage.Local {
+	t.Helper()
+	sharedStoreOnce.Do(func() {
+		dir, err := os.MkdirTemp("", "bpulse-store-*")
+		if err != nil {
+			t.Fatalf("storage dir: %v", err)
+		}
+		sharedStoreVal, err = storage.NewLocal(dir)
+		if err != nil {
+			t.Fatalf("storage: %v", err)
+		}
+	})
+	return sharedStoreVal
+}
 
 type testAPI struct {
 	server *httptest.Server
 	mailer *platform.CaptureMailer
 	client *http.Client
+	docs   *documents.Service
 }
 
 func newTestAPI(t *testing.T) *testAPI {
@@ -39,8 +71,13 @@ func newTestAPI(t *testing.T) *testAPI {
 	msg := messaging.NewService(db, nil)
 	emailer := notifications.NewEmailer(db, mailer, cfg)
 	relay := notifications.NewRelay(db)
+	projectService := projects.NewService(db, mailer, cfg.BaseURL)
+	knowledgeService := knowledge.NewService(db)
+	deliveryService := delivery.NewService(db)
+	documentService := documents.NewService(db, sharedStore(t))
+	handoverService := handover.NewService(db)
 
-	srv := api.New(cfg, nil, db, ident, in, msg, nil, emailer, relay)
+	srv := api.New(cfg, nil, db, ident, in, msg, nil, emailer, relay, projectService, knowledgeService, deliveryService, documentService, handoverService)
 	server := httptest.NewServer(srv.Handler())
 	t.Cleanup(server.Close)
 
@@ -53,6 +90,7 @@ func newTestAPI(t *testing.T) *testAPI {
 		server: server,
 		mailer: mailer,
 		client: &http.Client{Jar: jar},
+		docs:   documentService,
 	}
 }
 

@@ -103,7 +103,7 @@ func (s *Service) RequestSignIn(ctx context.Context, rawEmail, kind, ip, userAge
 
 	// Rate limit by address and by source. Both must pass, so rotating the
 	// source does not buy unlimited attempts against one inbox.
-	if !s.limiter.Allow("email:"+email) || !s.limiter.Allow("ip:"+ip) {
+	if !s.allow(ctx, "email:"+email) || !s.allow(ctx, "ip:"+ip) {
 		return platform.TooManyRequests("try again shortly")
 	}
 
@@ -508,4 +508,61 @@ func humanDuration(d time.Duration) string {
 func IsUnauthorized(err error) bool {
 	p, ok := platform.AsProblem(err)
 	return ok && p.Status == http.StatusUnauthorized
+}
+
+// Ensure returns the identity and user for an email, creating an unverified
+// identity and a user when neither exists.
+//
+// It is the single place a person comes into existence, so enquiries, staff
+// invitations and team assignments cannot drift into three different ways of
+// making an account. The new user is 'pending' unless the caller says
+// otherwise, and the identity is never created verified.
+func Ensure(ctx context.Context, tx pgx.Tx, email, displayName, userStatus string) (uuid.UUID, uuid.UUID, error) {
+	var identityID, userID uuid.UUID
+
+	err := tx.QueryRow(ctx, `
+		SELECT i.id, i.user_id
+		  FROM identities i
+		 WHERE i.email_normalized = $1`, email).Scan(&identityID, &userID)
+	if err == nil {
+		return identityID, userID, nil
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return uuid.Nil, uuid.Nil, err
+	}
+
+	if userStatus == "" {
+		userStatus = "pending"
+	}
+	if displayName == "" {
+		displayName = ""
+	}
+
+	err = tx.QueryRow(ctx, `
+		WITH new_user AS (
+			INSERT INTO users (display_name, status) VALUES ($2, $3) RETURNING id
+		)
+		INSERT INTO identities (user_id, email, email_normalized)
+		SELECT id, $1::citext, $1::text FROM new_user
+		RETURNING id, user_id`, email, displayName, userStatus).Scan(&identityID, &userID)
+	if err != nil {
+		return uuid.Nil, uuid.Nil, err
+	}
+
+	return identityID, userID, nil
+}
+
+// allow prefers the shared database limiter so two API replicas cannot
+// each grant a full burst. If the shared store is unavailable, the
+// in-process limiter remains the first line.
+func (s *Service) allow(ctx context.Context, key string) bool {
+	var ok bool
+	if s.cfg.Environment == "test" {
+		return s.limiter.Allow(key)
+	}
+	err := s.db.Pool().QueryRow(ctx, `SELECT public.bp_rate_limit_allow($1, $2, $3)`, key, 0.1, 5.0).Scan(&ok)
+	if err != nil {
+		return s.limiter.Allow(key)
+	}
+	return ok
 }
