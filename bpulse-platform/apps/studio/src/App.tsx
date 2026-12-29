@@ -370,8 +370,7 @@ function StaffSignIn({ onSignedIn }: { onSignedIn: (session: Session) => void })
       </Card>
 
       <p className="auth__foot">
-        A staff session can read every organization, but only inside the organization it names. The
-        service rechecks the grant on every request.
+        Your Studio role determines which organizations you can open.
       </p>
     </div>
   );

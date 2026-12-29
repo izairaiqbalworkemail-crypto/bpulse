@@ -38,7 +38,7 @@ type Event struct {
 }
 
 // Participants writes one notification per recipient and one outbox event
-// per notification. The idempotency key is resource-and-recipient scoped and
+// per notification. The idempotency key is scoped to the durable notice and
 // unique, so a duplicated business event fails loudly instead of notifying
 // twice. No ON CONFLICT clause: with row-level security, a speculative
 // insert is also checked against the SELECT policy, and the outbox is not
@@ -62,27 +62,18 @@ func Participants(ctx context.Context, tx pgx.Tx, e Event) error {
 	}
 
 	if _, err := tx.Exec(ctx, `
-		INSERT INTO notifications
-			(organization_id, user_id, kind, title, body, href, resource_type, resource_id, event_type, suppressed_at)
-		SELECT $1, r.user_id, $2, $3, NULLIF($4, ''), NULLIF($5, ''), $6, $7, $10,
+		WITH created AS (INSERT INTO notifications
+			(organization_id, user_id, kind, title, body, href, resource_type, resource_id, event_type, project_id, suppressed_at)
+		SELECT $1, r.user_id, $2, $3, NULLIF($4, ''), NULLIF($5, ''), $6, $7, $10, $8,
 		       CASE WHEN public.bp_in_app_allowed(r.user_id, $1, $10) THEN NULL ELSE now() END
 		  FROM (`+recipients+`) r
-		 WHERE r.user_id <> $9`,
+		 WHERE r.user_id <> $9 RETURNING id,user_id)
+        INSERT INTO outbox_events
+            (organization_id,aggregate_type,aggregate_id,event_type,payload,idempotency_key)
+        SELECT $1,$6,$7,$10,jsonb_build_object('notification_id',id,'recipient_id',user_id),
+            $10::text || ':' || id::text FROM created`,
 		e.OrganizationID, e.Kind, e.Title, e.Body, e.Href,
 		e.ResourceType, e.ResourceID, e.ProjectID, e.ActorID, e.EventType); err != nil {
-		return err
-	}
-
-	if _, err := tx.Exec(ctx, `
-		INSERT INTO outbox_events
-			(organization_id, aggregate_type, aggregate_id, event_type, payload, idempotency_key)
-		SELECT $1::uuid, $2::text, $3::uuid, $4::text,
-		       jsonb_build_object('notification_id', n.id, 'recipient_id', n.user_id),
-		       $4::text || ':' || $3::uuid::text || ':' || n.user_id::text
-		  FROM notifications n
-		 WHERE n.resource_id = $3::uuid AND n.resource_type = $2::text
-		   AND n.user_id <> $5::uuid`,
-		e.OrganizationID, e.ResourceType, e.ResourceID, e.EventType, e.ActorID); err != nil {
 		return err
 	}
 

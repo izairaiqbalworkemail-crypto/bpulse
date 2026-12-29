@@ -318,9 +318,6 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request, sess ide
 
 		staff := sess.Kind == "staff"
 		visible := func(alias string) string {
-			if staff {
-				return "true"
-			}
 			return `EXISTS (
 				SELECT 1 FROM project_participants pp
 				 WHERE pp.project_id = ` + alias + `.id AND pp.user_id = $3
@@ -346,7 +343,7 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request, sess ide
 			SELECT count(*)::int FROM notifications n
 			 WHERE n.user_id = $1 AND n.organization_id = $2 AND n.read_at IS NULL
 			   AND n.suppressed_at IS NULL
-			   AND `+notifyVisibleSQL("n"),
+			   AND `+notifyVisibleSQL(),
 			sess.UserID, orgID).Scan(&out.Unread); err != nil {
 			return err
 		}
@@ -513,13 +510,21 @@ func (s *Server) handleVisit(w http.ResponseWriter, r *http.Request, sess identi
 	platform.WriteJSON(w, http.StatusOK, map[string]any{"previous_seen_at": previous})
 }
 
-func notifyVisibleSQL(alias string) string {
-	return `NOT EXISTS (
+func notifyVisibleSQL() string {
+	return `(public.bp_is_staff() OR public.bp_project_reader(n.organization_id,n.project_id,n.user_id))
+    AND (n.resource_type IS DISTINCT FROM 'message' OR EXISTS(
+        SELECT FROM messages m JOIN conversations c ON c.id=m.conversation_id
+         JOIN conversation_participants cp ON cp.conversation_id=c.id
+        WHERE m.id=n.resource_id AND m.status='published' AND cp.user_id=n.user_id AND cp.left_at IS NULL
+          AND (public.bp_is_staff() OR public.bp_project_reader(n.organization_id,c.project_id,n.user_id))))
+    AND (n.resource_type IS DISTINCT FROM 'document' OR EXISTS(
+        SELECT FROM documents d WHERE d.id=n.resource_id AND d.status='published'))
+    AND NOT EXISTS (
 		SELECT 1 FROM notification_preferences pref
-		 WHERE pref.user_id = ` + alias + `.user_id
-		   AND pref.organization_id = ` + alias + `.organization_id
+		 WHERE pref.user_id = n.user_id
+		   AND pref.organization_id = n.organization_id
 		   AND pref.in_app = false
-		   AND pref.event_type = coalesce(` + alias + `.event_type, CASE ` + alias + `.kind
+		   AND pref.event_type = coalesce(n.event_type, CASE n.kind
 		         WHEN 'message' THEN 'message.created'
 		         WHEN 'deliverable' THEN 'deliverable.submitted'
 		         WHEN 'update' THEN 'update.published'
@@ -549,7 +554,7 @@ func (s *Server) handleNotifications(w http.ResponseWriter, r *http.Request, ses
 			  FROM notifications n
 			 WHERE n.user_id = $1 AND n.organization_id = $2
 			   AND n.suppressed_at IS NULL
-			   AND `+notifyVisibleSQL("n")+`
+			   AND `+notifyVisibleSQL()+`
 			 ORDER BY created_at DESC
 			 LIMIT 50`, sess.UserID, orgID)
 		if err != nil {
@@ -810,6 +815,15 @@ func (s *Server) handleCreateConversation(w http.ResponseWriter, r *http.Request
 	var conversationID uuid.UUID
 
 	err = s.db.Tenant(r.Context(), orgID, actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
+		if in.ProjectID != nil {
+			var valid bool
+			if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT FROM projects WHERE id=$1 AND organization_id=$2)`, in.ProjectID, orgID).Scan(&valid); err != nil {
+				return err
+			}
+			if !valid {
+				return platform.NotFound("project not found")
+			}
+		}
 		// A client may only start a conversation on a project they can see.
 		if in.ProjectID != nil && sess.Kind != "staff" {
 			var allowed bool
@@ -1197,6 +1211,10 @@ func (s *Server) handleAdminCreateInvitation(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
+	if _, err := s.studioOrg(r.Context(), sess, in.OrganizationID.String(), []string{"founder", "admin"}); err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
 	id, err := s.intake.CreateInvitation(r.Context(), intake.InvitationInput{
 		OrganizationID: in.OrganizationID,
 		Email:          in.Email,

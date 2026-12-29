@@ -27,11 +27,10 @@ var (
 func TestMain(m *testing.M) {
 	adminURL := os.Getenv("TEST_ADMIN_URL")
 	appURL := os.Getenv("TEST_DATABASE_URL")
-	if appURL == "" {
-		appURL = os.Getenv("DATABASE_URL")
-	}
-	if adminURL == "" {
-		adminURL = appURL
+
+	if appURL != "" && adminURL == "" {
+		fmt.Println("FAIL: explicitly set TEST_ADMIN_URL for the disposable integration database")
+		os.Exit(1)
 	}
 
 	if appURL == "" {
@@ -50,6 +49,12 @@ func TestMain(m *testing.M) {
 	admin, err = pgxpool.New(ctx, adminURL)
 	if err != nil {
 		fmt.Println("FAIL: open admin pool:", err)
+		os.Exit(1)
+	}
+
+	var safe bool
+	if err := admin.QueryRow(ctx, `SELECT current_database() ~ '^bpulse(_[a-z0-9_]+)?_test$'`).Scan(&safe); err != nil || !safe {
+		fmt.Println("refusing schema reset outside a bpulse test database")
 		os.Exit(1)
 	}
 

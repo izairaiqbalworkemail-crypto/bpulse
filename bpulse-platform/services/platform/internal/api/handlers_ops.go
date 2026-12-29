@@ -33,7 +33,7 @@ func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request, sess ident
 		platform.WriteErr(w, err)
 		return
 	}
-	if !studio && orgID == uuid.Nil {
+	if orgID == uuid.Nil {
 		platform.WriteProblem(w, platform.Forbidden("no organization is available"))
 		return
 	}
@@ -62,14 +62,13 @@ func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request, sess ident
 		return
 	}
 
-	var clientProjects, clientConversations []uuid.UUID
-	if sess.Kind != "staff" && !studio {
-		var scopeErr error
-		clientProjects, clientConversations, scopeErr = s.liveScope(r.Context(), sess, orgID)
-		if scopeErr != nil {
-			platform.WriteErr(w, scopeErr)
-			return
-		}
+	// Subscribe before replay. Signals only wake the reader. Every row must
+	// pass current database authorization, including after a reconnect.
+	var events <-chan realtime.Event
+	if s.hub != nil {
+		var cancel func()
+		events, cancel = s.hub.SubscribeWorkspace(orgID, sess.UserID, sess.Kind == "staff", conversationID, false)
+		defer cancel()
 	}
 
 	w.Header().Set("Content-Type", "text/event-stream")
@@ -84,21 +83,25 @@ func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request, sess ident
 	} else if last := r.URL.Query().Get("after"); last != "" {
 		after, _ = strconv.ParseInt(last, 10, 64)
 	}
-	s.replayEvents(w, r, sess, orgID, conversationID, studio, after)
-	flusher.Flush()
-
-	var events <-chan realtime.Event
-	cancel := func() {}
-	if s.hub != nil {
-		if sess.Kind == "staff" || studio {
-			events, cancel = s.hub.SubscribeWorkspace(orgID, sess.UserID, true, conversationID, studio)
-		} else {
-			events, cancel = s.hub.SubscribeScoped(orgID, sess.UserID, conversationID, clientProjects, clientConversations)
+	drain := func() bool {
+		for {
+			batch, err := s.pendingEvents(r.Context(), sess, orgID, conversationID, after)
+			if err != nil {
+				return false
+			}
+			for _, ev := range batch {
+				writeEvent(w, ev)
+				after = ev.Seq
+			}
+			flusher.Flush()
+			if len(batch) < 200 {
+				return true
+			}
 		}
-	} else {
-		events = make(chan realtime.Event)
 	}
-	defer cancel()
+	if !drain() {
+		return
+	}
 
 	fmt.Fprint(w, ": connected\n\n")
 	flusher.Flush()
@@ -113,6 +116,9 @@ func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request, sess ident
 		case <-r.Context().Done():
 			return
 		case <-heartbeat.C:
+			if !drain() {
+				return
+			}
 			fmt.Fprint(w, ": ping\n\n")
 			flusher.Flush()
 		case <-reauth.C:
@@ -126,19 +132,15 @@ func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request, sess ident
 				flusher.Flush()
 				return
 			}
-			if !studio {
-				if _, err := s.resolveOrg(r.Context(), fresh, orgID.String()); err != nil {
-					fmt.Fprintf(w, "event: workspace\ndata: {\"type\":\"membership.revoked\",\"org\":\"%s\"}\n\n", orgID)
-					flusher.Flush()
-					return
-				}
-			}
-		case ev, open := <-events:
-			if !open {
+			if _, err := s.resolveOrg(r.Context(), fresh, orgID.String()); err != nil {
+				fmt.Fprintf(w, "event: workspace\ndata: {\"type\":\"membership.revoked\",\"org\":\"%s\"}\n\n", orgID)
+				flusher.Flush()
 				return
 			}
-			writeEvent(w, ev)
-			flusher.Flush()
+		case ev, open := <-events:
+			if !open || (ev.Seq > after && !drain()) {
+				return
+			}
 		}
 	}
 }
@@ -158,19 +160,28 @@ func writeEvent(w http.ResponseWriter, ev realtime.Event) {
 	}
 }
 
-func (s *Server) replayEvents(w http.ResponseWriter, r *http.Request, sess identity.Session, orgID, conversationID uuid.UUID, studio bool, after int64) {
-	scan := func(ctx context.Context, tx pgx.Tx) error {
+func (s *Server) pendingEvents(ctx context.Context, sess identity.Session, orgID, conversationID uuid.UUID, after int64) ([]realtime.Event, error) {
+	var batch []realtime.Event
+	err := s.db.Tenant(ctx, orgID, actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
 		rows, err := tx.Query(ctx, `
 			SELECT seq, event_type, organization_id, coalesce(project_id, '00000000-0000-0000-0000-000000000000'),
 			       coalesce(conversation_id, '00000000-0000-0000-0000-000000000000'),
 			       coalesce(resource_type, ''), coalesce(resource_id, '00000000-0000-0000-0000-000000000000'),
 			       audience, coalesce(audience_user_id, '00000000-0000-0000-0000-000000000000')
-			  FROM workspace_events
-			 WHERE seq > $1
-			   AND ($2::uuid IS NULL OR organization_id = $2)
-			   AND ($3::uuid IS NULL OR conversation_id IS NULL OR conversation_id = $3)
-			 ORDER BY organization_id, seq
-			 LIMIT 200`, after, nilUUID(orgID), nilUUID(conversationID))
+              FROM workspace_events e
+             WHERE seq>$1 AND organization_id=$2
+               AND ($3::uuid IS NULL OR conversation_id=$3)
+               AND (audience <> 'user' OR audience_user_id=$4)
+               AND EXISTS(SELECT FROM sessions s JOIN users u ON u.id=s.user_id
+                   WHERE s.id=$5 AND s.user_id=$4 AND s.revoked_at IS NULL AND s.expires_at>now() AND u.status='active')
+               AND CASE WHEN public.bp_is_staff() THEN EXISTS(
+                    SELECT FROM studio_grants g WHERE g.organization_id=$2 AND g.user_id=$4 AND g.revoked_at IS NULL)
+                   ELSE public.bp_project_reader($2,e.project_id,$4) END
+               AND (conversation_id IS NULL OR EXISTS(
+                   SELECT FROM conversations c JOIN conversation_participants cp ON cp.conversation_id=c.id
+                   WHERE c.id=e.conversation_id AND c.organization_id=$2 AND cp.user_id=$4 AND cp.left_at IS NULL
+                     AND (public.bp_is_staff() OR public.bp_project_reader($2,c.project_id,$4))))
+             ORDER BY seq LIMIT 200`, after, orgID, nilUUID(conversationID), sess.UserID, sess.ID)
 		if err != nil {
 			return err
 		}
@@ -181,19 +192,11 @@ func (s *Server) replayEvents(w http.ResponseWriter, r *http.Request, sess ident
 				&ev.ResourceType, &ev.ResourceID, &ev.Audience, &ev.AudienceUserID); err != nil {
 				return err
 			}
-			if !realtime.Visible(ev, sess.UserID, sess.Kind == "staff" || studio) {
-				continue
-			}
-			writeEvent(w, ev)
+			batch = append(batch, ev)
 		}
 		return rows.Err()
-	}
-
-	if studio {
-		_ = s.db.Staff(r.Context(), actorFor(sess), scan)
-		return
-	}
-	_ = s.db.Tenant(r.Context(), orgID, actorFor(sess), scan)
+	})
+	return batch, err
 }
 
 func nilUUID(id uuid.UUID) any {
@@ -432,45 +435,6 @@ func (s *Server) handleAdminRevokeMember(w http.ResponseWriter, r *http.Request,
 		s.hub.DisconnectUser(orgID, userID)
 	}
 	platform.WriteJSON(w, http.StatusOK, map[string]string{"status": "revoked"})
-}
-
-func (s *Server) liveScope(ctx context.Context, sess identity.Session, orgID uuid.UUID) ([]uuid.UUID, []uuid.UUID, error) {
-	var projects, conversations []uuid.UUID
-	err := s.db.Tenant(ctx, orgID, actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
-		rows, err := tx.Query(ctx, `
-			SELECT project_id FROM project_participants
-			 WHERE user_id = $1 AND revoked_at IS NULL AND visibility = 'published'`, sess.UserID)
-		if err != nil {
-			return err
-		}
-		defer rows.Close()
-		for rows.Next() {
-			var id uuid.UUID
-			if err := rows.Scan(&id); err != nil {
-				return err
-			}
-			projects = append(projects, id)
-		}
-		if err := rows.Err(); err != nil {
-			return err
-		}
-		convRows, err := tx.Query(ctx, `
-			SELECT conversation_id FROM conversation_participants
-			 WHERE user_id = $1 AND left_at IS NULL`, sess.UserID)
-		if err != nil {
-			return err
-		}
-		defer convRows.Close()
-		for convRows.Next() {
-			var id uuid.UUID
-			if err := convRows.Scan(&id); err != nil {
-				return err
-			}
-			conversations = append(conversations, id)
-		}
-		return convRows.Err()
-	})
-	return projects, conversations, err
 }
 
 func (s *Server) allowShared(w http.ResponseWriter, r *http.Request, key string, rate, burst float64) bool {

@@ -1,8 +1,7 @@
 // Command devseed creates a realistic synthetic dataset for local development
 // and browser evidence.
 //
-// It is scaffolding, never shipped, and it refuses to run against anything
-// that is not loopback or a container network. Nothing here resembles a real
+// It requires a marked, disposable loopback database. Nothing here resembles a real
 // customer: the names, companies and projects are invented.
 package main
 
@@ -14,7 +13,9 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"net/url"
 	"os"
+	"regexp"
 	"strings"
 	"time"
 
@@ -46,10 +47,6 @@ func main() {
 		fmt.Fprintln(os.Stderr, "devseed: -url and -secret are required")
 		os.Exit(1)
 	}
-	if !isLocal(*url) {
-		fmt.Fprintln(os.Stderr, "devseed: refusing a non-local database")
-		os.Exit(1)
-	}
 	if err := refuseUnsafeSeed(*url); err != nil {
 		fmt.Fprintln(os.Stderr, "devseed:", err)
 		os.Exit(1)
@@ -71,35 +68,22 @@ func main() {
 	if err != nil {
 		fail(err)
 	}
-	if err := os.WriteFile("/tmp/bpulse-seed.json", encoded, 0o600); err != nil {
-		fail(err)
-	}
 	fmt.Println(string(encoded))
 }
 
-// refuseUnsafeSeed blocks the destructive rebuild unless the operator names
-// the database and confirms the truncate. The live local database
-// bpulse_platform is refused unless DEVSEED_ALLOW_LIVE=1 is also set.
 func refuseUnsafeSeed(raw string) error {
-	if os.Getenv("DEVSEED_TRUNCATE") != "1" {
-		return fmt.Errorf("refusing to truncate; set DEVSEED_TRUNCATE=1 and pass -confirm-truncate")
+	target, err := url.Parse(raw)
+	if err != nil || (target.Scheme != "postgres" && target.Scheme != "postgresql") ||
+		(target.Hostname() != "127.0.0.1" && target.Hostname() != "localhost" && target.Hostname() != "::1") ||
+		(target.RawQuery != "" && target.RawQuery != "sslmode=disable") || target.Fragment != "" || target.RawPath != "" {
+		return fmt.Errorf("use an explicit loopback PostgreSQL URL without connection overrides")
 	}
-	lower := strings.ToLower(raw)
-	live := strings.Contains(lower, "/bpulse_platform?") || strings.HasSuffix(strings.Split(lower, "?")[0], "/bpulse_platform")
-	if live && os.Getenv("DEVSEED_ALLOW_LIVE") != "1" {
-		return fmt.Errorf("refusing to truncate bpulse_platform; use a disposable database or set DEVSEED_ALLOW_LIVE=1")
+	dbName := strings.TrimPrefix(target.Path, "/")
+	if os.Getenv("DEVSEED_TRUNCATE") != "1" || os.Getenv("DEVSEED_DATABASE") != dbName ||
+		!regexp.MustCompile(`^bpulse_[a-z0-9_]+_disposable$`).MatchString(dbName) {
+		return fmt.Errorf("require DEVSEED_TRUNCATE=1 and DEVSEED_DATABASE matching bpulse_<name>_disposable")
 	}
 	return nil
-}
-
-func isLocal(raw string) bool {
-	lower := strings.ToLower(raw)
-	for _, host := range []string{"127.0.0.1", "localhost", "@postgres:", "host.docker.internal"} {
-		if strings.Contains(lower, host) {
-			return true
-		}
-	}
-	return false
 }
 
 func fail(err error) {
@@ -124,6 +108,14 @@ func seed(ctx context.Context, conn *pgx.Conn, secret string) (output, error) {
 		return out, err
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
+
+	var disposable bool
+	if err := tx.QueryRow(ctx, `SELECT current_database()=$1
+        AND inet_server_addr() IN ('127.0.0.1'::inet,'::1'::inet)
+        AND coalesce(shobj_description(oid,'pg_database'),'')='bpulse:disposable'
+        FROM pg_database WHERE datname=current_database()`, os.Getenv("DEVSEED_DATABASE")).Scan(&disposable); err != nil || !disposable {
+		return out, fmt.Errorf("database identity or bpulse:disposable marker missing")
+	}
 
 	// A seeder that cannot be run twice is a seeder nobody uses. This is a
 	// local development database, the command refuses anything else, and the
@@ -194,6 +186,15 @@ func seed(ctx context.Context, conn *pgx.Conn, secret string) (output, error) {
 		if err := insertMembership(ctx, tx, m.org, m.user.ID, m.role); err != nil {
 			return out, err
 		}
+	}
+
+	for _, org := range []uuid.UUID{orgID, meridianID, studioID} {
+		if _, err := tx.Exec(ctx, `INSERT INTO studio_grants (organization_id,user_id,role) VALUES ($1,$2,'founder')`, org, aneeb.ID); err != nil {
+			return out, err
+		}
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO studio_grants (organization_id,user_id,role) VALUES ($1,$2,'staff'),($1,$3,'staff')`, orgID, priya.ID, tomas.ID); err != nil {
+		return out, err
 	}
 
 	// ── Projects ─────────────────────────────────────────────────────
@@ -599,6 +600,14 @@ func seed(ctx context.Context, conn *pgx.Conn, secret string) (output, error) {
 	}
 
 	// ── Sessions ─────────────────────────────────────────────────────
+	if _, err := tx.Exec(ctx, `WITH delivery AS (
+        INSERT INTO deliverables(project_id,organization_id,title,summary,created_by)
+        VALUES ($1,$2,'Atlas type scale','Review the shared typography rules.',$3) RETURNING id)
+        INSERT INTO deliverable_versions(deliverable_id,organization_id,number,what_changed,testing_notes,submitted_by,submitted_by_name)
+        SELECT id,$2,1,'Body text uses 16px. Headings use 24px and 32px.','Check the proposed sizes against the Northwind brand guide.',$3,$4 FROM delivery`, atlas, orgID, priya.ID, priya.Name); err != nil {
+		return out, err
+	}
+
 	clientToken, err := mintSession(ctx, tx, secret, elena.ID, "client")
 	if err != nil {
 		return out, err

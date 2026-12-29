@@ -10,7 +10,7 @@ import (
 
 // ensureStaffUser seeds the allowlisted staff identity once; other tests seed
 // the same address, so an existing row is fine.
-func ensureStaffUser(t *testing.T) {
+func ensureStaffUser(t *testing.T, org uuid.UUID) {
 	t.Helper()
 	var exists bool
 	if err := admin.QueryRow(t.Context(), `
@@ -19,6 +19,10 @@ func ensureStaffUser(t *testing.T) {
 	}
 	if !exists {
 		seedUser(t, "staff@example.com")
+	}
+	if _, err := admin.Exec(t.Context(), `INSERT INTO studio_grants(organization_id,user_id,role)
+      SELECT $1,user_id,'admin' FROM identities WHERE email_normalized='staff@example.com'`, org); err != nil {
+		t.Fatal(err)
 	}
 }
 
@@ -52,7 +56,7 @@ func TestDeliveryLifecycle(t *testing.T) {
 	addMembership(t, orgID, clientID, "client")
 	addParticipant(t, projectID, orgID, clientID, "stakeholder", "published")
 
-	ensureStaffUser(t)
+	ensureStaffUser(t, orgID)
 	staff := newTestAPI(t)
 	signInAs(t, staff, "staff@example.com", "staff")
 
@@ -201,7 +205,7 @@ func TestDeliveryAuthorization(t *testing.T) {
 	orgID := seedOrg(t, "Delivery Auth "+uuid.NewString()[:6])
 	projectID := seedProject(t, orgID, "DAU-"+uuid.NewString()[:6])
 
-	ensureStaffUser(t)
+	ensureStaffUser(t, orgID)
 	staff := newTestAPI(t)
 	signInAs(t, staff, "staff@example.com", "staff")
 	org := "?org=" + orgID.String()
@@ -275,7 +279,7 @@ func TestDecisionsRecord(t *testing.T) {
 	addMembership(t, orgID, clientID, "client")
 	addParticipant(t, projectID, orgID, clientID, "stakeholder", "published")
 
-	ensureStaffUser(t)
+	ensureStaffUser(t, orgID)
 	staff := newTestAPI(t)
 	signInAs(t, staff, "staff@example.com", "staff")
 

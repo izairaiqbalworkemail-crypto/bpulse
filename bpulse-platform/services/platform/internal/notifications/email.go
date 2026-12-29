@@ -138,9 +138,12 @@ func (e *Emailer) HandleMessageNotification(ctx context.Context, payload []byte)
 		var stillParticipant bool
 		if err := tx.QueryRow(ctx, `
 			SELECT EXISTS (
-			  SELECT 1 FROM conversation_participants
-			   WHERE conversation_id = $1 AND user_id = $2 AND left_at IS NULL)`,
-			in.ConversationID, in.RecipientID).Scan(&stillParticipant); err != nil {
+			  SELECT FROM conversation_participants cp JOIN conversations c ON c.id=cp.conversation_id
+               JOIN users u ON u.id=cp.user_id
+               WHERE c.id=$1 AND cp.user_id=$2 AND cp.left_at IS NULL AND c.organization_id=$3 AND u.status='active'
+                 AND (public.bp_project_reader($3,c.project_id,$2) OR EXISTS(
+                     SELECT FROM studio_grants g WHERE g.organization_id=$3 AND g.user_id=$2 AND g.revoked_at IS NULL)))`,
+			in.ConversationID, in.RecipientID, in.OrganizationID).Scan(&stillParticipant); err != nil {
 			return err
 		}
 		if !stillParticipant {
@@ -148,10 +151,12 @@ func (e *Emailer) HandleMessageNotification(ctx context.Context, payload []byte)
 		}
 
 		emailOK := true
-		_ = tx.QueryRow(ctx, `
+		if err := tx.QueryRow(ctx, `
 			SELECT email FROM notification_preferences
 			 WHERE user_id = $1 AND organization_id = $2 AND event_type = 'message.created'`,
-			in.RecipientID, in.OrganizationID).Scan(&emailOK)
+			in.RecipientID, in.OrganizationID).Scan(&emailOK); err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			return err
+		}
 		if !emailOK {
 			return errSuppressed
 		}

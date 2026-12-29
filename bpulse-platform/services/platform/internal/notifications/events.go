@@ -57,20 +57,26 @@ func (e *Emailer) HandleEventNotification(ctx context.Context, payload []byte) e
 		if err := tx.QueryRow(ctx, `
 			SELECT n.title, coalesce(n.body, ''), coalesce(n.href, '')
 			  FROM notifications n
-			  JOIN organization_memberships m
-			    ON m.organization_id = n.organization_id AND m.user_id = n.user_id
-			 WHERE n.id = $1 AND n.user_id = $2 AND m.status = 'active'`,
-			in.NotificationID, in.RecipientID).Scan(&title, &body, &href); err != nil {
+			  JOIN users u ON u.id=n.user_id AND u.status='active'
+             WHERE n.id=$1 AND n.user_id=$2 AND n.organization_id=$3
+               AND coalesce(n.event_type,$4)=$4 AND n.project_id IS NOT NULL
+               AND (public.bp_project_reader($3,n.project_id,$2) OR EXISTS(
+                   SELECT FROM studio_grants g WHERE g.organization_id=$3 AND g.user_id=$2 AND g.revoked_at IS NULL))
+               AND (n.resource_type <> 'document' OR EXISTS(
+                   SELECT FROM documents d WHERE d.id=n.resource_id AND d.status='published'))`,
+			in.NotificationID, in.RecipientID, in.OrganizationID, in.EventType).Scan(&title, &body, &href); err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
 				return errSuppressed
 			}
 			return err
 		}
 		var emailOK bool = true
-		_ = tx.QueryRow(ctx, `
+		if err := tx.QueryRow(ctx, `
 			SELECT email FROM notification_preferences
 			 WHERE user_id = $1 AND organization_id = $2 AND event_type = $3`,
-			in.RecipientID, in.OrganizationID, in.EventType).Scan(&emailOK)
+			in.RecipientID, in.OrganizationID, in.EventType).Scan(&emailOK); err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			return err
+		}
 		if !emailOK {
 			return errSuppressed
 		}

@@ -22,6 +22,7 @@ import (
 
 // Article is one published document.
 type Article struct {
+	ProjectID      *uuid.UUID `json:"project_id"`
 	ID             uuid.UUID  `json:"id"`
 	Slug           string     `json:"slug"`
 	Title          string     `json:"title"`
@@ -91,7 +92,7 @@ func (s *Service) List(ctx context.Context, actor platform.Actor, orgID uuid.UUI
 		articles, err := tx.Query(ctx, `
 			SELECT a.id, a.slug, a.title, a.summary, a.body, a.status, a.author_name,
 			       a.category_id, coalesce(c.title, ''), a.reading_minutes,
-			       a.published_at, a.updated_at
+			       a.published_at, a.updated_at, a.project_id
 			  FROM knowledge_articles a
 			  LEFT JOIN knowledge_categories c ON c.id = a.category_id
 			 WHERE a.organization_id = $1
@@ -107,7 +108,7 @@ func (s *Service) List(ctx context.Context, actor platform.Actor, orgID uuid.UUI
 			var a Article
 			if err := articles.Scan(&a.ID, &a.Slug, &a.Title, &a.Summary, &a.Body, &a.Status,
 				&a.AuthorName, &a.CategoryID, &a.CategoryTitle, &a.ReadingMinutes,
-				&a.PublishedAt, &a.UpdatedAt); err != nil {
+				&a.PublishedAt, &a.UpdatedAt, &a.ProjectID); err != nil {
 				return err
 			}
 			byCategory[a.CategoryID] = append(byCategory[a.CategoryID], a)
@@ -143,13 +144,13 @@ func (s *Service) Get(ctx context.Context, actor platform.Actor, orgID uuid.UUID
 		return tx.QueryRow(ctx, `
 			SELECT a.id, a.slug, a.title, a.summary, a.body, a.status, a.author_name,
 			       a.category_id, coalesce(c.title, ''), a.reading_minutes,
-			       a.published_at, a.updated_at
+			       a.published_at, a.updated_at, a.project_id
 			  FROM knowledge_articles a
 			  LEFT JOIN knowledge_categories c ON c.id = a.category_id
 			 WHERE a.organization_id = $1 AND a.slug = $2`, orgID, slug).
 			Scan(&out.ID, &out.Slug, &out.Title, &out.Summary, &out.Body, &out.Status,
 				&out.AuthorName, &out.CategoryID, &out.CategoryTitle, &out.ReadingMinutes,
-				&out.PublishedAt, &out.UpdatedAt)
+				&out.PublishedAt, &out.UpdatedAt, &out.ProjectID)
 	})
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -211,6 +212,15 @@ func (s *Service) Author(ctx context.Context, actor platform.Actor, in AuthorInp
 	minutes := readingMinutes(body)
 
 	err := s.db.Tenant(ctx, in.OrganizationID, actor, func(ctx context.Context, tx pgx.Tx) error {
+		if in.ProjectID != nil {
+			var ok bool
+			if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT FROM projects WHERE id=$1 AND organization_id=$2)`, in.ProjectID, in.OrganizationID).Scan(&ok); err != nil {
+				return err
+			}
+			if !ok {
+				return platform.NotFound("project not found")
+			}
+		}
 		if in.ArticleID == uuid.Nil {
 			var categoryOK bool
 			if err := tx.QueryRow(ctx, `
@@ -229,12 +239,12 @@ func (s *Service) Author(ctx context.Context, actor platform.Actor, in AuthorInp
 					 status, author_name, reading_minutes, published_at)
 				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
 				RETURNING id, slug, title, summary, body, status, author_name,
-				          category_id, reading_minutes, published_at, updated_at`,
+				          category_id, reading_minutes, published_at, updated_at, project_id`,
 				in.CategoryID, in.OrganizationID, in.ProjectID, slug, title,
 				strings.TrimSpace(in.Summary), body, status, in.AuthorName, minutes, publishedAt).
 				Scan(&out.ID, &out.Slug, &out.Title, &out.Summary, &out.Body, &out.Status,
 					&out.AuthorName, &out.CategoryID, &out.ReadingMinutes, &out.PublishedAt,
-					&out.UpdatedAt); err != nil {
+					&out.UpdatedAt, &out.ProjectID); err != nil {
 				return err
 			}
 		} else {
@@ -250,12 +260,12 @@ func (s *Service) Author(ctx context.Context, actor platform.Actor, in AuthorInp
 				       updated_at = now()
 				 WHERE id = $1 AND organization_id = $2
 				RETURNING id, slug, title, summary, body, status, author_name,
-				          category_id, reading_minutes, published_at, updated_at`,
+				          category_id, reading_minutes, published_at, updated_at, project_id`,
 				in.ArticleID, in.OrganizationID, title, strings.TrimSpace(in.Summary),
 				body, in.ProjectID, status, minutes).
 				Scan(&out.ID, &out.Slug, &out.Title, &out.Summary, &out.Body, &out.Status,
 					&out.AuthorName, &out.CategoryID, &out.ReadingMinutes, &out.PublishedAt,
-					&out.UpdatedAt)
+					&out.UpdatedAt, &out.ProjectID)
 			if err == pgx.ErrNoRows {
 				return platform.NotFound("article not found")
 			}
@@ -280,8 +290,8 @@ func (s *Service) Author(ctx context.Context, actor platform.Actor, in AuthorInp
 			audience = "org"
 		}
 		projectID := uuid.Nil
-		if in.ProjectID != nil {
-			projectID = *in.ProjectID
+		if out.ProjectID != nil {
+			projectID = *out.ProjectID
 		}
 		if err := realtime.Emit(ctx, tx, realtime.Event{
 			Type: "knowledge." + status, OrganizationID: in.OrganizationID, ProjectID: projectID,
@@ -324,10 +334,10 @@ func (s *Service) SetStatus(ctx context.Context, actor platform.Actor, orgID, ar
 			       updated_at = now()
 			 WHERE id = $1 AND organization_id = $2
 			RETURNING id, slug, title, summary, body, status, author_name,
-			          category_id, reading_minutes, published_at, updated_at`,
+			          category_id, reading_minutes, published_at, updated_at, project_id`,
 			articleID, orgID, status).
 			Scan(&out.ID, &out.Slug, &out.Title, &out.Summary, &out.Body, &out.Status,
-				&out.AuthorName, &out.CategoryID, &out.ReadingMinutes, &out.PublishedAt, &out.UpdatedAt)
+				&out.AuthorName, &out.CategoryID, &out.ReadingMinutes, &out.PublishedAt, &out.UpdatedAt, &out.ProjectID)
 		if err == pgx.ErrNoRows {
 			return platform.NotFound("article not found")
 		}
@@ -340,8 +350,12 @@ func (s *Service) SetStatus(ctx context.Context, actor platform.Actor, orgID, ar
 			audience = "org"
 			eventType = "knowledge.published"
 		}
+		var projectID uuid.UUID
+		if out.ProjectID != nil {
+			projectID = *out.ProjectID
+		}
 		if err := realtime.Emit(ctx, tx, realtime.Event{
-			Type: eventType, OrganizationID: orgID,
+			Type: eventType, OrganizationID: orgID, ProjectID: projectID,
 			ResourceType: "knowledge_article", ResourceID: articleID, Audience: audience,
 		}); err != nil {
 			return err

@@ -83,7 +83,7 @@ func TestDocumentLifecycle(t *testing.T) {
 	addMembership(t, orgID, clientID, "client")
 	addParticipant(t, projectID, orgID, clientID, "stakeholder", "published")
 
-	ensureStaffUser(t)
+	ensureStaffUser(t, orgID)
 	staff := newTestAPI(t)
 	signInAs(t, staff, "staff@example.com", "staff")
 	client := newTestAPI(t)
@@ -171,7 +171,7 @@ func TestDocumentLifecycle(t *testing.T) {
 func TestDocumentQuarantine(t *testing.T) {
 	orgID := seedOrg(t, "Quarantine Org "+uuid.NewString()[:6])
 	projectID := seedProject(t, orgID, "QRT-"+uuid.NewString()[:6])
-	ensureStaffUser(t)
+	ensureStaffUser(t, orgID)
 	staff := newTestAPI(t)
 	signInAs(t, staff, "staff@example.com", "staff")
 	org := "?org=" + orgID.String()
@@ -236,7 +236,7 @@ func TestHandoverLifecycle(t *testing.T) {
 	addMembership(t, orgID, clientID, "client")
 	addParticipant(t, projectID, orgID, clientID, "stakeholder", "published")
 
-	ensureStaffUser(t)
+	ensureStaffUser(t, orgID)
 	var staffID uuid.UUID
 	if err := admin.QueryRow(t.Context(), `
 		SELECT user_id FROM identities WHERE email_normalized = 'staff@example.com'`).Scan(&staffID); err != nil {
@@ -355,7 +355,7 @@ func TestDeliveryNotificationPipeline(t *testing.T) {
 	addMembership(t, orgID, clientID, "client")
 	addParticipant(t, projectID, orgID, clientID, "stakeholder", "published")
 
-	ensureStaffUser(t)
+	ensureStaffUser(t, orgID)
 	staff := newTestAPI(t)
 	signInAs(t, staff, "staff@example.com", "staff")
 	org := "?org=" + orgID.String()
@@ -418,7 +418,7 @@ func TestKnowledgeAuthoring(t *testing.T) {
 	clientID := seedUser(t, clientEmail)
 	addMembership(t, orgID, clientID, "client")
 
-	ensureStaffUser(t)
+	ensureStaffUser(t, orgID)
 	staff := newTestAPI(t)
 	signInAs(t, staff, "staff@example.com", "staff")
 	client := newTestAPI(t)
@@ -509,7 +509,7 @@ func TestKnowledgeAuthoring(t *testing.T) {
 func TestJournalFieldsRoundTrip(t *testing.T) {
 	orgID := seedOrg(t, "Journal Org "+uuid.NewString()[:6])
 	projectID := seedProject(t, orgID, "JRN-"+uuid.NewString()[:6])
-	ensureStaffUser(t)
+	ensureStaffUser(t, orgID)
 	staff := newTestAPI(t)
 	signInAs(t, staff, "staff@example.com", "staff")
 

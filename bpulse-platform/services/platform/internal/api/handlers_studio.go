@@ -35,6 +35,10 @@ func (s *Server) handleAdminCreateProject(w http.ResponseWriter, r *http.Request
 		return
 	}
 
+	if _, err := s.studioOrg(r.Context(), sess, in.OrganizationID.String(), []string{"founder", "admin", "project_lead"}); err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
 	project, err := s.projects.Create(r.Context(), actorFor(sess), projects.CreateInput{
 		OrganizationID: in.OrganizationID,
 		Name:           in.Name,
@@ -336,7 +340,7 @@ func (s *Server) handleOwnEnquiries(w http.ResponseWriter, r *http.Request, sess
 	platform.WriteJSON(w, http.StatusOK, map[string]any{"enquiries": enquiries})
 }
 
-// handleAdminOrganizations lists every customer organization. A staff member
+// handleAdminOrganizations lists granted customer organizations. A staff member
 // works inside one organization at a time, so this is the switcher's source.
 func (s *Server) handleAdminOrganizations(w http.ResponseWriter, r *http.Request, sess identity.Session) {
 	var out []map[string]any
@@ -349,7 +353,9 @@ func (s *Server) handleAdminOrganizations(w http.ResponseWriter, r *http.Request
 			       (SELECT count(*)::int FROM projects p
 			         WHERE p.organization_id = o.id) AS projects
 			  FROM organizations o
-			 ORDER BY o.name`)
+            JOIN studio_grants g ON g.organization_id=o.id
+            WHERE g.user_id=$1 AND g.revoked_at IS NULL AND o.status='active'
+			 ORDER BY o.name,o.id`, sess.UserID)
 		if err != nil {
 			return err
 		}
@@ -383,7 +389,7 @@ func (s *Server) handleAdminOrganizations(w http.ResponseWriter, r *http.Request
 func (s *Server) handleAdminListClients(w http.ResponseWriter, r *http.Request, sess identity.Session) {
 	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
 	if err != nil || orgID == uuid.Nil {
-		platform.WriteJSON(w, http.StatusOK, map[string]any{"clients": []any{}})
+		platform.WriteProblem(w, platform.NotFound("organization not found"))
 		return
 	}
 

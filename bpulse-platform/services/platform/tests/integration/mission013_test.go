@@ -137,13 +137,7 @@ func TestMembershipRevocationVisibility(t *testing.T) {
 func TestRevokedMemberProjectReadIsNotFound(t *testing.T) {
 	org := seedOrg(t, "Revoke Org")
 	staffEmail := "staff@example.com"
-	var staffExists bool
-	if err := admin.QueryRow(t.Context(), `SELECT EXISTS (SELECT 1 FROM identities WHERE email_normalized = $1)`, staffEmail).Scan(&staffExists); err != nil {
-		t.Fatal(err)
-	}
-	if !staffExists {
-		seedUser(t, staffEmail)
-	}
+	ensureStaffUser(t, org)
 	email := "revoked-" + uuid.NewString()[:8] + "@example.com"
 	clientID := seedUser(t, email)
 	addMembership(t, org, clientID, "client")
@@ -280,13 +274,7 @@ func TestProjectDirectoryFailsClosed(t *testing.T) {
 func TestMilestoneChangeIsAnnounced(t *testing.T) {
 	org := seedOrg(t, "Milestone Org")
 	staffEmail := "staff@example.com"
-	var staffExists bool
-	if err := admin.QueryRow(t.Context(), `SELECT EXISTS (SELECT 1 FROM identities WHERE email_normalized = $1)`, staffEmail).Scan(&staffExists); err != nil {
-		t.Fatal(err)
-	}
-	if !staffExists {
-		seedUser(t, staffEmail)
-	}
+	ensureStaffUser(t, org)
 	clientEmail := "mile-" + uuid.NewString()[:8] + "@example.com"
 	client := seedUser(t, clientEmail)
 	addMembership(t, org, client, "client")

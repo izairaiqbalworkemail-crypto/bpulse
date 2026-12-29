@@ -145,7 +145,7 @@ func TestStaffRequireAllowlist(t *testing.T) {
 
 	// On the allowlist: mail is sent.
 	allowed := "staff@example.com"
-	ensureStaffUser(t)
+	ensureStaffUser(t, seedOrg(t, "Staff sign-in"))
 	if err := svc.RequestSignIn(context.Background(), allowed, "staff", "10.0.0.6", "test"); err != nil {
 		t.Fatalf("request: %v", err)
 	}

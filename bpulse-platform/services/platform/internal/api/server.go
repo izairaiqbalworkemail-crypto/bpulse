@@ -166,8 +166,8 @@ func (s *Server) routes() {
 	// Intake and consent.
 	s.mux.HandleFunc("POST /api/v1/enquiries", s.handleCreateEnquiry)
 	s.mux.HandleFunc("POST /api/v1/integrations/relay/v1/enquiries", s.handleRelayEnquiry)
-	s.mux.HandleFunc("POST /api/v1/admin/integrations/kept/reconcile", s.withStaff(s.handleKeptReconcile))
-	s.mux.HandleFunc("GET /api/v1/enquiries", s.withStaff(s.handleListEnquiries))
+	s.mux.HandleFunc("POST /api/v1/admin/integrations/kept/reconcile", s.requireStudio(s.handleKeptReconcile, "founder"))
+	s.mux.HandleFunc("GET /api/v1/enquiries", s.requireStudio(s.handleListEnquiries, "founder"))
 	s.mux.HandleFunc("POST /api/v1/invitations/accept", s.handleAcceptInvitation)
 
 	// Workspace.
@@ -199,14 +199,14 @@ func (s *Server) routes() {
 	// Project delivery (studio).
 	s.mux.HandleFunc("POST /api/v1/admin/projects", s.withStaff(s.handleAdminCreateProject))
 	s.mux.HandleFunc("GET /api/v1/admin/projects/{id}", s.withStaff(s.handleAdminProjectDetail))
-	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/members", s.withStaff(s.handleAdminAddMember))
-	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/members/{userId}/revoke", s.withStaff(s.handleAdminRevokeMember))
+	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/members", s.requireStudio(s.handleAdminAddMember, "founder", "admin", "project_lead"))
+	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/members/{userId}/revoke", s.requireStudio(s.handleAdminRevokeMember, "founder", "admin", "project_lead"))
 	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/updates", s.withStaff(s.handleAdminPublishUpdate))
-	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/status", s.withStaff(s.handleAdminProjectStatus))
+	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/status", s.requireStudio(s.handleAdminProjectStatus, "founder", "admin", "project_lead"))
 	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/milestones/{milestoneId}", s.withStaff(s.handleAdminMilestone))
-	s.mux.HandleFunc("POST /api/v1/admin/jobs/{id}/requeue", s.withStaff(s.handleAdminRequeueJob))
+	s.mux.HandleFunc("POST /api/v1/admin/jobs/{id}/requeue", s.requireStudio(s.handleAdminRequeueJob, "founder"))
 	s.mux.HandleFunc("GET /api/v1/admin/clients", s.withStaff(s.handleAdminListClients))
-	s.mux.HandleFunc("POST /api/v1/admin/clients", s.withStaff(s.handleAdminCreateClient))
+	s.mux.HandleFunc("POST /api/v1/admin/clients", s.requireStudio(s.handleAdminCreateClient, "founder", "admin", "project_lead"))
 	s.mux.HandleFunc("GET /api/v1/admin/organizations", s.withStaff(s.handleAdminOrganizations))
 
 	// Customer project history.
@@ -244,7 +244,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET /api/v1/knowledge/{slug}", s.withSession(s.handleKnowledgeArticle))
 
 	// Operations.
-	s.mux.HandleFunc("GET /api/v1/admin/overview", s.withStaff(s.handleAdminOverview))
+	s.mux.HandleFunc("GET /api/v1/admin/overview", s.requireStudio(s.handleAdminOverview, "founder"))
 	s.mux.HandleFunc("GET /api/v1/admin/deliveries", s.withStaff(s.handleAdminDeliveries))
 	s.mux.HandleFunc("POST /api/v1/admin/invitations", s.withStaff(s.handleAdminCreateInvitation))
 
@@ -350,19 +350,16 @@ func (s *Server) handleReady(w http.ResponseWriter, r *http.Request) {
 // resolveOrg determines which organization a request is scoped to. Staff may
 // name one; a client gets the organization they actually belong to.
 func (s *Server) resolveOrg(ctx context.Context, sess identity.Session, requested string) (uuid.UUID, error) {
+	if sess.Kind == "staff" {
+		return s.studioOrg(ctx, sess, requested, nil)
+	}
 	if requested != "" {
 		id, err := uuid.Parse(requested)
 		if err != nil {
 			return uuid.Nil, platform.BadRequest("invalid_org", "unknown organization")
 		}
 		var ok bool
-		// The staff flag has to travel with the actor here. Without it the
-		// organizations lookup runs without staff privileges, row-level
-		// security returns nothing, and every ?org= request silently fails.
-		err = s.db.Auth(ctx, platform.Actor{UserID: sess.UserID, Staff: sess.Kind == "staff"}, func(ctx context.Context, tx pgx.Tx) error {
-			if sess.Kind == "staff" {
-				return tx.QueryRow(ctx, `SELECT true FROM organizations WHERE id = $1`, id).Scan(&ok)
-			}
+		err = s.db.Auth(ctx, actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
 			return tx.QueryRow(ctx, `
 				SELECT EXISTS (SELECT 1 FROM organization_memberships
 				                WHERE organization_id = $1 AND user_id = $2 AND status = 'active')`,
@@ -397,4 +394,39 @@ func refuseNoOrg(w http.ResponseWriter, orgID uuid.UUID, what string) bool {
 	}
 	platform.WriteProblem(w, platform.NotFound(what+" not found"))
 	return true
+}
+
+// Resolve only current Studio grants. A customer membership, even owner,
+// never serves as authority to run a Studio operation.
+func (s *Server) studioOrg(ctx context.Context, sess identity.Session, requested string, roles []string) (uuid.UUID, error) {
+	var selected *uuid.UUID
+	if requested != "" {
+		id, err := uuid.Parse(requested)
+		if err != nil {
+			return uuid.Nil, platform.BadRequest("invalid_org", "unknown organization")
+		}
+		selected = &id
+	}
+	var id uuid.UUID
+	err := s.db.Staff(ctx, actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
+		return tx.QueryRow(ctx, `SELECT o.id FROM studio_grants g JOIN organizations o ON o.id=g.organization_id
+            WHERE g.user_id=$1 AND g.revoked_at IS NULL AND o.status='active'
+              AND ($2::uuid IS NULL OR o.id=$2)
+              AND ($3::text[] IS NULL OR g.role=ANY($3))
+            ORDER BY o.name,o.id LIMIT 1`, sess.UserID, selected, roles).Scan(&id)
+	})
+	if err == pgx.ErrNoRows {
+		return uuid.Nil, platform.NotFound("organization not found")
+	}
+	return id, err
+}
+
+func (s *Server) requireStudio(next func(http.ResponseWriter, *http.Request, identity.Session), roles ...string) http.HandlerFunc {
+	return s.withStaff(func(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+		if _, err := s.studioOrg(r.Context(), sess, r.URL.Query().Get("org"), roles); err != nil {
+			platform.WriteErr(w, err)
+			return
+		}
+		next(w, r, sess)
+	})
 }
