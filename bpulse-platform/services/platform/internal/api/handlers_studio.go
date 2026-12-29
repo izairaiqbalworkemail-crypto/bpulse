@@ -96,7 +96,7 @@ func (s *Server) handleAdminProjectDetail(w http.ResponseWriter, r *http.Request
 // handleAdminAddMember grants access to one person and invites them if they
 // have never signed in.
 func (s *Server) handleAdminAddMember(w http.ResponseWriter, r *http.Request, sess identity.Session) {
-	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
+	orgID, err := s.leadOrg(r.Context(), sess, r.URL.Query().Get("org"))
 	if err != nil || orgID == uuid.Nil {
 		platform.WriteProblem(w, platform.NotFound("organization not found"))
 		return
@@ -200,7 +200,7 @@ func (s *Server) handleAdminPublishUpdate(w http.ResponseWriter, r *http.Request
 }
 
 func (s *Server) handleAdminProjectStatus(w http.ResponseWriter, r *http.Request, sess identity.Session) {
-	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
+	orgID, err := s.leadOrg(r.Context(), sess, r.URL.Query().Get("org"))
 	if err != nil || orgID == uuid.Nil {
 		platform.WriteProblem(w, platform.NotFound("organization not found"))
 		return
@@ -236,20 +236,20 @@ func (s *Server) handleAdminMilestone(w http.ResponseWriter, r *http.Request, se
 		platform.WriteProblem(w, platform.BadRequest("invalid_id", "unknown project"))
 		return
 	}
-	milestoneID, err := uuid.Parse(r.PathValue("milestoneId"))
-	if err != nil {
-		platform.WriteProblem(w, platform.BadRequest("invalid_id", "unknown milestone"))
-		return
+	var milestoneID uuid.UUID
+	if raw := r.PathValue("milestoneId"); raw != "" {
+		milestoneID, err = uuid.Parse(raw)
+		if err != nil || milestoneID == uuid.Nil {
+			platform.WriteProblem(w, platform.BadRequest("invalid_id", "unknown milestone"))
+			return
+		}
 	}
-	var in struct {
-		Status   string     `json:"status"`
-		TargetAt *time.Time `json:"target_at"`
-	}
+	var in projects.MilestoneInput
 	if err := platform.DecodeJSON(r, &in); err != nil {
 		platform.WriteErr(w, err)
 		return
 	}
-	if err := s.projects.UpdateMilestone(r.Context(), actorFor(sess), orgID, projectID, milestoneID, in.Status, in.TargetAt, sess.UserID, platform.ClientIP(r)); err != nil {
+	if err := s.projects.PublishMilestone(r.Context(), actorFor(sess), orgID, projectID, milestoneID, in, platform.ClientIP(r)); err != nil {
 		platform.WriteErr(w, err)
 		return
 	}
@@ -432,7 +432,7 @@ func (s *Server) handleAdminListClients(w http.ResponseWriter, r *http.Request, 
 // handleAdminCreateClient records a client contact. It does not create an
 // account and it does not grant access; those are separate decisions.
 func (s *Server) handleAdminCreateClient(w http.ResponseWriter, r *http.Request, sess identity.Session) {
-	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
+	orgID, err := s.leadOrg(r.Context(), sess, r.URL.Query().Get("org"))
 	if err != nil || orgID == uuid.Nil {
 		platform.WriteProblem(w, platform.NotFound("organization not found"))
 		return

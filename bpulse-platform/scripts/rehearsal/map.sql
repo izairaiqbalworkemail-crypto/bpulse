@@ -3,6 +3,7 @@
 -- This file must never be pointed at bpulse_platform.
 
 CREATE EXTENSION IF NOT EXISTS dblink;
+SELECT format('dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=%s user=%s', current_setting('port'),current_user) AS legacy_connection \gset
 
 CREATE TABLE IF NOT EXISTS public.rehearsal_map_log (
   step text PRIMARY KEY,
@@ -21,7 +22,7 @@ SELECT id, name,
        trim(both '-' FROM lower(regexp_replace(name, '[^a-zA-Z0-9]+', '-', 'g'))) || '-' || left(id::text, 8),
        'active', created_at, updated_at
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, name, created_at, updated_at FROM client_organizations$$
   ) AS t(id uuid, name text, created_at timestamptz, updated_at timestamptz)
 ON CONFLICT (id) DO NOTHING;
@@ -33,7 +34,7 @@ SELECT id,
        CASE WHEN verified_at IS NOT NULL THEN 'active' ELSE 'pending' END,
        created_at, created_at
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, email, display_name, verified_at, created_at FROM workspace_clients$$
   ) AS t(id uuid, email text, display_name text, verified_at timestamptz, created_at timestamptz)
 ON CONFLICT (id) DO NOTHING;
@@ -41,7 +42,7 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.identities (user_id, email, email_normalized, verified_at, created_at)
 SELECT id, email, lower(email), verified_at, created_at
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, email, verified_at, created_at FROM workspace_clients$$
   ) AS t(id uuid, email text, verified_at timestamptz, created_at timestamptz)
 ON CONFLICT (email) DO NOTHING;
@@ -51,7 +52,7 @@ INSERT INTO public.users (id, display_name, status)
 SELECT md5('bpulse-rehearsal-engineer:' || coalesce(slug, lower(name)))::uuid,
        name, 'active'
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT DISTINCT name, slug FROM engagement_engineers$$
   ) AS t(name text, slug text)
 ON CONFLICT (id) DO NOTHING;
@@ -62,7 +63,7 @@ SELECT md5('bpulse-rehearsal-engineer:' || coalesce(slug, lower(name)))::uuid,
        coalesce(slug, lower(regexp_replace(name, '[^a-zA-Z0-9]+', '-', 'g'))) || '@engineers.rehearsal.invalid',
        now()
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT DISTINCT name, slug FROM engagement_engineers$$
   ) AS t(name text, slug text)
 ON CONFLICT (email) DO NOTHING;
@@ -72,7 +73,7 @@ SELECT '00000000-0000-4000-8000-0000000000aa',
        md5('bpulse-rehearsal-engineer:' || coalesce(slug, lower(name)))::uuid,
        'engineer', 'active'
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT DISTINCT name, slug FROM engagement_engineers$$
   ) AS t(name text, slug text)
 ON CONFLICT (organization_id, user_id) DO NOTHING;
@@ -84,7 +85,7 @@ SELECT id, organization_id, client_id,
        CASE status WHEN 'revoked' THEN 'revoked' ELSE 'active' END,
        created_at, revoked_at
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, organization_id, client_id, role, status, created_at, revoked_at
         FROM client_memberships WHERE status IN ('active', 'revoked')$$
   ) AS t(id uuid, organization_id uuid, client_id uuid, role text, status text, created_at timestamptz, revoked_at timestamptz)
@@ -111,7 +112,7 @@ SELECT s.id, s.request_id,
        false,
        s.created_at, s.created_at
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, request_id, payload, email, source, landing_path, referrer_host, campaign, outcome, created_at, client_id
         FROM submissions
        WHERE email IS NOT NULL
@@ -120,7 +121,7 @@ SELECT s.id, s.request_id,
   ) AS s(id uuid, request_id text, payload jsonb, email text, source text, landing_path text,
          referrer_host text, campaign text, outcome text, created_at timestamptz, client_id uuid)
   LEFT JOIN dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT er.submission_id, e.organization_id
         FROM engagement_requests er
         JOIN engagements e ON e.id = er.engagement_id$$
@@ -142,13 +143,13 @@ SELECT e.id, e.organization_id,
        e.start_at, e.target_at, e.created_at, e.updated_at,
        r.submission_id
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, organization_id, name, summary, stage, time_zone, start_at, target_at, created_at, updated_at
         FROM engagements$$
   ) AS e(id uuid, organization_id uuid, name text, summary text, stage text, time_zone text,
          start_at timestamptz, target_at timestamptz, created_at timestamptz, updated_at timestamptz)
   LEFT JOIN dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT engagement_id, submission_id FROM engagement_requests$$
   ) AS r(engagement_id uuid, submission_id uuid) ON r.engagement_id = e.id
 ON CONFLICT (id) DO NOTHING;
@@ -159,11 +160,11 @@ SELECT p.engagement_id, e.organization_id, p.client_id,
        CASE WHEN e.visibility = 'published' THEN 'published' ELSE 'internal' END,
        p.created_at
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT engagement_id, client_id, role, created_at FROM engagement_participants$$
   ) AS p(engagement_id uuid, client_id uuid, role text, created_at timestamptz)
   JOIN dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, organization_id, visibility FROM engagements$$
   ) AS e(id uuid, organization_id uuid, visibility text) ON e.id = p.engagement_id
 ON CONFLICT (project_id, user_id) DO NOTHING;
@@ -174,11 +175,11 @@ SELECT eng.engagement_id, e.organization_id,
        coalesce(eng.responsibility, ''),
        eng.created_at
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT engagement_id, name, slug, responsibility, created_at FROM engagement_engineers$$
   ) AS eng(engagement_id uuid, name text, slug text, responsibility text, created_at timestamptz)
   JOIN dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, organization_id FROM engagements$$
   ) AS e(id uuid, organization_id uuid) ON e.id = eng.engagement_id
 ON CONFLICT (project_id, user_id) DO NOTHING;
@@ -190,7 +191,7 @@ SELECT e.organization_id, 'kept', e.kept_project_ref, 'linked',
        jsonb_build_object('engagement_id', e.id),
        now()
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, organization_id, kept_project_ref FROM engagements WHERE kept_project_ref IS NOT NULL$$
   ) AS e(id uuid, organization_id uuid, kept_project_ref text)
 ON CONFLICT (organization_id, provider, external_id) DO NOTHING;
@@ -204,13 +205,13 @@ SELECT e.organization_id, 'kept', 'enquiry:' || v.submission_id::text,
        jsonb_build_object('status', v.status, 'representative', v.representative, 'submission_id', v.submission_id),
        v.synced_at
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT v.submission_id, v.status, v.representative, v.source_version, v.sync_state, v.synced_at, er.engagement_id
         FROM client_project_view v
         JOIN engagement_requests er ON er.submission_id = v.submission_id$$
   ) AS v(submission_id uuid, status text, representative text, source_version bigint, sync_state text, synced_at timestamptz, engagement_id uuid)
   JOIN dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, organization_id FROM engagements$$
   ) AS e(id uuid, organization_id uuid) ON e.id = v.engagement_id
 ON CONFLICT (organization_id, provider, external_id) DO NOTHING;
@@ -228,13 +229,13 @@ SELECT m.id, m.engagement_id, e.organization_id, m.title, m.detail,
        END,
        m.target_at, m.is_estimate, m.completed_at, m.created_at, m.updated_at
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, engagement_id, title, detail, status, target_at, is_estimate, completed_at, created_at, updated_at
         FROM milestones$$
   ) AS m(id uuid, engagement_id uuid, title text, detail text, status text, target_at timestamptz,
          is_estimate boolean, completed_at timestamptz, created_at timestamptz, updated_at timestamptz)
   JOIN dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, organization_id FROM engagements$$
   ) AS e(id uuid, organization_id uuid) ON e.id = m.engagement_id
 ON CONFLICT (id) DO NOTHING;
@@ -242,13 +243,13 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.milestone_delays (milestone_id, organization_id, previous_at, revised_at, reason, recovery_plan)
 SELECT m.id, e.organization_id, m.previous_target_at, m.target_at, m.delay_reason, m.recovery_plan
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, engagement_id, previous_target_at, target_at, delay_reason, recovery_plan
         FROM milestones
        WHERE delay_reason IS NOT NULL AND previous_target_at IS NOT NULL$$
   ) AS m(id uuid, engagement_id uuid, previous_target_at timestamptz, target_at timestamptz, delay_reason text, recovery_plan text)
   JOIN dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, organization_id FROM engagements$$
   ) AS e(id uuid, organization_id uuid) ON e.id = m.engagement_id
  WHERE NOT EXISTS (
@@ -264,7 +265,7 @@ SELECT u.id, u.engagement_id, e.organization_id, u.title, u.changed, coalesce(u.
        CASE WHEN u.status IN ('published', 'corrected') THEN u.published_at ELSE NULL END,
        u.created_at, u.updated_at, u.why_it_matters, u.client_can_test, u.technical_note, u.next_step
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, engagement_id, title, changed, why_it_matters, client_can_test, technical_note,
              engineer_name, next_step, status, published_at, created_at, updated_at
         FROM project_updates$$
@@ -272,7 +273,7 @@ SELECT u.id, u.engagement_id, e.organization_id, u.title, u.changed, coalesce(u.
          technical_note text, engineer_name text, next_step text, status text, published_at timestamptz,
          created_at timestamptz, updated_at timestamptz)
   JOIN dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, organization_id FROM engagements$$
   ) AS e(id uuid, organization_id uuid) ON e.id = u.engagement_id
 ON CONFLICT (id) DO NOTHING;
@@ -286,13 +287,13 @@ SELECT d.id, d.engagement_id, e.organization_id, d.milestone_id, d.title, coales
        END,
        d.created_at, d.updated_at
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, engagement_id, milestone_id, title, summary, status, created_at, updated_at
         FROM deliverables
        WHERE status <> 'draft'$$
   ) AS d(id uuid, engagement_id uuid, milestone_id uuid, title text, summary text, status text, created_at timestamptz, updated_at timestamptz)
   JOIN dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, organization_id FROM engagements$$
   ) AS e(id uuid, organization_id uuid) ON e.id = d.engagement_id
 ON CONFLICT (id) DO NOTHING;
@@ -312,7 +313,7 @@ SELECT v.id, v.deliverable_id, d.organization_id, v.version,
        coalesce(v.submitted_by, ''),
        coalesce(v.submitted_at, v.created_at)
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, deliverable_id, version, notes, demo_url, review_guide, status, submitted_by, submitted_at, created_at
         FROM deliverable_versions$$
   ) AS v(id uuid, deliverable_id uuid, version integer, notes text, demo_url text, review_guide text,
@@ -326,7 +327,7 @@ INSERT INTO public.deliverable_reviews (
 SELECT r.id, r.deliverable_version_id, v.deliverable_id, d.organization_id,
        r.decision, coalesce(r.note, ''), coalesce(r.actor_name, r.actor), r.created_at
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, deliverable_version_id, decision, note, actor, actor_name, created_at FROM deliverable_reviews$$
   ) AS r(id uuid, deliverable_version_id uuid, decision text, note text, actor text, actor_name text, created_at timestamptz)
   JOIN public.deliverable_versions v ON v.id = r.deliverable_version_id
@@ -345,11 +346,11 @@ SELECT doc.id, doc.engagement_id, e.organization_id, doc.name,
        CASE WHEN doc.status = 'available' THEN 'published' ELSE 'private' END,
        doc.created_at, doc.created_at
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, engagement_id, name, category, status, created_at FROM project_documents$$
   ) AS doc(id uuid, engagement_id uuid, name text, category text, status text, created_at timestamptz)
   JOIN dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, organization_id FROM engagements$$
   ) AS e(id uuid, organization_id uuid) ON e.id = doc.engagement_id
 ON CONFLICT (id) DO NOTHING;
@@ -365,13 +366,13 @@ SELECT doc.id, e.organization_id, doc.version, doc.name, doc.mime_type, doc.byte
        coalesce(doc.uploaded_by, ''),
        doc.created_at
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, engagement_id, name, mime_type, byte_size, storage_key, checksum, version, uploaded_by, created_at
         FROM project_documents$$
   ) AS doc(id uuid, engagement_id uuid, name text, mime_type text, byte_size bigint, storage_key text,
            checksum text, version integer, uploaded_by text, created_at timestamptz)
   JOIN dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, organization_id FROM engagements$$
   ) AS e(id uuid, organization_id uuid) ON e.id = doc.engagement_id
  WHERE NOT EXISTS (
@@ -385,12 +386,12 @@ SELECT rec.id, rec.engagement_id, e.organization_id, rec.decision, rec.decision,
        coalesce(rec.rationale, rec.decision), coalesce(rec.owner_name, ''),
        coalesce(rec.decided_at, rec.created_at), rec.created_at
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, engagement_id, decision, rationale, owner_name, decided_at, created_at
         FROM decision_records WHERE status = 'published'$$
   ) AS rec(id uuid, engagement_id uuid, decision text, rationale text, owner_name text, decided_at timestamptz, created_at timestamptz)
   JOIN dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, organization_id FROM engagements$$
   ) AS e(id uuid, organization_id uuid) ON e.id = rec.engagement_id
 ON CONFLICT (id) DO NOTHING;
@@ -406,19 +407,19 @@ SELECT c.submission_id,
        CASE WHEN c.status = 'resolved' THEN 'closed' ELSE 'open' END,
        c.last_message_at, c.created_at, c.updated_at
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT submission_id, client_id, status, last_message_at, created_at, updated_at FROM client_conversations$$
   ) AS c(submission_id uuid, client_id uuid, status text, last_message_at timestamptz, created_at timestamptz, updated_at timestamptz)
   LEFT JOIN dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT submission_id, engagement_id FROM engagement_requests$$
   ) AS r(submission_id uuid, engagement_id uuid) ON r.submission_id = c.submission_id
   LEFT JOIN dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, organization_id FROM engagements$$
   ) AS e(id uuid, organization_id uuid) ON e.id = r.engagement_id
   LEFT JOIN dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT client_id, organization_id FROM client_memberships WHERE status = 'active'$$
   ) AS m(client_id uuid, organization_id uuid) ON m.client_id = c.client_id
  WHERE coalesce(e.organization_id, m.organization_id) IS NOT NULL
@@ -427,7 +428,7 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.conversation_participants (conversation_id, user_id, role)
 SELECT c.submission_id, c.client_id, 'member'
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT submission_id, client_id FROM client_conversations$$
   ) AS c(submission_id uuid, client_id uuid)
   JOIN public.conversations conv ON conv.id = c.submission_id
@@ -441,7 +442,7 @@ SELECT msg.id, msg.submission_id, conv.organization_id,
        CASE WHEN msg.sender_type = 'client' THEN 'client' ELSE 'staff' END,
        msg.author, msg.body, 'published', msg.created_at
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, submission_id, client_id, author, body, sender_type, created_at FROM conversation_messages$$
   ) AS msg(id uuid, submission_id uuid, client_id uuid, author text, body text, sender_type text, created_at timestamptz)
   JOIN public.conversations conv ON conv.id = msg.submission_id
@@ -458,11 +459,11 @@ SELECT n.id, m.organization_id, n.client_id,
        END,
        n.title, n.body, n.href, n.created_at
   FROM dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT id, client_id, kind, title, body, href, created_at FROM client_notifications$$
   ) AS n(id uuid, client_id uuid, kind text, title text, body text, href text, created_at timestamptz)
   JOIN dblink(
-    'dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+    :'legacy_connection',
     $$SELECT client_id, organization_id FROM client_memberships WHERE status = 'active'$$
   ) AS m(client_id uuid, organization_id uuid) ON m.client_id = n.client_id
  WHERE n.kind IN ('message', 'deliverable', 'update', 'decision', 'milestone', 'invitation', 'system',
@@ -475,7 +476,7 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.rehearsal_map_log (step, source_count, dest_count, ran_at)
 VALUES (
   'map',
-  (SELECT count(*) FROM dblink('dbname=bpulse_legacy_rehearsal host=127.0.0.1 port=5432',
+  (SELECT count(*) FROM dblink(:'legacy_connection',
      $$SELECT id FROM workspace_clients$$) AS t(id uuid)),
   (SELECT count(*) FROM public.users),
   now()

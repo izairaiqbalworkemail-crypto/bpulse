@@ -305,6 +305,8 @@ func (s *Service) CreateInvitation(ctx context.Context, in InvitationInput) (uui
 			INSERT INTO invitations
 				(organization_id, email_normalized, role, invited_by, credential_id, expires_at)
 			VALUES ($1, $2, $3, $4, $5, $6)
+            ON CONFLICT(organization_id,email_normalized) WHERE status='pending'
+              DO UPDATE SET credential_id=excluded.credential_id,expires_at=excluded.expires_at,role=excluded.role,invited_by=excluded.invited_by
 			RETURNING id`,
 			in.OrganizationID, email, in.Role, in.InvitedBy, credentialID,
 			s.now().Add(7*24*time.Hour)).Scan(&invitationID); err != nil {
@@ -343,7 +345,7 @@ If you were not expecting this, you can ignore it.`, link),
 <p><a href="%s">Accept invitation</a></p>
 <p>If you were not expecting this, you can ignore it.</p>`, link),
 	}); err != nil {
-		return invitationID, nil
+		return invitationID, platform.Internal("invitation saved but delivery failed. Retry to issue a fresh link")
 	}
 
 	return invitationID, nil

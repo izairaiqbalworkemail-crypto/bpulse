@@ -20,15 +20,20 @@ function shortDate(iso: string | undefined): string {
   return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
-export function Knowledge() {
+export function Knowledge({ projectId }: { projectId?: string }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("all");
   const [openSlug, setOpenSlug] = useState<string | null>(null);
 
   const index = useAsync(async () => {
     const page = await getKnowledge({ query: query.trim() ? { q: query.trim() } : {} });
-    return page.categories ?? [];
-  }, [query]);
+    const categories = page.categories ?? [];
+    if (!projectId) return categories;
+    return categories.map(category => ({
+      ...category,
+      articles: (category.articles ?? []).filter(article => article.project_id === projectId),
+    })).filter(category => category.articles.length > 0);
+  }, [query, projectId]);
 
   useEffect(() => {
     const onLive = () => {
@@ -55,14 +60,14 @@ export function Knowledge() {
 
   return (
     <>
-      <PageHeader
+      {!projectId && <PageHeader
         eyebrow="Knowledge"
         title="How the platform works"
         description="Published by the studio. Search across every article, or browse a category."
-      />
+      />}
 
       <div className="knowledge">
-        <aside className="knowledge__nav">
+        <aside className="knowledge__nav" aria-label="Browse knowledge">
           <SearchInput
             label="Search knowledge"
             placeholder="Search articles"

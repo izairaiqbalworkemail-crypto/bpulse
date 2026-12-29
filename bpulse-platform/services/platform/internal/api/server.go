@@ -199,14 +199,15 @@ func (s *Server) routes() {
 	// Project delivery (studio).
 	s.mux.HandleFunc("POST /api/v1/admin/projects", s.withStaff(s.handleAdminCreateProject))
 	s.mux.HandleFunc("GET /api/v1/admin/projects/{id}", s.withStaff(s.handleAdminProjectDetail))
-	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/members", s.requireStudio(s.handleAdminAddMember, "founder", "admin", "project_lead"))
-	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/members/{userId}/revoke", s.requireStudio(s.handleAdminRevokeMember, "founder", "admin", "project_lead"))
+	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/members", s.withStaff(s.handleAdminAddMember))
+	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/members/{userId}/revoke", s.withStaff(s.handleAdminRevokeMember))
 	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/updates", s.withStaff(s.handleAdminPublishUpdate))
-	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/status", s.requireStudio(s.handleAdminProjectStatus, "founder", "admin", "project_lead"))
+	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/status", s.withStaff(s.handleAdminProjectStatus))
+	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/milestones", s.withStaff(s.handleAdminMilestone))
 	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/milestones/{milestoneId}", s.withStaff(s.handleAdminMilestone))
 	s.mux.HandleFunc("POST /api/v1/admin/jobs/{id}/requeue", s.requireStudio(s.handleAdminRequeueJob, "founder"))
 	s.mux.HandleFunc("GET /api/v1/admin/clients", s.withStaff(s.handleAdminListClients))
-	s.mux.HandleFunc("POST /api/v1/admin/clients", s.requireStudio(s.handleAdminCreateClient, "founder", "admin", "project_lead"))
+	s.mux.HandleFunc("POST /api/v1/admin/clients", s.withStaff(s.handleAdminCreateClient))
 	s.mux.HandleFunc("GET /api/v1/admin/organizations", s.withStaff(s.handleAdminOrganizations))
 
 	// Customer project history.
@@ -221,6 +222,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/deliverables", s.withStaff(s.handleAdminCreateDeliverable))
 	s.mux.HandleFunc("POST /api/v1/admin/deliverables/{id}/versions", s.withStaff(s.handleAdminSubmitVersion))
 	s.mux.HandleFunc("GET /api/v1/projects/{id}/decisions", s.withSession(s.handleListDecisions))
+	s.mux.HandleFunc("POST /api/v1/decisions/{id}/transition", s.withSession(s.handleTransition))
 	s.mux.HandleFunc("POST /api/v1/admin/projects/{id}/decisions", s.withStaff(s.handleAdminRecordDecision))
 
 	// Gate 3: documents, handover, knowledge authoring, review queue.
@@ -429,4 +431,17 @@ func (s *Server) requireStudio(next func(http.ResponseWriter, *http.Request, ide
 		}
 		next(w, r, sess)
 	})
+}
+
+// Authorize the exact organization that the handler will use. A grant in
+// another organization must never elevate an implicit default selection.
+func (s *Server) leadOrg(ctx context.Context, sess identity.Session, requested string) (uuid.UUID, error) {
+	if requested == "" {
+		id, err := s.studioOrg(ctx, sess, "", nil)
+		if err != nil {
+			return uuid.Nil, err
+		}
+		requested = id.String()
+	}
+	return s.studioOrg(ctx, sess, requested, []string{"founder", "admin", "project_lead"})
 }

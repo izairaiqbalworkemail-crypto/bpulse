@@ -45,6 +45,7 @@ import type {
   HandoverState,
   ReviewRow,
   NextReview,
+  MilestoneInput,
 } from "./schema";
 
 export type RequestOptions = {
@@ -425,6 +426,13 @@ export function postAdminProjectsByIdDecisions(id: string, body: {
   alternatives?: string;
   implications?: string;
   decided_by_name?: string;
+  owner_id?: string;
+  milestone_id?: string;
+  deliverable_id?: string;
+  update_id?: string;
+  technical?: string;
+  tradeoffs?: string;
+  evidence?: string;
 }, options: RequestOptions = {}): Promise<{
   decision: Decision;
 }> {
@@ -533,4 +541,26 @@ export function getAdminReviews(options: RequestOptions = {}): Promise<{
   return request<{
   reviews: Array<ReviewRow>;
 }>("GET", `/admin/reviews`, undefined, options);
+}
+
+export function postAdminProjectsByIdMilestones(id: string, body: MilestoneInput, options: RequestOptions = {}): Promise<{
+  status?: string;
+}> {
+  return request<{
+  status?: string;
+}>("POST", `/admin/projects/${encodeURIComponent(id)}/milestones`, body, options);
+}
+
+export function postAdminProjectsByIdMilestonesByMilestoneId(id: string, milestoneId: string, body: MilestoneInput, options: RequestOptions = {}): Promise<{
+  status?: string;
+}> {
+  return request<{
+  status?: string;
+}>("POST", `/admin/projects/${encodeURIComponent(id)}/milestones/${encodeURIComponent(milestoneId)}`, body, options);
+}
+
+export function postDecisionsByIdTransition(id: string, body: {
+  state: string;
+}, options: RequestOptions = {}): Promise<void> {
+  return request<void>("POST", `/decisions/${encodeURIComponent(id)}/transition`, body, options);
 }

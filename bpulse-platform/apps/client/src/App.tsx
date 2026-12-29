@@ -13,6 +13,7 @@ import {
   postAuthLogout,
   postAuthRequestLink,
   postAuthVerify,
+  postInvitationsAccept,
   type Overview,
   type ProjectSummary,
   type Session,
@@ -49,7 +50,47 @@ const NAV: NavItem[] = [
   { key: "account", label: "Account", icon: "account", group: "Account" },
 ];
 
+// Keep the one-time credential in memory until the recipient chooses to
+// continue. Opening a mail link must never spend an invitation automatically.
+const linkPath = window.location.pathname;
+const linkToken = ["/accept", "/verify"].includes(linkPath)
+  ? new URLSearchParams(window.location.search).get("token") : null;
+if (linkToken) window.history.replaceState(null, "", linkPath);
+
+function EmailLink({ token }: { token: string }) {
+  const invitation = linkPath === "/accept";
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState("");
+  async function confirm() {
+    setBusy(true);
+    try {
+      if (invitation) await postInvitationsAccept({ token });
+      else await postAuthVerify({ token, kind: "client" });
+      window.location.replace("/");
+    } catch (error) {
+      setFailure(error instanceof ApiError ? error.message : "Could not verify your email. Try again.");
+      setBusy(false);
+    }
+  }
+  return <main className="auth">
+    <Card className="auth__card">
+      <Eyebrow>Breakthrough Pulse</Eyebrow>
+      <h1 className="auth__title">{invitation ? "Join your workspace" : "Verify your email"}</h1>
+      <p className="auth__lede">{invitation
+        ? "Accepting verifies the email that received this invitation and signs you in to the invited workspace."
+        : "Continue to verify this email address and open your workspace."}</p>
+      {failure && <p role="alert">{failure}</p>}
+      <Button block loading={busy} onClick={confirm}>{invitation ? "Accept invitation and verify email" : "Verify and sign in"}</Button>
+      <Button variant="ghost" block onClick={() => window.location.replace("/")}>Cancel</Button>
+    </Card>
+  </main>;
+}
+
 export function App() {
+  return linkToken ? <EmailLink token={linkToken} /> : <Workspace />;
+}
+
+function Workspace() {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [view, setView] = useState<View>("today");
@@ -249,6 +290,7 @@ export function App() {
         <div hidden={view !== "projects"}>
           {visited.includes("projects") ? (
             <Projects
+              onOpenHref={openHref}
               projects={projects}
               onReload={loadWorkspace}
               openId={openProjectId}

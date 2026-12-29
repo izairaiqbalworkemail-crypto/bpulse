@@ -12,6 +12,7 @@ import {
   type Deliverable,
   type DeliverableVersion,
   type Decision,
+  postDecisionsByIdTransition,
 } from "@api";
 import {
   Badge,
@@ -67,7 +68,7 @@ export function DeliverablesSection({
         description="Work submitted for your review. Approval names the exact version you saw."
       />
       <Card padded={false}>
-        {deliverables.loading ? (
+        {deliverables.error ? <EmptyState title="Could not load deliveries" body={deliverables.error} action={<Button onClick={deliverables.reload}>Retry</Button>} /> : deliverables.loading && !deliverables.data ? (
           <div className="stack stack--sm" style={{ padding: 20 }}>
             <Skeleton lines={3} />
           </div>
@@ -81,7 +82,7 @@ export function DeliverablesSection({
           <ul className="deliverable-list">
             {(deliverables.data ?? []).map((deliverable) => (
               <DeliverableItem
-                key={deliverable.id}
+                key={deliverable.versions?.[0]?.id ?? deliverable.id}
                 deliverable={deliverable}
                 focusVersionId={focusVersionId}
                 onChanged={() => void deliverables.reload()}
@@ -184,11 +185,11 @@ function DeliverableItem({
           ) : null}
 
           <div className="version__actions">
-            {latest.demo_url ? (
+            {latest.demo_url?.startsWith("https://") ? (
               <Button
                 variant="secondary"
                 size="sm"
-                onClick={() => window.open(latest.demo_url, "_blank", "noopener")}
+                onClick={() => window.open(latest.demo_url, "_blank", "noopener,noreferrer")}
               >
                 Open the demonstration
                 <Icon name="external" size={13} />
@@ -300,15 +301,30 @@ function ReviewTrail({ version }: { version: DeliverableVersion }) {
 }
 
 export function DecisionsSection({ projectId }: { projectId: string }) {
+  const [query,setQuery] = useState("");
+  const toast = useToast();
   const decisions = useAsync<Decision[]>(async () => {
     const page = await getProjectsByIdDecisions(projectId);
     return page.decisions ?? [];
   }, [projectId]);
 
-  if (!decisions.loading && (decisions.data ?? []).length === 0) {
-    // An empty record is not worth a heading on the client side.
-    return null;
+  const matches = (decisions.data ?? []).filter(item =>
+    [item.title, item.decision, item.reason, item.alternatives, item.evidence, item.implications, item.technical, item.owner]
+      .join(" ").toLowerCase().includes(query.toLowerCase().trim()));
+  async function accept(id: string) {
+    try {
+      await postDecisionsByIdTransition(id, { state: "accepted" });
+      toast("success", "Decision accepted");
+    } catch (error) {
+      toast("danger", "Could not accept", error instanceof Error ? error.message : undefined);
+    }
+    decisions.reload();
   }
+  useEffect(() => {
+    const refresh = () => decisions.reload();
+    window.addEventListener("bpulse:workspace", refresh);
+    return () => window.removeEventListener("bpulse:workspace", refresh);
+  }, [decisions.reload]);
 
   return (
     <section>
@@ -316,14 +332,20 @@ export function DecisionsSection({ projectId }: { projectId: string }) {
         title="Decisions"
         description="The permanent record of what was decided, why, and what it means for you."
       />
+      <input className="input" type="search" aria-label="Search decisions" placeholder="Search decisions" value={query} onChange={e => setQuery(e.target.value)} />
       <Card padded={false}>
         {decisions.loading ? (
           <div className="stack stack--sm" style={{ padding: 20 }}>
             <Skeleton lines={3} />
           </div>
+        ) : decisions.error ? (
+          <EmptyState title="Could not load decisions" body={decisions.error} action={<Button onClick={decisions.reload}>Retry</Button>} />
+        ) : !decisions.data?.length ? (
+          <EmptyState title="No decisions recorded" body="Agreed choices and their reasons will appear here." />
         ) : (
           <ul className="decision-list">
-            {(decisions.data ?? []).map((decision) => (
+            {matches.length === 0 && <li className="decision">No matching decisions.</li>}
+            {matches.map((decision) => (
               <li key={decision.id} className="decision">
                 <div className="decision__head">
                   <p className="decision__title">{decision.title}</p>
@@ -335,7 +357,16 @@ export function DecisionsSection({ projectId }: { projectId: string }) {
                     })}
                   </span>
                 </div>
+                <Badge>{humanize(decision.state ?? "recorded")}</Badge>
                 <p className="decision__body">{decision.decision}</p>
+                {decision.owner && <p>Decision owner · {decision.owner}</p>}
+                {decision.state === "discussing" && decision.can_accept &&
+                  <Button onClick={() => accept(decision.id)}>Accept proposal</Button>}
+                {decision.history?.map(item => <p className="muted" key={item.state}>{humanize(item.state)} · {item.actor} · {absoluteTime(item.at)}</p>)}
+                <dl className="decision__detail">
+                  {[["Trade-offs",decision.tradeoffs],["Technical impact",decision.technical],["Evidence",decision.evidence],["Milestone",decision.milestone],["Deliverable",decision.delivery],["Update",decision.update]].map(([label,value]) =>
+                    value && <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+                </dl>
                 <dl className="decision__detail">
                   <div>
                     <dt>Why</dt>

@@ -84,7 +84,7 @@ func (s *Server) handleAcceptInvitation(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	token, expires, err := s.identity.Verify(r.Context(), in.Token, "client",
+	token, expires, err := s.identity.AcceptInvitation(r.Context(), in.Token,
 		platform.ClientIP(r), r.UserAgent())
 	if err != nil {
 		platform.WriteErr(w, err)
@@ -239,6 +239,7 @@ func (s *Server) handleListEnquiries(w http.ResponseWriter, r *http.Request, ses
 
 // NextReview names the exact pending review for the Today spotlight.
 type NextReview struct {
+	VersionID     uuid.UUID `json:"version_id"`
 	ProjectID     uuid.UUID `json:"project_id"`
 	ProjectName   string    `json:"project_name"`
 	DeliverableID uuid.UUID `json:"deliverable_id"`
@@ -369,7 +370,7 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request, sess ide
 		if out.OpenReviews > 0 {
 			var nr NextReview
 			err := tx.QueryRow(ctx, `
-				SELECT p.id, p.name, d.id, d.title, v.number
+				SELECT p.id, p.name, d.id, d.title, v.number,v.id
 				  FROM deliverable_versions v
 				  JOIN deliverables d ON d.id = v.deliverable_id
 				  JOIN projects p ON p.id = d.project_id
@@ -377,7 +378,7 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request, sess ide
 				   AND ($2 OR `+visible("p")+`)
 				 ORDER BY v.submitted_at
 				 LIMIT 1`, orgID, staff, sess.UserID).
-				Scan(&nr.ProjectID, &nr.ProjectName, &nr.DeliverableID, &nr.Title, &nr.Number)
+				Scan(&nr.ProjectID, &nr.ProjectName, &nr.DeliverableID, &nr.Title, &nr.Number, &nr.VersionID)
 			if err == nil {
 				out.NextReview = &nr
 			} else if err != pgx.ErrNoRows {
@@ -732,27 +733,30 @@ func (s *Server) handleGetProject(w http.ResponseWriter, r *http.Request, sess i
 		}
 
 		rows, err := tx.Query(ctx, `
-			SELECT id, title, status, target_at, is_estimate, completed_at
-			  FROM milestones WHERE project_id = $1
-			 ORDER BY target_at NULLS LAST, created_at`, id)
+            SELECT jsonb_build_object('id',m.id,'title',m.title,'status',m.status,'target_at',m.target_at,
+              'is_estimate',m.is_estimate,'completed_at',m.completed_at,'objective',m.objective,'criteria',m.criteria,
+              'evidence',m.evidence,'owner_id',owner.user_id,'owner',owner.name,'dependency_id',m.dependency_id,
+              'dependency',dep.title,'reason',delay.reason,'recovery',delay.recovery_plan,'previous_at',delay.previous_at,
+              'revision',m.revision,'history',(
+                SELECT jsonb_agg(jsonb_build_object('revision',h.revision,'changed_at',h.changed_at,'title',h.snapshot->>'title',
+                    'status',h.snapshot->>'status','target_at',h.snapshot->>'target_at','is_estimate',h.snapshot->'is_estimate',
+                    'evidence',h.snapshot->>'evidence') ORDER BY h.revision DESC)
+                FROM milestone_history h WHERE h.milestone_id=m.id))
+            FROM milestones m
+            LEFT JOIN bp_project_members($1) owner ON owner.user_id=m.owner_id AND owner.visibility='published'
+            LEFT JOIN milestones dep ON dep.id=m.dependency_id AND dep.project_id=m.project_id
+            LEFT JOIN LATERAL (SELECT * FROM milestone_delays WHERE milestone_id=m.id ORDER BY recorded_at DESC LIMIT 1) delay ON true
+            WHERE m.project_id=$1 ORDER BY m.target_at NULLS LAST,m.created_at`, id)
 		if err != nil {
 			return err
 		}
 		defer rows.Close()
-
 		for rows.Next() {
-			var (
-				mid, title, status  string
-				targetAt, completed *time.Time
-				isEstimate          bool
-			)
-			if err := rows.Scan(&mid, &title, &status, &targetAt, &isEstimate, &completed); err != nil {
+			var item map[string]any
+			if err := rows.Scan(&item); err != nil {
 				return err
 			}
-			milestones = append(milestones, map[string]any{
-				"id": mid, "title": title, "status": status, "target_at": targetAt,
-				"is_estimate": isEstimate, "completed_at": completed,
-			})
+			milestones = append(milestones, item)
 		}
 		return rows.Err()
 	})

@@ -103,6 +103,7 @@ export type Overview = {
     deliverable_id: string;
     title: string;
     number: number;
+    version_id?: string;
   } | null;
 };
 
@@ -188,7 +189,7 @@ export type SendMessageInput = {
   body: string;
   reply_to_id?: string;
   operation_id?: string;
-  document_ids?: string[];
+  document_ids?: Array<string>;
 };
 
 /** AdminOverview */
@@ -280,6 +281,26 @@ export type Milestone = {
   target_at?: string | null | null;
   is_estimate?: boolean;
   completed_at?: string | null | null;
+  objective?: string;
+  criteria?: string;
+  evidence?: string;
+  reason?: string;
+  recovery?: string;
+  owner_id?: string | null | null;
+  dependency_id?: string | null | null;
+  revision?: number;
+  owner?: string | null | null;
+  dependency?: string | null | null;
+  previous_at?: string | null | null;
+  history?: Array<{
+    revision?: number;
+    title?: string;
+    status?: string;
+    target_at?: string | null | null;
+    is_estimate?: boolean;
+    evidence?: string;
+    changed_at?: string;
+  }>;
 };
 
 /** AdminProjectDetail */
@@ -303,6 +324,7 @@ export type KnowledgeArticle = {
   reading_minutes?: number;
   published_at?: string | null | null;
   updated_at?: string;
+  project_id?: string | null | null;
 };
 
 /** KnowledgeCategory */
@@ -397,6 +419,24 @@ export type Decision = {
   implications: string;
   decided_by_name: string;
   decided_at: string;
+  owner_id?: string;
+  milestone_id?: string;
+  deliverable_id?: string;
+  update_id?: string;
+  technical?: string;
+  tradeoffs?: string;
+  evidence?: string;
+  state?: string;
+  owner?: string;
+  milestone?: string;
+  delivery?: string;
+  update?: string;
+  can_accept?: boolean;
+  history?: Array<{
+    actor: string;
+    state: string;
+    at: string;
+  }>;
 };
 
 /** DocumentVersion */
@@ -477,4 +517,21 @@ export type NextReview = {
   deliverable_id: string;
   title: string;
   number: number;
+  version_id?: string;
+};
+
+/** MilestoneInput */
+export type MilestoneInput = {
+  title?: string;
+  objective?: string;
+  criteria?: string;
+  evidence?: string;
+  reason?: string;
+  recovery?: string;
+  status?: string;
+  owner_id?: string | null | null;
+  dependency_id?: string | null | null;
+  target_at?: string | null | null;
+  is_estimate?: boolean;
+  revision?: number;
 };

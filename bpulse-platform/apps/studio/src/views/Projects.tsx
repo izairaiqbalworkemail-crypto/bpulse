@@ -9,7 +9,6 @@ import {
   postAdminProjects,
   postAdminProjectsByIdMembers,
   postAdminProjectsByIdUpdates,
-  updateMilestone,
   updateProjectStatus,
   type AdminProjectDetail,
   type Enquiry,
@@ -17,6 +16,7 @@ import {
   type ProjectSummary,
 } from "@api";
 
+import { MilestoneEditor } from "./MilestoneEditor";
 import { DecisionsPanel, DeliverablesPanel } from "./DeliveryPanel";
 import { DocumentsPanel, HandoverPanel } from "./WorkroomPanels";
 import {
@@ -217,6 +217,7 @@ function ProjectDetail({ id, orgId, onBack }: { id: string; orgId: string; onBac
     async () => getAdminProjectsById(id, { query: orgId ? { org: orgId } : {} }),
     [id, orgId],
   );
+  const [editing, setEditing] = useState<Milestone | "new" | null>(null);
   const [updateOpen, setUpdateOpen] = useState(false);
   const [memberOpen, setMemberOpen] = useState(false);
 
@@ -286,7 +287,22 @@ function ProjectDetail({ id, orgId, onBack }: { id: string; orgId: string; onBac
               <DocumentsPanel projectId={id} orgId={orgId} />
 
               <section>
-                <SectionHeader title="Roadmap" description="Status changes reach the client without a refresh." />
+                <SectionHeader title="Roadmap" action={
+                  <Button variant="secondary" size="sm" onClick={() => setEditing("new")}>Add milestone</Button>
+                } />
+                {editing && <MilestoneEditor
+                  projectId={id}
+                  orgId={orgId}
+                  current={editing === "new" ? undefined : editing}
+                  milestones={milestones}
+                  members={members}
+                  close={() => setEditing(null)}
+                  saved={() => {
+                    setEditing(null);
+                    milestoneDetail.reload();
+                    toast("success", "Milestone published");
+                  }}
+                />}
                 <Card padded={false}>
                   {milestones.length === 0 ? (
                     <EmptyState title="No milestones" body="This project has no roadmap rows yet." />
@@ -296,28 +312,13 @@ function ProjectDetail({ id, orgId, onBack }: { id: string; orgId: string; onBac
                         <li key={milestone.id} className="notice-list__item">
                           <div className="notice-list__text">
                             <p className="notice-list__title">{milestone.title}</p>
-                            <p className="notice-list__meta">{humanize(milestone.status)}</p>
+                            <p className="notice-list__meta">{humanize(milestone.status)}{milestone.owner && ` · ${milestone.owner}`}
+                              {milestone.target_at && ` · ${milestone.target_at.slice(0,10)} (${milestone.is_estimate ? "proposed" : "confirmed"})`}
+                            </p>
                           </div>
-                          <Select
-                            aria-label={`Status for ${milestone.title}`}
-                            value={milestone.status}
-                            onChange={(event) => {
-                              const status = event.target.value;
-                              void updateMilestone(id, milestone.id, { status }, orgId || undefined)
-                                .then(() => {
-                                  void milestoneDetail.reload();
-                                  toast("success", "Milestone updated");
-                                })
-                                .catch((error: unknown) => {
-                                  toast("danger", "Milestone not updated", error instanceof Error ? error.message : undefined);
-                                });
-                            }}
-                          >
-                            <option value="planned">Planned</option>
-                            <option value="in_progress">In progress</option>
-                            <option value="completed">Completed</option>
-                            <option value="deferred">Deferred</option>
-                          </Select>
+                          <Button size="sm" variant="ghost" aria-label={`Revise ${milestone.title}`} onClick={() => setEditing(milestone)}>
+                            Revise
+                          </Button>
                         </li>
                       ))}
                     </ul>
@@ -419,7 +420,7 @@ function ProjectDetail({ id, orgId, onBack }: { id: string; orgId: string; onBac
                 </Card>
               </section>
 
-              <DecisionsPanel projectId={id} orgId={orgId} />
+              <DecisionsPanel projectId={id} orgId={orgId} members={members} milestones={milestones} updates={updates} />
 
               <HandoverPanel projectId={id} orgId={orgId} />
 
@@ -476,7 +477,7 @@ function ProjectDetail({ id, orgId, onBack }: { id: string; orgId: string; onBac
         onDone={() => {
           setMemberOpen(false);
           void detail.reload();
-          toast("success", "Access granted", "If they have never signed in, an invitation was sent.");
+          toast("success", "Assignment saved", "New members appear after they accept the email invitation.");
         }}
       />
     </>
@@ -676,7 +677,7 @@ function AddMemberDialog({
       open={open}
       onDismiss={onDismiss}
       title="Grant project access"
-      description="Access needs an identity, an active membership and a published participant row. This writes all three."
+      description="Current members receive access immediately. New members must accept their email invitation."
       footer={
         <>
           <Button type="button" variant="secondary" onClick={onDismiss} disabled={busy}>
@@ -704,7 +705,7 @@ function AddMemberDialog({
         <Field label="Role">
           <Select value={role} onChange={(event) => setRole(event.target.value as typeof role)}>
             <option value="stakeholder">Stakeholder (client side)</option>
-            <option value="engineer">Engineer (studio side)</option>
+            <option value="engineer">Engineer</option>
           </Select>
         </Field>
         <label className="check">
@@ -715,7 +716,7 @@ function AddMemberDialog({
             onChange={(event) => setInvite(event.target.checked)}
           />
           <span className="check__text">
-            <span className="check__label">Invite if they have never signed in</span>
+            <span className="check__label">Invite new organization members</span>
             <span className="check__hint">A single-use invitation is emailed when needed.</span>
           </span>
         </label>

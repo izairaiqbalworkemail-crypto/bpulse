@@ -215,6 +215,7 @@ func (s *Server) handleAdminRecordDecision(w http.ResponseWriter, r *http.Reques
 	}
 
 	var in struct {
+		delivery.DecisionDetails
 		Title         string `json:"title"`
 		Decision      string `json:"decision"`
 		Reason        string `json:"reason"`
@@ -233,20 +234,46 @@ func (s *Server) handleAdminRecordDecision(w http.ResponseWriter, r *http.Reques
 	}
 
 	out, err := s.delivery.RecordDecision(r.Context(), actorFor(sess), delivery.DecisionInput{
-		OrganizationID: orgID,
-		ProjectID:      projectID,
-		Title:          in.Title,
-		Decision:       in.Decision,
-		Reason:         in.Reason,
-		Alternatives:   in.Alternatives,
-		Implications:   in.Implications,
-		DecidedByName:  decidedBy,
-		ActorID:        sess.UserID,
-		IP:             platform.ClientIP(r),
+		DecisionDetails: in.DecisionDetails,
+		OrganizationID:  orgID,
+		ProjectID:       projectID,
+		Title:           in.Title,
+		Decision:        in.Decision,
+		Reason:          in.Reason,
+		Alternatives:    in.Alternatives,
+		Implications:    in.Implications,
+		DecidedByName:   decidedBy,
+		ActorID:         sess.UserID,
+		IP:              platform.ClientIP(r),
 	})
 	if err != nil {
 		platform.WriteErr(w, err)
 		return
 	}
 	platform.WriteJSON(w, http.StatusCreated, map[string]any{"decision": out})
+}
+
+func (s *Server) handleTransition(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	org, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
+	if err != nil || org == uuid.Nil {
+		platform.WriteProblem(w, platform.NotFound("organization not found"))
+		return
+	}
+	id, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		platform.WriteProblem(w, platform.BadRequest("invalid_id", "unknown decision"))
+		return
+	}
+	var in struct {
+		State string `json:"state"`
+	}
+	if err := platform.DecodeJSON(r, &in); err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	if err := s.delivery.Transition(r.Context(), actorFor(sess), org, id, in.State); err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }

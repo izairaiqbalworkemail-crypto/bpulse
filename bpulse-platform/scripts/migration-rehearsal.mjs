@@ -186,6 +186,9 @@ function fingerprintLivePlatform() {
 }
 
 function main() {
+  if (!["127.0.0.1", "localhost"].includes(HOST) || !/^[A-Za-z_][A-Za-z_0-9]*$/.test(USER)) {
+    fail("use a local rehearsal cluster with a plain PostgreSQL role name");
+  }
   log("Gate 4 isolated migration rehearsal");
   log(`host ${HOST}:${PORT} user ${USER}`);
 
@@ -261,8 +264,8 @@ function main() {
 
   const liveAfter = fingerprintLivePlatform();
   record(
-    "live platform databases still present and unopened",
-    liveBefore === liveAfter && liveBefore === "2",
+    "protected platform database catalog count preserved",
+    liveBefore === liveAfter && liveBefore === (process.env.REHEARSAL_ISOLATED === "1" ? "0" : "2"),
     `catalog count ${liveBefore} -> ${liveAfter}`,
   );
 

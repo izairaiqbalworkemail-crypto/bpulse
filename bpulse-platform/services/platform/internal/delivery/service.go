@@ -15,6 +15,7 @@ package delivery
 import (
 	"context"
 	"fmt"
+	"net/url"
 	"strings"
 	"time"
 
@@ -69,15 +70,39 @@ type Deliverable struct {
 }
 
 // Decision is one permanent project record entry.
+type DecisionChange struct {
+	State string    `json:"state"`
+	Actor string    `json:"actor"`
+	At    time.Time `json:"at"`
+}
+
+type DecisionDetails struct {
+	OwnerID       *uuid.UUID `json:"owner_id"`
+	Tradeoffs     string     `json:"tradeoffs"`
+	Technical     string     `json:"technical"`
+	Evidence      string     `json:"evidence"`
+	MilestoneID   *uuid.UUID `json:"milestone_id"`
+	DeliverableID *uuid.UUID `json:"deliverable_id"`
+	UpdateID      *uuid.UUID `json:"update_id"`
+}
+
 type Decision struct {
-	ID            uuid.UUID `json:"id"`
-	Title         string    `json:"title"`
-	Decision      string    `json:"decision"`
-	Reason        string    `json:"reason"`
-	Alternatives  string    `json:"alternatives"`
-	Implications  string    `json:"implications"`
-	DecidedByName string    `json:"decided_by_name"`
-	DecidedAt     time.Time `json:"decided_at"`
+	DecisionDetails
+	State         string           `json:"state"`
+	History       []DecisionChange `json:"history"`
+	Owner         string           `json:"owner"`
+	CanAccept     bool             `json:"can_accept"`
+	Milestone     string           `json:"milestone"`
+	Delivery      string           `json:"delivery"`
+	Update        string           `json:"update"`
+	ID            uuid.UUID        `json:"id"`
+	Title         string           `json:"title"`
+	Decision      string           `json:"decision"`
+	Reason        string           `json:"reason"`
+	Alternatives  string           `json:"alternatives"`
+	Implications  string           `json:"implications"`
+	DecidedByName string           `json:"decided_by_name"`
+	DecidedAt     time.Time        `json:"decided_at"`
 }
 
 type Service struct {
@@ -310,6 +335,12 @@ func (s *Service) Submit(ctx context.Context, actor platform.Actor, in SubmitInp
 func insertVersion(ctx context.Context, tx pgx.Tx, deliverableID, orgID uuid.UUID, number int,
 	changed, demoURL, testing string, actorID uuid.UUID, actorName string) (Version, error) {
 	var v Version
+	if demoURL != "" {
+		parsed, err := url.Parse(demoURL)
+		if err != nil || parsed.Scheme != "https" || parsed.Hostname() == "" || parsed.User != nil {
+			return v, platform.BadRequest("invalid_demo", "enter an HTTPS demonstration link without credentials")
+		}
+	}
 	err := tx.QueryRow(ctx, `
 		INSERT INTO deliverable_versions
 			(deliverable_id, organization_id, number, what_changed, demo_url,
@@ -358,7 +389,7 @@ func (s *Service) Review(ctx context.Context, actor platform.Actor, in ReviewInp
 		var allowed bool
 		err := tx.QueryRow(ctx, `
 			SELECT d.project_id,
-			       $3::boolean OR EXISTS (
+			       NOT $3::boolean AND EXISTS (
 			         SELECT 1 FROM project_participants pp
 			          WHERE pp.project_id = d.project_id AND pp.user_id = $4
 			            AND pp.revoked_at IS NULL AND pp.visibility = 'published'
@@ -431,9 +462,6 @@ func (s *Service) Review(ctx context.Context, actor platform.Actor, in ReviewInp
 		}
 
 		kind := "user"
-		if actor.Staff {
-			kind = "staff"
-		}
 
 		var title string
 		_ = tx.QueryRow(ctx, `SELECT title FROM deliverables WHERE id = $1`, in.DeliverableID).Scan(&title)
@@ -617,6 +645,7 @@ func loadVersions(ctx context.Context, tx pgx.Tx, projectID uuid.UUID, out []Del
 
 // DecisionInput records one permanent decision.
 type DecisionInput struct {
+	DecisionDetails
 	OrganizationID uuid.UUID
 	ProjectID      uuid.UUID
 	Title          string
@@ -652,22 +681,44 @@ func (s *Service) RecordDecision(ctx context.Context, actor platform.Actor, in D
 			return platform.NotFound("project not found")
 		}
 
+		var valid bool
+		if err := tx.QueryRow(ctx, `SELECT
+            ($2::uuid IS NULL OR EXISTS(SELECT FROM project_participants pp WHERE pp.project_id=$1 AND pp.user_id=$2
+              AND pp.role IN ('owner','stakeholder') AND public.bp_project_reader(pp.organization_id,$1,$2)))
+            AND ($3::uuid IS NULL OR EXISTS(SELECT FROM milestones WHERE project_id=$1 AND id=$3))
+            AND ($4::uuid IS NULL OR EXISTS(SELECT FROM deliverables WHERE project_id=$1 AND id=$4))
+            AND ($5::uuid IS NULL OR EXISTS(SELECT FROM project_updates WHERE project_id=$1 AND id=$5 AND client_visible AND published_at IS NOT NULL))`,
+			in.ProjectID, in.OwnerID, in.MilestoneID, in.DeliverableID, in.UpdateID).Scan(&valid); err != nil {
+			return err
+		}
+		if !valid {
+			return platform.BadRequest("invalid_context", "choose a current stakeholder and published records from this project")
+		}
+		out.DecisionDetails = in.DecisionDetails
+		out.State = "recorded"
+		if in.OwnerID != nil {
+			out.State = "proposed"
+			in.DecidedByName = ""
+		}
 		if err := tx.QueryRow(ctx, `
 			INSERT INTO decisions
 				(project_id, organization_id, title, decision, reason,
-				 alternatives, implications, decided_by_name, recorded_by)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+				 alternatives, implications, decided_by_name, recorded_by,state,owner_id,tradeoffs,technical,evidence,milestone_id,deliverable_id,update_id)
+			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
 			RETURNING id, title, decision, reason, alternatives, implications,
 			          decided_by_name, decided_at`,
 			in.ProjectID, in.OrganizationID, title,
 			strings.TrimSpace(in.Decision), strings.TrimSpace(in.Reason),
 			strings.TrimSpace(in.Alternatives), strings.TrimSpace(in.Implications),
-			strings.TrimSpace(in.DecidedByName), in.ActorID).
+			strings.TrimSpace(in.DecidedByName), in.ActorID, out.State, in.OwnerID, in.Tradeoffs, in.Technical, in.Evidence, in.MilestoneID, in.DeliverableID, in.UpdateID).
 			Scan(&out.ID, &out.Title, &out.Decision, &out.Reason, &out.Alternatives,
 				&out.Implications, &out.DecidedByName, &out.DecidedAt); err != nil {
 			return err
 		}
 
+		if err := recordChange(ctx, tx, in.OrganizationID, in.ProjectID, out.ID, in.ActorID, out.State); err != nil {
+			return err
+		}
 		return audit.Record(ctx, tx, audit.Event{
 			OrganizationID: &in.OrganizationID,
 			ActorID:        &in.ActorID,
@@ -691,11 +742,17 @@ func (s *Service) ListDecisions(ctx context.Context, actor platform.Actor, orgID
 
 	err := s.db.Tenant(ctx, orgID, actor, func(ctx context.Context, tx pgx.Tx) error {
 		rows, err := tx.Query(ctx, `
-			SELECT id, title, decision, reason, alternatives, implications,
-			       decided_by_name, decided_at
-			  FROM decisions
-			 WHERE project_id = $1
-			 ORDER BY decided_at DESC`, projectID)
+            SELECT d.id,d.title,d.decision,d.reason,d.alternatives,d.implications,d.decided_by_name,d.decided_at,
+                   d.state,d.owner_id,d.tradeoffs,d.technical,d.evidence,d.milestone_id,d.deliverable_id,d.update_id,
+                   coalesce(owner.name,''),coalesce(m.title,''),coalesce(v.title,''),coalesce(u.title,''),
+                   coalesce(owner.user_id=public.bp_actor_id() AND owner.role IN ('owner','stakeholder') AND NOT public.bp_is_staff(),false),
+                   coalesce((SELECT jsonb_agg(jsonb_build_object('state',h.state,'actor',h.actor_name,'at',h.occurred_at) ORDER BY h.occurred_at)
+                        FROM decision_history h WHERE h.decision_id=d.id),'[]')
+              FROM decisions d LEFT JOIN bp_project_members($1) owner ON owner.user_id=d.owner_id
+              LEFT JOIN milestones m ON m.id=d.milestone_id
+              LEFT JOIN deliverables v ON v.id=d.deliverable_id
+              LEFT JOIN project_updates u ON u.id=d.update_id AND u.client_visible
+             WHERE d.project_id=$1 ORDER BY d.decided_at DESC`, projectID)
 		if err != nil {
 			return err
 		}
@@ -704,7 +761,8 @@ func (s *Service) ListDecisions(ctx context.Context, actor platform.Actor, orgID
 		for rows.Next() {
 			var d Decision
 			if err := rows.Scan(&d.ID, &d.Title, &d.Decision, &d.Reason,
-				&d.Alternatives, &d.Implications, &d.DecidedByName, &d.DecidedAt); err != nil {
+				&d.Alternatives, &d.Implications, &d.DecidedByName, &d.DecidedAt, &d.State, &d.OwnerID, &d.Tradeoffs, &d.Technical, &d.Evidence,
+				&d.MilestoneID, &d.DeliverableID, &d.UpdateID, &d.Owner, &d.Milestone, &d.Delivery, &d.Update, &d.CanAccept, &d.History); err != nil {
 				return err
 			}
 			out = append(out, d)
@@ -715,4 +773,43 @@ func (s *Service) ListDecisions(ctx context.Context, actor platform.Actor, orgID
 		return nil, err
 	}
 	return out, nil
+}
+
+func recordChange(ctx context.Context, tx pgx.Tx, org, project, id, actor uuid.UUID, state string) error {
+	if _, err := tx.Exec(ctx, `INSERT INTO decision_history(decision_id,state,actor_id,actor_name)
+         SELECT $1,$2,id,coalesce(display_name,'') FROM users WHERE id=$3`, id, state, actor); err != nil {
+		return err
+	}
+	return realtime.Emit(ctx, tx, realtime.Event{Type: "decision." + state, OrganizationID: org, ProjectID: project, ResourceType: "decision", ResourceID: id})
+}
+
+func (s *Service) Transition(ctx context.Context, actor platform.Actor, org, id uuid.UUID, requested string) error {
+	next := map[string]string{"proposed": "discussing", "discussing": "accepted", "accepted": "implemented", "implemented": "verified", "verified": "superseded"}
+	if requested == "" || actor.Staff == (requested == "accepted") {
+		return platform.Forbidden("only the named client can accept. Studio manages the other stages")
+	}
+	return s.db.Tenant(ctx, org, actor, func(ctx context.Context, tx pgx.Tx) error {
+		var project uuid.UUID
+		var state string
+		var canAccept bool
+		if err := tx.QueryRow(ctx, `SELECT d.project_id,d.state, EXISTS(SELECT FROM project_participants pp
+           WHERE pp.project_id=d.project_id AND pp.user_id=d.owner_id AND pp.user_id=$3
+             AND pp.role IN ('owner','stakeholder') AND public.bp_project_reader($2,d.project_id,$3))
+           FROM decisions d WHERE d.id=$1 AND d.organization_id=$2 FOR UPDATE`, id, org, actor.UserID).Scan(&project, &state, &canAccept); err != nil {
+			if err == pgx.ErrNoRows {
+				return platform.NotFound("decision not found")
+			}
+			return err
+		}
+		if !actor.Staff && !canAccept {
+			return platform.Forbidden("only the named stakeholder can accept")
+		}
+		if requested != next[state] {
+			return platform.Conflict("invalid_transition", "refresh to see the current stage")
+		}
+		if _, err := tx.Exec(ctx, `UPDATE decisions SET state=$2 WHERE id=$1`, id, requested); err != nil {
+			return err
+		}
+		return recordChange(ctx, tx, org, project, id, actor.UserID, requested)
+	})
 }

@@ -1990,6 +1990,31 @@
          },
          "decided_by_name": {
           "type": "string"
+         },
+         "owner_id": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "milestone_id": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "deliverable_id": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "update_id": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "technical": {
+          "type": "string"
+         },
+         "tradeoffs": {
+          "type": "string"
+         },
+         "evidence": {
+          "type": "string"
          }
         },
         "required": [
@@ -2772,6 +2797,206 @@
      }
     }
    }
+  },
+  "/admin/projects/{id}/milestones": {
+   "post": {
+    "summary": "Publish a milestone",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "in": "query",
+      "name": "org",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MilestoneInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Published",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Invalid plan or dependency"
+     },
+     "404": {
+      "description": "Unknown project or grant"
+     },
+     "409": {
+      "description": "Stale revision"
+     }
+    }
+   }
+  },
+  "/admin/projects/{id}/milestones/{milestoneId}": {
+   "post": {
+    "summary": "Revise a milestone using its current revision",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "in": "path",
+      "name": "milestoneId",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "in": "query",
+      "name": "org",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MilestoneInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Published",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Invalid plan or dependency"
+     },
+     "404": {
+      "description": "Unknown project or grant"
+     },
+     "409": {
+      "description": "Stale revision"
+     }
+    }
+   }
+  },
+  "/decisions/{id}/transition": {
+   "post": {
+    "summary": "Advance a decision one stage. Only its designated client stakeholder may accept.",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "in": "query",
+      "name": "org",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "state": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "state"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Recorded"
+     },
+     "403": {
+      "description": "Role denied"
+     },
+     "404": {
+      "description": "Decision unavailable"
+     },
+     "409": {
+      "description": "Invalid or stale transition"
+     }
+    }
+   }
   }
  },
  "components": {
@@ -3149,6 +3374,10 @@
        },
        "number": {
         "type": "integer"
+       },
+       "version_id": {
+        "type": "string",
+        "format": "uuid"
        }
       },
       "required": [
@@ -3345,6 +3574,36 @@
      },
      "pending": {
       "type": "boolean"
+     },
+     "attachments": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "document_id",
+        "version_id",
+        "title",
+        "filename",
+        "scan_status"
+       ],
+       "properties": {
+        "document_id": {
+         "type": "string"
+        },
+        "version_id": {
+         "type": "string"
+        },
+        "title": {
+         "type": "string"
+        },
+        "filename": {
+         "type": "string"
+        },
+        "scan_status": {
+         "type": "string"
+        }
+       }
+      }
      }
     },
     "required": [
@@ -3388,6 +3647,13 @@
       "type": "string",
       "format": "uuid",
       "description": "Idempotency key. A retry returns the original message."
+     },
+     "document_ids": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      }
      }
     }
    },
@@ -3649,6 +3915,76 @@
      "completed_at": {
       "type": "string",
       "nullable": true
+     },
+     "objective": {
+      "type": "string"
+     },
+     "criteria": {
+      "type": "string"
+     },
+     "evidence": {
+      "type": "string"
+     },
+     "reason": {
+      "type": "string"
+     },
+     "recovery": {
+      "type": "string"
+     },
+     "owner_id": {
+      "type": "string",
+      "format": "uuid",
+      "nullable": true
+     },
+     "dependency_id": {
+      "type": "string",
+      "format": "uuid",
+      "nullable": true
+     },
+     "revision": {
+      "type": "integer"
+     },
+     "owner": {
+      "type": "string",
+      "nullable": true
+     },
+     "dependency": {
+      "type": "string",
+      "nullable": true
+     },
+     "previous_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "history": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "revision": {
+         "type": "integer"
+        },
+        "title": {
+         "type": "string"
+        },
+        "status": {
+         "type": "string"
+        },
+        "target_at": {
+         "type": "string",
+         "nullable": true
+        },
+        "is_estimate": {
+         "type": "boolean"
+        },
+        "evidence": {
+         "type": "string"
+        },
+        "changed_at": {
+         "type": "string"
+        }
+       }
+      }
      }
     },
     "required": [
@@ -3716,6 +4052,11 @@
      },
      "updated_at": {
       "type": "string"
+     },
+     "project_id": {
+      "type": "string",
+      "format": "uuid",
+      "nullable": true
      }
     },
     "required": [
@@ -4023,6 +4364,71 @@
      "decided_at": {
       "type": "string",
       "format": "date-time"
+     },
+     "owner_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "milestone_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "deliverable_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "update_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "technical": {
+      "type": "string"
+     },
+     "tradeoffs": {
+      "type": "string"
+     },
+     "evidence": {
+      "type": "string"
+     },
+     "state": {
+      "type": "string"
+     },
+     "owner": {
+      "type": "string"
+     },
+     "milestone": {
+      "type": "string"
+     },
+     "delivery": {
+      "type": "string"
+     },
+     "update": {
+      "type": "string"
+     },
+     "can_accept": {
+      "type": "boolean"
+     },
+     "history": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "actor": {
+         "type": "string"
+        },
+        "state": {
+         "type": "string"
+        },
+        "at": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "actor",
+        "state",
+        "at"
+       ]
+      }
      }
     },
     "required": [
@@ -4329,6 +4735,10 @@
      },
      "number": {
       "type": "integer"
+     },
+     "version_id": {
+      "type": "string",
+      "format": "uuid"
      }
     },
     "required": [
@@ -4338,6 +4748,52 @@
      "title",
      "number"
     ]
+   },
+   "MilestoneInput": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "string"
+     },
+     "objective": {
+      "type": "string"
+     },
+     "criteria": {
+      "type": "string"
+     },
+     "evidence": {
+      "type": "string"
+     },
+     "reason": {
+      "type": "string"
+     },
+     "recovery": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "owner_id": {
+      "type": "string",
+      "format": "uuid",
+      "nullable": true
+     },
+     "dependency_id": {
+      "type": "string",
+      "format": "uuid",
+      "nullable": true
+     },
+     "target_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "is_estimate": {
+      "type": "boolean"
+     },
+     "revision": {
+      "type": "integer"
+     }
+    }
    }
   }
  }

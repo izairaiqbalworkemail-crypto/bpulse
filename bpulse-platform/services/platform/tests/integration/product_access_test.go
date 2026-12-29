@@ -132,3 +132,157 @@ func TestProductRoomBoundaries(t *testing.T) {
 	}
 	check(staff, "GET", "projects"+query, nil, 404)
 }
+
+func TestInvitationBeforeProjectAccess(t *testing.T) {
+	org := seedOrg(t, "Invitation boundary")
+	project := seedProject(t, org, "Invite")
+	ensureStaffUser(t, org)
+	staff := newTestAPI(t)
+	signInAs(t, staff, "staff@example.com", "staff")
+	email := uuid.NewString() + "@example.com"
+	path := "/api/v1/admin/projects/" + project.String() + "/members?org=" + org.String()
+	resp, body := staff.do(t, "POST", path, map[string]any{"email": email, "role": "stakeholder", "invite": true})
+	if resp.StatusCode != 201 {
+		t.Fatalf("invite: %d %s", resp.StatusCode, body)
+	}
+	token := tokenFromMail(t, staff.mailer.LastTo(email))
+	client := newTestAPI(t)
+	client.do(t, "POST", "/api/v1/auth/request-link", map[string]any{"email": email, "kind": "client"})
+	if client.mailer.LastTo(email) != nil {
+		t.Fatal("pending invite received a sign-in link")
+	}
+	resp, _ = client.do(t, "POST", "/api/v1/auth/verify", map[string]any{"token": token})
+	if resp.StatusCode == 200 {
+		t.Fatal("sign-in spent an invitation")
+	}
+	var status string
+	var members, participants int
+	if err := admin.QueryRow(t.Context(), `SELECT u.status,(SELECT count(*) FROM organization_memberships WHERE user_id=u.id),
+   (SELECT count(*) FROM project_participants WHERE user_id=u.id)
+   FROM users u JOIN identities i ON i.user_id=u.id WHERE i.email_normalized=$1`, email).Scan(&status, &members, &participants); err != nil {
+		t.Fatal(err)
+	}
+	if status != "pending" || members != 0 || participants != 0 {
+		t.Fatalf("before acceptance %s %d %d", status, members, participants)
+	}
+	resp, body = client.do(t, "POST", "/api/v1/invitations/accept", map[string]any{"token": token})
+	if resp.StatusCode != 200 {
+		t.Fatalf("accept: %d %s", resp.StatusCode, body)
+	}
+	resp, body = client.do(t, "GET", "/api/v1/projects/"+project.String(), nil)
+	if resp.StatusCode != 200 {
+		t.Fatalf("project: %d %s", resp.StatusCode, body)
+	}
+	resp, _ = client.do(t, "POST", "/api/v1/invitations/accept", map[string]any{"token": token})
+	if resp.StatusCode == 200 {
+		t.Fatal("reused invitation")
+	}
+}
+
+func TestMilestonePublishing(t *testing.T) {
+	org := seedOrg(t, "Milestone publishing")
+	project := seedProject(t, org, "Plan")
+	ensureStaffUser(t, org)
+	staff := newTestAPI(t)
+	signInAs(t, staff, "staff@example.com", "staff")
+	plan := map[string]any{"title": "Phone layout", "objective": "Read on mobile", "criteria": "Fits the screen", "target_at": "2027-01-05T00:00:00Z", "is_estimate": true}
+	publish := func(suffix string, want int) {
+		t.Helper()
+		resp, body := staff.do(t, "POST", "/api/v1/admin/projects/"+project.String()+"/milestones"+suffix+"?org="+org.String(), plan)
+		if resp.StatusCode != want {
+			t.Fatalf("got %d expected %d: %s", resp.StatusCode, want, body)
+		}
+	}
+	publish("", 200)
+	var id uuid.UUID
+	if err := admin.QueryRow(t.Context(), "SELECT id FROM milestones WHERE project_id=$1", project).Scan(&id); err != nil {
+		t.Fatal(err)
+	}
+	suffix := "/" + id.String()
+	plan["revision"] = 1
+	plan["dependency_id"] = id
+	publish(suffix, 400)
+	delete(plan, "dependency_id")
+	plan["target_at"] = "2027-01-08T00:00:00Z"
+	publish(suffix, 400)
+	plan["reason"] = "Translation review"
+	plan["recovery"] = "Schedule review on Wednesday"
+	plan["is_estimate"] = false
+	publish(suffix, 200)
+	publish(suffix, 409)
+	var versions int
+	if err := admin.QueryRow(t.Context(), "SELECT count(*) FROM milestone_history WHERE milestone_id=$1", id).Scan(&versions); err != nil || versions != 2 {
+		t.Fatalf("versions: %d %v", versions, err)
+	}
+}
+
+func TestNamedDecisionOwner(t *testing.T) {
+	org := seedOrg(t, "Decision Authority")
+	project := seedProject(t, org, "Review")
+	ensureStaffUser(t, org)
+	staff := newTestAPI(t)
+	signInAs(t, staff, "staff@example.com", "staff")
+	person := func() (*testAPI, uuid.UUID) {
+		email := uuid.NewString() + "@example.com"
+		user := seedUser(t, email)
+		addMembership(t, org, user, "client")
+		addParticipant(t, project, org, user, "stakeholder", "published")
+		client := newTestAPI(t)
+		signIn(t, client, email)
+		return client, user
+	}
+	owner, id := person()
+	peer, _ := person()
+	query := "?org=" + org.String()
+	resp, data := staff.do(t, "POST", "/api/v1/admin/projects/"+project.String()+"/decisions"+query, map[string]any{
+		"owner_id": id, "title": "Retention period", "decision": "Keep activity for a year", "reason": "Support reporting",
+	})
+	if resp.StatusCode != 201 {
+		t.Fatalf("proposal %d %s", resp.StatusCode, data)
+	}
+	var out struct {
+		Decision struct {
+			ID string `json:"id"`
+		} `json:"decision"`
+	}
+	if err := json.Unmarshal(data, &out); err != nil {
+		t.Fatal(err)
+	}
+	move := func(who *testAPI, state string, want int) {
+		t.Helper()
+		response, raw := who.do(t, "POST", "/api/v1/decisions/"+out.Decision.ID+"/transition"+query, map[string]string{"state": state})
+		if response.StatusCode != want {
+			t.Fatalf("%s got %d expected %d: %s", state, response.StatusCode, want, raw)
+		}
+	}
+	move(owner, "accepted", 409)
+	move(staff, "discussing", 204)
+	move(staff, "accepted", 403)
+	move(peer, "accepted", 404)
+	move(owner, "accepted", 204)
+	move(owner, "accepted", 409)
+	move(staff, "implemented", 204)
+	move(staff, "verified", 204)
+	move(staff, "superseded", 204)
+	resp, data = owner.do(t, "GET", "/api/v1/projects/"+project.String()+"/decisions", nil)
+	if resp.StatusCode != 200 || !strings.Contains(string(data), "accepted") || !strings.Contains(string(data), "superseded") {
+		t.Fatalf("history: %s", data)
+	}
+}
+
+func TestStudioImplicitOrgDoesNotBorrowRole(t *testing.T) {
+	low := seedOrg(t, "000 staff only")
+	ensureStaffUser(t, low)
+	ensureStaffUser(t, seedOrg(t, "ZZ Administrator"))
+	if _, err := admin.Exec(t.Context(), "UPDATE studio_grants SET role='staff' WHERE organization_id=$1", low); err != nil {
+		t.Fatal(err)
+	}
+	staff := newTestAPI(t)
+	signInAs(t, staff, "staff@example.com", "staff")
+	for _, suffix := range []string{"", "?org=" + low.String()} {
+		resp, data := staff.do(t, "POST", "/api/v1/admin/clients"+suffix, map[string]string{"name": "Unauthorized", "email": "reject@example.com"})
+		if resp.StatusCode != 404 {
+			t.Fatalf("borrowed authority %d %s", resp.StatusCode, data)
+		}
+	}
+}

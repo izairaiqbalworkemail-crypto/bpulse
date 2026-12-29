@@ -412,7 +412,7 @@ func (s *Server) handleDevMail(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleAdminRevokeMember(w http.ResponseWriter, r *http.Request, sess identity.Session) {
-	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
+	orgID, err := s.leadOrg(r.Context(), sess, r.URL.Query().Get("org"))
 	if err != nil || orgID == uuid.Nil {
 		platform.WriteProblem(w, platform.NotFound("organization not found"))
 		return

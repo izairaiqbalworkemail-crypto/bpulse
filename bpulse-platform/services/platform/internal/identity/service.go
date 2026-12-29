@@ -124,9 +124,11 @@ func (s *Service) RequestSignIn(ctx context.Context, rawEmail, kind, ip, userAge
 
 	err = s.db.Auth(ctx, platform.Actor{}, func(ctx context.Context, tx pgx.Tx) error {
 		row := tx.QueryRow(ctx, `
-			SELECT id, user_id, verified_at
-			  FROM identities
-			 WHERE email_normalized = $1`, email)
+			SELECT i.id,i.user_id,i.verified_at
+              FROM identities i JOIN users u ON u.id=i.user_id
+             WHERE i.email_normalized=$1 AND (u.status='active' OR EXISTS (
+               SELECT FROM pending_registrations r WHERE r.identity_id=i.id
+                 AND r.status='awaiting_verification' AND r.expires_at>now()))`, email)
 		if err := row.Scan(&identityID, &userID, &verifiedAt); err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
 				return ErrUnknownIdentity
@@ -188,6 +190,14 @@ If you did not ask for this, you can ignore this message.`,
 // Verify consumes a credential and creates a session. It runs in a single
 // transaction so a credential can only ever be spent once.
 func (s *Service) Verify(ctx context.Context, rawToken, kind, ip, userAgent string) (string, time.Time, error) {
+	return s.verify(ctx, rawToken, kind, ip, userAgent, PurposeSignIn)
+}
+
+func (s *Service) AcceptInvitation(ctx context.Context, rawToken, ip, userAgent string) (string, time.Time, error) {
+	return s.verify(ctx, rawToken, "client", ip, userAgent, PurposeInvitation)
+}
+
+func (s *Service) verify(ctx context.Context, rawToken, kind, ip, userAgent, expectedPurpose string) (string, time.Time, error) {
 	if rawToken == "" {
 		return "", time.Time{}, platform.BadRequest("missing_token", "a token is required")
 	}
@@ -234,7 +244,7 @@ func (s *Service) Verify(ctx context.Context, rawToken, kind, ip, userAgent stri
 		if consumedAt != nil || now.After(expires) {
 			return ErrInvalidOrUsed
 		}
-		if purpose != PurposeSignIn && purpose != PurposeInvitation {
+		if purpose != expectedPurpose {
 			return ErrInvalidOrUsed
 		}
 		if userStatus == "suspended" || userStatus == "deleted" {

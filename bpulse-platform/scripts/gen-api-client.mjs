@@ -247,7 +247,7 @@ ${functions.join("\n\n")}
 await writeFile(resolve(outDir, "client.ts"), client);
 await writeFile(
   resolve(outDir, "index.ts"),
-  `${header}export * from "./schema";\nexport * from "./client";\nexport * from "./uploads";\n`,
+  `${header}export * from "./schema";\nexport * from "./client";\nexport * from "./uploads";\nexport * from "./live";\nexport * from "./ops";\n`,
 );
 
 console.log(`generated ${typeBlocks.length} types and ${operations.length} operations in ${outDir}`);

@@ -40,7 +40,7 @@ export function Today({
   overview: Overview | null;
   projects: ProjectSummary[];
   onNavigate: (view: View) => void;
-  onOpenProject: (projectId: string, deliverableId?: string) => void;
+  onOpenProject: (projectId: string, deliverableId?: string, documentId?: string, versionId?: string) => void;
   onOpenHref?: (href: string | undefined) => void;
   onReload: () => void;
 }) {
@@ -176,7 +176,7 @@ export function Today({
             <Button
               variant="primary"
               size="sm"
-              onClick={() => onOpenProject(overview.next_review!.project_id, overview.next_review!.deliverable_id)}
+              onClick={() => onOpenProject(overview.next_review!.project_id, overview.next_review!.deliverable_id, undefined, overview.next_review!.version_id)}
               arrow
             >
               Review now
@@ -217,7 +217,7 @@ export function Today({
                   </Card>
                 ) : (
                   active.map((project) => (
-                    <ProjectCard key={project.id} project={project} onOpen={() => onNavigate("projects")} />
+                    <ProjectCard key={project.id} project={project} onOpen={() => onOpenProject(project.id)} />
                   ))
                 )}
               </div>

@@ -116,7 +116,7 @@ export function Dialog({
         ref={ref}
         tabIndex={-1}
       >
-        <header className="dialog__head">
+        <div className="dialog__head">
           <div>
             <h2 className="dialog__title" id={titleId}>
               {title}
@@ -132,7 +132,7 @@ export function Dialog({
               <path d="m3.5 3.5 9 9m0-9-9 9" strokeLinecap="round" />
             </svg>
           </IconButton>
-        </header>
+        </div>
         <div className="dialog__body">{children}</div>
         {footer ? <footer className="dialog__foot">{footer}</footer> : null}
       </div>

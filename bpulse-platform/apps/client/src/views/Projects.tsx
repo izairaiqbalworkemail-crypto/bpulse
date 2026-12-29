@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import {
+  getConversations,
   getProjectsById,
   getProjectsByIdMembers,
   getProjectsByIdUpdates,
@@ -27,11 +28,13 @@ import {
   useAsync,
 } from "@ui";
 
+import { Knowledge } from "./Knowledge";
 import { DecisionsSection, DeliverablesSection } from "./Delivery";
 import { DocumentsSection, HandoverSection, JournalEntry, groupByWeek } from "./Workroom";
 
 export function Projects({
   projects,
+  onOpenHref,
   onReload,
   openId: requestedId,
   focusDeliverableId,
@@ -40,6 +43,7 @@ export function Projects({
   onOpenConsumed,
 }: {
   projects: ProjectSummary[];
+  onOpenHref: (href: string) => void;
   onReload: () => void;
   openId?: string | null;
   focusDeliverableId?: string | null;
@@ -49,9 +53,12 @@ export function Projects({
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
 
+  const [linked, setLinked] = useState(false);
+
   // A deep link (Today's review spotlight) opens the named project once.
   useEffect(() => {
     if (requestedId) {
+      setLinked(true);
       setOpenId(requestedId);
       onOpenConsumed?.();
     }
@@ -60,11 +67,14 @@ export function Projects({
   if (openId) {
     return (
       <ProjectDetailView
+        key={openId}
         id={openId}
-        focusDeliverableId={focusDeliverableId}
-        focusVersionId={focusVersionId}
-        focusDocumentId={focusDocumentId}
-        onBack={() => setOpenId(null)}
+        onOpenHref={onOpenHref}
+        requested={linked || requestedId === openId}
+        focusDeliverableId={linked ? focusDeliverableId : null}
+        focusVersionId={linked ? focusVersionId : null}
+        focusDocumentId={linked ? focusDocumentId : null}
+        onBack={() => { setLinked(false); setOpenId(null); }}
       />
     );
   }
@@ -151,7 +161,12 @@ function ProjectRow({ project, onOpen }: { project: ProjectSummary; onOpen: () =
   );
 }
 
+const sections = ["Overview", "Roadmap", "Activity", "Deliverables", "Decisions", "Knowledge", "Documents"] as const;
+type RoomSection = typeof sections[number];
+
 function ProjectDetailView({
+  onOpenHref,
+  requested,
   id,
   focusDeliverableId,
   focusVersionId,
@@ -159,11 +174,23 @@ function ProjectDetailView({
   onBack,
 }: {
   id: string;
+  onOpenHref: (href: string) => void;
+  requested: boolean;
   focusDeliverableId?: string | null;
   focusVersionId?: string | null;
   focusDocumentId?: string | null;
   onBack: () => void;
 }) {
+  const destination = focusDeliverableId ? "Deliverables" : focusDocumentId ? "Documents" : "Overview";
+  const [section, setSection] = useState<RoomSection>(requested ? destination : "Overview");
+  useEffect(() => {
+    if (requested) setSection(destination);
+  }, [requested, destination]);
+
+  const threads = useAsync(async () => {
+    const page = await getConversations();
+    return (page.conversations ?? []).filter(thread => thread.project_id === id);
+  }, [id]);
   const detail = useAsync<ProjectDetail>(() => getProjectsById(id), [id]);
   const updates = useAsync<ProjectUpdate[]>(async () => {
     const page = await getProjectsByIdUpdates(id);
@@ -179,17 +206,23 @@ function ProjectDetailView({
       detail.reload();
       updates.reload();
       members.reload();
+      threads.reload();
     };
     window.addEventListener("bpulse:workspace", onLive);
     return () => window.removeEventListener("bpulse:workspace", onLive);
-  }, [detail, updates, members]);
+  }, [detail, updates, members, threads]);
 
   const project = detail.data?.project;
   const milestones = detail.data?.milestones ?? [];
   const done = milestones.filter((milestone) => milestone.status === "completed").length;
   const percent = milestones.length > 0 ? (done / milestones.length) * 100 : 0;
 
-  if (detail.loading) {
+  const recent = updates.data?.[0];
+  const active = milestones.filter(m => m.status !== "completed");
+  const next = active.find(m => m.status === "in_progress") ?? active[0];
+  const delays = active.filter(m => m.reason || m.status === "deferred" || (m.target_at && !m.is_estimate && m.target_at.slice(0,10) < new Date().toISOString().slice(0,10)));
+
+  if (detail.loading && !detail.data) {
     return (
       <div className="stack stack--lg">
         <Skeleton className="skeleton--title" lines={1} />
@@ -233,7 +266,7 @@ function ProjectDetailView({
       </Button>
 
       <PageHeader
-        eyebrow={project.reference}
+        eyebrow={`Product Room · ${project.reference}`}
         title={project.name}
         description={project.summary || undefined}
         meta={
@@ -254,12 +287,45 @@ function ProjectDetailView({
         }
       />
 
-      <div className="detail-grid">
+      <nav className="room-nav" aria-label="Product Room">
+        {sections.map(item => (
+          <button key={item} type="button" aria-current={section === item ? "page" : undefined} onClick={() => setSection(item)}>
+            {item}
+          </button>
+        ))}
+      </nav>
+      <div className="detail-grid room-content">
         <div className="stack stack--lg">
-          <section>
+          {section === "Overview" && <>
+            <section>
+              <SectionHeader title="Up next" action={<Button variant="ghost" size="sm" onClick={() => setSection("Roadmap")}>Roadmap <Icon name="arrowRight" size={14} /></Button>} />
+              {next ? <Card className="room-next">
+                <Badge tone={toneForStatus(next.status)}>{humanize(next.status)}</Badge>
+                <h3>{next.title}</h3>
+                {next.objective && <p>{next.objective}</p>}
+                <p className="muted">{next.owner ?? "Unassigned"} · {next.target_at ? `${next.is_estimate ? "Proposed" : "Confirmed"} ${next.target_at.slice(0, 10)}` : "Date pending"}</p>
+                <ProgressBar value={percent} label={`${done} of ${milestones.length} milestones complete`} />
+              </Card> : <Card><EmptyState title={done ? "All published milestones complete" : "The roadmap is being prepared"} /></Card>}
+            </section>
+            {delays.length > 0 && <section>
+              <SectionHeader title="Schedule changes" />
+              {delays.map(item => <Card key={item.id}>
+                <strong>{item.title}</strong>
+                <p>{item.reason || (item.status === "deferred" ? "Deferred" : "Past the confirmed date")}</p>
+                <p className="muted">{item.recovery || "Recovery plan pending"}</p>
+              </Card>)}
+            </section>}
+            <section>
+              <SectionHeader title="Latest activity" action={<Button variant="ghost" size="sm" onClick={() => setSection("Activity")}>Journal <Icon name="arrowRight" size={14} /></Button>} />
+              {updates.error ? <p role="alert">{updates.error}</p> : recent ?
+                <Card><JournalEntry update={recent} /></Card> : <Card>{updates.loading ? "Loading updates…" : "No published updates yet."}</Card>}
+            </section>
+            <HandoverSection projectId={id} />
+          </>}
+          {section === "Roadmap" && <section>
             <SectionHeader
               title="Roadmap"
-              description="A date marked as an estimate is a forecast, not a commitment."
+              description="Proposed dates are estimates. Confirmed dates are commitments."
             />
             <Card padded={false}>
               <div className="progress-block">
@@ -283,14 +349,29 @@ function ProjectDetailView({
                         <p className="timeline__meta">
                           {milestone.target_at
                             ? new Date(milestone.target_at).toLocaleDateString("en-GB", {
+                                timeZone: "UTC",
                                 day: "numeric",
                                 month: "short",
                                 year: "numeric",
                               })
                             : "No date published"}
-                          {milestone.is_estimate ? " · estimate" : ""}
+                          {milestone.target_at && (milestone.is_estimate ? " · proposed" : " · confirmed")}
                           {milestone.completed_at ? ` · completed ${relativeTime(milestone.completed_at)}` : ""}
                         </p>
+                        {milestone.objective && <p>{milestone.objective}</p>}
+                        <p className="muted">{milestone.owner ?? "Unassigned"}{milestone.dependency && ` · Depends on ${milestone.dependency}`}</p>
+                        {milestone.criteria && <p><strong>Acceptance</strong> {milestone.criteria}</p>}
+                        {milestone.evidence && <p><strong>Evidence</strong> {milestone.evidence}</p>}
+                        {milestone.reason && <p><strong>Revised from {milestone.previous_at?.slice(0,10)}</strong> · {milestone.reason}</p>}
+                        {milestone.recovery && <p><strong>Recovery</strong> {milestone.recovery}</p>}
+                        {Boolean(milestone.history?.length) && <details>
+                          <summary>Change history</summary>
+                          {milestone.history?.map(change => <p key={change.revision}>
+                            {change.changed_at?.slice(0,10)} · {change.title} · {humanize(change.status ?? "")}
+                            {change.target_at && ` · ${change.is_estimate ? "Proposed" : "Confirmed"} ${change.target_at.slice(0,10)}`}
+                            {change.evidence && ` · ${change.evidence}`}
+                          </p>)}
+                        </details>}
                       </div>
                       <Badge tone={toneForStatus(milestone.status)}>{humanize(milestone.status)}</Badge>
                     </li>
@@ -298,15 +379,15 @@ function ProjectDetailView({
                 </ol>
               )}
             </Card>
-          </section>
+          </section>}
 
-          <DeliverablesSection
+          {section === "Deliverables" && <DeliverablesSection
             projectId={id}
             focusId={focusDeliverableId}
             focusVersionId={focusVersionId}
-          />
+          />}
 
-          <section>
+          {section === "Activity" && <section>
             <SectionHeader
               title="Journal"
               description="How your product is being built: what changed, why, and what you can try. Corrections are new entries."
@@ -340,16 +421,25 @@ function ProjectDetailView({
                 ))}
               </div>
             )}
-          </section>
-
-          <DocumentsSection projectId={id} focusId={focusDocumentId} />
-
-          <DecisionsSection projectId={id} />
-
-          <HandoverSection projectId={id} />
+          </section>}
+          {section === "Documents" && <DocumentsSection projectId={id} focusId={focusDocumentId} />}
+          {section === "Decisions" && <DecisionsSection projectId={id} />}
+          {section === "Knowledge" && <Knowledge projectId={id} />}
         </div>
-
         <div className="stack stack--lg">
+          <section>
+            <SectionHeader title="Project conversations" />
+            <Card padded={false}>
+              {threads.error ? <p role="alert">{threads.error}</p> : threads.data?.length ?
+                threads.data.map(thread => (
+                  <button key={thread.id} className="room-thread" onClick={() => onOpenHref("/inbox/" + thread.id)}>
+                    <strong>{thread.topic || "Project conversation"}</strong>
+                    {thread.unread ? <Badge tone="blue">{thread.unread} unread</Badge> : null}
+                    <span>{thread.last_message_preview}</span>
+                  </button>
+                )) : <EmptyState title={threads.loading ? "Loading discussions…" : "No project conversations yet"} />}
+            </Card>
+          </section>
           <section>
             <SectionHeader title="Team" description="People with access to this project." />
             <Card padded={false}>
@@ -374,31 +464,7 @@ function ProjectDetailView({
             </Card>
           </section>
 
-          <section>
-            <SectionHeader title="Project record" />
-            <Card>
-              <dl className="kv">
-                <div className="kv__row">
-                  <dt className="kv__label">Reference</dt>
-                  <dd className="kv__value mono">{project.reference}</dd>
-                </div>
-                <div className="kv__row">
-                  <dt className="kv__label">Stage</dt>
-                  <dd className="kv__value">{humanize(project.stage)}</dd>
-                </div>
-                <div className="kv__row">
-                  <dt className="kv__label">Health</dt>
-                  <dd className="kv__value">{humanize(project.health)}</dd>
-                </div>
-                <div className="kv__row">
-                  <dt className="kv__label">Milestones</dt>
-                  <dd className="kv__value tabular">
-                    {done} of {milestones.length}
-                  </dd>
-                </div>
-              </dl>
-            </Card>
-          </section>
+
         </div>
       </div>
     </>

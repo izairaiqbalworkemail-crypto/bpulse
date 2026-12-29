@@ -257,7 +257,7 @@ function ArticleDialog({
     setSummary(editing?.summary ?? "");
     setBody(editing?.body ?? "");
     setCategoryId(editing?.category_id ?? categories[0]?.id ?? "");
-    setProjectId("");
+    setProjectId(editing?.project_id ?? "");
     setError("");
   }
 

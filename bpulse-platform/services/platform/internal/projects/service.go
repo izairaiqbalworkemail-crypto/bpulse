@@ -225,73 +225,69 @@ func (s *Service) AddMember(ctx context.Context, actor platform.Actor, in Member
 			return ErrProjectNotFound
 		}
 
-		identityID, userID, err := identity.Ensure(ctx, tx, email, in.Name, "active")
+		identityID, userID, err := identity.Ensure(ctx, tx, email, in.Name, "pending")
 		if err != nil {
 			return err
 		}
 
-		if _, err := tx.Exec(ctx, `
-			INSERT INTO organization_memberships (organization_id, user_id, role, status)
-			VALUES ($1, $2, $3, 'active')
-			ON CONFLICT (organization_id, user_id)
-			DO UPDATE SET role = EXCLUDED.role, status = 'active', revoked_at = NULL`,
-			in.OrganizationID, userID, membershipRole); err != nil {
+		out = Member{UserID: userID, Name: in.Name, Email: email, Role: participantRole, Visibility: "published"}
+
+		var member bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (
+          SELECT FROM organization_memberships m JOIN identities i ON i.user_id=m.user_id
+          JOIN users u ON u.id=m.user_id
+           WHERE i.id=$1 AND i.verified_at IS NOT NULL AND u.status='active'
+             AND m.organization_id=$2 AND m.status='active')`, identityID, in.OrganizationID).Scan(&member); err != nil {
 			return err
 		}
-
-		if _, err := tx.Exec(ctx, `
+		if member {
+			if _, err := tx.Exec(ctx, `
 			INSERT INTO project_participants
 				(project_id, organization_id, user_id, role, visibility, granted_by)
 			VALUES ($1, $2, $3, $4, 'published', $5)
 			ON CONFLICT (project_id, user_id)
 			DO UPDATE SET role = EXCLUDED.role, visibility = 'published',
 			              revoked_at = NULL, granted_by = EXCLUDED.granted_by`,
-			in.ProjectID, in.OrganizationID, userID, participantRole, in.ActorID); err != nil {
-			return err
-		}
-
-		out = Member{UserID: userID, Name: in.Name, Email: email, Role: participantRole, Visibility: "published"}
-
-		// A person who has never verified their address cannot sign in. Grant
-		// access and invite them in the same operation, so the studio does not
-		// have to remember a second step.
-		if in.Invite {
-			var verifiedAt *time.Time
-			if err := tx.QueryRow(ctx, `
-				SELECT verified_at FROM identities WHERE id = $1`, identityID).Scan(&verifiedAt); err != nil {
+				in.ProjectID, in.OrganizationID, userID, participantRole, in.ActorID); err != nil {
 				return err
 			}
-			if verifiedAt == nil {
-				token, err := identity.RandomToken()
-				if err != nil {
-					return err
-				}
-				inviteToken = token
-				inviteNeeded = true
 
-				var credentialID uuid.UUID
-				if err := tx.QueryRow(ctx, `
+		} else {
+			if !in.Invite {
+				return platform.BadRequest("invite_required", "invite this person to the organization first")
+			}
+			out.Visibility = "pending"
+			token, err := identity.RandomToken()
+			if err != nil {
+				return err
+			}
+			inviteToken = token
+			inviteNeeded = true
+
+			var credentialID uuid.UUID
+			if err := tx.QueryRow(ctx, `
 					INSERT INTO credentials (identity_id, purpose, token_digest, expires_at)
 					VALUES ($1, $2, $3, $4) RETURNING id`,
-					identityID, identity.PurposeInvitation, identity.DigestToken(token),
-					s.now().Add(7*24*time.Hour)).Scan(&credentialID); err != nil {
-					return err
-				}
+				identityID, identity.PurposeInvitation, identity.DigestToken(token),
+				s.now().Add(7*24*time.Hour)).Scan(&credentialID); err != nil {
+				return err
+			}
 
-				if _, err := tx.Exec(ctx, `
-					INSERT INTO invitations
-						(organization_id, email_normalized, role, invited_by, credential_id, expires_at)
-					VALUES ($1, $2, $3, $4, $5, $6)
-					ON CONFLICT (organization_id, email_normalized) WHERE status = 'pending'
-					DO UPDATE SET role = EXCLUDED.role, credential_id = EXCLUDED.credential_id,
-					              expires_at = EXCLUDED.expires_at`,
-					in.OrganizationID, email, membershipRole, in.ActorID, credentialID,
-					s.now().Add(7*24*time.Hour)); err != nil {
-					return err
-				}
+			var invitation uuid.UUID
+			if err := tx.QueryRow(ctx, `INSERT INTO invitations
+                (organization_id,email_normalized,role,invited_by,credential_id,expires_at)
+                VALUES ($1,$2,$3,$4,$5,$6)
+                ON CONFLICT (organization_id,email_normalized) WHERE status='pending'
+                DO UPDATE SET credential_id=excluded.credential_id,expires_at=excluded.expires_at
+                RETURNING id`, in.OrganizationID, email, membershipRole, in.ActorID, credentialID, s.now().Add(7*24*time.Hour)).Scan(&invitation); err != nil {
+				return err
+			}
+			if _, err := tx.Exec(ctx, `INSERT INTO invitation_projects(organization_id,invitation_id,project_id,role,granted_by)
+              VALUES ($1,$2,$3,$4,$5) ON CONFLICT(invitation_id,project_id)
+              DO UPDATE SET role=excluded.role,granted_by=excluded.granted_by`, in.OrganizationID, invitation, in.ProjectID, participantRole, in.ActorID); err != nil {
+				return err
 			}
 		}
-
 		return audit.Record(ctx, tx, audit.Event{
 			OrganizationID: &in.OrganizationID,
 			ActorID:        &in.ActorID,
@@ -332,9 +328,7 @@ If you were not expecting this, you can ignore it.`, link),
 <p><a href="%s">Accept invitation</a></p>
 <p>If you were not expecting this, you can ignore it.</p>`, link),
 		}); err != nil {
-			// Access is already granted. A failed invitation is recoverable by
-			// resending; it must not roll the grant back.
-			platform.Logger(ctx).Error("invitation email failed", "error", err)
+			return out, platform.Internal("invitation saved but delivery failed. Retry to issue a fresh link")
 		}
 	}
 
@@ -672,51 +666,118 @@ func (s *Service) UpdateStatus(ctx context.Context, actor platform.Actor, orgID,
 	})
 }
 
-// UpdateMilestone changes a milestone the client already sees on the roadmap.
-func (s *Service) UpdateMilestone(ctx context.Context, actor platform.Actor, orgID, projectID, milestoneID uuid.UUID, status string, targetAt *time.Time, actorID uuid.UUID, ip string) error {
+type MilestoneInput struct {
+	Title        string     `json:"title"`
+	Objective    string     `json:"objective"`
+	Criteria     string     `json:"criteria"`
+	Evidence     string     `json:"evidence"`
+	OwnerID      *uuid.UUID `json:"owner_id"`
+	DependencyID *uuid.UUID `json:"dependency_id"`
+	TargetAt     *time.Time `json:"target_at"`
+	Estimate     *bool      `json:"is_estimate"`
+	Status       string     `json:"status"`
+	Reason       string     `json:"reason"`
+	Recovery     string     `json:"recovery"`
+	Revision     int        `json:"revision"`
+}
+
+// PublishMilestone serializes dependency edits per project. Older status-only
+// requests retain the existing plan and do not clear dates or assignments.
+func (s *Service) PublishMilestone(ctx context.Context, actor platform.Actor, orgID, projectID, milestoneID uuid.UUID, in MilestoneInput, ip string) error {
 	if !actor.Staff {
 		return platform.Forbidden("staff access is required")
 	}
-	switch status {
+	actorID := actor.UserID
+	creating := milestoneID == uuid.Nil
+	full := creating || in.Title != ""
+	title := strings.TrimSpace(in.Title)
+	if full && (len(title) < 2 || len(title) > 160 || strings.TrimSpace(in.Objective) == "" || strings.TrimSpace(in.Criteria) == "") {
+		return platform.BadRequest("invalid_plan", "provide a title, business objective and acceptance criteria")
+	}
+	if !full && in.Status == "" && in.TargetAt == nil {
+		return platform.BadRequest("invalid_plan", "provide a change")
+	}
+	switch in.Status {
 	case "", "planned", "in_progress", "completed", "deferred":
 	default:
 		return platform.BadRequest("invalid_status", "choose a known milestone status")
 	}
-	if status == "" && targetAt == nil {
-		return platform.BadRequest("invalid_milestone", "name a status or a target date")
+	if creating && in.TargetAt != nil && in.Estimate == nil {
+		return platform.BadRequest("missing_commitment", "choose proposed or confirmed")
 	}
 	return s.db.Tenant(ctx, orgID, actor, func(ctx context.Context, tx pgx.Tx) error {
-		var previous *time.Time
-		var title string
-		if err := tx.QueryRow(ctx, `
-			SELECT target_at, title FROM milestones
-			 WHERE id = $1 AND project_id = $2 AND organization_id = $3`,
-			milestoneID, projectID, orgID).Scan(&previous, &title); err != nil {
+		var locked uuid.UUID
+		if err := tx.QueryRow(ctx, `SELECT id FROM projects WHERE id=$1 AND organization_id=$2 FOR UPDATE`, projectID, orgID).Scan(&locked); err != nil {
 			if err == pgx.ErrNoRows {
-				return platform.NotFound("milestone not found")
+				return ErrProjectNotFound
 			}
 			return err
 		}
-		if _, err := tx.Exec(ctx, `
-			UPDATE milestones
-			   SET status = CASE WHEN $4 = '' THEN status ELSE $4 END,
-			       target_at = COALESCE($5, target_at),
-			       completed_at = CASE WHEN $4 = 'completed' THEN now()
-			                           WHEN $4 = '' THEN completed_at
-			                           ELSE NULL END,
-			       updated_at = now()
-			 WHERE id = $1 AND project_id = $2 AND organization_id = $3`,
-			milestoneID, projectID, orgID, status, targetAt); err != nil {
-			return err
-		}
-		if targetAt != nil && previous != nil && !targetAt.Equal(*previous) {
-			if _, err := tx.Exec(ctx, `
-				INSERT INTO milestone_delays
-					(milestone_id, organization_id, previous_at, revised_at, reason, recorded_by)
-				VALUES ($1, $2, $3, $4, $5, $6)`,
-				milestoneID, orgID, previous, targetAt, "Target date revised", actorID); err != nil {
+		if in.OwnerID != nil {
+			var ok bool
+			if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT FROM bp_project_members($1) WHERE user_id=$2 AND visibility='published')`, projectID, in.OwnerID).Scan(&ok); err != nil {
 				return err
 			}
+			if !ok {
+				return platform.BadRequest("invalid_owner", "choose a current project member")
+			}
+		}
+		if in.DependencyID != nil {
+			var valid bool
+			if err := tx.QueryRow(ctx, `WITH RECURSIVE chain AS (
+              SELECT id,dependency_id FROM milestones WHERE project_id=$1 AND id=$2
+              UNION SELECT m.id,m.dependency_id FROM milestones m JOIN chain c ON c.dependency_id=m.id WHERE m.project_id=$1)
+              SELECT count(*)>0 AND NOT coalesce(bool_or(id=$3),false) FROM chain`, projectID, in.DependencyID, milestoneID).Scan(&valid); err != nil {
+				return err
+			}
+			if !valid {
+				return platform.BadRequest("invalid_dependency", "choose a dependency on this project without a cycle")
+			}
+		}
+		if creating {
+			if err := tx.QueryRow(ctx, `INSERT INTO milestones(project_id,organization_id,title,objective,criteria,evidence,owner_id,dependency_id,status,target_at,is_estimate,completed_at)
+                VALUES($1,$2,$3,$4,$5,$6,$7,$8,coalesce(nullif($9,''),'planned'),$10,coalesce($11,true),CASE WHEN $9='completed' THEN now() END) RETURNING id`,
+				projectID, orgID, title, in.Objective, in.Criteria, in.Evidence, in.OwnerID, in.DependencyID, in.Status, in.TargetAt, in.Estimate).Scan(&milestoneID); err != nil {
+				return err
+			}
+		} else {
+			var previous *time.Time
+			var revision int
+			var priorTitle string
+			if err := tx.QueryRow(ctx, `SELECT target_at,title,revision FROM milestones WHERE id=$1 AND project_id=$2 FOR UPDATE`, milestoneID, projectID).Scan(&previous, &priorTitle, &revision); err != nil {
+				if err == pgx.ErrNoRows {
+					return platform.NotFound("milestone not found")
+				}
+				return err
+			}
+			if (full || in.Revision != 0) && in.Revision != revision {
+				return platform.Conflict("stale_milestone", "the plan changed. Reopen the milestone to review the latest revision")
+			}
+			if !full {
+				title = priorTitle
+			}
+			if previous != nil && in.TargetAt != nil && !in.TargetAt.Equal(*previous) {
+				if in.TargetAt.After(*previous) && (strings.TrimSpace(in.Reason) == "" || strings.TrimSpace(in.Recovery) == "") {
+					return platform.BadRequest("missing_recovery", "explain the delay and the recovery plan")
+				}
+				if _, err := tx.Exec(ctx, `INSERT INTO milestone_delays(milestone_id,organization_id,previous_at,revised_at,reason,recovery_plan,recorded_by)
+                    VALUES($1,$2,$3,$4,$5,$6,$7)`, milestoneID, orgID, previous, in.TargetAt, in.Reason, in.Recovery, actorID); err != nil {
+					return err
+				}
+			}
+			if _, err := tx.Exec(ctx, `UPDATE milestones SET title=$2,status=coalesce(nullif($3,''),status),
+                completed_at=CASE WHEN $3='' THEN completed_at WHEN $3='completed' THEN coalesce(completed_at,now()) END,
+                target_at=coalesce($4,target_at),is_estimate=coalesce($5,is_estimate),
+                objective=CASE WHEN $6 THEN $7 ELSE objective END,criteria=CASE WHEN $6 THEN $8 ELSE criteria END,
+                evidence=CASE WHEN $6 THEN $9 ELSE evidence END,owner_id=CASE WHEN $6 THEN $10 ELSE owner_id END,
+                dependency_id=CASE WHEN $6 THEN $11 ELSE dependency_id END,revision=revision+1,updated_at=now() WHERE id=$1`,
+				milestoneID, title, in.Status, in.TargetAt, in.Estimate, full, in.Objective, in.Criteria, in.Evidence, in.OwnerID, in.DependencyID); err != nil {
+				return err
+			}
+		}
+		if _, err := tx.Exec(ctx, `INSERT INTO milestone_history(organization_id,project_id,milestone_id,revision,snapshot,changed_by)
+            SELECT organization_id,project_id,id,revision,to_jsonb(m),$2 FROM milestones m WHERE id=$1`, milestoneID, actorID); err != nil {
+			return err
 		}
 		if err := realtime.Emit(ctx, tx, realtime.Event{
 			Type: "milestone.updated", OrganizationID: orgID, ProjectID: projectID,
@@ -729,7 +790,7 @@ func (s *Service) UpdateMilestone(ctx context.Context, actor platform.Actor, org
 			ProjectID:      projectID,
 			ActorID:        actorID,
 			Kind:           "milestone",
-			Title:          "Milestone moved: " + title,
+			Title:          "Roadmap · " + title,
 			Body:           "The studio updated this milestone on the project roadmap.",
 			Href:           "/projects/" + projectID.String(),
 			ResourceType:   "milestone",
@@ -745,7 +806,7 @@ func (s *Service) UpdateMilestone(ctx context.Context, actor platform.Actor, org
 			Action:         "milestone.updated",
 			ResourceType:   "milestone",
 			ResourceID:     &milestoneID,
-			Metadata:       map[string]any{"status": status},
+			Metadata:       map[string]any{"status": in.Status},
 			IP:             ip,
 		})
 	})

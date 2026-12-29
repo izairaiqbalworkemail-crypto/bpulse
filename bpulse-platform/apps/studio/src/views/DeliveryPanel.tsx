@@ -1,6 +1,6 @@
 // The studio side of Gate 3: create a deliverable, submit versions for
 // review, watch the client's verdicts, and keep the decision record.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   ApiError,
@@ -12,6 +12,9 @@ import {
   type Deliverable,
   type Decision,
   type Milestone,
+  type ProjectMember,
+  type ProjectUpdate,
+  postDecisionsByIdTransition,
 } from "@api";
 import {
   Badge,
@@ -120,7 +123,7 @@ export function DeliverablesPanel({
                         <span title={absoluteTime(latest.submitted_at)}>
                           {relativeTime(latest.submitted_at)}
                         </span>
-                        {latest.demo_url ? (
+                        {latest.demo_url?.startsWith("https://") ? (
                           <a className="version__demo" href={latest.demo_url} target="_blank" rel="noopener noreferrer">
                             Demo
                             <Icon name="external" size={11} />
@@ -391,7 +394,20 @@ function SubmitVersionDialog({
   );
 }
 
-export function DecisionsPanel({ projectId, orgId }: { projectId: string; orgId: string }) {
+type DecisionContext = {
+  members: ProjectMember[];
+  milestones: Milestone[];
+  updates: ProjectUpdate[];
+};
+
+const nextStage: Record<string, string> = {
+  proposed: "discussing",
+  accepted: "implemented",
+  implemented: "verified",
+  verified: "superseded",
+};
+
+export function DecisionsPanel({ projectId, orgId, ...context }: DecisionContext & { projectId: string; orgId: string }) {
   const toast = useToast();
   const [open, setOpen] = useState(false);
 
@@ -401,6 +417,22 @@ export function DecisionsPanel({ projectId, orgId }: { projectId: string; orgId:
     });
     return page.decisions ?? [];
   }, [projectId, orgId]);
+
+  useEffect(() => {
+    const refresh = () => decisions.reload();
+    window.addEventListener("bpulse:workspace", refresh);
+    return () => window.removeEventListener("bpulse:workspace", refresh);
+  }, [decisions.reload]);
+
+  async function advance(id: string, state?: string) {
+    if (!state) return;
+    try {
+      await postDecisionsByIdTransition(id, { state }, { query: { org: orgId } });
+    } catch (error) {
+      toast("danger", "Stage unchanged", error instanceof Error ? error.message : undefined);
+    }
+    decisions.reload();
+  }
 
   return (
     <section>
@@ -436,6 +468,16 @@ export function DecisionsPanel({ projectId, orgId }: { projectId: string; orgId:
                 </div>
                 <p className="decision__body">{decision.decision}</p>
                 <p className="decision__reason muted">{decision.reason}</p>
+                <div className="cluster">
+                  <Badge>{humanize(decision.state ?? "recorded")}</Badge>
+                  {decision.owner && <span>{decision.owner}</span>}
+                  {decision.state && nextStage[decision.state] && (
+                    <Button size="sm" variant="secondary" onClick={() => advance(decision.id, nextStage[decision.state!])}>
+                      {decision.state === "proposed" ? "Start discussion" : "Mark " + nextStage[decision.state]}
+                    </Button>
+                  )}
+                </div>
+                {decision.history?.map(item => <p key={item.state} className="muted">{humanize(item.state)} · {item.actor} · {absoluteTime(item.at)}</p>)}
               </li>
             ))}
           </ul>
@@ -443,6 +485,7 @@ export function DecisionsPanel({ projectId, orgId }: { projectId: string; orgId:
       </Card>
 
       <RecordDecisionDialog
+        {...context}
         open={open}
         projectId={projectId}
         orgId={orgId}
@@ -458,18 +501,25 @@ export function DecisionsPanel({ projectId, orgId }: { projectId: string; orgId:
 }
 
 function RecordDecisionDialog({
+  members, milestones, updates,
   open,
   projectId,
   orgId,
   onDismiss,
   onDone,
-}: {
+}: DecisionContext & {
   open: boolean;
   projectId: string;
   orgId: string;
   onDismiss: () => void;
   onDone: () => void;
 }) {
+  const deliveries = useAsync(async () => {
+    if (!open) return [];
+    const page = await getProjectsByIdDeliverables(projectId, { query: { org: orgId } });
+    return page.deliverables ?? [];
+  }, [open, orgId, projectId]);
+  const [owner, setOwner] = useState("");
   const [title, setTitle] = useState("");
   const [decision, setDecision] = useState("");
   const [reason, setReason] = useState("");
@@ -481,6 +531,8 @@ function RecordDecisionDialog({
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    const fields = new FormData(event.currentTarget as HTMLFormElement);
+    const read = (key: string) => String(fields.get(key) ?? "").trim() || undefined;
     setBusy(true);
     setError("");
     try {
@@ -492,7 +544,14 @@ function RecordDecisionDialog({
           reason,
           alternatives,
           implications,
-          decided_by_name: decidedBy,
+          decided_by_name: owner ? undefined : decidedBy,
+          owner_id: owner || undefined,
+          milestone_id: read("milestone"),
+          deliverable_id: read("delivery"),
+          update_id: read("update"),
+          tradeoffs: read("tradeoffs"),
+          technical: read("technical"),
+          evidence: read("evidence"),
         },
         { query: orgId ? { org: orgId } : {} },
       );
@@ -502,6 +561,7 @@ function RecordDecisionDialog({
       setAlternatives("");
       setImplications("");
       setDecidedBy("");
+      setOwner("");
       onDone();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not record the decision.");
@@ -515,7 +575,7 @@ function RecordDecisionDialog({
       open={open}
       onDismiss={onDismiss}
       title="Record a decision"
-      description="The client sees this. Write the business consequence, not only the technical choice."
+      description="Choose a stakeholder to request a decision, or document a choice already made."
       size="lg"
       footer={
         <>
@@ -528,7 +588,7 @@ function RecordDecisionDialog({
             loading={busy}
             disabled={!title.trim() || decision.trim().length < 5 || reason.trim().length < 5}
           >
-            Record decision
+            {owner ? "Publish proposal" : "Record decision"}
           </Button>
         </>
       }
@@ -537,10 +597,16 @@ function RecordDecisionDialog({
         <Field label="Title">
           <Input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Use managed PostgreSQL" />
         </Field>
-        <Field label="The decision">
+        <Field label="Decision owner">
+          <Select value={owner} onChange={e => setOwner(e.target.value)}>
+            <option value="">Record an existing decision</option>
+            {members.filter(m => ["owner", "stakeholder"].includes(m.role) && m.visibility === "published").map(m => <option key={m.user_id} value={m.user_id}>{m.name || m.email}</option>)}
+          </Select>
+        </Field>
+        <Field label={owner ? "Proposed solution" : "The decision"}>
           <Textarea required rows={2} value={decision} onChange={(e) => setDecision(e.target.value)} />
         </Field>
-        <Field label="Why">
+        <Field label="Problem and rationale">
           <Textarea required rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
         </Field>
         <Field label="Alternatives considered" optional>
@@ -549,9 +615,24 @@ function RecordDecisionDialog({
         <Field label="Business implications" optional>
           <Textarea rows={2} value={implications} onChange={(e) => setImplications(e.target.value)} />
         </Field>
-        <Field label="Decided by" optional hint="Defaults to you.">
+        <Field label="Trade-offs" optional><Textarea name="tradeoffs" rows={2} /></Field>
+        <Field label="Technical impact" optional><Textarea name="technical" rows={2} /></Field>
+        <Field label="Supporting evidence" optional><Textarea name="evidence" rows={2} /></Field>
+        <Field label="Milestone" optional><Select name="milestone">
+          <option value="">No milestone</option>
+          {milestones.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+        </Select></Field>
+        <Field label="Deliverable" optional><Select name="delivery">
+          <option value="">No deliverable</option>
+          {deliveries.data?.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+        </Select></Field>
+        <Field label="Published update" optional><Select name="update">
+          <option value="">No update</option>
+          {updates.filter(item => item.client_visible && item.published_at).map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+        </Select></Field>
+        {!owner && <Field label="Decided by" optional hint="Defaults to you.">
           <Input value={decidedBy} onChange={(e) => setDecidedBy(e.target.value)} placeholder="Name" />
-        </Field>
+        </Field>}
         {error ? <p className="notice notice--warn">{error}</p> : null}
       </form>
     </Dialog>
