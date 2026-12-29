@@ -232,8 +232,12 @@ export function postConversationsByIdRead(id: string, options: RequestOptions = 
   return request<void>("POST", `/conversations/${encodeURIComponent(id)}/read`, undefined, options);
 }
 
-export function postMessagesByIdSave(id: string, options: RequestOptions = {}): Promise<void> {
-  return request<void>("POST", `/messages/${encodeURIComponent(id)}/save`, undefined, options);
+export function postMessagesByIdSave(id: string, options: RequestOptions = {}): Promise<{
+  saved: boolean;
+}> {
+  return request<{
+  saved: boolean;
+}>("POST", `/messages/${encodeURIComponent(id)}/save`, undefined, options);
 }
 
 export function postMessagesByIdReactions(id: string, body: {

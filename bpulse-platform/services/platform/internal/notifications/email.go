@@ -8,6 +8,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -99,6 +101,7 @@ func (e *Emailer) HandleMessageNotification(ctx context.Context, payload []byte)
 		topic          string
 		projectName    string
 		messageBody    string
+		staffName      string
 	)
 
 	err := e.db.StaffSystem(ctx, func(ctx context.Context, tx pgx.Tx) error {
@@ -119,12 +122,14 @@ func (e *Emailer) HandleMessageNotification(ctx context.Context, payload []byte)
 		if err := tx.QueryRow(ctx, `
 			SELECT coalesce(c.topic, ''),
 			       coalesce(p.name, ''),
-			       m.body
-			  FROM messages m
+			       m.body,m.author_name,CASE WHEN m.author_kind='staff' AND EXISTS (
+ SELECT FROM studio_grants g WHERE g.user_id=m.author_id AND g.organization_id=m.organization_id AND g.revoked_at IS NULL)
+ THEN m.author_name ELSE '' END
+ FROM messages m
 			  JOIN conversations c ON c.id = m.conversation_id
 			  LEFT JOIN projects p ON p.id = c.project_id
 			 WHERE m.id = $1 AND m.conversation_id = $2 AND m.status = 'published'`,
-			in.MessageID, in.ConversationID).Scan(&topic, &projectName, &messageBody); err != nil {
+			in.MessageID, in.ConversationID).Scan(&topic, &projectName, &messageBody, &in.AuthorName, &staffName); err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
 				// The message was withdrawn. Suppress rather than email a link
 				// to something the recipient cannot open.
@@ -172,9 +177,9 @@ func (e *Emailer) HandleMessageNotification(ctx context.Context, payload []byte)
 
 	in.RecipientEmail = recipientEmail
 
-	excerpt := in.Excerpt
-	if excerpt == "" {
-		excerpt = messageBody
+	excerpt := messageBody
+	if runes := []rune(messageBody); len(runes) > 280 {
+		excerpt = string(runes[:279]) + "…"
 	}
 
 	contextLine := projectName
@@ -194,8 +199,8 @@ func (e *Emailer) HandleMessageNotification(ctx context.Context, payload []byte)
 	link := fmt.Sprintf("%s/inbox/%s", e.cfg.BaseURL, in.ConversationID)
 
 	providerID, sendErr := e.mailer.Send(ctx, platform.Mail{
-		To:       in.RecipientEmail,
-		Subject:  subject,
+		To: in.RecipientEmail, StaffName: staffName,
+		Subject:  strings.Join(strings.Fields(subject), " "),
 		Template: "message_notification",
 		Tags: map[string]string{
 			"notification": in.NotificationID.String(),
@@ -217,7 +222,7 @@ Breakthrough Pulse`,
 <blockquote>%s</blockquote>
 <p><a href="%s">Open the conversation</a></p>
 <p>Breakthrough Pulse</p>`,
-			contextLine, in.AuthorName, contextSuffix(topic), excerpt, link),
+			html.EscapeString(contextLine), html.EscapeString(in.AuthorName), html.EscapeString(contextSuffix(topic)), html.EscapeString(excerpt), html.EscapeString(link)),
 	})
 
 	if sendErr != nil {

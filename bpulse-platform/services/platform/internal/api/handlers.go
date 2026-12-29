@@ -353,8 +353,8 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request, sess ide
 		}
 
 		if err := tx.QueryRow(ctx, `
-			SELECT count(*)::int FROM milestones
-			 WHERE organization_id = $1 AND status <> 'completed'`, orgID).Scan(&out.Milestones); err != nil {
+			SELECT count(*)::int FROM milestones m JOIN projects p ON p.id=m.project_id
+ WHERE m.organization_id=$1 AND m.status<>'completed' AND ($2 OR `+visible("p")+`)`, orgID, staff, sess.UserID).Scan(&out.Milestones); err != nil {
 			return err
 		}
 
@@ -866,6 +866,19 @@ func (s *Server) handleCreateConversation(w http.ResponseWriter, r *http.Request
 			return err
 		}
 
+		// Only people explicitly assigned to this project join its shared thread.
+		// New client conversations also need a recipient in Studio.
+		if sess.Kind == "client" {
+			if _, err := tx.Exec(ctx, `
+                INSERT INTO conversation_participants(conversation_id,user_id,role)
+                SELECT $1,pp.user_id,'member' FROM project_participants pp
+                 WHERE pp.organization_id=$2 AND pp.project_id=$3 AND pp.revoked_at IS NULL
+                   AND pp.role IN ('engineer','lead') AND pp.user_id<>$4
+                ON CONFLICT DO NOTHING`, conversationID, orgID, in.ProjectID, sess.UserID); err != nil {
+				return err
+			}
+		}
+
 		// Staff starting a project conversation brings the published project
 		// participants in, so the client is not left outside their own thread.
 		if sess.Kind == "staff" && in.ProjectID != nil {
@@ -925,8 +938,8 @@ func (s *Server) handleListMessages(w http.ResponseWriter, r *http.Request, sess
 		}
 	}
 
-	messages, next, err := s.messaging.ListMessages(r.Context(), actorFor(sess), orgID, id,
-		r.URL.Query().Get("before"), limit)
+	messages, next, err := s.messaging.SearchMessages(r.Context(), actorFor(sess), orgID, id,
+		r.URL.Query().Get("before"), limit, r.URL.Query().Get("q"), r.URL.Query().Get("saved") == "true")
 	if err != nil {
 		platform.WriteErr(w, err)
 		return

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useEffect, useRef } from "react";
 
 import { Icon } from "./icons";
 import { Avatar, Button, EmptyState, Skeleton, absoluteTime, clockTime, cx, dayLabel, isSameDay } from "./primitives";
@@ -12,6 +12,9 @@ import { Avatar, Button, EmptyState, Skeleton, absoluteTime, clockTime, cx, dayL
 export type StreamMessage = {
   id: string;
   author: string;
+  role?: string;
+  saved?: boolean;
+  replyTo?: string | null;
   /** True when the message belongs to the person reading it. */
   mine: boolean;
   body: string;
@@ -31,6 +34,7 @@ function isContinuation(previous: StreamMessage | undefined, current: StreamMess
 
 export function MessageStream({
   items,
+  controls,
   loading,
   error,
   onRetryLoad,
@@ -41,6 +45,7 @@ export function MessageStream({
   otherLabel = "Studio",
 }: {
   items: StreamMessage[];
+  controls: ReturnType<typeof import("./useThread").useThread>["controls"];
   loading?: boolean;
   error?: string;
   onRetryLoad?: () => void;
@@ -53,13 +58,27 @@ export function MessageStream({
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  const bottom = useRef(true);
+  const anchor = useRef<{height:number;top:number} | null>(null);
+  useLayoutEffect(() => {
     const node = scrollRef.current;
-    if (node) node.scrollTop = node.scrollHeight;
+    if (!node || loading) return;
+    if (anchor.current) {
+      node.scrollTop = anchor.current.top + node.scrollHeight - anchor.current.height;
+      anchor.current = null;
+    } else if (bottom.current) node.scrollTop = node.scrollHeight;
   }, [scrollKey, items.length, loading]);
 
   return (
-    <div className="pane__body" ref={scrollRef} tabIndex={0} aria-label="Messages">
+    <>
+    <div className="thread-search" ref={controls.pane}>
+      <input type="search" aria-label="Find in conversation" placeholder="Find in conversation"
+        value={controls.query} maxLength={64} onChange={e=>controls.setQuery(e.target.value)} />
+      <Button variant="ghost" size="sm" aria-pressed={controls.saved} onClick={()=>controls.setSaved(!controls.saved)}>
+        {controls.saved ? "Show all" : "Saved"}
+      </Button>
+    </div>
+    <div className="pane__body" ref={scrollRef} onScroll={e=>{const el=e.currentTarget;bottom.current=el.scrollHeight-el.clientHeight-el.scrollTop<48}} tabIndex={0} aria-label="Messages">
       {loading ? (
         <div className="stack stack--sm">
           <Skeleton lines={2} />
@@ -80,9 +99,14 @@ export function MessageStream({
           }
         />
       ) : items.length === 0 ? (
-        <EmptyState icon={<Icon name="inbox" size={18} />} title={emptyTitle} body={emptyBody} />
+        <EmptyState icon={<Icon name="inbox" size={18} />} title={controls.query || controls.saved ? "No matching messages" : emptyTitle} body={controls.query || controls.saved ? "Try another search or show all messages." : emptyBody} />
       ) : (
         <div className="stream">
+          {controls.more && <Button size="sm" variant="ghost" onClick={()=>{
+            const node = scrollRef.current;
+            if(node) anchor.current = {height:node.scrollHeight,top:node.scrollTop};
+            void controls.more?.();
+          }}>Earlier messages</Button>}
           {items.map((message, index) => {
             const previous = items[index - 1];
             const newDay = !previous || !isSameDay(previous.createdAt, message.createdAt);
@@ -111,19 +135,22 @@ export function MessageStream({
                     {grouped ? null : (
                       <div className="msg__meta">
                         <span className="msg__author">{message.author}</span>
-                        <span className="msg__role">{message.mine ? selfLabel : otherLabel}</span>
+                        <span className="msg__role">{message.mine ? selfLabel : message.role ?? otherLabel}</span>
                         <span className="msg__time" title={absoluteTime(message.createdAt)}>
                           {clockTime(message.createdAt)}
                         </span>
                       </div>
                     )}
                     <div className="msg__bubble">
+                      {message.replyTo && <blockquote className="thread-quote">
+                        {items.find(item=>item.id===message.replyTo)?.body.slice(0,180) ?? "Reply to an earlier message"}
+                      </blockquote>}
                       <p className="msg__body">{message.body}</p>
                       {message.attachments?.length ? (
                         <ul className="msg__files">
                           {message.attachments.map((file) => (
                             <li key={file.href}>
-                              <a href={file.href}>{file.name}</a>
+                              {file.status === "clean" ? <a href={file.href}>{file.name}</a> : file.name}
                               {file.status && file.status !== "clean" ? (
                                 <span className="msg__status"> · {file.status === "pending" ? "Scanning" : "Unavailable"}</span>
                               ) : null}
@@ -132,6 +159,10 @@ export function MessageStream({
                         </ul>
                       ) : null}
                     </div>
+                    {!message.id.startsWith("local-") && <div className="thread-actions">
+                      <button type="button" onClick={()=>controls.setReply(message)}>Reply</button>
+                      <button type="button" aria-pressed={message.saved} onClick={()=>void controls.toggle(message)}>{message.saved ? "Unsave" : "Save"}</button>
+                    </div>}
                     {message.status === "withdrawn" ? (
                       <span className="msg__status">Withdrawn by its author</span>
                     ) : null}
@@ -160,6 +191,11 @@ export function MessageStream({
         </div>
       )}
     </div>
+    {controls.reply && <div className="thread-search">
+      <span role="status">Replying to {controls.reply.author} · {controls.reply.body.slice(0,100)}</span>
+      <Button size="sm" variant="ghost" onClick={()=>controls.setReply(undefined)}>Cancel reply</Button>
+    </div>}
+    </>
   );
 }
 
@@ -240,6 +276,7 @@ export function Composer({
             }
           }}
         />
+        {hint && onAttach && <span className="composer__hint" role="status">{hint}</span>}
         <div className="composer__bar">
           {onAttach ? (
             <button type="button" className="btn btn--link composer__attach" onClick={onAttach} disabled={disabled || sending}>

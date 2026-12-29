@@ -3,15 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ApiError,
   getConversations,
-  getConversationsByIdDraft,
-  getConversationsByIdMessages,
   postConversationsByIdMessages,
-  postConversationsByIdRead,
-  putConversationsByIdDraft,
   uploadDocument,
-  documentDownloadUrl,
   type Conversation,
-  type Message,
 } from "@api";
 import {
   Badge,
@@ -21,6 +15,7 @@ import {
   EmptyState,
   Icon,
   MessageStream,
+  useThread,
   PageHeader,
   SearchInput,
   Tabs,
@@ -33,22 +28,6 @@ import {
 } from "@ui";
 
 type LocalMessage = StreamMessage & { createdAt: string };
-
-function streamFrom(message: Message, orgId: string): StreamMessage {
-  return {
-    id: message.id,
-    author: message.author_name || "Client",
-    mine: message.author_kind === "staff",
-    body: message.body,
-    createdAt: message.created_at ?? "",
-    status: message.status === "withdrawn" ? "withdrawn" : message.author_kind === "staff" ? "sent" : undefined,
-    attachments: (message.attachments ?? []).map((file) => ({
-      name: file.filename || file.title,
-      href: documentDownloadUrl(file.document_id, file.version_id, { org: orgId || undefined, inline: true }),
-      status: file.scan_status,
-    })),
-  };
-}
 
 export function StudioInbox({ orgId }: { orgId: string }) {
   const toast = useToast();
@@ -186,7 +165,7 @@ export function StudioInbox({ orgId }: { orgId: string }) {
         <div className="inbox__pane">
           {active ? (
             <StaffConversation
-              key={active.id}
+              key={orgId + active.id}
               conversation={active}
               orgId={orgId}
               onBack={() => setMobilePane("list")}
@@ -234,69 +213,12 @@ function StaffConversation({
   onToast: ReturnType<typeof useToast>;
 }) {
   const scope = orgId ? { org: orgId } : {};
-  const [messages, setMessages] = useState<StreamMessage[]>([]);
+  const {messages,loading,error,setError,draft,setDraft,queueDraft,draftState,ready,
+    sent: committed,reply,controls,flush,loadMessages} = useThread(conversation.id,orgId);
   const [local, setLocal] = useState<LocalMessage[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const revisionRef = useRef(0);
-  const saveTimer = useRef<number | undefined>(undefined);
-
-  const loadMessages = useCallback(async () => {
-    setLoading(true);
-    try {
-      const page = await getConversationsByIdMessages(conversation.id, {
-        query: { limit: 50, ...scope },
-      });
-      setMessages((page.messages ?? []).map((message) => streamFrom(message, orgId)));
-      const stored = await getConversationsByIdDraft(conversation.id, { query: scope }).catch(() => null);
-      revisionRef.current = stored?.draft?.revision ?? 0;
-      setDraft((current) => (current === "" ? (stored?.draft?.body ?? "") : current));
-      await postConversationsByIdRead(conversation.id, { query: scope }).catch(() => undefined);
-      setError("");
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not load this conversation.");
-    } finally {
-      setLoading(false);
-    }
-  }, [conversation.id, orgId]);
-
-  useEffect(() => {
-    void loadMessages();
-  }, [loadMessages]);
-
-  useEffect(() => {
-    const onLive = (event: Event) => {
-      const detail = (event as CustomEvent<{ type?: string; conversation?: string }>).detail;
-      if (!detail?.type || detail.type === "message.created") {
-        if (!detail?.conversation || detail.conversation === conversation.id) void loadMessages();
-      }
-    };
-    window.addEventListener("bpulse:workspace", onLive);
-    return () => window.removeEventListener("bpulse:workspace", onLive);
-  }, [conversation.id, loadMessages]);
-
-  useEffect(() => () => window.clearTimeout(saveTimer.current), []);
-
-  const queueDraft = (value: string) => {
-    window.clearTimeout(saveTimer.current);
-    if (!value.trim()) return;
-    saveTimer.current = window.setTimeout(() => {
-      void putConversationsByIdDraft(
-        conversation.id,
-        { body: value, expected_revision: revisionRef.current },
-        { query: scope },
-      )
-        .then((saved) => {
-          revisionRef.current = saved.revision ?? revisionRef.current;
-        })
-        .catch(() => undefined);
-    }, 900);
-  };
-
   const send = async () => {
     const body = draft.trim();
     if ((!body && !pendingFile) || sending) return;
@@ -307,6 +229,7 @@ function StaffConversation({
       ...current,
       { id: tempId, author: "You", mine: true, body: body || pendingFile?.name || "Shared a file", createdAt: new Date().toISOString(), status: "pending" },
     ]);
+    flush();
     setDraft("");
     const file = pendingFile;
     setPendingFile(null);
@@ -327,11 +250,11 @@ function StaffConversation({
       }
       const sent = await postConversationsByIdMessages(
         conversation.id,
-        { body: body || "Shared a file", operation_id: operationId, document_ids: documentIds },
+        { body: body || "Shared a file", operation_id: operationId, reply_to_id: reply?.id, document_ids: documentIds },
         { query: scope },
       );
       setLocal((current) => current.filter((item) => item.id !== tempId));
-      setMessages((current) => [...current, streamFrom(sent, orgId)]);
+      committed(sent);
       onSent();
     } catch (err) {
       setLocal((current) =>
@@ -375,6 +298,7 @@ function StaffConversation({
       </div>
 
       <MessageStream
+        controls={controls}
         items={mergeStream(messages, local)}
         loading={loading}
         error={error}
@@ -396,12 +320,11 @@ function StaffConversation({
       />
       <Composer
         value={draft}
-        onChange={(value) => {
-          setDraft(value);
-          queueDraft(value);
-        }}
+        onChange={queueDraft}
+        disabled={!ready || sending}
         onSend={() => void send()}
         sending={sending}
+        hint={draftState === "conflict" ? "Draft could not be saved. Copy your text before reopening." : draftState==="saved" ? "Draft saved" : undefined}
         placeholder="Reply to the client…"
         error={messages.length > 0 ? error : undefined}
         onDismissError={() => setError("")}

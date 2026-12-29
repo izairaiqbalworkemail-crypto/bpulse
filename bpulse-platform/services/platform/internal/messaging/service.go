@@ -51,6 +51,8 @@ type Conversation struct {
 
 // Message is a published message.
 type Message struct {
+	Saved          bool       `json:"saved"`
+	Mine           bool       `json:"mine"`
 	ID             uuid.UUID  `json:"id"`
 	ConversationID uuid.UUID  `json:"conversation_id"`
 	AuthorID       *uuid.UUID `json:"author_id"`
@@ -274,6 +276,13 @@ func (s *Service) GetConversation(ctx context.Context, actor platform.Actor, org
 // ListMessages returns a page newest-first, with a cursor for the next page.
 // Cursor pagination keeps the boundary stable when a new message arrives.
 func (s *Service) ListMessages(ctx context.Context, actor platform.Actor, orgID, conversationID uuid.UUID, before string, limit int) ([]Message, string, error) {
+	return s.SearchMessages(ctx, actor, orgID, conversationID, before, limit, "", false)
+}
+
+func (s *Service) SearchMessages(ctx context.Context, actor platform.Actor, orgID, conversationID uuid.UUID, before string, limit int, query string, savedOnly bool) ([]Message, string, error) {
+	if len(query) > 256 {
+		return nil, "", platform.BadRequest("invalid_query", "choose a shorter search")
+	}
 	if limit <= 0 || limit > 100 {
 		limit = 50
 	}
@@ -293,19 +302,22 @@ func (s *Service) ListMessages(ctx context.Context, actor platform.Actor, orgID,
 			return platform.BadRequest("invalid_cursor", "the cursor is not valid")
 		}
 
-		args := []any{conversationID}
+		args := []any{conversationID, actor.UserID, strings.TrimSpace(query), savedOnly}
 		clause := ""
 		if hasCursor {
 			args = append(args, cursorAt, cursorID)
-			clause = "AND (m.created_at, m.id) < ($2, $3)"
+			clause = "AND (m.created_at, m.id) < ($5, $6)"
 		}
 		args = append(args, limit+1)
 
 		q := fmt.Sprintf(`
 			SELECT m.id, m.conversation_id, m.author_id, m.author_kind, m.author_name,
-			       m.body, m.format, m.reply_to_id, m.status, m.revision, m.created_at, m.edited_at
-			  FROM messages m
-			 WHERE m.conversation_id = $1 AND m.status = 'published' %s
+			       m.body, m.format, m.reply_to_id, m.status, m.revision, m.created_at, m.edited_at,
+ sm.message_id IS NOT NULL,coalesce(m.author_id=$2,false)
+ FROM messages m LEFT JOIN saved_messages sm ON sm.message_id=m.id AND sm.user_id=$2
+ WHERE m.conversation_id=$1 AND m.status='published'
+ AND ($3::text='' OR strpos(lower(m.body),lower($3))>0 OR strpos(lower(m.author_name),lower($3))>0)
+ AND (NOT $4::boolean OR sm.message_id IS NOT NULL) %s
 			 ORDER BY m.created_at DESC, m.id DESC
 			 LIMIT $%d`, clause, len(args))
 
@@ -318,7 +330,7 @@ func (s *Service) ListMessages(ctx context.Context, actor platform.Actor, orgID,
 		for rows.Next() {
 			var m Message
 			if err := rows.Scan(&m.ID, &m.ConversationID, &m.AuthorID, &m.AuthorKind, &m.AuthorName,
-				&m.Body, &m.Format, &m.ReplyToID, &m.Status, &m.Revision, &m.CreatedAt, &m.EditedAt); err != nil {
+				&m.Body, &m.Format, &m.ReplyToID, &m.Status, &m.Revision, &m.CreatedAt, &m.EditedAt, &m.Saved, &m.Mine); err != nil {
 				return err
 			}
 			out = append(out, m)
@@ -382,18 +394,6 @@ func (s *Service) Send(ctx context.Context, actor platform.Actor, in SendInput) 
 		in.AuthorKind = "client"
 	}
 
-	// Retry path: if this author already sent with this operation id, return
-	// the original message instead of creating a second one.
-	if in.OperationID != nil {
-		found, err := s.findByOperation(ctx, actor, in.OrganizationID, in.AuthorID, *in.OperationID)
-		if err != nil {
-			return out, err
-		}
-		if found != nil {
-			return *found, nil
-		}
-	}
-
 	err := s.db.Tenant(ctx, in.OrganizationID, actor, func(ctx context.Context, tx pgx.Tx) error {
 		conv, err := authorize(ctx, tx, actor, in.OrganizationID, in.ConversationID)
 		if err != nil {
@@ -427,7 +427,8 @@ func (s *Service) Send(ctx context.Context, actor platform.Actor, in SendInput) 
 			INSERT INTO messages
 				(conversation_id, organization_id, author_id, author_kind, author_name,
 				 body, reply_to_id, operation_id)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+ VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+ ON CONFLICT(author_id,operation_id) DO NOTHING
 			RETURNING id, conversation_id, author_id, author_kind, author_name, body,
 			          format, reply_to_id, status, revision, created_at, edited_at`,
 			in.ConversationID, in.OrganizationID, in.AuthorID, in.AuthorKind, in.AuthorName,
@@ -435,15 +436,34 @@ func (s *Service) Send(ctx context.Context, actor platform.Actor, in SendInput) 
 
 		if err := row.Scan(&out.ID, &out.ConversationID, &out.AuthorID, &out.AuthorKind, &out.AuthorName,
 			&out.Body, &out.Format, &out.ReplyToID, &out.Status, &out.Revision, &out.CreatedAt, &out.EditedAt); err != nil {
-			// A concurrent retry may have won the unique constraint. Resolve it.
-			if isUniqueViolation(err) {
-				found, findErr := s.findByOperation(ctx, actor, in.OrganizationID, in.AuthorID, *in.OperationID)
-				if findErr == nil && found != nil {
-					out = *found
-					return nil
-				}
+			// Wait for the competing insert without aborting this transaction.
+			// Recheck access before returning the original published message.
+			if !errors.Is(err, pgx.ErrNoRows) || in.OperationID == nil {
+				return err
 			}
-			return err
+			if _, err := authorize(ctx, tx, actor, in.OrganizationID, in.ConversationID); err != nil {
+				return err
+			}
+			err = tx.QueryRow(ctx, `
+                SELECT id,conversation_id,author_id,author_kind,author_name,body,
+                       format,reply_to_id,status,revision,created_at,edited_at
+                  FROM messages WHERE author_id=$1 AND operation_id=$2
+                   AND organization_id=$3 AND conversation_id=$4 AND status='published'`,
+				actor.UserID, in.OperationID, in.OrganizationID, in.ConversationID).
+				Scan(&out.ID, &out.ConversationID, &out.AuthorID, &out.AuthorKind, &out.AuthorName,
+					&out.Body, &out.Format, &out.ReplyToID, &out.Status, &out.Revision, &out.CreatedAt, &out.EditedAt)
+			if errors.Is(err, pgx.ErrNoRows) {
+				return platform.Conflict("operation_used", "choose a new operation")
+			}
+			if err != nil {
+				return err
+			}
+			repeated := []Message{out}
+			if err := loadAttachments(ctx, tx, repeated); err != nil {
+				return err
+			}
+			out = repeated[0]
+			return nil
 		}
 
 		if _, err := tx.Exec(ctx, `
@@ -481,16 +501,13 @@ func (s *Service) Send(ctx context.Context, actor platform.Actor, in SendInput) 
 			       jsonb_build_object(
 			         'message_id', $2::uuid,
 			         'conversation_id', $3::uuid,
-			         'author_name', $4::text,
-			         'excerpt', $5::text,
 			         'notification_id', n.id,
 			         'recipient_id', n.user_id),
 			       'message:' || $2::uuid::text || ':' || n.id::text
 			     FROM notifications n
 			    WHERE n.resource_id = $2::uuid AND n.kind = 'message'
-			      AND n.user_id <> $6::uuid`,
-			in.OrganizationID, out.ID, in.ConversationID, in.AuthorName,
-			truncate(body, 280), in.AuthorID); err != nil {
+			      AND n.user_id <> $4::uuid`,
+			in.OrganizationID, out.ID, in.ConversationID, in.AuthorID); err != nil {
 			return err
 		}
 
@@ -528,38 +545,10 @@ func (s *Service) Send(ctx context.Context, actor platform.Actor, in SendInput) 
 		return out, err
 	}
 
+	out.Mine = true
 	return out, nil
 }
 
-func (s *Service) findByOperation(ctx context.Context, actor platform.Actor, orgID, authorID, operationID uuid.UUID) (*Message, error) {
-	var out *Message
-
-	err := s.db.Tenant(ctx, orgID, actor, func(ctx context.Context, tx pgx.Tx) error {
-		var m Message
-		err := tx.QueryRow(ctx, `
-			SELECT id, conversation_id, author_id, author_kind, author_name, body,
-			       format, reply_to_id, status, revision, created_at, edited_at
-			  FROM messages
-			 WHERE author_id = $1 AND operation_id = $2`, authorID, operationID).
-			Scan(&m.ID, &m.ConversationID, &m.AuthorID, &m.AuthorKind, &m.AuthorName, &m.Body,
-				&m.Format, &m.ReplyToID, &m.Status, &m.Revision, &m.CreatedAt, &m.EditedAt)
-		if errors.Is(err, pgx.ErrNoRows) {
-			return nil
-		}
-		if err != nil {
-			return err
-		}
-		out = &m
-		return nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-// MarkRead advances the read cursor to now. The cursor is per user and per
-// conversation, so one person reading never clears another's unread.
 func (s *Service) MarkRead(ctx context.Context, actor platform.Actor, orgID, conversationID uuid.UUID) error {
 	return s.db.Tenant(ctx, orgID, actor, func(ctx context.Context, tx pgx.Tx) error {
 		if _, err := authorize(ctx, tx, actor, orgID, conversationID); err != nil {
@@ -601,31 +590,20 @@ func (s *Service) PutDraft(ctx context.Context, actor platform.Actor, orgID, con
 			return err
 		}
 
-		var current int
-		err := tx.QueryRow(ctx, `
-			SELECT revision FROM message_drafts
-			 WHERE conversation_id = $1 AND user_id = $2 AND expires_at > now()`,
-			conversationID, actor.UserID).Scan(&current)
+		row := tx.QueryRow(ctx, `
+ INSERT INTO message_drafts (conversation_id,user_id,body,revision,expires_at)
+ SELECT $1,$2,$3,1,$4 WHERE $5::int=0 OR EXISTS(
+ SELECT 1 FROM message_drafts WHERE conversation_id=$1 AND user_id=$2 AND revision=$5 AND expires_at>now())
+ ON CONFLICT (conversation_id,user_id) DO UPDATE SET body=excluded.body,
+ revision=message_drafts.revision+1,updated_at=now(),expires_at=excluded.expires_at
+ WHERE (message_drafts.revision=$5 AND message_drafts.expires_at>now())
+ OR (message_drafts.expires_at<=now() AND $5=0)
+ RETURNING body,revision,updated_at,expires_at`, conversationID, actor.UserID, body, s.now().Add(7*24*time.Hour), expectedRevision)
+		err := row.Scan(&out.Body, &out.Revision, &out.UpdatedAt, &out.ExpiresAt)
 		if errors.Is(err, pgx.ErrNoRows) {
-			current = 0
-		} else if err != nil {
-			return err
-		}
-
-		if expectedRevision != 0 && expectedRevision != current {
 			return platform.Conflict("draft_conflict", "this draft changed in another tab")
 		}
-
-		row := tx.QueryRow(ctx, `
-			INSERT INTO message_drafts (conversation_id, user_id, body, revision, expires_at)
-			VALUES ($1, $2, $3, 1, $4)
-			ON CONFLICT (conversation_id, user_id)
-			DO UPDATE SET body = EXCLUDED.body, revision = message_drafts.revision + 1,
-			              updated_at = now(), expires_at = EXCLUDED.expires_at
-			RETURNING body, revision, updated_at, expires_at`,
-			conversationID, actor.UserID, body, s.now().Add(7*24*time.Hour))
-
-		return row.Scan(&out.Body, &out.Revision, &out.UpdatedAt, &out.ExpiresAt)
+		return err
 	})
 	if err != nil {
 		return out, err
@@ -837,14 +815,6 @@ func decodeCursor(raw string) (time.Time, uuid.UUID, bool, error) {
 	return t, id, true, nil
 }
 
-func isUniqueViolation(err error) bool {
-	var pgErr interface{ SQLState() string }
-	if errors.As(err, &pgErr) {
-		return pgErr.SQLState() == "23505"
-	}
-	return false
-}
-
 func auditKind(kind string) string {
 	if kind == "staff" {
 		return "staff"
@@ -853,8 +823,9 @@ func auditKind(kind string) string {
 }
 
 func truncate(s string, n int) string {
-	if len(s) <= n {
+	runes := []rune(s)
+	if len(runes) <= n {
 		return s
 	}
-	return s[:n-1] + "…"
+	return string(runes[:n-1]) + "…"
 }

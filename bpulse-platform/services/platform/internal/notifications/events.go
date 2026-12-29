@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -92,7 +94,7 @@ func (e *Emailer) HandleEventNotification(ctx context.Context, payload []byte) e
 	link := e.cfg.BaseURL + href
 	providerID, sendErr := e.mailer.Send(ctx, platform.Mail{
 		To:       recipientEmail,
-		Subject:  title,
+		Subject:  strings.Join(strings.Fields(title), " "),
 		Template: "event_notification",
 		Tags: map[string]string{
 			"notification": in.NotificationID.String(),
@@ -109,7 +111,7 @@ Breakthrough Pulse`, title, body, link),
 		HTML: fmt.Sprintf(`<p><strong>%s</strong></p>
 <p>%s</p>
 <p><a href="%s">Open your workspace</a></p>
-<p>Breakthrough Pulse</p>`, title, body, link),
+<p>Breakthrough Pulse</p>`, html.EscapeString(title), html.EscapeString(body), html.EscapeString(link)),
 	})
 
 	if sendErr != nil {

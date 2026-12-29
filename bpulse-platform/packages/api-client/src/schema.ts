@@ -182,6 +182,8 @@ export type Message = {
     filename: string;
     scan_status: string;
   }>;
+  mine?: boolean;
+  saved?: boolean;
 };
 
 /** MessagePage */

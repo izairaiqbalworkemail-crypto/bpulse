@@ -2811,3 +2811,13 @@
     to { opacity: 1; transform: none; }
   }
 }
+
+.thread-search, .thread-actions { display:flex; align-items:center; gap:var(--s-2); }
+.thread-search { padding:var(--s-2) var(--s-4); border-bottom:1px solid var(--line); }
+.thread-search input, .thread-search span { min-width:0; flex:1; color:var(--ink); font-size:13px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.thread-search input { border:1px solid var(--line); border-radius:8px; padding:7px 10px; background:var(--surface); }
+.thread-actions button { background:transparent; color:var(--ink-mute); font-size:12px; cursor:pointer; min-height:28px; border:0; }
+.thread-actions button[aria-pressed=true] { font-weight:700; color:var(--ink); }
+.thread-quote { border-inline-start:2px solid currentColor; padding-inline-start:8px; margin:0 0 6px; font-size:12px; overflow-wrap:anywhere; }
+.pane__body { scroll-behavior:auto; overflow-anchor:none; }
+@media(max-width:700px) { .thread-search input { font-size:16px; } .thread-actions button { min-height:36px; } }

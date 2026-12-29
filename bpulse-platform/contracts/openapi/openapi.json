@@ -587,6 +587,20 @@
       "schema": {
        "type": "integer"
       }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "saved",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      }
      }
     ],
     "responses": {
@@ -818,7 +832,22 @@
     ],
     "responses": {
      "200": {
-      "description": "Toggled"
+      "description": "Toggled",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "saved": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "saved"
+         ]
+        }
+       }
+      }
      }
     }
    }
@@ -4451,6 +4480,12 @@
         }
        }
       }
+     },
+     "mine": {
+      "type": "boolean"
+     },
+     "saved": {
+      "type": "boolean"
      }
     },
     "required": [

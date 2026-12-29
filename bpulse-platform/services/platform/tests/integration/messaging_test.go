@@ -167,6 +167,21 @@ func TestSendIsIdempotentByOperationID(t *testing.T) {
 	if count != 1 {
 		t.Fatalf("messages = %d, want 1", count)
 	}
+	actor := platform.Actor{UserID: sender}
+	if _, err := svc.ToggleSave(t.Context(), actor, orgID, first.ID); err != nil {
+		t.Fatal(err)
+	}
+	items, _, err := svc.SearchMessages(t.Context(), actor, orgID, conversationID, "", 20, "latest", true)
+	if err != nil || len(items) != 1 || !items[0].Saved || !items[0].Mine {
+		t.Fatalf("saved search failed: %v", err)
+	}
+	if _, err := admin.Exec(t.Context(), "UPDATE conversation_participants SET left_at=now() WHERE user_id=$1 AND conversation_id=$2", sender, conversationID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.Send(t.Context(), actor, in); err == nil {
+		t.Fatal("retry after removal returned message")
+	}
+
 }
 
 func TestNonParticipantCannotReadConversation(t *testing.T) {
@@ -263,6 +278,9 @@ func TestDraftRevisionConflict(t *testing.T) {
 		t.Fatalf("revision = %d, want %d", second.Revision, first.Revision+1)
 	}
 
+	if _, err := svc.PutDraft(t.Context(), actor, orgID, conversationID, "unloaded", 0); err == nil {
+		t.Fatal("revision zero overwrote saved draft")
+	}
 	// A stale tab writing the old revision must be refused.
 	if _, err := svc.PutDraft(context.Background(), actor, orgID, conversationID, "stale", first.Revision); err == nil {
 		t.Fatal("a stale draft revision overwrote a newer one")

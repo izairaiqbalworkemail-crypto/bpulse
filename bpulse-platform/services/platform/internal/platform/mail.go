@@ -7,8 +7,10 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/mail"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 )
@@ -16,12 +18,13 @@ import (
 // Mail is one outbound message. BodyHTML is optional; the plain text body is
 // always present so a client that strips HTML still gets the content.
 type Mail struct {
-	To       string
-	Subject  string
-	Text     string
-	HTML     string
-	Template string
-	Tags     map[string]string
+	StaffName string
+	To        string
+	Subject   string
+	Text      string
+	HTML      string
+	Template  string
+	Tags      map[string]string
 }
 
 // Mailer sends mail. The interface exists so tests and local development can
@@ -38,6 +41,24 @@ type ResendMailer struct {
 	Client *http.Client
 }
 
+// Staff can change the display label only. The address stays configured
+// by the operator, including its verified sending domain.
+func senderLabel(from, staff string) (string, error) {
+	if staff == "" {
+		return from, nil
+	}
+	address, err := mail.ParseAddress(from)
+	if err != nil {
+		return "", fmt.Errorf("resend: invalid sender")
+	}
+	clean := strings.Join(strings.Fields(staff), " ")
+	if clean == "" {
+		return from, nil
+	}
+	address.Name = clean + " at Breakthrough Pulse"
+	return address.String(), nil
+}
+
 func (r *ResendMailer) Send(ctx context.Context, m Mail) (string, error) {
 	if r.APIKey == "" {
 		return "", fmt.Errorf("resend: no API key configured")
@@ -46,8 +67,12 @@ func (r *ResendMailer) Send(ctx context.Context, m Mail) (string, error) {
 		return "", fmt.Errorf("resend: no sender configured")
 	}
 
+	from, err := senderLabel(r.From, m.StaffName)
+	if err != nil {
+		return "", err
+	}
 	body := map[string]any{
-		"from":    r.From,
+		"from":    from,
 		"to":      []string{m.To},
 		"subject": m.Subject,
 		"text":    m.Text,
