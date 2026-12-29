@@ -44,11 +44,20 @@ func Tracing(next http.Handler) http.Handler {
 	tracer := otel.Tracer("bpulse.api")
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ctx := otel.GetTextMapPropagator().Extract(r.Context(), propagation.HeaderCarrier(r.Header))
-		ctx, span := tracer.Start(ctx, r.Method+" "+r.URL.Path, trace.WithSpanKind(trace.SpanKindServer))
+		ctx, span := tracer.Start(ctx, r.Method, trace.WithSpanKind(trace.SpanKindServer))
 		defer span.End()
-		span.SetAttributes(attribute.String("http.route", r.URL.Path), attribute.String("request_id", RequestIDFrom(r.Context())))
+		stats := &queryStats{}
+		ctx = context.WithValue(ctx, statsKey{}, stats)
+		span.SetAttributes(attribute.String("request_id", RequestIDFrom(r.Context())))
 		otel.GetTextMapPropagator().Inject(ctx, propagation.HeaderCarrier(w.Header()))
-		next.ServeHTTP(w, r.WithContext(ctx))
+		req := r.WithContext(ctx)
+		next.ServeHTTP(w, req)
+		if req.Pattern != "" {
+			span.SetName(req.Pattern)
+			span.SetAttributes(attribute.String("http.route", req.Pattern))
+		}
+		count, elapsed := QueryTotals(ctx)
+		span.SetAttributes(attribute.Int64("db.query_count", count), attribute.Int64("db.query_us", elapsed))
 	})
 }
 

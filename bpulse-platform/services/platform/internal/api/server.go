@@ -111,9 +111,11 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 		}
 
 		trace := platform.TraceFrom(r.Context())
+		count, micros := platform.QueryTotals(r.Context())
 		s.log.Info("request",
 			"method", r.Method,
-			"path", r.URL.Path,
+			"route", r.Pattern,
+			"db_queries", count, "db_us", micros,
 			"status", sw.status,
 			"ms", time.Since(start).Milliseconds(),
 			"request_id", platform.RequestIDFrom(r.Context()),

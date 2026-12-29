@@ -396,6 +396,51 @@ SELECT rec.id, rec.engagement_id, e.organization_id, rec.decision, rec.decision,
   ) AS e(id uuid, organization_id uuid) ON e.id = rec.engagement_id
 ON CONFLICT (id) DO NOTHING;
 
+-- Never infer a tenant for a studio-wide article. Exclude working notes,
+-- raw editor identities and credential references from customer content.
+CREATE TEMP TABLE scoped_articles AS
+SELECT a.*, p.organization_id
+FROM dblink(:'legacy_connection',
+  $$SELECT id, engagement_id, slug, title, category, body, status, created_at, updated_at
+    FROM knowledge_articles WHERE engagement_id IS NOT NULL$$
+) AS a(id uuid, engagement_id uuid, slug text, title text, category text,
+       body text, status text, created_at timestamptz, updated_at timestamptz)
+JOIN public.projects p ON p.id=a.engagement_id;
+
+INSERT INTO public.knowledge_categories (organization_id, slug, title)
+SELECT DISTINCT organization_id, replace(category,'_','-'), initcap(replace(category,'_',' '))
+FROM scoped_articles ON CONFLICT (organization_id, slug) DO NOTHING;
+
+-- A slug collision across two projects is an error requiring reconciliation.
+INSERT INTO public.knowledge_articles
+  (id, project_id, organization_id, category_id, slug, title, body, status, created_at, updated_at)
+SELECT a.id, a.engagement_id, a.organization_id, c.id, a.slug, a.title, a.body, a.status, a.created_at, a.updated_at
+FROM scoped_articles a JOIN public.knowledge_categories c
+  ON c.organization_id=a.organization_id AND c.slug=replace(a.category,'_','-')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.knowledge_revisions (article_id, organization_id, revision, title, body, created_at)
+SELECT id, organization_id, 1, title, body, updated_at FROM scoped_articles
+ON CONFLICT (article_id, revision) DO NOTHING;
+
+INSERT INTO public.handover_items
+  (id, project_id, organization_id, area, title, status, owner_name, detail, created_at, updated_at)
+SELECT h.id, h.engagement_id, p.organization_id,
+       CASE h.area WHEN 'repository' THEN 'source_code' WHEN 'domain' THEN 'domains'
+         WHEN 'database' THEN 'infrastructure' WHEN 'deployment' THEN 'infrastructure'
+         WHEN 'accounts' THEN 'services' WHEN 'third_party' THEN 'services'
+         WHEN 'maintenance' THEN 'responsibilities' WHEN 'issues' THEN 'instructions'
+         ELSE h.area END,
+       h.label, CASE WHEN h.status='transferred' THEN 'done' ELSE h.status END,
+       coalesce(h.owner_party,''), coalesce(h.instructions,''), h.created_at, h.updated_at
+FROM dblink(:'legacy_connection',
+  $$SELECT id, engagement_id, area, label, status, owner_party, instructions, created_at, updated_at
+    FROM handover_items$$
+) AS h(id uuid, engagement_id uuid, area text, label text, status text, owner_party text,
+       instructions text, created_at timestamptz, updated_at timestamptz)
+JOIN public.projects p ON p.id=h.engagement_id
+ON CONFLICT (id) DO NOTHING;
+
 -- Conversations: one per legacy request thread. Id equals the submission id.
 INSERT INTO public.conversations (
   id, organization_id, project_id, kind, status, last_message_at, created_at, updated_at

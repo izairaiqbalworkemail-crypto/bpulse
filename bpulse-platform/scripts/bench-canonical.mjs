@@ -12,7 +12,10 @@ import { execSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const baseUrl = process.env.BASE_URL ?? "http://127.0.0.1:8081";
-if (!/127\.0\.0\.1|localhost/.test(baseUrl)) {
+const target = new URL(baseUrl);
+if (!["127.0.0.1", "localhost", "[::1]"].includes(target.hostname) ||
+    !["http:", "https:"].includes(target.protocol) || target.username || target.password ||
+    target.pathname !== "/" || target.search || target.hash) {
   console.error("refusing a non-local BASE_URL");
   process.exit(1);
 }
@@ -88,6 +91,7 @@ function cpuPct(pattern) {
 async function hit(endpoint) {
   const start = performance.now();
   const response = await fetch(baseUrl + endpoint.path, {
+    redirect: 'error',
     method: endpoint.method,
     headers: { Cookie: `bpulse_session=${token}` },
   });

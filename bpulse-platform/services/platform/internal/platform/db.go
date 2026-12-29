@@ -59,6 +59,7 @@ func OpenDB(ctx context.Context, url string) (*DB, error) {
 	// safe to reuse across pooled transactions without prepared-statement
 	// state leaking between tenants.
 	cfg.ConnConfig.DefaultQueryExecMode = pgx.QueryExecModeExec
+	cfg.ConnConfig.Tracer = queryTimer{}
 
 	if cfg.ConnConfig.RuntimeParams == nil {
 		cfg.ConnConfig.RuntimeParams = map[string]string{}

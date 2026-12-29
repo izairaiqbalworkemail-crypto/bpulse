@@ -112,7 +112,9 @@ BEGIN
   IF n <> 1 THEN RAISE EXCEPTION 'deliverables expected 1, got %', n; END IF;
 
   SELECT count(*) INTO n FROM deliverable_reviews
-   WHERE id = '81111111-1111-4111-8111-111111111113' AND action = 'approved';
+   WHERE id = '81111111-1111-4111-8111-111111111113' AND action = 'approved'
+     AND version_id = '81111111-1111-4111-8111-111111111112'
+     AND deliverable_id = '81111111-1111-4111-8111-111111111111';
   IF n <> 1 THEN RAISE EXCEPTION 'approval history lost'; END IF;
 
   SELECT count(*) INTO n FROM documents;
@@ -153,5 +155,16 @@ BEGIN
    WHERE organization_id = '31111111-1111-4111-8111-111111111111'
      AND id = '51111111-1111-4111-8111-111111111113';
   IF n <> 0 THEN RAISE EXCEPTION 'contoso project leaked into northwind org'; END IF;
+  IF (SELECT count(*) FROM knowledge_articles) <> 2 OR
+     (SELECT count(*) FROM knowledge_revisions) <> 2 OR
+     (SELECT count(*) FROM knowledge_articles a JOIN knowledge_revisions r ON r.article_id=a.id
+      JOIN projects p ON p.id=a.project_id AND p.organization_id=a.organization_id
+      WHERE a.status='published' AND a.slug='release-guide' AND r.body='Compare the versions before approving.') <> 1
+     OR EXISTS (SELECT FROM knowledge_articles WHERE slug='studio' OR (slug='preview-guide' AND status<>'draft'))
+     THEN RAISE EXCEPTION 'handbook scope, publication or revision mismatch'; END IF;
+  IF (SELECT count(*) FROM handover_items WHERE area='source_code' AND status='done'
+      AND project_id='51111111-1111-4111-8111-111111111111' AND detail='Open the repository.') <> 1
+     OR EXISTS (SELECT FROM handover_confirmations)
+     THEN RAISE EXCEPTION 'handover or receipt mismatch'; END IF;
 END
 $$;

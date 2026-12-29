@@ -139,6 +139,8 @@ function counts(database) {
       conversations: scalar(database, "SELECT count(*) FROM conversations"),
       messages: scalar(database, "SELECT count(*) FROM messages"),
       reviews: scalar(database, "SELECT count(*) FROM deliverable_reviews"),
+      articles: scalar(database, "SELECT count(*) FROM knowledge_articles"),
+      handover: scalar(database, "SELECT count(*) FROM handover_items"),
       documents: scalar(database, "SELECT count(*) FROM documents"),
       consent: scalar(database, "SELECT count(*) FROM consent_records"),
       sessions: scalar(database, "SELECT count(*) FROM sessions"),
@@ -149,6 +151,8 @@ function counts(database) {
     submissions: scalar(database, "SELECT count(*) FROM submissions"),
     messages: scalar(database, "SELECT count(*) FROM conversation_messages"),
     reviews: scalar(database, "SELECT count(*) FROM deliverable_reviews"),
+    articles: scalar(database, "SELECT count(*) FROM knowledge_articles"),
+    handover: scalar(database, "SELECT count(*) FROM handover_items"),
     documents: scalar(database, "SELECT count(*) FROM project_documents"),
     sessions: scalar(database, "SELECT count(*) FROM workspace_sessions"),
   };

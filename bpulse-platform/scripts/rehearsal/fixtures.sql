@@ -167,3 +167,14 @@ INSERT INTO decision_records (
 INSERT INTO client_notifications (id, client_id, kind, title, body, href, delivery) VALUES
   ('d1111111-1111-4111-8111-111111111111', '11111111-1111-4111-8111-111111111111',
    'message', 'Studio replied', 'A historical notice', '/workspace', 'sent');
+
+INSERT INTO knowledge_articles (id, engagement_id, slug, title, body, status, internal_note) VALUES
+  ('e1111111-1111-4111-8111-111111111111','51111111-1111-4111-8111-111111111111',
+   'release-guide','Release guide','Compare the versions before approving.','published','Private editorial note'),
+  ('e1111111-1111-4111-8111-111111111112','51111111-1111-4111-8111-111111111111',
+   'preview-guide','Preview guide','Unreleased instructions.','draft',NULL),
+  ('e1111111-1111-4111-8111-111111111113',NULL,'studio','Studio','Unscoped article','published',NULL);
+
+INSERT INTO handover_items (id, engagement_id, area, label, status, instructions, credential_ref) VALUES
+  ('f1111111-1111-4111-8111-111111111111','51111111-1111-4111-8111-111111111111',
+   'repository','Source code','transferred','Open the repository.','private-vault-reference');
