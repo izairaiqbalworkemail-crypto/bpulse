@@ -84,7 +84,7 @@ function Brief({enquiry,refresh}: {enquiry: Enquiry; refresh: () => void}) {
     <div className="cluster"><Badge>{humanize(enquiry.status)}</Badge><span className="mono">{enquiry.reference}</span></div>
     <h2>Project brief</h2>
     <p>{enquiry.message}</p>
-    <p className="muted">{!active ? "Project agreed. The studio will confirm your access." : enquiry.submitted
+    <p className="muted">{!active ? "Project agreed. Open Projects to see your current assignments." : enquiry.submitted
       ? "Your brief is with the studio. The team will contact you about the assessment."
       : "Add what you know. Your draft stays private until you share it."}</p>
     <div className="cluster">

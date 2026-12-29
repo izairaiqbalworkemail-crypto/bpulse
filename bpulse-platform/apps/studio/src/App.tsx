@@ -80,20 +80,23 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (!session) return;
+    if (!session) { setOrganizations([]); setOrgId(""); return; }
+    let cancelled = false;
     getAdminOrganizations()
       .then((page) => {
+        if (cancelled) return;
         const list = page.organizations ?? [];
         setOrganizations(list);
         setOrgId((current) => {
-          if (current) return current;
+          if (list.some(entry => entry.id === current)) return current;
           const busiest = [...list].sort(
             (left, right) => (right.projects ?? 0) - (left.projects ?? 0),
           )[0];
           return busiest?.id ?? "";
         });
       })
-      .catch(() => setOrganizations([]));
+      .catch(() => { if (!cancelled) { setOrganizations([]); setOrgId(""); } });
+    return () => { cancelled = true; };
   }, [session]);
 
   useEffect(() => {
@@ -125,7 +128,12 @@ export function App() {
     return <StaffSignIn onSignedIn={setSession} />;
   }
 
-  const commands = NAV.map((item) => ({
+  const founder = organizations.some(entry => entry.role === "founder");
+  const canInvite = organization?.role === "admin" || organization?.role === "founder";
+  const canManage = canInvite || organization?.role === "project_lead";
+  const nav = NAV.filter(item => founder || !["overview","operations"].includes(item.key));
+  const activeView = !founder && (view === "overview" || view === "operations") ? "projects" : view;
+  const commands = nav.map((item) => ({
     id: item.key,
     label: item.label,
     icon: item.icon,
@@ -139,8 +147,8 @@ export function App() {
       <AppShell
         brand="Breakthrough Pulse"
         brandCaption="Studio"
-        nav={NAV}
-        active={view}
+        nav={nav}
+        active={activeView}
         onNavigate={navigate}
         account={{
           name: session.name || "Studio",
@@ -174,27 +182,28 @@ export function App() {
           </Notice>
         ) : null}
 
-        <div hidden={view !== "overview"}>
-          {visited.includes("overview") ? <Overview orgId={orgId} onNavigate={navigate} /> : null}
+        {organization && <div key={orgId} style={{display:"contents"}}>
+        <div hidden={activeView !== "overview"}>
+          {founder && visited.includes("overview") ? <Overview orgId={orgId} onNavigate={navigate} /> : null}
         </div>
-        <div hidden={view !== "inbox"}>
+        <div hidden={activeView !== "inbox"}>
           {visited.includes("inbox") ? <StudioInbox orgId={orgId} /> : null}
         </div>
-        <div hidden={view !== "clients"}>
-          {visited.includes("clients") ? <Clients orgId={orgId} /> : null}
+        <div hidden={activeView !== "clients"}>
+          {visited.includes("clients") ? <Clients canManage={canManage} canInvite={canInvite} orgId={orgId} /> : null}
         </div>
-        <div hidden={view !== "projects"}>
-          {visited.includes("projects") ? (
-            <Projects
+        <div hidden={activeView !== "projects"}>
+          {(activeView === "projects" || visited.includes("projects")) ? (
+            <Projects canManage={canManage} canInvite={canInvite} founder={founder}
               orgId={orgId}
               openId={openProjectId}
               onOpenConsumed={() => setOpenProjectId(null)}
             />
           ) : null}
         </div>
-        <div hidden={view !== "delivery"}>
+        <div hidden={activeView !== "delivery"}>
           {visited.includes("delivery") ? (
-            <Delivery
+            <Delivery founder={founder}
               orgId={orgId}
               onOpenProject={(projectId) => {
                 setOpenProjectId(projectId);
@@ -203,12 +212,13 @@ export function App() {
             />
           ) : null}
         </div>
-        <div hidden={view !== "knowledge"}>
+        <div hidden={activeView !== "knowledge"}>
           {visited.includes("knowledge") ? <KnowledgeStudio orgId={orgId} /> : null}
         </div>
-        <div hidden={view !== "operations"}>
-          {visited.includes("operations") ? <Operations orgId={orgId} /> : null}
+        <div hidden={activeView !== "operations"}>
+          {founder && visited.includes("operations") ? <Operations orgId={orgId} /> : null}
         </div>
+        </div>}
       </AppShell>
     </ToastProvider>
   );

@@ -5151,13 +5151,23 @@
      },
      "projects": {
       "type": "integer"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "staff",
+       "project_lead",
+       "admin",
+       "founder"
+      ]
      }
     },
     "required": [
      "id",
      "name",
      "slug",
-     "status"
+     "status",
+     "role"
     ]
    },
    "DeliverableReview": {

@@ -11,6 +11,8 @@ import {
   postAdminProjectsByIdUpdates,
   updateProjectStatus,
   type AdminProjectDetail,
+  type ProjectMember,
+  postAdminProjectsByIdMembersByUserIdRevoke,
   type Enquiry,
   type Milestone,
   type ProjectSummary,
@@ -45,11 +47,13 @@ import {
 } from "@ui";
 
 export function Projects({
+  founder,canManage,canInvite,
   orgId,
   openId: requestedId,
   onOpenConsumed,
 }: {
   orgId: string;
+  founder:boolean;canManage:boolean;canInvite:boolean;
   openId?: string | null;
   onOpenConsumed?: () => void;
 }) {
@@ -81,7 +85,7 @@ export function Projects({
   }, [projects]);
 
   if (openId) {
-    return <ProjectDetail id={openId} orgId={orgId} onBack={() => setOpenId(null)} />;
+    return <ProjectDetail canManage={canManage} canInvite={canInvite} id={openId} orgId={orgId} onBack={() => setOpenId(null)} />;
   }
 
   const visible = (projects.data ?? []).filter((project) => {
@@ -99,7 +103,7 @@ export function Projects({
         eyebrow="Work"
         title="Projects"
         description="Every project in this organization, with its stage, health and milestone progress."
-        actions={
+        actions={canManage &&
           <Button variant="primary" onClick={() => setCreateOpen(true)} arrow disabled={!orgId}>
             New project
           </Button>
@@ -131,7 +135,7 @@ export function Projects({
             title={query ? "No project matches" : "No projects yet"}
             body={query ? "Try a different search." : "Start a project from an enquiry when the work is agreed."}
             action={
-              !query ? (
+              !query && canManage ? (
                 <Button variant="secondary" size="sm" onClick={() => setCreateOpen(true)}>
                   Start a project
                 </Button>
@@ -197,7 +201,7 @@ export function Projects({
         )}
       </Card>
 
-      <CreateProjectDialog
+      <CreateProjectDialog founder={founder}
         open={createOpen}
         orgId={orgId}
         onDismiss={() => setCreateOpen(false)}
@@ -211,7 +215,7 @@ export function Projects({
   );
 }
 
-function ProjectDetail({ id, orgId, onBack }: { id: string; orgId: string; onBack: () => void }) {
+function ProjectDetail({ id, orgId, onBack,canManage,canInvite }: {canManage:boolean;canInvite:boolean; id: string; orgId: string; onBack: () => void }) {
   const toast = useToast();
   const detail = useAsync<AdminProjectDetail>(
     async () => getAdminProjectsById(id, { query: orgId ? { org: orgId } : {} }),
@@ -220,6 +224,22 @@ function ProjectDetail({ id, orgId, onBack }: { id: string; orgId: string; onBac
   const [editing, setEditing] = useState<Milestone | "new" | null>(null);
   const [updateOpen, setUpdateOpen] = useState(false);
   const [memberOpen, setMemberOpen] = useState(false);
+
+  const [removing,setRemoving] = useState<ProjectMember | null>(null);
+  const [revoking,setRevoking] = useState(false);
+  const [revokeError,setRevokeError] = useState("");
+  async function revoke() {
+    if (!removing || revoking) return;
+    setRevoking(true);
+    try {
+      await postAdminProjectsByIdMembersByUserIdRevoke(id,removing.user_id,{query:{org:orgId}});
+      setRemoving(null);
+      void detail.reload();
+      toast("success","Project access removed");
+    } catch (err) {
+      setRevokeError(err instanceof Error ? err.message : "Could not remove access. Try again.");
+    } finally { setRevoking(false); }
+  }
 
   const project = detail.data?.project;
   const members = detail.data?.members ?? [];
@@ -269,10 +289,10 @@ function ProjectDetail({ id, orgId, onBack }: { id: string; orgId: string; onBac
             }
             actions={
               <>
-                <Button variant="secondary" onClick={() => setMemberOpen(true)}>
+                {canManage && <Button variant="secondary" onClick={() => setMemberOpen(true)}>
                   <Icon name="plus" size={14} />
                   Add member
-                </Button>
+                </Button>}
                 <Button variant="primary" onClick={() => setUpdateOpen(true)} arrow>
                   Publish update
                 </Button>
@@ -324,7 +344,7 @@ function ProjectDetail({ id, orgId, onBack }: { id: string; orgId: string; onBac
                     </ul>
                   )}
                 </Card>
-                <div className="row" style={{ gap: 8, marginTop: 12 }}>
+                {canManage && <div className="row" style={{ gap: 8, marginTop: 12 }}>
                   <Button
                     variant="secondary"
                     size="sm"
@@ -353,7 +373,7 @@ function ProjectDetail({ id, orgId, onBack }: { id: string; orgId: string; onBac
                   >
                     Mark at risk
                   </Button>
-                </div>
+                </div>}
               </section>
 
               <section>
@@ -412,6 +432,11 @@ function ProjectDetail({ id, orgId, onBack }: { id: string; orgId: string; onBac
                               {humanize(member.role)}
                               {member.visibility === "internal" ? " · internal" : ""}
                             </p>
+                            {canManage && <Button variant="ghost" size="sm"
+                              aria-label={"Remove access for " + (member.name || member.email)}
+                              onClick={() => {setRevokeError("");setRemoving(member);}}>
+                              Remove access
+                            </Button>}
                           </div>
                         </li>
                       ))}
@@ -469,7 +494,19 @@ function ProjectDetail({ id, orgId, onBack }: { id: string; orgId: string; onBac
         }}
       />
 
-      <AddMemberDialog
+      {removing && <Dialog open title="Remove project access?" onDismiss={()=>{if(!revoking)setRemoving(null);}}>
+        <div className="stack">
+          <p><strong>{removing.name || removing.email}</strong> will lose access to <strong>{project?.name}</strong> and its conversations, reviews and files.</p>
+          <p className="muted">If this is their last assignment here, their organization membership will also end. Separate Studio permissions remain in effect.</p>
+          {revokeError && <p role="alert">{revokeError}</p>}
+          <div className="cluster">
+            <Button variant="secondary" disabled={revoking} onClick={()=>setRemoving(null)}>Cancel</Button>
+            <Button disabled={revoking} onClick={()=>void revoke()}>Remove access</Button>
+          </div>
+        </div>
+      </Dialog>}
+
+      <AddMemberDialog canInvite={canInvite}
         open={memberOpen}
         projectId={id}
         orgId={orgId}
@@ -633,12 +670,13 @@ function PublishUpdateDialog({
 }
 
 function AddMemberDialog({
-  open,
+  canInvite,open,
   projectId,
   orgId,
   onDismiss,
   onDone,
 }: {
+  canInvite:boolean;
   open: boolean;
   projectId: string;
   orgId: string;
@@ -648,7 +686,7 @@ function AddMemberDialog({
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [role, setRole] = useState<"engineer" | "stakeholder">("stakeholder");
-  const [invite, setInvite] = useState(true);
+  const [invite, setInvite] = useState(canInvite);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -659,7 +697,7 @@ function AddMemberDialog({
     try {
       await postAdminProjectsByIdMembers(
         projectId,
-        { email, name, role, invite },
+        { email, name, role, invite:canInvite && invite },
         { query: orgId ? { org: orgId } : {} },
       );
       setEmail("");
@@ -708,7 +746,7 @@ function AddMemberDialog({
             <option value="engineer">Engineer</option>
           </Select>
         </Field>
-        <label className="check">
+        {canInvite ? <label className="check">
           <input
             type="checkbox"
             className="check__box"
@@ -719,7 +757,7 @@ function AddMemberDialog({
             <span className="check__label">Invite new organization members</span>
             <span className="check__hint">A single-use invitation is emailed when needed.</span>
           </span>
-        </label>
+        </label> : <p className="muted">Choose an active organization member. An administrator can invite new people.</p>}
         {error ? <p className="notice notice--warn">{error}</p> : null}
       </form>
     </Dialog>
@@ -727,6 +765,7 @@ function AddMemberDialog({
 }
 
 function CreateProjectDialog({
+  founder,
   open,
   orgId,
   onDismiss,
@@ -735,15 +774,16 @@ function CreateProjectDialog({
   open: boolean;
   orgId: string;
   onDismiss: () => void;
+  founder:boolean;
   onDone: (project: ProjectSummary) => void;
 }) {
   const enquiries = useAsync<Enquiry[]>(
     async () => {
-      if (!open) return [];
+      if (!open || !founder) return [];
       const page = await getEnquiries();
       return page.enquiries ?? [];
     },
-    [open],
+    [open,founder],
   );
 
   const [name, setName] = useState("");

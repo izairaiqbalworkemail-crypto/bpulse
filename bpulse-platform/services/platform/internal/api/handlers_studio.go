@@ -118,6 +118,12 @@ func (s *Server) handleAdminAddMember(w http.ResponseWriter, r *http.Request, se
 		return
 	}
 
+	if in.Invite {
+		if _, err := s.studioOrg(r.Context(), sess, orgID.String(), []string{"admin", "founder"}); err != nil {
+			platform.WriteProblem(w, platform.Forbidden("an administrator must invite new members"))
+			return
+		}
+	}
 	member, err := s.projects.AddMember(r.Context(), actorFor(sess), projects.MemberInput{
 		OrganizationID: orgID,
 		ProjectID:      projectID,
@@ -347,7 +353,7 @@ func (s *Server) handleAdminOrganizations(w http.ResponseWriter, r *http.Request
 
 	err := s.db.Staff(r.Context(), actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
 		rows, err := tx.Query(ctx, `
-			SELECT o.id, o.name, o.slug, o.status, o.created_at,
+			SELECT o.id, o.name, o.slug, o.status, o.created_at, g.role,
 			       (SELECT count(*)::int FROM organization_memberships m
 			         WHERE m.organization_id = o.id AND m.status = 'active') AS members,
 			       (SELECT count(*)::int FROM projects p
@@ -363,16 +369,16 @@ func (s *Server) handleAdminOrganizations(w http.ResponseWriter, r *http.Request
 
 		for rows.Next() {
 			var (
-				id, slug, name, status string
-				createdAt              time.Time
-				members, projects      int
+				id, slug, name, status, role string
+				createdAt                    time.Time
+				members, projects            int
 			)
-			if err := rows.Scan(&id, &name, &slug, &status, &createdAt, &members, &projects); err != nil {
+			if err := rows.Scan(&id, &name, &slug, &status, &createdAt, &role, &members, &projects); err != nil {
 				return err
 			}
 			out = append(out, map[string]any{
 				"id": id, "name": name, "slug": slug, "status": status,
-				"created_at": createdAt, "members": members, "projects": projects,
+				"created_at": createdAt, "role": role, "members": members, "projects": projects,
 			})
 		}
 		return rows.Err()

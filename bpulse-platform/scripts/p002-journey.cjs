@@ -316,20 +316,11 @@ async function make(staff) {
       headers: { Cookie: "bpulse_session=" + seed.token },
     });
   if (outsider.status !== 404) throw Error("outsider " + outsider.status);
-  const member = (
-    await (await c.request.get(path + "/members")).json()
-  ).members.find((m) => m.email === email || m.role === "stakeholder");
-  const revoked = await s.request.post(
-    api +
-      "admin/projects/" +
-      project.id +
-      "/members/" +
-      member.user_id +
-      "/revoke?org=" +
-      seed.organization_id,
-    { data: {} }
-  );
-  if (!revoked.ok()) throw Error("revoke " + revoked.status());
+  await click(s, "Projects");
+  await click(s, "Remove access for " + email.split("@")[0]);
+  await shot(s, "remove-access");
+  await click(d, "Remove access");
+  await d.waitFor({ state: "hidden" });
   if ((await c.request.get(path)).status() !== 404)
     throw Error("retained project");
   await c

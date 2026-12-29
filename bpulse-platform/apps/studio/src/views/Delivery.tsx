@@ -32,10 +32,12 @@ const QUEUE_LABELS: Record<QueueFilter, string> = {
 const OVERDUE_DAYS = 5;
 
 export function Delivery({
+  founder,
   orgId,
   onOpenProject,
 }: {
   orgId: string;
+  founder:boolean;
   onOpenProject: (projectId: string) => void;
 }) {
   const [showAllDeliveries, setShowAllDeliveries] = useState(false);
@@ -103,6 +105,7 @@ export function Delivery({
     failures: number;
   }>(
     async () => {
+      if (!founder) return {pending:0,ready:0,dead:0,failures:0};
       const data = await getAdminOverview();
       return {
         pending: data.outbox_pending ?? 0,
@@ -111,7 +114,7 @@ export function Delivery({
         failures: data.delivery_failures ?? 0,
       };
     },
-    [],
+    [founder],
   );
 
   const tiles: Array<{ label: string; value: number; tone: "default" | "warn" | "alert" }> = [
@@ -210,7 +213,7 @@ export function Delivery({
         </Card>
       </section>
 
-      <SectionHeader
+      {founder && counters.data && <> <SectionHeader
         title="Platform"
         description="Delivery health across every organization, not just the selected one."
       />
@@ -227,6 +230,7 @@ export function Delivery({
         ))}
       </div>
 
+      </>}
       <section style={{ marginTop: "var(--s-7)" }}>
         <SectionHeader
           title="Deliveries"

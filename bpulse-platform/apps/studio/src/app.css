@@ -610,3 +610,10 @@
   .intake-table td[data-column] { display:flex; justify-content:space-between; gap:var(--s-2); align-items:center; }
   .intake-table td[data-column]::before { content:attr(data-column); color:var(--ink-muted); }
 }
+
+/* Tables inside unpadded Studio cards scroll within the card boundary. */
+.table-wrap:not(.intake-table) {
+  margin-inline: 0;
+  max-width: 100%;
+  padding-inline: var(--s-3);
+}

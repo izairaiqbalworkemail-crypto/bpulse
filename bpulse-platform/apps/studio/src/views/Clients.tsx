@@ -27,7 +27,7 @@ import {
   useToast,
 } from "@ui";
 
-export function Clients({ orgId }: { orgId: string }) {
+export function Clients({ orgId,canManage,canInvite }: { orgId: string;canManage:boolean;canInvite:boolean }) {
   const toast = useToast();
   const [query, setQuery] = useState("");
   const [addOpen, setAddOpen] = useState(false);
@@ -65,16 +65,16 @@ export function Clients({ orgId }: { orgId: string }) {
         eyebrow="Clients"
         title="Client contacts"
         description="A contact record is not an account and grants no access. Invitations are separate."
-        actions={
+        actions={canManage && (
           <>
             <Button variant="secondary" onClick={() => setAddOpen(true)}>
               <Icon name="plus" size={14} />
               Add contact
             </Button>
-            <Button variant="primary" onClick={() => setInviteOpen(true)} arrow>
+            {canInvite && <Button variant="primary" onClick={() => setInviteOpen(true)} arrow>
               Invite
-            </Button>
-          </>
+            </Button>}
+          </>)
         }
       />
 
@@ -120,7 +120,7 @@ export function Clients({ orgId }: { orgId: string }) {
                 : "Record the people you work with. It does not create an account."
             }
             action={
-              !query ? (
+              !query && canManage ? (
                 <Button variant="secondary" size="sm" onClick={() => setAddOpen(true)}>
                   Add the first contact
                 </Button>

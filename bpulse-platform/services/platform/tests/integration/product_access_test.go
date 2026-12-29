@@ -305,6 +305,24 @@ func TestStudioImplicitOrgDoesNotBorrowRole(t *testing.T) {
 	}
 }
 
+func TestProjectLeadCannotIssueInvitations(t *testing.T) {
+	org := seedOrg(t, "Project management")
+	ensureStaffUser(t, org)
+	if _, err := admin.Exec(t.Context(), "UPDATE studio_grants SET role='project_lead' WHERE organization_id=$1", org); err != nil {
+		t.Fatal(err)
+	}
+	staff := newTestAPI(t)
+	signInAs(t, staff, "staff@example.com", "staff")
+	resp, data := staff.do(t, "GET", "/api/v1/admin/organizations", nil)
+	if resp.StatusCode != 200 || !strings.Contains(string(data), "project_lead") {
+		t.Fatalf("role missing %d", resp.StatusCode)
+	}
+	resp, _ = staff.do(t, "POST", "/api/v1/admin/projects/"+org.String()+"/members?org="+org.String(), map[string]any{"email": "invite@example.com", "role": "stakeholder", "invite": true})
+	if resp.StatusCode != 403 {
+		t.Fatalf("invite permission got %d", resp.StatusCode)
+	}
+}
+
 func TestPrivateBriefAndPreferences(t *testing.T) {
 	client := newTestAPI(t)
 	email := uuid.NewString() + "@example.com"

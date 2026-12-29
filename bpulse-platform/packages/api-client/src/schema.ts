@@ -399,6 +399,7 @@ export type Organization = {
   created_at?: string;
   members?: number;
   projects?: number;
+  role: "staff" | "project_lead" | "admin" | "founder";
 };
 
 /** DeliverableReview */
