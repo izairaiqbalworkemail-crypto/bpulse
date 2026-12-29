@@ -19,7 +19,6 @@ type resendEvent struct {
 	Type       string
 	ProviderID string
 	Status     string
-	Raw        []byte
 }
 
 const maxWebhookBytes = 512 << 10
@@ -96,7 +95,6 @@ func (s *Server) verifyResend(r *http.Request) (resendEvent, error) {
 		Type:       parsed.Type,
 		ProviderID: parsed.Data.EmailID,
 		Status:     statusForEvent(parsed.Type),
-		Raw:        json.RawMessage(body),
 	}
 	return out, nil
 }

@@ -162,3 +162,38 @@ func TestEmailOutageDoesNotLoseTheMessage(t *testing.T) {
 		t.Fatal("the message was lost during a mail outage")
 	}
 }
+
+func TestResendReceiptAndLedgerAreAtomic(t *testing.T) {
+	ctx := t.Context()
+	provider := uuid.NewString()
+	org := seedOrg(t, "Delivery events")
+	if _, err := admin.Exec(ctx, `INSERT INTO email_deliveries
+ (organization_id,template,recipient,subject,provider_message_id,status)
+ VALUES ($1,'test','test@example.invalid','Test',$2,'accepted')`, org, provider); err != nil {
+		t.Fatal(err)
+	}
+	mail := notifications.NewEmailer(db, &platform.CaptureMailer{}, cfg)
+	key := uuid.NewString()
+	if err := mail.RecordResendEvent(ctx, key, "email.delivered", provider, "invalid"); err == nil {
+		t.Fatal("failed delivery update committed its receipt")
+	}
+	for _, event := range [][3]string{
+		{key, "email.delivered", "delivered"},
+		{key, "email.complained", "complained"},
+		{uuid.NewString(), "email.sent", "accepted"},
+	} {
+		if err := mail.RecordResendEvent(ctx, event[0], event[1], provider, event[2]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var status string
+	var receipts int
+	if err := admin.QueryRow(ctx, `SELECT status,
+ (SELECT count(*) FROM inbound_events WHERE provider='resend' AND payload->>'email_id'=$1)
+ FROM email_deliveries WHERE provider_message_id=$1 AND final_at IS NOT NULL`, provider).Scan(&status, &receipts); err != nil {
+		t.Fatal(err)
+	}
+	if status != "delivered" || receipts != 2 {
+		t.Fatalf("status %s, receipts %d", status, receipts)
+	}
+}

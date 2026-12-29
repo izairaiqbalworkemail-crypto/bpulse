@@ -1265,25 +1265,9 @@ func (s *Server) handleResendWebhook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Record first so a duplicate delivery is harmless.
-	err = s.db.System(r.Context(), func(ctx context.Context, tx pgx.Tx) error {
-		_, err := tx.Exec(ctx, `
-			INSERT INTO inbound_events (provider, event_key, event_type, payload, status)
-			VALUES ('resend', $1, $2, $3::jsonb, 'processed')
-			ON CONFLICT (provider, event_key) DO NOTHING`,
-			event.ID, event.Type, string(event.Raw))
-		return err
-	})
-	if err != nil {
+	if err := s.emailer.RecordResendEvent(r.Context(), event.ID, event.Type, event.ProviderID, event.Status); err != nil {
 		platform.WriteErr(w, err)
 		return
-	}
-
-	if event.ProviderID != "" && event.Status != "" {
-		if err := s.emailer.ApplyProviderEvent(r.Context(), event.ProviderID, event.Status); err != nil {
-			platform.WriteErr(w, err)
-			return
-		}
 	}
 
 	platform.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})

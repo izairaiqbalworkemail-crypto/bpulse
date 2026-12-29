@@ -272,27 +272,28 @@ func (e *Emailer) recordSuppressed(ctx context.Context, in MessageNotification) 
 	return e.recordDelivery(ctx, in, "", "suppressed", "message no longer visible")
 }
 
-// ApplyProviderEvent updates a delivery from a signed provider webhook.
-// Only a final state moves the row forward; an out-of-order event never
-// rewinds a delivery that is already delivered.
-func (e *Emailer) ApplyProviderEvent(ctx context.Context, providerMessageID, status string) error {
-	if providerMessageID == "" {
-		return errors.New("provider message id is required")
-	}
-
-	// Webhooks are platform-level: the provider id is globally unique.
-	return e.db.System(ctx, func(ctx context.Context, tx pgx.Tx) error {
-		_, err := tx.Exec(ctx, `
-			UPDATE email_deliveries
-			   SET status = $2,
-			       final_at = CASE WHEN $2 IN ('delivered','bounced','complained','failed')
-			                       THEN now() ELSE final_at END,
-			       updated_at = now()
-			 WHERE provider_message_id = $1
-			   AND (
-			     $2 = 'delivered'
-			     OR status NOT IN ('delivered')
-			   )`, providerMessageID, status)
+// RecordResendEvent commits the receipt and its effect together. The caller
+// verifies the signature. Store only the provider reference, never the mail body.
+func (e *Emailer) RecordResendEvent(ctx context.Context, key, kind, providerID, status string) error {
+	return e.db.StaffSystem(ctx, func(ctx context.Context, tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, `INSERT INTO inbound_events
+    (provider,event_key,event_type,payload,status,processed_at)
+    VALUES ('resend',$1,$2,jsonb_build_object('email_id',$3::text),'processed',now())
+    ON CONFLICT (provider,event_key) DO NOTHING`, key, kind, providerID)
+		if err != nil || tag.RowsAffected() == 0 || providerID == "" || status == "" {
+			return err
+		}
+		// A late acceptance cannot erase a delivery or failure. Complaints
+		// can still arrive after delivery.
+		_, err = tx.Exec(ctx, `UPDATE email_deliveries
+    SET status=$2,
+        final_at=CASE WHEN $2 IN ('delivered','bounced','complained','failed','suppressed')
+                      THEN now() ELSE final_at END,
+        updated_at=now()
+    WHERE provider='resend' AND provider_message_id=$1 AND status<>$2
+      AND (status IN ('queued','accepted')
+        OR (status='delayed' AND $2<>'accepted')
+        OR (status='delivered' AND $2='complained'))`, providerID, status)
 		return err
 	})
 }
