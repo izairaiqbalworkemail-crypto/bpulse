@@ -441,6 +441,7 @@ export function postAdminProjectsByIdDecisions(id: string, body: {
   technical?: string;
   tradeoffs?: string;
   evidence?: string;
+  message_id?: string;
 }, options: RequestOptions = {}): Promise<{
   decision: Decision;
 }> {
@@ -513,6 +514,10 @@ export function postAdminKnowledgeArticles(body: {
   summary?: string;
   body: string;
   publish?: boolean;
+  technical?: string;
+  review_on?: string;
+  decision_id?: string | null | null;
+  deliverable_id?: string | null | null;
 }, options: RequestOptions = {}): Promise<{
   article: KnowledgeArticle;
 }> {

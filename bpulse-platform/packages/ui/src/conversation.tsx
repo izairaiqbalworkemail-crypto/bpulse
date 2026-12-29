@@ -35,6 +35,7 @@ function isContinuation(previous: StreamMessage | undefined, current: StreamMess
 export function MessageStream({
   items,
   controls,
+  onPropose,
   loading,
   error,
   onRetryLoad,
@@ -45,6 +46,7 @@ export function MessageStream({
   otherLabel = "Studio",
 }: {
   items: StreamMessage[];
+  onPropose?: (message: StreamMessage) => void;
   controls: ReturnType<typeof import("./useThread").useThread>["controls"];
   loading?: boolean;
   error?: string;
@@ -161,6 +163,7 @@ export function MessageStream({
                     </div>
                     {!message.id.startsWith("local-") && <div className="thread-actions">
                       <button type="button" onClick={()=>controls.setReply(message)}>Reply</button>
+                      {onPropose && <button type="button" onClick={()=>onPropose(message)}>Propose decision</button>}
                       <button type="button" aria-pressed={message.saved} onClick={()=>void controls.toggle(message)}>{message.saved ? "Unsave" : "Save"}</button>
                     </div>}
                     {message.status === "withdrawn" ? (

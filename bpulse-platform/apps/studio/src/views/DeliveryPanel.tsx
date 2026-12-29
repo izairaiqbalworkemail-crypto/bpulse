@@ -498,6 +498,7 @@ export function DecisionsPanel({ projectId, orgId, ...context }: DecisionContext
                 </div>
                 <p className="decision__body">{decision.decision}</p>
                 <p className="decision__reason muted">{decision.reason}</p>
+                {decision.source && <blockquote>{decision.source}</blockquote>}
                 <div className="cluster">
                   <Badge>{humanize(decision.state ?? "recorded")}</Badge>
                   {decision.owner && <span>{decision.owner}</span>}
@@ -530,7 +531,8 @@ export function DecisionsPanel({ projectId, orgId, ...context }: DecisionContext
   );
 }
 
-function RecordDecisionDialog({
+export function RecordDecisionDialog({
+  source,
   members, milestones, updates,
   open,
   projectId,
@@ -538,6 +540,7 @@ function RecordDecisionDialog({
   onDismiss,
   onDone,
 }: DecisionContext & {
+  source?: {id:string;body:string};
   open: boolean;
   projectId: string;
   orgId: string;
@@ -576,6 +579,7 @@ function RecordDecisionDialog({
           implications,
           decided_by_name: owner ? undefined : decidedBy,
           owner_id: owner || undefined,
+          message_id:source?.id,
           milestone_id: read("milestone"),
           deliverable_id: read("delivery"),
           update_id: read("update"),
@@ -616,24 +620,26 @@ function RecordDecisionDialog({
             type="submit"
             form="record-decision"
             loading={busy}
-            disabled={!title.trim() || decision.trim().length < 5 || reason.trim().length < 5}
+            disabled={Boolean(source && !owner) || !title.trim() || decision.trim().length < 5 || reason.trim().length < 5}
           >
-            {owner ? "Publish proposal" : "Record decision"}
+            {owner || source ? "Publish proposal" : "Record decision"}
           </Button>
         </>
       }
     >
       <form id="record-decision" className="stack" onSubmit={submit}>
+        {source && <div><strong>Original message</strong><p>{source.body}</p>
+          <p className="muted">Only thread participants can see the original. Everyone on the project can read your proposal.</p></div>}
         <Field label="Title">
           <Input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Use managed PostgreSQL" />
         </Field>
         <Field label="Decision owner">
           <Select value={owner} onChange={e => setOwner(e.target.value)}>
-            <option value="">Record an existing decision</option>
+            <option value="">{source ? "Choose an owner" : "Record an existing decision"}</option>
             {members.filter(m => ["owner", "stakeholder"].includes(m.role) && m.visibility === "published").map(m => <option key={m.user_id} value={m.user_id}>{m.name || m.email}</option>)}
           </Select>
         </Field>
-        <Field label={owner ? "Proposed solution" : "The decision"}>
+        <Field label={source || owner ? "Proposed solution" : "The decision"}>
           <Textarea required rows={2} value={decision} onChange={(e) => setDecision(e.target.value)} />
         </Field>
         <Field label="Problem and rationale">
@@ -660,7 +666,7 @@ function RecordDecisionDialog({
           <option value="">No update</option>
           {updates.filter(item => item.client_visible && item.published_at).map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
         </Select></Field>
-        {!owner && <Field label="Decided by" optional hint="Defaults to you.">
+        {!source && !owner && <Field label="Decided by" optional hint="Defaults to you.">
           <Input value={decidedBy} onChange={(e) => setDecidedBy(e.target.value)} placeholder="Name" />
         </Field>}
         {error ? <p className="notice notice--warn">{error}</p> : null}

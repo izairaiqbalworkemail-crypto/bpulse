@@ -2056,6 +2056,10 @@
          },
          "evidence": {
           "type": "string"
+         },
+         "message_id": {
+          "type": "string",
+          "format": "uuid"
          }
         },
         "required": [
@@ -2719,6 +2723,22 @@
          },
          "publish": {
           "type": "boolean"
+         },
+         "technical": {
+          "type": "string"
+         },
+         "review_on": {
+          "type": "string"
+         },
+         "decision_id": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+         },
+         "deliverable_id": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
          }
         },
         "required": [
@@ -4939,6 +4959,75 @@
       "type": "string",
       "format": "uuid",
       "nullable": true
+     },
+     "technical": {
+      "type": "string"
+     },
+     "review_on": {
+      "type": "string"
+     },
+     "decision_id": {
+      "type": "string",
+      "format": "uuid",
+      "nullable": true
+     },
+     "deliverable_id": {
+      "type": "string",
+      "format": "uuid",
+      "nullable": true
+     },
+     "decision": {
+      "type": "string"
+     },
+     "deliverable": {
+      "type": "string"
+     },
+     "history": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "number": {
+         "type": "integer"
+        },
+        "title": {
+         "type": "string"
+        },
+        "body": {
+         "type": "string"
+        },
+        "summary": {
+         "type": "string"
+        },
+        "editor": {
+         "type": "string"
+        },
+        "at": {
+         "type": "string"
+        },
+        "context": {
+         "type": "object",
+         "properties": {
+          "technical": {
+           "type": "string"
+          },
+          "review_on": {
+           "type": "string"
+          },
+          "decision_id": {
+           "type": "string",
+           "format": "uuid",
+           "nullable": true
+          },
+          "deliverable_id": {
+           "type": "string",
+           "format": "uuid",
+           "nullable": true
+          }
+         }
+        }
+       }
+      }
      }
     },
     "required": [
@@ -5329,6 +5418,13 @@
         "at"
        ]
       }
+     },
+     "message_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "source": {
+      "type": "string"
      }
     },
     "required": [

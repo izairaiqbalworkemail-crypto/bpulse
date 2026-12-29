@@ -413,7 +413,7 @@ export function DecisionsSection({ projectId }: { projectId: string }) {
                   <Button onClick={() => accept(decision.id)}>Accept proposal</Button>}
                 {decision.history?.map(item => <p className="muted" key={item.state}>{humanize(item.state)} · {item.actor} · {absoluteTime(item.at)}</p>)}
                 <dl className="decision__detail">
-                  {[["Trade-offs",decision.tradeoffs],["Technical impact",decision.technical],["Evidence",decision.evidence],["Milestone",decision.milestone],["Deliverable",decision.delivery],["Update",decision.update]].map(([label,value]) =>
+                  {[["Original message",decision.source],["Trade-offs",decision.tradeoffs],["Technical impact",decision.technical],["Evidence",decision.evidence],["Milestone",decision.milestone],["Deliverable",decision.delivery],["Update",decision.update]].map(([label,value]) =>
                     value && <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
                 </dl>
                 <dl className="decision__detail">

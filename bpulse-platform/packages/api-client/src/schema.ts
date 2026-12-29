@@ -333,6 +333,26 @@ export type KnowledgeArticle = {
   published_at?: string | null | null;
   updated_at?: string;
   project_id?: string | null | null;
+  technical?: string;
+  review_on?: string;
+  decision_id?: string | null | null;
+  deliverable_id?: string | null | null;
+  decision?: string;
+  deliverable?: string;
+  history?: Array<{
+    number?: number;
+    title?: string;
+    body?: string;
+    summary?: string;
+    editor?: string;
+    at?: string;
+    context?: {
+      technical?: string;
+      review_on?: string;
+      decision_id?: string | null | null;
+      deliverable_id?: string | null | null;
+    };
+  }>;
 };
 
 /** KnowledgeCategory */
@@ -450,6 +470,8 @@ export type Decision = {
     state: string;
     at: string;
   }>;
+  message_id?: string;
+  source?: string;
 };
 
 /** DocumentVersion */

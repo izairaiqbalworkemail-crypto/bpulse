@@ -82,6 +82,7 @@ type DecisionChange struct {
 }
 
 type DecisionDetails struct {
+	MessageID     *uuid.UUID `json:"message_id,omitempty"`
 	OwnerID       *uuid.UUID `json:"owner_id"`
 	Tradeoffs     string     `json:"tradeoffs"`
 	Technical     string     `json:"technical"`
@@ -92,6 +93,7 @@ type DecisionDetails struct {
 }
 
 type Decision struct {
+	Source string `json:"source,omitempty"`
 	DecisionDetails
 	State         string           `json:"state"`
 	History       []DecisionChange `json:"history"`
@@ -717,8 +719,12 @@ func (s *Service) RecordDecision(ctx context.Context, actor platform.Actor, in D
               AND pp.role IN ('owner','stakeholder') AND public.bp_project_reader(pp.organization_id,$1,$2)))
             AND ($3::uuid IS NULL OR EXISTS(SELECT FROM milestones WHERE project_id=$1 AND id=$3))
             AND ($4::uuid IS NULL OR EXISTS(SELECT FROM deliverables WHERE project_id=$1 AND id=$4))
-            AND ($5::uuid IS NULL OR EXISTS(SELECT FROM project_updates WHERE project_id=$1 AND id=$5 AND client_visible AND published_at IS NOT NULL))`,
-			in.ProjectID, in.OwnerID, in.MilestoneID, in.DeliverableID, in.UpdateID).Scan(&valid); err != nil {
+            AND ($5::uuid IS NULL OR EXISTS(SELECT FROM project_updates WHERE project_id=$1 AND id=$5 AND client_visible AND published_at IS NOT NULL))
+ AND ($6::uuid IS NULL OR ($2 IS NOT NULL AND EXISTS(
+ SELECT FROM messages m JOIN conversations c ON c.id=m.conversation_id
+ JOIN conversation_participants cp ON cp.conversation_id=c.id
+ WHERE c.project_id=$1 AND m.id=$6 AND m.status='published' AND cp.user_id=public.bp_actor_id() AND cp.left_at IS NULL)))`,
+			in.ProjectID, in.OwnerID, in.MilestoneID, in.DeliverableID, in.UpdateID, in.MessageID).Scan(&valid); err != nil {
 			return err
 		}
 		if !valid {
@@ -733,14 +739,14 @@ func (s *Service) RecordDecision(ctx context.Context, actor platform.Actor, in D
 		if err := tx.QueryRow(ctx, `
 			INSERT INTO decisions
 				(project_id, organization_id, title, decision, reason,
-				 alternatives, implications, decided_by_name, recorded_by,state,owner_id,tradeoffs,technical,evidence,milestone_id,deliverable_id,update_id)
-			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+				 alternatives, implications, decided_by_name, recorded_by,state,owner_id,tradeoffs,technical,evidence,milestone_id,deliverable_id,update_id,message_id)
+			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
 			RETURNING id, title, decision, reason, alternatives, implications,
 			          decided_by_name, decided_at`,
 			in.ProjectID, in.OrganizationID, title,
 			strings.TrimSpace(in.Decision), strings.TrimSpace(in.Reason),
 			strings.TrimSpace(in.Alternatives), strings.TrimSpace(in.Implications),
-			strings.TrimSpace(in.DecidedByName), in.ActorID, out.State, in.OwnerID, in.Tradeoffs, in.Technical, in.Evidence, in.MilestoneID, in.DeliverableID, in.UpdateID).
+			strings.TrimSpace(in.DecidedByName), in.ActorID, out.State, in.OwnerID, in.Tradeoffs, in.Technical, in.Evidence, in.MilestoneID, in.DeliverableID, in.UpdateID, in.MessageID).
 			Scan(&out.ID, &out.Title, &out.Decision, &out.Reason, &out.Alternatives,
 				&out.Implications, &out.DecidedByName, &out.DecidedAt); err != nil {
 			return err
@@ -777,9 +783,15 @@ func (s *Service) ListDecisions(ctx context.Context, actor platform.Actor, orgID
                    coalesce(owner.name,''),coalesce(m.title,''),coalesce(v.title,''),coalesce(u.title,''),
                    coalesce(owner.user_id=public.bp_actor_id() AND owner.role IN ('owner','stakeholder') AND NOT public.bp_is_staff(),false),
                    coalesce((SELECT jsonb_agg(jsonb_build_object('state',h.state,'actor',h.actor_name,'at',h.occurred_at) ORDER BY h.occurred_at)
-                        FROM decision_history h WHERE h.decision_id=d.id),'[]')
+                        FROM decision_history h WHERE h.decision_id=d.id),'[]'),
+ source.id,coalesce(source.author_name||' · '||source.body,'')
               FROM decisions d LEFT JOIN bp_project_members($1) owner ON owner.user_id=d.owner_id
-              LEFT JOIN milestones m ON m.id=d.milestone_id
+              LEFT JOIN LATERAL (
+ SELECT msg.id,msg.body,msg.author_name FROM messages msg JOIN conversations c ON c.id=msg.conversation_id
+ JOIN conversation_participants cp ON cp.conversation_id=c.id
+ WHERE msg.id=d.message_id AND msg.status='published' AND c.project_id=d.project_id
+ AND cp.user_id=public.bp_actor_id() AND cp.left_at IS NULL) source ON true
+ LEFT JOIN milestones m ON m.id=d.milestone_id
               LEFT JOIN deliverables v ON v.id=d.deliverable_id
               LEFT JOIN project_updates u ON u.id=d.update_id AND u.client_visible
              WHERE d.project_id=$1 ORDER BY d.decided_at DESC`, projectID)
@@ -792,7 +804,7 @@ func (s *Service) ListDecisions(ctx context.Context, actor platform.Actor, orgID
 			var d Decision
 			if err := rows.Scan(&d.ID, &d.Title, &d.Decision, &d.Reason,
 				&d.Alternatives, &d.Implications, &d.DecidedByName, &d.DecidedAt, &d.State, &d.OwnerID, &d.Tradeoffs, &d.Technical, &d.Evidence,
-				&d.MilestoneID, &d.DeliverableID, &d.UpdateID, &d.Owner, &d.Milestone, &d.Delivery, &d.Update, &d.CanAccept, &d.History); err != nil {
+				&d.MilestoneID, &d.DeliverableID, &d.UpdateID, &d.Owner, &d.Milestone, &d.Delivery, &d.Update, &d.CanAccept, &d.History, &d.MessageID, &d.Source); err != nil {
 				return err
 			}
 			out = append(out, d)

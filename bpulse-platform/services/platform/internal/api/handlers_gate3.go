@@ -358,6 +358,7 @@ func (s *Server) handleAdminAuthorArticle(w http.ResponseWriter, r *http.Request
 		return
 	}
 	var in struct {
+		knowledge.GuideContext
 		ArticleID  *uuid.UUID `json:"article_id"`
 		CategoryID *uuid.UUID `json:"category_id"`
 		ProjectID  *uuid.UUID `json:"project_id"`
@@ -372,6 +373,7 @@ func (s *Server) handleAdminAuthorArticle(w http.ResponseWriter, r *http.Request
 		return
 	}
 	input := knowledge.AuthorInput{
+		GuideContext:   in.GuideContext,
 		OrganizationID: orgID,
 		ProjectID:      in.ProjectID,
 		Slug:           in.Slug,

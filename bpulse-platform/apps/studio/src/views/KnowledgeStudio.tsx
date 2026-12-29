@@ -6,6 +6,9 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ApiError,
   getKnowledge,
+  getKnowledgeBySlug,
+  getProjectsByIdDecisions,
+  getProjectsByIdDeliverables,
   getProjects,
   postAdminKnowledgeArticles,
   postAdminKnowledgeArticlesByIdStatus,
@@ -55,6 +58,12 @@ export function KnowledgeStudio({ orgId }: { orgId: string }) {
     window.addEventListener("bpulse:workspace", onLive);
     return () => window.removeEventListener("bpulse:workspace", onLive);
   }, [knowledge]);
+
+  const history = useAsync(async () => {
+    if (!preview) return [];
+    const result = await getKnowledgeBySlug(preview.slug,{query:{org:orgId}});
+    return result.article?.history ?? [];
+  },[orgId,preview]);
 
   const projects = useAsync<ProjectSummary[]>(async () => {
     if (!orgId) return [];
@@ -154,6 +163,7 @@ export function KnowledgeStudio({ orgId }: { orgId: string }) {
                     {article.summary ? ` · ${article.summary}` : ""}
                     {" · "}
                     {article.reading_minutes} min read · updated {relativeTime(article.updated_at)}
+                    {article.review_on && " · Review " + article.review_on}
                   </p>
                 </div>
                 <div className="cluster" style={{ gap: 6 }}>
@@ -177,7 +187,7 @@ export function KnowledgeStudio({ orgId }: { orgId: string }) {
         )}
       </Card>
 
-      <ArticleDialog
+      <ArticleDialog key={editing === "new" ? "new" : editing?.id ?? "closed"}
         state={editing}
         orgId={orgId}
         categories={categories}
@@ -201,10 +211,21 @@ export function KnowledgeStudio({ orgId }: { orgId: string }) {
           <article className="article-preview">
             {preview.summary ? <p className="article-preview__summary">{preview.summary}</p> : null}
             <div className="article-preview__body">{preview.body}</div>
+            {preview.technical && <details><summary>Technical detail</summary><p>{preview.technical}</p></details>}
+            {preview.decision && <p>Related decision · {preview.decision}</p>}
+            {preview.deliverable && <p>Related delivery · {preview.deliverable}</p>}
             <p className="article-preview__byline">
               {preview.author_name || "Breakthrough Pulse"}
               {preview.status !== "published" ? " · draft, not visible to clients" : ""}
             </p>
+            <h3>Revision history</h3>
+            {history.error && <p role="alert">{history.error}</p>}
+            {history.data?.map(row=><details key={row.number}>
+              <summary>Revision {row.number} · {row.editor} · {row.at?.slice(0,10)}</summary>
+              <h4>{row.title}</h4><p>{row.summary}</p><p>{row.body}</p>
+              {row.context?.technical && <p>{row.context.technical}</p>}
+              {row.context?.review_on && <p>Review date · {row.context.review_on}</p>}
+            </details>)}
           </article>
         ) : null}
       </Dialog>
@@ -246,6 +267,16 @@ function ArticleDialog({
   const [body, setBody] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [projectId, setProjectId] = useState("");
+  const [technical,setTechnical] = useState(editing?.technical ?? "");
+  const [review,setReview] = useState(editing?.review_on ?? "");
+  const [decision,setDecision] = useState(editing?.decision_id ?? "");
+  const [delivery,setDelivery] = useState(editing?.deliverable_id ?? "");
+  const links = useAsync(async () => {
+    if (!projectId || !open) return null;
+    const scope = {query:{org:orgId}};
+    const [choices,work] = await Promise.all([getProjectsByIdDecisions(projectId,scope),getProjectsByIdDeliverables(projectId,scope)]);
+    return {decisions:choices.decisions,deliveries:work.deliverables};
+  },[projectId,orgId,open]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [seeded, setSeeded] = useState<string | null>(null);
@@ -269,6 +300,7 @@ function ArticleDialog({
         {
           ...(editing ? { article_id: editing.id } : { category_id: categoryId }),
           ...(projectId ? { project_id: projectId } : {}),
+          technical,review_on:review,decision_id:decision || null,deliverable_id:delivery || null,
           title,
           summary,
           body,
@@ -337,9 +369,22 @@ function ArticleDialog({
         <Field label="Body" hint="Short paragraphs. Define each term the first time it appears.">
           <Textarea required rows={10} value={body} onChange={(e) => setBody(e.target.value)} />
         </Field>
+        <Field label="Technical detail" optional><Textarea rows={3} value={technical} onChange={e=>setTechnical(e.target.value)} /></Field>
+        <Field label="Review date" optional><Input type="date" value={review} onChange={e=>setReview(e.target.value)} /></Field>
+        {projectId && <>
+          <Field label="Related decision" optional><Select value={decision} onChange={e=>setDecision(e.target.value)}>
+            <option value="">No decision</option>
+            {links.data?.decisions?.map(d=><option key={d.id} value={d.id}>{d.title}</option>)}
+          </Select></Field>
+          <Field label="Related delivery" optional><Select value={delivery} onChange={e=>setDelivery(e.target.value)}>
+            <option value="">No delivery</option>
+            {links.data?.deliveries?.map(d=><option key={d.id} value={d.id}>{d.title}</option>)}
+          </Select></Field>
+          {links.error && <p role="alert">{links.error}</p>}
+        </>}
         {!editing && projects.length > 0 ? (
           <Field label="Project" optional hint="Tie the article to one project's learning path.">
-            <Select value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+            <Select value={projectId} onChange={(e) => {setProjectId(e.target.value);setDecision("");setDelivery("")}}>
               <option value="">Whole library</option>
               {projects.map((project) => (
                 <option key={project.id} value={project.id}>

@@ -474,10 +474,11 @@ func TestKnowledgeAuthoring(t *testing.T) {
 
 	resp, body = staff.do(t, http.MethodPost, "/api/v1/admin/knowledge/articles"+org, map[string]any{
 		"category_id": cat.Category.ID,
-		"title":       "What a staging environment is",
-		"summary":     "Where we test before you see it.",
-		"body":        "A staging environment is a private copy of your product where changes are proven before release.",
-		"publish":     false,
+		"technical":   "Staging runs in its own network.", "review_on": "2027-04-10",
+		"title":   "What a staging environment is",
+		"summary": "Where we test before you see it.",
+		"body":    "A staging environment is a private copy of your product where changes are proven before release.",
+		"publish": false,
 	})
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("author draft = %d, body = %s", resp.StatusCode, body)
@@ -490,6 +491,10 @@ func TestKnowledgeAuthoring(t *testing.T) {
 	}
 	_ = json.Unmarshal(body, &art)
 
+	resp, body = staff.do(t, "GET", "/api/v1/knowledge/"+art.Article.Slug+org, nil)
+	if resp.StatusCode != 200 || !strings.Contains(string(body), "2027-04-10") || !strings.Contains(string(body), `"history"`) {
+		t.Fatalf("revision metadata %s", body)
+	}
 	// A draft is invisible to the client.
 	resp, _ = client.do(t, http.MethodGet, "/api/v1/knowledge/"+art.Article.Slug, nil)
 	if resp.StatusCode != http.StatusNotFound {
@@ -505,6 +510,9 @@ func TestKnowledgeAuthoring(t *testing.T) {
 	resp, body = client.do(t, http.MethodGet, "/api/v1/knowledge/"+art.Article.Slug, nil)
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("client reads published = %d, body = %s", resp.StatusCode, body)
+	}
+	if strings.Contains(string(body), `"history"`) || !strings.Contains(string(body), "own network") {
+		t.Fatalf("client article %s", body)
 	}
 
 	resp, _ = staff.do(t, http.MethodPost, "/api/v1/admin/knowledge/articles"+org, map[string]any{

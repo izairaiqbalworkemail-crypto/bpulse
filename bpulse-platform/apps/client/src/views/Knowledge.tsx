@@ -221,7 +221,7 @@ function ArticleView({ slug, onBack }: { slug: string; onBack: () => void }) {
       if (!current || current.status !== "published" || current.id !== article.data?.article?.id) {
         throw new Error("Article unavailable");
       }
-      const text = [current.title, current.summary, current.body, current.author_name, current.updated_at]
+      const text = [current.title, current.summary, current.body,current.technical,current.decision,current.deliverable,current.author_name, current.updated_at]
         .filter(Boolean).join("\n\n");
       const url = URL.createObjectURL(new Blob([text], {type:"text/plain;charset=utf-8"}));
       const link = document.createElement("a");
@@ -302,6 +302,9 @@ function ArticleView({ slug, onBack }: { slug: string; onBack: () => void }) {
           return <p key={index}>{paragraph}</p>;
         })}
       </div>
+      {entry.technical && <details><summary>Technical detail</summary><p>{entry.technical}</p></details>}
+      {entry.decision && <p>Related decision · {entry.decision}</p>}
+      {entry.deliverable && <p>Related delivery · {entry.deliverable}</p>}
     </article>
   );
 }

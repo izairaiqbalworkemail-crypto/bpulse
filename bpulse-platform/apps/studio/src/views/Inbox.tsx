@@ -1,8 +1,10 @@
+import { RecordDecisionDialog } from "./DeliveryPanel";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   ApiError,
   getConversations,
+  getProjectsByIdMembers,
   postConversationsByIdMessages,
   uploadDocument,
   type Conversation,
@@ -16,6 +18,7 @@ import {
   Icon,
   MessageStream,
   useThread,
+  useAsync,
   PageHeader,
   SearchInput,
   Tabs,
@@ -215,6 +218,11 @@ function StaffConversation({
   const scope = orgId ? { org: orgId } : {};
   const {messages,loading,error,setError,draft,setDraft,queueDraft,draftState,ready,
     sent: committed,reply,controls,flush,loadMessages} = useThread(conversation.id,orgId);
+  const [source,setSource] = useState<StreamMessage>();
+  const people = useAsync(async()=>{
+    if (!source || !conversation.project_id) return [];
+    return (await getProjectsByIdMembers(conversation.project_id,{query:{org:orgId}})).members ?? [];
+  },[source,conversation.project_id,orgId]);
   const [local, setLocal] = useState<LocalMessage[]>([]);
   const [sending, setSending] = useState(false);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
@@ -297,7 +305,12 @@ function StaffConversation({
         </Badge>
       </div>
 
+      {source && conversation.project_id && <RecordDecisionDialog
+        open source={source} projectId={conversation.project_id} orgId={orgId} members={people.data ?? []}
+        updates={[]} milestones={[]} onDismiss={()=>setSource(undefined)}
+        onDone={()=>{setSource(undefined);onToast("success","Proposal published")}} />}
       <MessageStream
+        onPropose={conversation.project_id ? setSource : undefined}
         controls={controls}
         items={mergeStream(messages, local)}
         loading={loading}

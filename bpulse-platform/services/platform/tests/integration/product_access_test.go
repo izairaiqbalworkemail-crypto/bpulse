@@ -233,9 +233,21 @@ func TestNamedDecisionOwner(t *testing.T) {
 	}
 	owner, id := person()
 	peer, _ := person()
+	var staffID uuid.UUID
+	if err := admin.QueryRow(t.Context(), "SELECT user_id FROM identities WHERE email_normalized='staff@example.com'").Scan(&staffID); err != nil {
+		t.Fatal(err)
+	}
+	thread := seedConversation(t, org, &project, id, staffID)
 	query := "?org=" + org.String()
+	res, raw := owner.do(t, "POST", "/api/v1/conversations/"+thread.String()+"/messages"+query, map[string]string{"body": "Private rationale"})
+	var message struct {
+		ID uuid.UUID `json:"id"`
+	}
+	if res.StatusCode != 201 || json.Unmarshal(raw, &message) != nil {
+		t.Fatalf("message %d %s", res.StatusCode, raw)
+	}
 	resp, data := staff.do(t, "POST", "/api/v1/admin/projects/"+project.String()+"/decisions"+query, map[string]any{
-		"owner_id": id, "title": "Retention period", "decision": "Keep activity for a year", "reason": "Support reporting",
+		"message_id": message.ID, "owner_id": id, "title": "Retention period", "decision": "Keep activity for a year", "reason": "Support reporting",
 	})
 	if resp.StatusCode != 201 {
 		t.Fatalf("proposal %d %s", resp.StatusCode, data)
@@ -253,6 +265,12 @@ func TestNamedDecisionOwner(t *testing.T) {
 		response, raw := who.do(t, "POST", "/api/v1/decisions/"+out.Decision.ID+"/transition"+query, map[string]string{"state": state})
 		if response.StatusCode != want {
 			t.Fatalf("%s got %d expected %d: %s", state, response.StatusCode, want, raw)
+		}
+	}
+	for reader, permitted := range map[*testAPI]bool{peer: false, owner: true, staff: true} {
+		resp, body := reader.do(t, "GET", "/api/v1/projects/"+project.String()+"/decisions"+query, nil)
+		if resp.StatusCode != 200 || !strings.Contains(string(body), "Retention period") || strings.Contains(string(body), "Private rationale") != permitted || strings.Contains(string(body), message.ID.String()) != permitted {
+			t.Fatalf("message visibility %v %s", permitted, body)
 		}
 	}
 	move(owner, "accepted", 409)
