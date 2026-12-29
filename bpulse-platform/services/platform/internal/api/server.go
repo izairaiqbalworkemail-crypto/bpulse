@@ -213,6 +213,8 @@ func (s *Server) routes() {
 	// Customer project history.
 	s.mux.HandleFunc("GET /api/v1/projects/{id}/updates", s.withSession(s.handleProjectUpdates))
 	s.mux.HandleFunc("GET /api/v1/projects/{id}/members", s.withSession(s.handleProjectMembers))
+	s.mux.HandleFunc("PUT /api/v1/workspace/enquiries/{id}/brief", s.withSession(s.handleBrief))
+	s.mux.HandleFunc("POST /api/v1/admin/enquiries/{id}/assess", s.requireStudio(s.handleAssess, "founder"))
 	s.mux.HandleFunc("GET /api/v1/workspace/enquiries", s.withSession(s.handleOwnEnquiries))
 
 	// Customer knowledge.

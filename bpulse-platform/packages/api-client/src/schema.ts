@@ -84,6 +84,12 @@ export type Enquiry = {
   workspace_consent?: boolean;
   created_at?: string;
   email?: string;
+  answers?: BriefAnswers;
+  revision?: number;
+  submitted?: boolean;
+  message?: string;
+  project_id?: string | null | null;
+  project_name?: string;
 };
 
 /** Overview */
@@ -539,4 +545,16 @@ export type MilestoneInput = {
   target_at?: string | null | null;
   is_estimate?: boolean;
   revision?: number;
+};
+
+/** BriefAnswers */
+export type BriefAnswers = {
+  vision?: string;
+  objectives?: string;
+  audience?: string;
+  technology?: string;
+  requirements?: string;
+  documentation?: string;
+  stakeholders?: string;
+  expectations?: string;
 };

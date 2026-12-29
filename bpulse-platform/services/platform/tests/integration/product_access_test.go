@@ -286,3 +286,72 @@ func TestStudioImplicitOrgDoesNotBorrowRole(t *testing.T) {
 		}
 	}
 }
+
+func TestPrivateBriefAndPreferences(t *testing.T) {
+	client := newTestAPI(t)
+	email := uuid.NewString() + "@example.com"
+	run := func(a *testAPI, m, p string, body any, status int) string {
+		t.Helper()
+		res, data := a.do(t, m, "/api/v1/"+p, body)
+		if res.StatusCode != status {
+			t.Fatalf("%s %s %d, want %d: %s", m, p, res.StatusCode, status, data)
+		}
+		return string(data)
+	}
+	var e struct {
+		ID uuid.UUID `json:"id"`
+	}
+	if err := json.Unmarshal([]byte(run(client, "POST", "enquiries", map[string]any{"email": email, "name": "Robin", "workspace_consent": true, "message": "Plan an accessible route."}, 201)), &e); err != nil {
+		t.Fatal(err)
+	}
+	run(client, "POST", "auth/verify", map[string]string{"kind": "client", "token": tokenFromMail(t, client.mailer.LastTo(email))}, 200)
+	org := seedOrg(t, "Brief team")
+	ensureStaffUser(t, org)
+	staff := newTestAPI(t)
+	signInAs(t, staff, "staff@example.com", "staff")
+	if _, err := admin.Exec(t.Context(), "UPDATE studio_grants SET role='founder' WHERE organization_id=$1", org); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_, _ = admin.Exec(context.Background(), "UPDATE studio_grants SET role='admin' WHERE organization_id=$1", org)
+	})
+	peer := newTestAPI(t)
+	other := uuid.NewString() + "@example.com"
+	seedUser(t, other)
+	signIn(t, peer, other)
+	path := "workspace/enquiries/" + e.ID.String() + "/brief"
+	draft := map[string]any{"answers": map[string]string{"vision": "Confidential vision"}, "revision": 0, "submit": false}
+	run(peer, "PUT", path, draft, 404)
+	run(client, "PUT", path, draft, 200)
+	run(client, "PUT", path, draft, 409)
+	if !strings.Contains(run(client, "GET", "workspace/enquiries", nil, 200), "Confidential vision") {
+		t.Fatal("missing own draft")
+	}
+	if strings.Contains(run(staff, "GET", "enquiries?org="+org.String(), nil, 200), "Confidential vision") {
+		t.Fatal("founder saw draft")
+	}
+	draft["revision"] = 1
+	draft["submit"] = true
+	run(client, "PUT", path, draft, 200)
+	draft["revision"] = 2
+	run(client, "PUT", path, draft, 409)
+	if !strings.Contains(run(staff, "GET", "enquiries?org="+org.String(), nil, 200), "Confidential vision") {
+		t.Fatal("submission not shared")
+	}
+	run(staff, "POST", "admin/enquiries/"+e.ID.String()+"/assess?org="+org.String(), nil, 200)
+	if !strings.Contains(run(client, "GET", "workspace/enquiries", nil, 200), "assessing") {
+		t.Fatal("assessment stage not visible")
+	}
+	pref := "workspace/notification-preferences"
+	for _, choice := range []bool{true, false} {
+		if !strings.Contains(run(client, "PUT", pref, map[string]any{"marketing": choice}, 200), `"marketing":`+strconv.FormatBool(choice)) {
+			t.Fatal("marketing grant or withdrawal missing")
+		}
+	}
+	run(client, "PUT", pref, map[string]any{"preferences": []map[string]string{{"event_type": "auth.sign_in"}}}, 400)
+	run(staff, "POST", "admin/projects", map[string]any{"name": "Agreed work", "organization_id": org, "enquiry_id": e.ID}, 201)
+	listing := run(client, "GET", "workspace/enquiries", nil, 200)
+	if !strings.Contains(listing, "won") || strings.Contains(listing, "Agreed work") {
+		t.Fatal("activation leaked project or missed stage")
+	}
+}

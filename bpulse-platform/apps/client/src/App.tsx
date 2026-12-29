@@ -31,6 +31,7 @@ import {
   type NavItem,
 } from "@ui";
 
+import { PublicEnquiry } from "./views/Brief";
 import { Account } from "./views/Account";
 import { Inbox } from "./views/Inbox";
 import { Knowledge } from "./views/Knowledge";
@@ -87,6 +88,7 @@ function EmailLink({ token }: { token: string }) {
 }
 
 export function App() {
+  if (linkPath === "/enquire") return <PublicEnquiry />;
   return linkToken ? <EmailLink token={linkToken} /> : <Workspace />;
 }
 
@@ -447,6 +449,7 @@ function SignIn({ onSignedIn }: { onSignedIn: (session: Session) => void }) {
         )}
       </Card>
 
+      <a href="/enquire">Start a project enquiry</a>
       <p className="auth__foot">
         Access to a project needs an account, membership of the organization, and participation on
         the project. All three are checked.

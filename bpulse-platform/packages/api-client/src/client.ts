@@ -46,6 +46,7 @@ import type {
   ReviewRow,
   NextReview,
   MilestoneInput,
+  BriefAnswers,
 } from "./schema";
 
 export type RequestOptions = {
@@ -566,4 +567,161 @@ export function postDecisionsByIdTransition(id: string, body: {
   state: string;
 }, options: RequestOptions = {}): Promise<void> {
   return request<void>("POST", `/decisions/${encodeURIComponent(id)}/transition`, body, options);
+}
+
+export function putWorkspaceEnquiriesByIdBrief(id: string, body: {
+  answers: BriefAnswers;
+  revision: number;
+  submit: boolean;
+}, options: RequestOptions = {}): Promise<{
+  revision: number;
+  submitted: boolean;
+}> {
+  return request<{
+  revision: number;
+  submitted: boolean;
+}>("PUT", `/workspace/enquiries/${encodeURIComponent(id)}/brief`, body, options);
+}
+
+export function postAdminEnquiriesByIdAssess(id: string, options: RequestOptions = {}): Promise<{
+  status: string;
+}> {
+  return request<{
+  status: string;
+}>("POST", `/admin/enquiries/${encodeURIComponent(id)}/assess`, undefined, options);
+}
+
+export function postWorkspaceVisit(options: RequestOptions = {}): Promise<{
+  previous_seen_at: string | null | null;
+}> {
+  return request<{
+  previous_seen_at: string | null | null;
+}>("POST", `/workspace/visit`, undefined, options);
+}
+
+export function postAdminProjectsByIdMembersByUserIdRevoke(id: string, userId: string, options: RequestOptions = {}): Promise<{
+  status: string;
+}> {
+  return request<{
+  status: string;
+}>("POST", `/admin/projects/${encodeURIComponent(id)}/members/${encodeURIComponent(userId)}/revoke`, undefined, options);
+}
+
+export function postAdminProjectsByIdStatus(id: string, body: {
+  stage?: string;
+  health?: string;
+}, options: RequestOptions = {}): Promise<{
+  status: string;
+}> {
+  return request<{
+  status: string;
+}>("POST", `/admin/projects/${encodeURIComponent(id)}/status`, body, options);
+}
+
+export function postAdminJobsByIdRequeue(id: string, options: RequestOptions = {}): Promise<{
+  status: string;
+}> {
+  return request<{
+  status: string;
+}>("POST", `/admin/jobs/${encodeURIComponent(id)}/requeue`, undefined, options);
+}
+
+export function postAdminIntegrationsKeptReconcile(options: RequestOptions = {}): Promise<{
+  updated: number;
+}> {
+  return request<{
+  updated: number;
+}>("POST", `/admin/integrations/kept/reconcile`, undefined, options);
+}
+
+export function getWorkspaceNotificationPreferences(options: RequestOptions = {}): Promise<{
+  preferences: Array<{
+    event_type: string;
+    email: boolean;
+    in_app: boolean;
+  }>;
+  marketing: boolean;
+  workspace: boolean;
+  essential: Array<string>;
+  optional: Array<string>;
+}> {
+  return request<{
+  preferences: Array<{
+    event_type: string;
+    email: boolean;
+    in_app: boolean;
+  }>;
+  marketing: boolean;
+  workspace: boolean;
+  essential: Array<string>;
+  optional: Array<string>;
+}>("GET", `/workspace/notification-preferences`, undefined, options);
+}
+
+export function putWorkspaceNotificationPreferences(body: {
+  preferences?: Array<{
+    event_type: string;
+    email: boolean;
+    in_app: boolean;
+  }>;
+  marketing?: boolean;
+}, options: RequestOptions = {}): Promise<{
+  preferences: Array<{
+    event_type: string;
+    email: boolean;
+    in_app: boolean;
+  }>;
+  marketing: boolean;
+  workspace: boolean;
+  essential: Array<string>;
+  optional: Array<string>;
+}> {
+  return request<{
+  preferences: Array<{
+    event_type: string;
+    email: boolean;
+    in_app: boolean;
+  }>;
+  marketing: boolean;
+  workspace: boolean;
+  essential: Array<string>;
+  optional: Array<string>;
+}>("PUT", `/workspace/notification-preferences`, body, options);
+}
+
+export function getDevMail(options: RequestOptions = {}): Promise<{
+  messages: Array<{
+    to: string;
+    subject: string;
+    text: string;
+    template: string;
+  }>;
+}> {
+  return request<{
+  messages: Array<{
+    to: string;
+    subject: string;
+    text: string;
+    template: string;
+  }>;
+}>("GET", `/dev/mail`, undefined, options);
+}
+
+export function postIntegrationsRelayV1Enquiries(body: {
+  name: string;
+  email: string;
+  company?: string;
+  message: string;
+  campaign?: string;
+  landing_path?: string;
+  referrer_host?: string;
+  event_id: string;
+}, options: RequestOptions = {}): Promise<{
+  reference: string;
+  duplicate: boolean;
+}> {
+  return request<{
+  reference: string;
+  duplicate: boolean;
+}>("POST", `/integrations/relay/v1/enquiries`, body, options);
 }

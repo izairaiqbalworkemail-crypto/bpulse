@@ -132,7 +132,8 @@ func (s *Service) Create(ctx context.Context, actor platform.Actor, in CreateInp
 		if in.EnquiryID != nil {
 			var exists bool
 			if err := tx.QueryRow(ctx, `
-				SELECT EXISTS (SELECT 1 FROM enquiries WHERE id = $1)`, *in.EnquiryID).Scan(&exists); err != nil {
+				SELECT EXISTS (SELECT 1 FROM enquiries e WHERE e.id=$1 AND (e.organization_id IS NULL OR e.organization_id=$2)
+ AND EXISTS (SELECT FROM studio_grants g WHERE g.user_id=$3 AND g.organization_id=$2 AND g.role='founder' AND g.revoked_at IS NULL))`, *in.EnquiryID, in.OrganizationID, in.ActorID).Scan(&exists); err != nil {
 				return err
 			}
 			if !exists {
@@ -140,8 +141,18 @@ func (s *Service) Create(ctx context.Context, actor platform.Actor, in CreateInp
 			}
 		}
 
+		if in.EnquiryID != nil {
+			tag, err := tx.Exec(ctx, `UPDATE enquiries SET organization_id=$2,status='won',updated_at=now()
+ WHERE id=$1 AND (organization_id IS NULL OR organization_id=$2) AND status NOT IN ('lost','closed')`, *in.EnquiryID, in.OrganizationID)
+			if err != nil {
+				return err
+			}
+			if tag.RowsAffected() != 1 {
+				return platform.Conflict("invalid_enquiry", "enquiry unavailable")
+			}
+		}
 		row := tx.QueryRow(ctx, `
-			INSERT INTO projects (organization_id, reference, name, summary, stage, enquiry_id)
+   INSERT INTO projects (organization_id, reference, name, summary, stage, enquiry_id)
 			VALUES ($1, $2, $3, NULLIF($4, ''), $5, $6)
 			RETURNING id, reference, name, coalesce(summary, ''), stage, health, enquiry_id, created_at`,
 			in.OrganizationID, reference, name, in.Summary, stage, in.EnquiryID)

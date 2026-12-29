@@ -2105,6 +2105,73 @@
       }
      }
     }
+   },
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Client upload into quarantine",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "category": {
+          "type": "string"
+         },
+         "file": {
+          "type": "string",
+          "format": "binary"
+         }
+        },
+        "required": [
+         "file"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "document": {
+           "$ref": "#/components/schemas/Document"
+          }
+         },
+         "required": [
+          "document"
+         ]
+        }
+       }
+      }
+     }
+    }
    }
   },
   "/documents/{id}/versions/{versionId}/download": {
@@ -3009,6 +3076,754 @@
      }
     }
    }
+  },
+  "/workspace/enquiries/{id}/brief": {
+   "put": {
+    "summary": "Save a verified customer draft or share a final brief",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "revision": {
+           "type": "integer"
+          },
+          "submitted": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "revision",
+          "submitted"
+         ]
+        }
+       }
+      },
+      "description": "Success"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "answers": {
+          "$ref": "#/components/schemas/BriefAnswers"
+         },
+         "revision": {
+          "type": "integer"
+         },
+         "submit": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "answers",
+         "revision",
+         "submit"
+        ]
+       }
+      }
+     },
+     "required": true
+    }
+   }
+  },
+  "/admin/enquiries/{id}/assess": {
+   "post": {
+    "summary": "Begin assessment as a founder",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "status"
+         ]
+        }
+       }
+      },
+      "description": "Success"
+     }
+    }
+   }
+  },
+  "/workspace/visit": {
+   "post": {
+    "summary": "Record a workspace visit",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "previous_seen_at": {
+           "type": "string",
+           "nullable": true
+          }
+         },
+         "required": [
+          "previous_seen_at"
+         ]
+        }
+       }
+      },
+      "description": "Success"
+     }
+    }
+   }
+  },
+  "/admin/projects/{id}/members/{userId}/revoke": {
+   "post": {
+    "summary": "Revoke project access and end the live subscription",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "userId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "status"
+         ]
+        }
+       }
+      },
+      "description": "Success"
+     }
+    }
+   }
+  },
+  "/admin/projects/{id}/status": {
+   "post": {
+    "summary": "Change stage or health",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "status"
+         ]
+        }
+       }
+      },
+      "description": "Success"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "stage": {
+          "type": "string"
+         },
+         "health": {
+          "type": "string"
+         }
+        },
+        "required": []
+       }
+      }
+     },
+     "required": true
+    }
+   }
+  },
+  "/admin/jobs/{id}/requeue": {
+   "post": {
+    "summary": "Retry a dead job as a founder",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "status"
+         ]
+        }
+       }
+      },
+      "description": "Success"
+     }
+    }
+   }
+  },
+  "/admin/integrations/kept/reconcile": {
+   "post": {
+    "summary": "Reconcile with the configured Kept integration",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "updated": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "updated"
+         ]
+        }
+       }
+      },
+      "description": "Success"
+     }
+    }
+   }
+  },
+  "/workspace/notification-preferences": {
+   "get": {
+    "summary": "Read personal notification settings",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "preferences": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "event_type": {
+              "type": "string"
+             },
+             "email": {
+              "type": "boolean"
+             },
+             "in_app": {
+              "type": "boolean"
+             }
+            },
+            "required": [
+             "event_type",
+             "email",
+             "in_app"
+            ]
+           }
+          },
+          "marketing": {
+           "type": "boolean"
+          },
+          "workspace": {
+           "type": "boolean"
+          },
+          "essential": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          },
+          "optional": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          }
+         },
+         "required": [
+          "preferences",
+          "marketing",
+          "workspace",
+          "essential",
+          "optional"
+         ]
+        }
+       }
+      },
+      "description": "Success"
+     }
+    }
+   },
+   "put": {
+    "summary": "Update optional channels or record an account marketing choice",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "preferences": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "event_type": {
+              "type": "string"
+             },
+             "email": {
+              "type": "boolean"
+             },
+             "in_app": {
+              "type": "boolean"
+             }
+            },
+            "required": [
+             "event_type",
+             "email",
+             "in_app"
+            ]
+           }
+          },
+          "marketing": {
+           "type": "boolean"
+          },
+          "workspace": {
+           "type": "boolean"
+          },
+          "essential": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          },
+          "optional": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          }
+         },
+         "required": [
+          "preferences",
+          "marketing",
+          "workspace",
+          "essential",
+          "optional"
+         ]
+        }
+       }
+      },
+      "description": "Success"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "preferences": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "event_type": {
+             "type": "string"
+            },
+            "email": {
+             "type": "boolean"
+            },
+            "in_app": {
+             "type": "boolean"
+            }
+           },
+           "required": [
+            "event_type",
+            "email",
+            "in_app"
+           ]
+          }
+         },
+         "marketing": {
+          "type": "boolean"
+         }
+        },
+        "required": []
+       }
+      }
+     },
+     "required": true
+    }
+   }
+  },
+  "/dev/mail": {
+   "get": {
+    "summary": "Local mail catcher in development only",
+    "security": [],
+    "parameters": [
+     {
+      "name": "email",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "in": "query"
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "messages": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "to": {
+              "type": "string"
+             },
+             "subject": {
+              "type": "string"
+             },
+             "text": {
+              "type": "string"
+             },
+             "template": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "to",
+             "subject",
+             "text",
+             "template"
+            ]
+           }
+          }
+         },
+         "required": [
+          "messages"
+         ]
+        }
+       }
+      },
+      "description": "Success"
+     }
+    }
+   }
+  },
+  "/integrations/relay/v1/enquiries": {
+   "post": {
+    "summary": "Receive a signed Relay event",
+    "security": [],
+    "parameters": [
+     {
+      "name": "x-integration",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "in": "header"
+     },
+     {
+      "name": "x-signature",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "in": "header"
+     },
+     {
+      "name": "x-timestamp",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "in": "header"
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "reference": {
+           "type": "string"
+          },
+          "duplicate": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "reference",
+          "duplicate"
+         ]
+        }
+       }
+      },
+      "description": "Success"
+     },
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "reference": {
+           "type": "string"
+          },
+          "status": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "reference",
+          "status"
+         ]
+        }
+       }
+      },
+      "description": "Created"
+     }
+    },
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string"
+         },
+         "company": {
+          "type": "string"
+         },
+         "message": {
+          "type": "string"
+         },
+         "campaign": {
+          "type": "string"
+         },
+         "landing_path": {
+          "type": "string"
+         },
+         "referrer_host": {
+          "type": "string"
+         },
+         "event_id": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name",
+         "email",
+         "message",
+         "event_id"
+        ]
+       }
+      }
+     },
+     "required": true
+    }
+   }
+  },
+  "/documents/{id}/versions": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Client upload into quarantine",
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string",
+          "format": "binary"
+         }
+        },
+        "required": [
+         "file"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "document": {
+           "$ref": "#/components/schemas/Document"
+          }
+         },
+         "required": [
+          "document"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -3320,6 +4135,26 @@
       "type": "string"
      },
      "email": {
+      "type": "string"
+     },
+     "answers": {
+      "$ref": "#/components/schemas/BriefAnswers"
+     },
+     "revision": {
+      "type": "integer"
+     },
+     "submitted": {
+      "type": "boolean"
+     },
+     "message": {
+      "type": "string"
+     },
+     "project_id": {
+      "type": "string",
+      "format": "uuid",
+      "nullable": true
+     },
+     "project_name": {
       "type": "string"
      }
     },
@@ -4824,6 +5659,45 @@
       "type": "integer"
      }
     }
+   },
+   "BriefAnswers": {
+    "type": "object",
+    "properties": {
+     "vision": {
+      "type": "string",
+      "maxLength": 2500
+     },
+     "objectives": {
+      "type": "string",
+      "maxLength": 2500
+     },
+     "audience": {
+      "type": "string",
+      "maxLength": 2500
+     },
+     "technology": {
+      "type": "string",
+      "maxLength": 2500
+     },
+     "requirements": {
+      "type": "string",
+      "maxLength": 2500
+     },
+     "documentation": {
+      "type": "string",
+      "maxLength": 2500
+     },
+     "stakeholders": {
+      "type": "string",
+      "maxLength": 2500
+     },
+     "expectations": {
+      "type": "string",
+      "maxLength": 2500
+     }
+    },
+    "required": [],
+    "additionalProperties": false
    }
   }
  }

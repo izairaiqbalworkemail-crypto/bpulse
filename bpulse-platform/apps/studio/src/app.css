@@ -597,3 +597,16 @@
   border-top: 1px solid var(--line-soft);
   padding-top: var(--s-2);
 }
+
+.table-wrap.intake-table { margin:0; padding:var(--s-3) 0 0; }
+.intake-table details { max-width:26rem; white-space:normal; overflow-wrap:anywhere; }
+.intake-table summary { cursor:pointer; margin-block:var(--s-2); font-weight:600; color:var(--ink); }
+.intake-table details p { margin-block:var(--s-2); }
+@media (max-width: 800px) {
+  .intake-table table, .intake-table tbody { display:block; }
+  .intake-table thead { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+  .intake-table tbody tr { display:grid; padding:var(--s-4); border-bottom:1px solid var(--line); }
+  .intake-table tbody td { min-width:0; overflow-wrap:anywhere; border:none; padding:var(--s-1) 0; }
+  .intake-table td[data-column] { display:flex; justify-content:space-between; gap:var(--s-2); align-items:center; }
+  .intake-table td[data-column]::before { content:attr(data-column); color:var(--ink-muted); }
+}

@@ -1,3 +1,4 @@
+import { Briefs } from "./Brief";
 import { useEffect, useState } from "react";
 
 
@@ -135,6 +136,7 @@ export function Today({
         }
       />
 
+      <Briefs />
       {since && changed ? (
         <div className="today-brief">
           <div className="today-brief__row">

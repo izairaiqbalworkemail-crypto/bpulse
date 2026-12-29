@@ -70,7 +70,7 @@ func (e *Emailer) HandleEventNotification(ctx context.Context, payload []byte) e
 			}
 			return err
 		}
-		var emailOK bool = true
+		emailOK := in.EventType != "reminder.optional"
 		if err := tx.QueryRow(ctx, `
 			SELECT email FROM notification_preferences
 			 WHERE user_id = $1 AND organization_id = $2 AND event_type = $3`,

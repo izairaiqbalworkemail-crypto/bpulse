@@ -15,8 +15,10 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/consent"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/documents"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/identity"
+	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/intake"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/platform"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/realtime"
 )
@@ -302,6 +304,8 @@ func (s *Server) handleClientUpload(isVersion bool) func(http.ResponseWriter, *h
 	}
 }
 
+var optionalEvents = []string{"message.created", "deliverable.submitted", "deliverable.reviewed", "document.published", "update.published", "milestone.updated", "handover.confirmed", "reminder.optional"}
+
 func (s *Server) handlePreferencesGet(w http.ResponseWriter, r *http.Request, sess identity.Session) {
 	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
 	if err != nil {
@@ -309,43 +313,49 @@ func (s *Server) handlePreferencesGet(w http.ResponseWriter, r *http.Request, se
 		return
 	}
 	prefs := []map[string]any{}
-	if orgID != uuid.Nil {
-		_ = s.db.Actor(r.Context(), actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
-			rows, err := tx.Query(ctx, `
-				SELECT event_type, email, in_app FROM notification_preferences
+	var marketing bool
+	err = s.db.Auth(r.Context(), actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
+		var consentErr error
+		marketing, consentErr = consent.Granted(ctx, tx, "user", sess.UserID, consent.PurposeMarketing)
+		if consentErr != nil || orgID == uuid.Nil {
+			return consentErr
+		}
+		rows, err := tx.Query(ctx, `
+                SELECT event_type, email, in_app FROM notification_preferences
 				 WHERE user_id = $1 AND organization_id = $2`, sess.UserID, orgID)
-			if err != nil {
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var eventType string
+			var email, inApp bool
+			if err := rows.Scan(&eventType, &email, &inApp); err != nil {
 				return err
 			}
-			defer rows.Close()
-			for rows.Next() {
-				var eventType string
-				var email, inApp bool
-				if err := rows.Scan(&eventType, &email, &inApp); err != nil {
-					return err
-				}
-				prefs = append(prefs, map[string]any{"event_type": eventType, "email": email, "in_app": inApp})
-			}
-			return rows.Err()
-		})
+			prefs = append(prefs, map[string]any{"event_type": eventType, "email": email, "in_app": inApp})
+		}
+		return rows.Err()
+	})
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
 	}
 	platform.WriteJSON(w, http.StatusOK, map[string]any{
-		"preferences": prefs,
-		"essential":   []string{"auth.sign_in", "auth.invitation", "auth.session"},
-		"optional": []string{
-			"message.created", "deliverable.submitted", "deliverable.reviewed",
-			"document.published", "update.published", "milestone.updated", "handover.confirmed",
-		},
+		"preferences": prefs, "marketing": marketing, "workspace": orgID != uuid.Nil,
+		"essential": []string{"auth.sign_in", "auth.invitation", "auth.session"},
+		"optional":  optionalEvents,
 	})
 }
 
 func (s *Server) handlePreferencesPut(w http.ResponseWriter, r *http.Request, sess identity.Session) {
 	orgID, err := s.resolveOrg(r.Context(), sess, r.URL.Query().Get("org"))
-	if err != nil || orgID == uuid.Nil {
+	if err != nil {
 		platform.WriteProblem(w, platform.NotFound("organization not found"))
 		return
 	}
 	var in struct {
+		Marketing   *bool `json:"marketing"`
 		Preferences []struct {
 			EventType string `json:"event_type"`
 			Email     bool   `json:"email"`
@@ -356,10 +366,26 @@ func (s *Server) handlePreferencesPut(w http.ResponseWriter, r *http.Request, se
 		platform.WriteErr(w, err)
 		return
 	}
-	err = s.db.Actor(r.Context(), actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
+	err = s.db.Auth(r.Context(), actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
+		if in.Marketing != nil {
+			_, err := consent.Append(ctx, tx, consent.Input{SubjectType: "user", SubjectID: sess.UserID, Purpose: consent.PurposeMarketing, Granted: *in.Marketing, DocumentSlug: intake.PrivacySlug, DocumentVersion: intake.PrivacyVersion, SourceForm: "notification_preferences", IP: platform.ClientIP(r), UserAgent: r.UserAgent(), RecordedBy: &sess.UserID})
+			if err != nil {
+				return err
+			}
+		}
+		if len(in.Preferences) > len(optionalEvents) {
+			return platform.BadRequest("invalid_preference", "too many preferences")
+		}
 		for _, pref := range in.Preferences {
-			if strings.HasPrefix(pref.EventType, "auth.") {
-				continue
+			valid := false
+			for _, kind := range optionalEvents {
+				if kind == pref.EventType {
+					valid = true
+					break
+				}
+			}
+			if !valid || orgID == uuid.Nil {
+				return platform.BadRequest("invalid_preference", "choose an optional workspace notification")
 			}
 			if _, err := tx.Exec(ctx, `
 				INSERT INTO notification_preferences (user_id, organization_id, event_type, email, in_app, updated_at)

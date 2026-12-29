@@ -3,6 +3,7 @@ import { useState } from "react";
 import {
   ApiError,
   getAdminOverview,
+  postAdminEnquiriesByIdAssess,
   getEnquiries,
   postAdminInvitations,
   type Enquiry,
@@ -59,7 +60,7 @@ export function Operations({ orgId }: { orgId: string }) {
       <PageHeader
         eyebrow="Operations"
         title="Intake and access"
-        description="A submitted enquiry is not an account. Consent creates a pending registration only."
+        description="Review requests and shared briefs. Customers verify their email before opening a workspace."
         actions={
           <>
             <Button variant="secondary" onClick={() => void enquiries.reload()}>
@@ -74,19 +75,19 @@ export function Operations({ orgId }: { orgId: string }) {
 
       <div className="metrics metrics--four">
         <div className="metric">
-          <span className="metric__value tabular">{enquiries.data?.length ?? 0}</span>
-          <span className="metric__label">Enquiries total</span>
+          <span className="metric__value tabular">{enquiries.data?.length ?? "—"}</span>
+          <span className="metric__label">Recent enquiries</span>
         </div>
         <div className="metric">
-          <span className="metric__value tabular">{counters.data?.pending_registrations ?? 0}</span>
+          <span className="metric__value tabular">{counters.data?.pending_registrations ?? "—"}</span>
           <span className="metric__label">Awaiting verification</span>
         </div>
         <div className="metric">
-          <span className="metric__value tabular">{counters.data?.pending_invitations ?? 0}</span>
+          <span className="metric__value tabular">{counters.data?.pending_invitations ?? "—"}</span>
           <span className="metric__label">Pending invitations</span>
         </div>
         <div className="metric">
-          <span className="metric__value tabular">{counters.data?.active_organizations ?? 0}</span>
+          <span className="metric__value tabular">{counters.data?.active_organizations ?? "—"}</span>
           <span className="metric__label">Active organizations</span>
         </div>
       </div>
@@ -94,7 +95,7 @@ export function Operations({ orgId }: { orgId: string }) {
       <section style={{ marginTop: "var(--s-7)" }}>
         <SectionHeader
           title="Enquiries"
-          description="Every enquiry in the platform, newest first."
+          description="Up to 50 recent enquiries, newest first."
           action={
             <SearchInput
               label="Search enquiries"
@@ -111,6 +112,8 @@ export function Operations({ orgId }: { orgId: string }) {
               <Skeleton lines={2} />
               <Skeleton lines={2} />
             </div>
+          ) : enquiries.error ? (
+            <EmptyState title="Intake unavailable" body="Founder access is required. Refresh to check your access." />
           ) : visible.length === 0 ? (
             <EmptyState
               icon={<Icon name="inbox" size={18} />}
@@ -118,7 +121,7 @@ export function Operations({ orgId }: { orgId: string }) {
               body={query ? "Try a different search." : "An enquiry appears here the moment it is submitted."}
             />
           ) : (
-            <div className="table-wrap" tabIndex={0} aria-label="Operations table">
+            <div className="table-wrap intake-table" tabIndex={0} aria-label="Operations table">
               <table className="table">
                 <thead>
                   <tr>
@@ -137,17 +140,31 @@ export function Operations({ orgId }: { orgId: string }) {
                       <td>
                         <span className="table__primary">{enquiry.name}</span>
                         <span className="table__secondary mono">{enquiry.reference}</span>
+                        <details>
+                          <summary>Review enquiry</summary>
+                          <p>{enquiry.email}</p>
+                          <p>{enquiry.message}</p>
+                          {enquiry.submitted && Object.entries(enquiry.answers ?? {}).map(([key,value]) =>
+                            value && <div key={key}><strong>{humanize(key)}</strong><p>{value}</p></div>)}
+                          {["received","triaged"].includes(enquiry.status) && <Button size="sm" onClick={async()=>{
+                            try {
+                              await postAdminEnquiriesByIdAssess(enquiry.id);
+                              enquiries.reload();
+                              toast("success","Assessment started");
+                            } catch (err) {toast("danger","Could not begin assessment",err instanceof Error ? err.message : undefined)}
+                          }}>Begin assessment</Button>}
+                        </details>
                       </td>
-                      <td>{enquiry.company ?? <span className="muted">Not given</span>}</td>
-                      <td>
+                      <td data-column="Company">{enquiry.company ?? <span className="muted">Not given</span>}</td>
+                      <td data-column="Workspace consent">
                         <Badge tone={enquiry.workspace_consent ? "green" : "neutral"}>
                           {enquiry.workspace_consent ? "Given" : "Not given"}
                         </Badge>
                       </td>
-                      <td>
+                      <td data-column="Status">
                         <Badge tone={toneForStatus(enquiry.status)}>{humanize(enquiry.status)}</Badge>
                       </td>
-                      <td className="table__end">
+                      <td data-column="Received" className="table__end">
                         <span title={absoluteTime(enquiry.created_at)}>{relativeTime(enquiry.created_at)}</span>
                       </td>
                     </tr>

@@ -381,15 +381,18 @@ func newReference() (string, error) {
 // EnquiryHistory is one enquiry as the person who sent it sees it, including
 // the project it became if there is one.
 type EnquiryHistory struct {
-	ID        uuid.UUID  `json:"id"`
-	Reference string     `json:"reference"`
-	Company   string     `json:"company"`
-	Status    string     `json:"status"`
-	Message   string     `json:"message"`
-	Consented bool       `json:"workspace_consent"`
-	ProjectID *uuid.UUID `json:"project_id"`
-	Project   string     `json:"project_name"`
-	CreatedAt time.Time  `json:"created_at"`
+	Answers   map[string]string `json:"answers,omitempty"`
+	Revision  int               `json:"revision"`
+	Submitted bool              `json:"submitted"`
+	ID        uuid.UUID         `json:"id"`
+	Reference string            `json:"reference"`
+	Company   string            `json:"company"`
+	Status    string            `json:"status"`
+	Message   string            `json:"message"`
+	Consented bool              `json:"workspace_consent"`
+	ProjectID *uuid.UUID        `json:"project_id"`
+	Project   string            `json:"project_name"`
+	CreatedAt time.Time         `json:"created_at"`
 }
 
 // ListOwnEnquiries returns the enquiries belonging to the signed-in person.
@@ -402,8 +405,9 @@ func (s *Service) ListOwnEnquiries(ctx context.Context, actor platform.Actor) ([
 	err := s.db.Actor(ctx, actor, func(ctx context.Context, tx pgx.Tx) error {
 		rows, err := tx.Query(ctx, `
 			SELECT e.id, e.reference, coalesce(e.company, ''), e.status, e.message,
-			       e.workspace_consent, p.id, coalesce(p.name, ''), e.created_at
-			  FROM enquiries e
+			       e.workspace_consent, p.id, coalesce(p.name, ''), e.created_at,
+ b.answers,coalesce(b.revision,0),b.submitted_at IS NOT NULL
+ FROM enquiries e LEFT JOIN project_briefs b ON b.enquiry_id=e.id AND b.user_id=$1
 			  LEFT JOIN projects p ON p.enquiry_id = e.id
 			 WHERE e.email_normalized IN (
 			     SELECT i.email_normalized FROM identities i
@@ -418,7 +422,7 @@ func (s *Service) ListOwnEnquiries(ctx context.Context, actor platform.Actor) ([
 		for rows.Next() {
 			var h EnquiryHistory
 			if err := rows.Scan(&h.ID, &h.Reference, &h.Company, &h.Status, &h.Message,
-				&h.Consented, &h.ProjectID, &h.Project, &h.CreatedAt); err != nil {
+				&h.Consented, &h.ProjectID, &h.Project, &h.CreatedAt, &h.Answers, &h.Revision, &h.Submitted); err != nil {
 				return err
 			}
 			out = append(out, h)

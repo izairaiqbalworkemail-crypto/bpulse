@@ -2,6 +2,8 @@ import { useState } from "react";
 
 import {
   ApiError,
+  getWorkspaceNotificationPreferences,
+  putWorkspaceNotificationPreferences,
   deleteAuthSessionsById,
   getAuthSessions,
   getWorkspaceNotifications,
@@ -272,6 +274,7 @@ export function Account({
 }
 
 const OPTIONAL_EVENTS = [
+  { id: "reminder.optional", label: "Optional reminders" },
   { id: "message.created", label: "New messages" },
   { id: "deliverable.submitted", label: "Deliveries ready for review" },
   { id: "deliverable.reviewed", label: "Review outcomes" },
@@ -283,36 +286,30 @@ const OPTIONAL_EVENTS = [
 
 function PreferenceToggles() {
   const toast = useToast();
-  const prefs = useAsync(async () => {
-    const response = await fetch("/api/v1/workspace/notification-preferences", { credentials: "include" });
-    if (!response.ok) return [] as { event_type: string; email: boolean; in_app: boolean }[];
-    const body = (await response.json()) as { preferences?: { event_type: string; email: boolean; in_app: boolean }[] };
-    return body.preferences ?? [];
-  }, []);
+  const prefs = useAsync(() => getWorkspaceNotificationPreferences(), []);
+  const [saving,setSaving] = useState(false);
+  const enabled = (eventType: string, channel: "email" | "in_app") =>
+    prefs.data?.preferences.find(row=>row.event_type===eventType)?.[channel] ?? (eventType !== "reminder.optional");
 
-  const enabled = (eventType: string, channel: "email" | "in_app") => {
-    const row = (prefs.data ?? []).find((item) => item.event_type === eventType);
-    if (!row) return true;
-    return channel === "email" ? row.email : row.in_app;
-  };
-
-  const toggle = async (eventType: string, email: boolean, inApp: boolean) => {
+  async function save(change: Parameters<typeof putWorkspaceNotificationPreferences>[0]) {
+    setSaving(true);
     try {
-      await fetch("/api/v1/workspace/notification-preferences", {
-        method: "PUT",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ preferences: [{ event_type: eventType, email, in_app: inApp }] }),
-      });
+      await putWorkspaceNotificationPreferences(change);
       prefs.reload();
       toast("success", "Preference saved");
     } catch {
       toast("danger", "Could not save that preference");
-    }
-  };
+    } finally { setSaving(false); }
+  }
 
+  const toggle = (event_type:string,email:boolean,in_app:boolean) => save({preferences:[{event_type,email,in_app}]});
+  if (prefs.error) return <Button onClick={prefs.reload}>Retry loading preferences</Button>;
+  if (!prefs.data) return <p role="status">Loading preferences…</p>;
   return (
-    <ul className="plain-list">
+    <fieldset style={{border:0,padding:0,minWidth:0}} disabled={saving || prefs.loading}>
+      <legend>Optional communications</legend>
+      <label><input type="checkbox" checked={prefs.data.marketing} onChange={e => void save({marketing:e.target.checked})} /> Email me Breakthrough Pulse product news and offers across my account</label>
+      {prefs.data.workspace && <ul className="plain-list">
       {OPTIONAL_EVENTS.map((item) => (
         <li key={item.id}>
           <label>
@@ -333,7 +330,8 @@ function PreferenceToggles() {
           </label>
         </li>
       ))}
-    </ul>
+    </ul>}
+    </fieldset>
   );
 }
 

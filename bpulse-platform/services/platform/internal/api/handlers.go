@@ -198,8 +198,9 @@ func (s *Server) handleListEnquiries(w http.ResponseWriter, r *http.Request, ses
 
 	err := s.db.Staff(r.Context(), actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
 		rows, err := tx.Query(ctx, `
-			SELECT id, reference, name, email, company, status, workspace_consent, created_at
-			  FROM enquiries
+			SELECT id, reference, name, email, company, status, workspace_consent, created_at,message,
+ (SELECT b.answers FROM project_briefs b WHERE b.enquiry_id=enquiries.id AND submitted_at IS NOT NULL)
+ FROM enquiries
 			 ORDER BY created_at DESC
 			 LIMIT $1`, limit)
 		if err != nil {
@@ -216,12 +217,14 @@ func (s *Server) handleListEnquiries(w http.ResponseWriter, r *http.Request, ses
 				consent                bool
 				createdAt              time.Time
 			)
-			if err := rows.Scan(&id, &reference, &name, &email, &company, &status, &consent, &createdAt); err != nil {
+			var message string
+			var answers map[string]string
+			if err := rows.Scan(&id, &reference, &name, &email, &company, &status, &consent, &createdAt, &message, &answers); err != nil {
 				return err
 			}
 			out = append(out, map[string]any{
 				"id": id, "reference": reference, "name": name, "email": email,
-				"company": company, "status": status, "workspace_consent": consent,
+				"company": company, "status": status, "workspace_consent": consent, "message": message, "answers": answers, "submitted": answers != nil,
 				"created_at": createdAt,
 			})
 		}
