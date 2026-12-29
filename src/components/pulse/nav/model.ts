@@ -37,7 +37,7 @@ export const navItems: NavItem[] = [
     label: "Services",
     href: "/services",
     panel: "services",
-    owns: ["/missions", ...discovery.map((l) => l.href), "/match"],
+    owns: ["/missions", ...discovery.map((l) => l.href), "/match", "/vibe-code-cleanup"],
   },
   { id: "people", label: "People", href: "/team", owns: ["/direct"] },
   {
@@ -97,13 +97,17 @@ export const servicesAll: NavLink = {
   href: "/missions",
 };
 
+const cleanup = { label: "Vibe Code Cleanup", href: "/vibe-code-cleanup" };
+
 export const servicesQuiet: NavLink[] = [
+  cleanup,
   ...discovery,
   { label: "Find your engineer", href: "/match" },
 ];
 
 /** The menu's second line: what the five large items do not cover. */
 export const menuQuiet: NavLink[] = [
+  cleanup,
   ...discovery,
   ...workQuiet,
   { label: "Find your engineer", href: "/match" },

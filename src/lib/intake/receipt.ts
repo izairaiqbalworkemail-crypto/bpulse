@@ -22,6 +22,7 @@ export type EnquiryReceipt = {
   hasVisitorEmail: boolean;
   studioNotified: boolean | null;
   visitorNotified: boolean | null;
+  emailOnly?: boolean;
   /** Intake kind only, never a name, email or brief. */
   kind: string | null;
 };
@@ -81,5 +82,8 @@ export function receiptFromRow(row: {
     studioNotified: delivery ? delivery.studio : null,
     visitorNotified: delivery ? delivery.visitor : null,
     kind: publicIntakeKind(row.type),
+    ...((row.payload as Record<string, unknown> | null)?.workspaceConsent === false
+      ? { emailOnly: true }
+      : {}),
   };
 }

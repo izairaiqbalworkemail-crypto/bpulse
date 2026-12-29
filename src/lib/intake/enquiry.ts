@@ -32,8 +32,11 @@ export function validateEnquiry(channel: Channel, body: Fields) {
   const email = emailAddress(input.email);
   const requestId = text(body.requestId ?? body.clientId);
   if (!email || !/^[a-zA-Z0-9:_-]{8,128}$/.test(requestId)) return null;
+  const cleanup = channel === "contact" && text(body.source) === "vibe-code-cleanup";
+  if (cleanup && text(body.type) !== "project-enquiry") return null;
   if (!Object.entries(input).every(([key,value]) => {
     if (!/^[a-zA-Z][a-zA-Z0-9_-]{0,49}$/.test(key) || key === "constructor") return false;
+    if (key === "workspaceConsent") return cleanup && typeof value === "boolean";
     if (typeof value === "string") return value.length <= 12000 && !value.includes("\0");
     if (channel === "read") return false;
     if (key === "origin") return true; // Replaced with published attribution below.
@@ -55,6 +58,7 @@ export function validateEnquiry(channel: Channel, body: Fields) {
   const payload: Fields = {...input, email};
   for (const key of ["website","origin","referral","clientId","requestId","readToken",DELIVERY_KEY]) delete payload[key];
   Object.assign(payload,resolveOrigin(type === "direct" ? {person:body.with} : body.origin));
+  if (cleanup) payload.workspaceConsent = input.workspaceConsent === true;
   return {type,source:channel === "read" ? type : text(body.source) || null,email,requestId,payload};
 }
 
@@ -69,7 +73,7 @@ async function file(request: Request, enquiry: Enquiry, channel: Channel) {
     type === "read" ? "read" : "check-intake") : null;
   return getDb().transaction(async tx => {
     let clientId: string | null = null;
-    if (type !== "careers") {
+    if (type !== "careers" && payload.workspaceConsent !== false) {
       // A first name for the welcome, stored once from the client's own enquiry.
       const displayName = text(payload.name).slice(0, 140) || null;
       const [client] = await tx.insert(workspaceClients).values({email, displayName})

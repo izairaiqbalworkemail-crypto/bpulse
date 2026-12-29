@@ -29,6 +29,7 @@ function formatReceived(value: string | null): string | null {
 
 function inboxCopy(receipt: EnquiryReceipt): string {
   if (receipt.visitorNotified) {
+    if (receipt.emailOnly) return "Check your inbox for the confirmation. We’ll follow up by email.";
     return "Check your email for a link to your private workspace. It expires in 15 minutes.";
   }
   if (receipt.hasVisitorEmail && receipt.visitorNotified === false) {
@@ -215,7 +216,9 @@ export function ThankYou({ id }: { id?: string }) {
       </ol>
 
       <div className={s.actions}>
-        <a href="/workspace" className="bp-btn bp-btn-ink">Open your workspace</a>
+        {receipt && !receipt.emailOnly && (
+          <a href="/workspace" className="bp-btn bp-btn-ink">Open your workspace</a>
+        )}
         <Link href="/work" className="bp-btn bp-btn-ink">
           See the work
           <span className="bp-btn-arrow" aria-hidden="true">

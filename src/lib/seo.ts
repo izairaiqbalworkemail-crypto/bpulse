@@ -73,6 +73,7 @@ export const staticPublicRoutes = [
   "/",
   "/missions",
   "/services",
+  "/vibe-code-cleanup",
   "/check",
   "/read",
   "/pricing",

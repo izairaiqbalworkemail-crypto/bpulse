@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { runMatchAction } from "@/app/match/actions";
 import {
   emptyMatchState,
@@ -141,6 +142,11 @@ export function MatchDesk({
     <div className={compact ? "" : "bpe-mt-desk"}>
       {showResults && current.outcome ? (
         <div ref={resultRef}>
+          {/\b(lovable|cursor|claude code|replit|bolt|v0|vibe[ -]?cod\w*|ai[ -](built|generated))\b/i.test(current.description || draft) && (
+            <Link className="bp-btn bp-btn-quiet" href="/vibe-code-cleanup#launch-check">
+              Launch Check for AI apps →
+            </Link>
+          )}
           <MatchResult
             key={current.eventId ?? "run"}
             outcome={current.outcome}

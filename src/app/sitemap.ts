@@ -23,14 +23,17 @@ import {
  * site-wide content pass.
  */
 const pageUpdated: Record<string, string> = {
-  "/": "2026-12-24",
-  "/services": "2026-12-25",
+  "/": "2026-12-30",
+  "/services": "2026-12-30",
+  "/vibe-code-cleanup": "2026-12-30",
+  "/match": "2026-12-30",
+  "/missions/ship-the-last-twenty": "2026-12-30",
   "/tools/build-vs-buy": "2026-12-25",
   "/tools/mvp-cost": "2026-12-24",
   "/guides": "2026-12-24",
   "/missions": "2026-12-24",
   "/check": "2026-12-24",
-  "/pricing": "2026-12-24",
+  "/pricing": "2026-12-30",
   "/start": "2026-12-24",
   "/direct": "2026-12-24",
   "/legal": "2026-12-24",
@@ -100,6 +103,7 @@ type Frequency = NonNullable<Entry["changeFrequency"]>;
 
 /** Pages a buyer acts on: the offer, the price and the way in. */
 const commercial = new Set([
+  "/vibe-code-cleanup",
   "/pricing",
   "/start",
   "/contact",

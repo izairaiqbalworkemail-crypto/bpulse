@@ -139,6 +139,11 @@ export default async function MissionPage({ params }: Props) {
             <span>{mission.problem}</span>
           </h1>
           <p className="bpm-dek">{mission.dek}</p>
+          {slug === "ship-the-last-twenty" && (
+            <Link className="bp-label mt-4 inline-block" href="/vibe-code-cleanup">
+              Launching an AI-built product? See Vibe Code Cleanup →
+            </Link>
+          )}
 
           <div id="start" className="bpm-offer">
             <div>

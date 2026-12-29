@@ -340,6 +340,7 @@ export type SearchEntry = {
 };
 
 const pages: [title: string, sub: string, href: string, keywords: string][] = [
+  ["Vibe Code Cleanup", "Review an AI-built app before launch", "/vibe-code-cleanup", "lovable cursor claude code replit bolt v0 rescue audit prototype production"],
   ["Start a project", "Tell us what you are building", "/start", "brief enquiry quote hire"],
   ["Pricing", "Published prices for every engagement", "/pricing", "cost rates price"],
   ["How it works", "What happens after you write to us", "/how-it-works", "process steps delivery"],

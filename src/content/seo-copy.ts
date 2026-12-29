@@ -220,6 +220,12 @@ export const seoCopy: Record<StaticPublicRoute, SeoCopy> = {
     ],
   },
 
+  "/vibe-code-cleanup": {
+    title: "Vibe Code Cleanup & AI App Launch Review",
+    description: "Get your AI-built app ready for launch. Explore a sample code audit, plan fixes and check what to test in a Lovable, Cursor, Replit or Bolt project.",
+    h1: "You built it with AI. Let's make it ready for the world.",
+    intro: "Our engineers review your AI-built app, fix what gets in the way of launch and keep what’s already working.",
+  },
   "/services": {
     title: "Software development services, priced in the open",
     description: `AI applications and automation, custom web and mobile apps, SaaS platforms, first releases and code audits. Fixed scope, published prices, one written scope.`,

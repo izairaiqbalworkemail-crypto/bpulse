@@ -39,6 +39,7 @@ const LABELS: Record<string, string> = {
   detail: "Detail",
   link: "Link",
   source: "How they found bpulse",
+  workspaceConsent: "Workspace requested",
   clientId: "Session ref",
   shipWound: "When they try to ship",
   product: "What they're building",
@@ -207,7 +208,7 @@ export async function sendSubmissionEmail(
         html: `
           <div style="font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:560px;">
             <h1 class="heading" style="font-size:30px;line-height:1.18;letter-spacing:-1px;margin:0 0 14px">Your enquiry is with the studio<span style="color:#f46142">.</span></h1>
-            <p style="font-size:14px;line-height:1.5;">We’ll review your enquiry within one business day and reply here. You can follow the conversation in your workspace.</p>
+            <p style="font-size:14px;line-height:1.5;">We’ll review your enquiry within one business day and reply here.${input.link ? " You can follow the conversation in your workspace." : ""}</p>
             ${workspaceButton(input.link)}
             <p style="font-size:13px;color:#5a5a5a;">Reference ${escapeHtml(input.requestId)}</p>
             <p style="font-size:13px;color:#5a5a5a;">If you need to add something, reply to this email or write to ${escapeHtml(env.FOUNDER_EMAIL)}.</p>

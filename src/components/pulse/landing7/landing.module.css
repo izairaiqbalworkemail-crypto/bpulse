@@ -49,6 +49,27 @@
 .cloud {
   background: var(--cloud);
 }
+.cleanup {
+  display: grid;
+  grid-template-columns: 1fr 0.91fr;
+  gap: 8%;
+  align-items: center;
+}
+.cleanup h2 {
+  max-width: 16ch;
+  margin: 16px 0 20px;
+}
+.cleanup .lede {
+  max-width: 43ch;
+  margin-bottom: 22px;
+}
+@media (max-width: 860px) {
+  .cleanup {
+    max-width: 610px;
+    grid-template-columns: 100%;
+    gap: 32px;
+  }
+}
 .mint {
   background: #e3e8ff;
 }
@@ -1592,8 +1613,11 @@
   .startPick > div {
     flex: 1;
     min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
   }
   .startPick label {
+    justify-content: center;
     padding: 0 12px;
     font-size: 14px;
   }

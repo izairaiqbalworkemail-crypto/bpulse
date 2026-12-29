@@ -259,6 +259,11 @@ export function Services({
                       </span>
                       <h2 className={s.pName}>{item.name}</h2>
                       <p className={s.summary}>{item.summary}</p>
+                      {item.id === "rescue-audit" && (
+                        <Link className={s.quiet} href="/vibe-code-cleanup">
+                          Explore Vibe Code Cleanup{"\u00a0"}<Arrow size={16} />
+                        </Link>
+                      )}
                       <details className={s.scope}>
                         <summary>
                           <span className={s.plus} aria-hidden="true" />

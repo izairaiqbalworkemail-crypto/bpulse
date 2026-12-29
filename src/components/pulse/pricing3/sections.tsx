@@ -44,6 +44,9 @@ export function Hero() {
               <span aria-hidden="true"> ↓</span>
             </a>
           </div>
+          <Link className={s.quiet} href="/vibe-code-cleanup#packages">
+            See Vibe Code Cleanup pricing →
+          </Link>
         </div>
         <Finder steps={steps} percent={offer?.percent ?? null} />
       </div>

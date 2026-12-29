@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { BrandMark } from "@/components/BrandMark";
+import { Monitor } from "../cleanup/Monitor";
 import { Explorer } from "@/components/pulse/Explorer";
 import { Portrait } from "@/components/pulse/Portrait";
 import { ProjectIllustration } from "@/components/pulse/work/ProjectIllustration";
@@ -36,7 +37,7 @@ import { MobileBar } from "./MobileBar";
 import { ReadForm } from "./ReadForm";
 import { Review } from "./Review";
 import { Seen } from "./Seen";
-import { Start } from "./Start";
+import { Start, type StartPlan } from "./Start";
 import { TechMap } from "./TechMap";
 import s from "./landing.module.css";
 
@@ -91,6 +92,25 @@ function Hero() {
           </p>
           <Review notes={lookFirst} />
         </div>
+      </div>
+    </section>
+  );
+}
+
+function Cleanup() {
+  return (
+    <section className={`${s.band} ${s.cloud}`} aria-labelledby="l7-cleanup">
+      <div className={`${s.wrap} ${s.cleanup}`}>
+        <div>
+          <p className="bp-label">Vibe Code Cleanup</p>
+          <h2 id="l7-cleanup">The last 20% isn&apos;t another prompt.</h2>
+          <p className={s.lede}>
+            You built a working app with AI. We help you decide what to keep, test the
+            parts your users count on and get the release ready.
+          </p>
+          <More href="/vibe-code-cleanup">Explore Vibe Code Cleanup</More>
+        </div>
+        <Monitor />
       </div>
     </section>
   );
@@ -366,7 +386,7 @@ function Prices({ now }: { now: Date }) {
   const offer = activeOffer(now);
   /* "per month" moves beside the duration so the amount stays short */
   const monthly = / per month$/;
-  const starts = plans(now).map(({ id, label, engagement, href, meter, price, was }) => ({
+  const starts: StartPlan[] = plans(now).map(({ id, label, engagement, href, meter, price, was }) => ({
     id,
     label,
     engagement,
@@ -375,6 +395,15 @@ function Prices({ now }: { now: Date }) {
     price: price.replace(monthly, ""),
     was: was ? was.replace(monthly, "") : null,
   }));
+  const existing = starts.find((plan) => plan.id === "existing");
+  if (existing) {
+    starts.push({
+      ...existing,
+      id: "ai-built",
+      label: "AI-built app",
+      href: "/vibe-code-cleanup#packages",
+    });
+  }
   return (
     <section className={`${s.band} ${s.blue}`} aria-labelledby="l7-prices">
       <Seen className={`${s.wrap} ${s.startWrap}`}>
@@ -460,6 +489,7 @@ export function Landing({ now }: { now: Date }) {
   return (
     <div className={s.page}>
       <Hero />
+      <Cleanup />
       <Situation />
       <HowWeWork />
       <WhatWeBuild now={now} />
