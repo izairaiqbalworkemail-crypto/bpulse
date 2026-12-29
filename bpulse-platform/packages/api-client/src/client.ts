@@ -376,6 +376,7 @@ export function getProjectsByIdDeliverables(id: string, options: RequestOptions 
 export function postDeliverablesByIdVersionsByVersionIdReview(id: string, versionId: string, body: {
   action: "approved" | "changes_requested";
   note?: string;
+  location?: string;
 }, options: RequestOptions = {}): Promise<{
   deliverable: Deliverable;
 }> {
@@ -391,6 +392,7 @@ export function postAdminProjectsByIdDeliverables(id: string, body: {
   what_changed: string;
   demo_url?: string;
   testing_notes?: string;
+  evidence_version_id?: string;
 }, options: RequestOptions = {}): Promise<{
   deliverable: Deliverable;
 }> {
@@ -403,6 +405,7 @@ export function postAdminDeliverablesByIdVersions(id: string, body: {
   what_changed: string;
   demo_url?: string;
   testing_notes?: string;
+  evidence_version_id?: string;
 }, options: RequestOptions = {}): Promise<{
   version: DeliverableVersion;
 }> {

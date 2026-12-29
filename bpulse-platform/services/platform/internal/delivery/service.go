@@ -35,6 +35,7 @@ var (
 
 // Review is one verdict on one version.
 type Review struct {
+	Location  string    `json:"location"`
 	ID        uuid.UUID `json:"id"`
 	VersionID uuid.UUID `json:"version_id"`
 	Action    string    `json:"action"`
@@ -45,15 +46,19 @@ type Review struct {
 
 // Version is one immutable submission.
 type Version struct {
-	ID              uuid.UUID `json:"id"`
-	Number          int       `json:"number"`
-	WhatChanged     string    `json:"what_changed"`
-	DemoURL         string    `json:"demo_url"`
-	TestingNotes    string    `json:"testing_notes"`
-	Status          string    `json:"status"`
-	SubmittedByName string    `json:"submitted_by_name"`
-	SubmittedAt     time.Time `json:"submitted_at"`
-	Reviews         []Review  `json:"reviews"`
+	EvidenceID      *uuid.UUID `json:"evidence_version_id,omitempty"`
+	DocumentID      *uuid.UUID `json:"document_id,omitempty"`
+	Filename        string     `json:"filename,omitempty"`
+	ContentType     string     `json:"content_type,omitempty"`
+	ID              uuid.UUID  `json:"id"`
+	Number          int        `json:"number"`
+	WhatChanged     string     `json:"what_changed"`
+	DemoURL         string     `json:"demo_url"`
+	TestingNotes    string     `json:"testing_notes"`
+	Status          string     `json:"status"`
+	SubmittedByName string     `json:"submitted_by_name"`
+	SubmittedAt     time.Time  `json:"submitted_at"`
+	Reviews         []Review   `json:"reviews"`
 }
 
 // Deliverable is a named piece of work and its version history.
@@ -116,6 +121,7 @@ func NewService(db *platform.DB) *Service {
 
 // CreateInput starts a deliverable with its first version.
 type CreateInput struct {
+	EvidenceID     *uuid.UUID
 	OrganizationID uuid.UUID
 	ProjectID      uuid.UUID
 	MilestoneID    *uuid.UUID
@@ -175,7 +181,7 @@ func (s *Service) Create(ctx context.Context, actor platform.Actor, in CreateInp
 			return err
 		}
 
-		v, err := insertVersion(ctx, tx, out.ID, in.OrganizationID, 1, changed,
+		v, err := insertVersion(ctx, tx, out.ID, in.OrganizationID, 1, changed, in.EvidenceID,
 			strings.TrimSpace(in.DemoURL), strings.TrimSpace(in.TestingNotes), in.ActorID, in.ActorName)
 		if err != nil {
 			return err
@@ -223,6 +229,7 @@ func (s *Service) Create(ctx context.Context, actor platform.Actor, in CreateInp
 
 // SubmitInput adds a new version to an existing deliverable.
 type SubmitInput struct {
+	EvidenceID     *uuid.UUID
 	OrganizationID uuid.UUID
 	DeliverableID  uuid.UUID
 	WhatChanged    string
@@ -274,7 +281,7 @@ func (s *Service) Submit(ctx context.Context, actor platform.Actor, in SubmitInp
 			return err
 		}
 
-		out, err = insertVersion(ctx, tx, in.DeliverableID, in.OrganizationID, next, changed,
+		out, err = insertVersion(ctx, tx, in.DeliverableID, in.OrganizationID, next, changed, in.EvidenceID,
 			strings.TrimSpace(in.DemoURL), strings.TrimSpace(in.TestingNotes), in.ActorID, in.ActorName)
 		if err != nil {
 			return err
@@ -333,7 +340,7 @@ func (s *Service) Submit(ctx context.Context, actor platform.Actor, in SubmitInp
 }
 
 func insertVersion(ctx context.Context, tx pgx.Tx, deliverableID, orgID uuid.UUID, number int,
-	changed, demoURL, testing string, actorID uuid.UUID, actorName string) (Version, error) {
+	changed string, evidence *uuid.UUID, demoURL, testing string, actorID uuid.UUID, actorName string) (Version, error) {
 	var v Version
 	if demoURL != "" {
 		parsed, err := url.Parse(demoURL)
@@ -341,14 +348,28 @@ func insertVersion(ctx context.Context, tx pgx.Tx, deliverableID, orgID uuid.UUI
 			return v, platform.BadRequest("invalid_demo", "enter an HTTPS demonstration link without credentials")
 		}
 	}
+	if evidence != nil {
+		err := tx.QueryRow(ctx, `SELECT v.id, f.id, v.filename, v.content_type
+ FROM document_versions v JOIN documents f ON f.id=v.document_id
+ JOIN deliverables d ON d.project_id=f.project_id AND d.organization_id=f.organization_id
+ WHERE d.id=$1 AND v.id=$2 AND v.organization_id=$3 AND f.status='published'
+ AND v.scan_status='clean' AND v.checksum_sha256<>'' FOR SHARE OF f,v`, deliverableID, evidence, orgID).
+			Scan(&v.EvidenceID, &v.DocumentID, &v.Filename, &v.ContentType)
+		if err == pgx.ErrNoRows {
+			return v, platform.BadRequest("invalid_evidence", "select a published, scanned file from this project")
+		}
+		if err != nil {
+			return v, err
+		}
+	}
 	err := tx.QueryRow(ctx, `
-		INSERT INTO deliverable_versions
+  INSERT INTO deliverable_versions
 			(deliverable_id, organization_id, number, what_changed, demo_url,
-			 testing_notes, submitted_by, submitted_by_name)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+			 testing_notes, submitted_by, submitted_by_name, evidence_version_id)
+ VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
 		RETURNING id, number, what_changed, demo_url, testing_notes, status,
 		          submitted_by_name, submitted_at`,
-		deliverableID, orgID, number, changed, demoURL, testing, actorID, actorName).
+		deliverableID, orgID, number, changed, demoURL, testing, actorID, actorName, evidence).
 		Scan(&v.ID, &v.Number, &v.WhatChanged, &v.DemoURL, &v.TestingNotes,
 			&v.Status, &v.SubmittedByName, &v.SubmittedAt)
 	v.Reviews = []Review{}
@@ -357,6 +378,7 @@ func insertVersion(ctx context.Context, tx pgx.Tx, deliverableID, orgID uuid.UUI
 
 // ReviewInput is a client's verdict on one exact version.
 type ReviewInput struct {
+	Location       string
 	OrganizationID uuid.UUID
 	DeliverableID  uuid.UUID
 	VersionID      uuid.UUID
@@ -369,13 +391,16 @@ type ReviewInput struct {
 }
 
 // Review records the verdict. It refuses a stale version, refuses a verdict
-// from someone who is not a published client participant (staff may record a
-// client-agreed outcome), and is idempotent for repeated approvals.
+// from someone who is not a published client participant (including staff), and is idempotent for repeated approvals.
 func (s *Service) Review(ctx context.Context, actor platform.Actor, in ReviewInput) (Deliverable, error) {
 	switch in.Action {
 	case "approved", "changes_requested":
 	default:
 		return Deliverable{}, platform.BadRequest("invalid_action", "approve or request changes")
+	}
+	location := strings.TrimSpace(in.Location)
+	if len([]rune(location)) > 240 || (in.Action != "changes_requested" && location != "") {
+		return Deliverable{}, platform.BadRequest("invalid_location", "use up to 240 characters to identify the affected area")
 	}
 	note := strings.TrimSpace(in.Note)
 	if in.Action == "changes_requested" && len(note) < 5 {
@@ -443,10 +468,10 @@ func (s *Service) Review(ctx context.Context, actor platform.Actor, in ReviewInp
 
 		if _, err := tx.Exec(ctx, `
 			INSERT INTO deliverable_reviews
-				(version_id, deliverable_id, organization_id, action, note, actor_id, actor_name)
-			VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+				(version_id, deliverable_id, organization_id, action, note, actor_id, actor_name, location)
+ VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
 			in.VersionID, in.DeliverableID, in.OrganizationID, in.Action, note,
-			in.ActorID, in.ActorName); err != nil {
+			in.ActorID, in.ActorName, location); err != nil {
 			return err
 		}
 
@@ -579,9 +604,14 @@ func (s *Service) get(ctx context.Context, actor platform.Actor, orgID, delivera
 func loadVersions(ctx context.Context, tx pgx.Tx, projectID uuid.UUID, out []Deliverable, index map[uuid.UUID]int) error {
 	rows, err := tx.Query(ctx, `
 		SELECT v.deliverable_id, v.id, v.number, v.what_changed, v.demo_url,
-		       v.testing_notes, v.status, v.submitted_by_name, v.submitted_at
-		  FROM deliverable_versions v
-		  JOIN deliverables d ON d.id = v.deliverable_id
+		       v.testing_notes, v.status, v.submitted_by_name, v.submitted_at,
+ f.id,f.document_id,coalesce(f.filename,''),coalesce(f.content_type,'')
+ FROM deliverable_versions v
+ JOIN deliverables d ON d.id=v.deliverable_id
+ LEFT JOIN (SELECT dv.id,dv.document_id,dv.filename,dv.content_type,doc.project_id
+ FROM document_versions dv JOIN documents doc ON doc.id=dv.document_id
+ WHERE dv.scan_status='clean' AND doc.status='published' AND dv.checksum_sha256<>'') f
+ ON f.id=v.evidence_version_id AND f.project_id=d.project_id
 		 WHERE d.project_id = $1
 		 ORDER BY v.number DESC`, projectID)
 	if err != nil {
@@ -593,7 +623,7 @@ func loadVersions(ctx context.Context, tx pgx.Tx, projectID uuid.UUID, out []Del
 		var owner uuid.UUID
 		var v Version
 		if err := rows.Scan(&owner, &v.ID, &v.Number, &v.WhatChanged, &v.DemoURL,
-			&v.TestingNotes, &v.Status, &v.SubmittedByName, &v.SubmittedAt); err != nil {
+			&v.TestingNotes, &v.Status, &v.SubmittedByName, &v.SubmittedAt, &v.EvidenceID, &v.DocumentID, &v.Filename, &v.ContentType); err != nil {
 			return err
 		}
 		v.Reviews = []Review{}
@@ -617,7 +647,7 @@ func loadVersions(ctx context.Context, tx pgx.Tx, projectID uuid.UUID, out []Del
 	}
 
 	reviews, err := tx.Query(ctx, `
-		SELECT r.version_id, r.id, r.action, r.note, r.actor_name, r.created_at
+		SELECT r.version_id, r.id, r.action, r.note, r.actor_name, r.created_at,r.location
 		  FROM deliverable_reviews r
 		  JOIN deliverables d ON d.id = r.deliverable_id
 		 WHERE d.project_id = $1
@@ -630,7 +660,7 @@ func loadVersions(ctx context.Context, tx pgx.Tx, projectID uuid.UUID, out []Del
 	for reviews.Next() {
 		var versionID uuid.UUID
 		var rv Review
-		if err := reviews.Scan(&versionID, &rv.ID, &rv.Action, &rv.Note, &rv.ActorName, &rv.CreatedAt); err != nil {
+		if err := reviews.Scan(&versionID, &rv.ID, &rv.Action, &rv.Note, &rv.ActorName, &rv.CreatedAt, &rv.Location); err != nil {
 			return err
 		}
 		rv.VersionID = versionID

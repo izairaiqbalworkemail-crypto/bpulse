@@ -106,6 +106,17 @@ func TestDocumentLifecycle(t *testing.T) {
 		t.Fatalf("fresh upload scan status = %q, want pending", created.Document.Versions[0].ScanStatus)
 	}
 
+	submit := func(p uuid.UUID, status int) []byte {
+		t.Helper()
+		resp, body := staff.do(t, "POST", "/api/v1/admin/projects/"+p.String()+"/deliverables"+org, map[string]any{
+			"title": "Review scope", "what_changed": "Please verify the agreed scope", "evidence_version_id": versionID,
+		})
+		if resp.StatusCode != status {
+			t.Fatalf("evidence submission %d want %d %s", resp.StatusCode, status, body)
+		}
+		return body
+	}
+	submit(projectID, 400)
 	// Publishing before a clean scan is refused.
 	resp, _ = staff.do(t, http.MethodPost, "/api/v1/admin/documents/"+docID.String()+"/publication"+org,
 		map[string]any{"publish": true})
@@ -132,6 +143,7 @@ func TestDocumentLifecycle(t *testing.T) {
 		t.Fatalf("client sees %d private documents, want 0", len(list.Documents))
 	}
 
+	submit(projectID, 400)
 	// Publish, then the client sees and downloads it.
 	resp, _ = staff.do(t, http.MethodPost, "/api/v1/admin/documents/"+docID.String()+"/publication"+org,
 		map[string]any{"publish": true})
@@ -154,6 +166,27 @@ func TestDocumentLifecycle(t *testing.T) {
 		t.Fatalf("download content mismatch: %q", body)
 	}
 
+	submit(seedProject(t, orgID, "Other project"), 400)
+	var work deliverablePayload
+	if err := json.Unmarshal(submit(projectID, 201), &work); err != nil {
+		t.Fatal(err)
+	}
+	id := work.Deliverable.Versions[0].ID
+	if _, err := admin.Exec(t.Context(), "UPDATE deliverable_versions SET what_changed='rewritten' WHERE id=$1", id); err == nil {
+		t.Fatal("release notes changed")
+	}
+	checkEvidence := func(visible bool) {
+		t.Helper()
+		res, list := client.do(t, "GET", "/api/v1/projects/"+projectID.String()+"/deliverables", nil)
+		if res.StatusCode != 200 || strings.Contains(string(list), versionID.String()) != visible || strings.Contains(string(list), "proposal.txt") != visible {
+			t.Fatalf("evidence visibility %t: %s", visible, list)
+		}
+	}
+	checkEvidence(true)
+	res, review := client.do(t, "POST", "/api/v1/deliverables/"+work.Deliverable.ID.String()+"/versions/"+id.String()+"/review", map[string]string{"action": "changes_requested", "location": "Paragraph 3", "note": "Clarify the due date."})
+	if res.StatusCode != 200 || !strings.Contains(string(review), "Paragraph 3") {
+		t.Fatalf("location %d %s", res.StatusCode, review)
+	}
 	// Withdraw: access ends at the next request.
 	resp, _ = staff.do(t, http.MethodPost, "/api/v1/admin/documents/"+docID.String()+"/publication"+org,
 		map[string]any{"publish": false})
@@ -165,6 +198,7 @@ func TestDocumentLifecycle(t *testing.T) {
 	if resp.StatusCode == http.StatusOK {
 		t.Fatal("a withdrawn document still downloads")
 	}
+	checkEvidence(false)
 }
 
 // TestDocumentQuarantine proves an infected file never becomes reachable.

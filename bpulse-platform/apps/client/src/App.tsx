@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   ApiError,
@@ -120,25 +120,33 @@ function Workspace() {
     };
   }, []);
 
+  const workspaceRequest = useRef(0);
   const loadWorkspace = useCallback(() => {
+    const request = ++workspaceRequest.current;
     Promise.all([getWorkspaceOverview(), getProjects()])
       .then(([nextOverview, nextProjects]) => {
+        if (workspaceRequest.current !== request) return;
         setOverview(nextOverview);
         setProjects(nextProjects.projects ?? []);
         setDataError("");
-        void postWorkspaceVisit();
+
       })
       .catch((error: unknown) => {
+        if (workspaceRequest.current !== request) return;
         setDataError(error instanceof ApiError ? error.message : "Could not load your workspace.");
       });
   }, []);
 
   useEffect(() => {
-    if (session) loadWorkspace();
+    if (session) {
+      loadWorkspace();
+      void postWorkspaceVisit().catch(() => undefined);
+    }
+    return () => { workspaceRequest.current++; };
   }, [session, loadWorkspace]);
 
   useEffect(() => {
-    if (!session) return;
+    if (!session?.organization) return;
     return subscribeWorkspace((event) => {
       if (event.type === "session.revoked") {
         setSession(null);
@@ -147,12 +155,20 @@ function Workspace() {
         return;
       }
       if (event.type === "membership.revoked") {
+        workspaceRequest.current++;
+        setVisited(["today"]);
+        setView("today");
+        setOpenProjectId(null);
+        setOpenConversationId(null);
+        setFocusDocumentId(null);
+        setFocusVersionId(null);
+        setFocusDeliverableId(null);
         setOverview(null);
         setProjects([]);
         void getAuthSession()
           .then((next) => {
             setSession(next);
-            if (next.organization) loadWorkspace();
+
           })
           .catch(() => {
             setSession(null);

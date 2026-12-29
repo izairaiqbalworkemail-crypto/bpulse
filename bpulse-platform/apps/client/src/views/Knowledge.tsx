@@ -11,6 +11,7 @@ import {
   SearchInput,
   Skeleton,
   useAsync,
+  useToast,
 } from "@ui";
 
 function shortDate(iso: string | undefined): string {
@@ -203,7 +204,38 @@ function CategorySection({
 function ArticleView({ slug, onBack }: { slug: string; onBack: () => void }) {
   const article = useAsync<{ article?: KnowledgeArticle }>(() => getKnowledgeBySlug(slug), [slug]);
 
-  if (article.loading) {
+  const toast = useToast();
+  const [exporting,setExporting] = useState(false);
+  useEffect(() => {
+    const refresh = () => article.reload();
+    window.addEventListener("bpulse:workspace",refresh);
+    return () => window.removeEventListener("bpulse:workspace",refresh);
+  }, [article.reload]);
+
+  async function download() {
+    setExporting(true);
+    try {
+      // Fetch again so a revoked participant or withdrawn article cannot
+      // be exported from the copy currently on screen.
+      const {article: current} = await getKnowledgeBySlug(slug);
+      if (!current || current.status !== "published" || current.id !== article.data?.article?.id) {
+        throw new Error("Article unavailable");
+      }
+      const text = [current.title, current.summary, current.body, current.author_name, current.updated_at]
+        .filter(Boolean).join("\n\n");
+      const url = URL.createObjectURL(new Blob([text], {type:"text/plain;charset=utf-8"}));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "guide-" + current.id + ".txt";
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url),30000);
+    } catch {
+      article.reload();
+      toast("danger","Could not download this guide","Check your access and try again.");
+    } finally { setExporting(false); }
+  }
+
+  if (article.loading && !article.data) {
     return (
       <div className="stack stack--lg">
         <Skeleton className="skeleton--title" lines={1} />
@@ -252,6 +284,7 @@ function ArticleView({ slug, onBack }: { slug: string; onBack: () => void }) {
         <div className="cluster" style={{ gap: 8 }}>
           <Badge tone="neutral">{entry.category_title || "Knowledge"}</Badge>
           <span className="muted">{entry.reading_minutes} min read</span>
+          <Button variant="secondary" size="sm" loading={exporting} onClick={() => void download()}>Download guide</Button>
         </div>
         <h1 className="article__title">{entry.title}</h1>
         {entry.summary ? <p className="article__lede">{entry.summary}</p> : null}

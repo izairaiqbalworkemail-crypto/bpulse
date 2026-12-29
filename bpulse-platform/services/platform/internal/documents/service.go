@@ -443,13 +443,17 @@ func (s *Service) Open(ctx context.Context, actor platform.Actor, orgID, documen
 	if err != nil {
 		return nil, v, fmt.Errorf("open stored object: %w", err)
 	}
-	raw, err := io.ReadAll(r)
+	if v.ByteSize < 0 || v.ByteSize > DefaultMaxBytes {
+		_ = r.Close()
+		return nil, v, platform.Conflict("invalid_size", "file exceeds the allowed size")
+	}
+	raw, err := io.ReadAll(io.LimitReader(r, v.ByteSize+1))
 	_ = r.Close()
 	if err != nil {
 		return nil, v, fmt.Errorf("read stored object: %w", err)
 	}
 	sum := sha256.Sum256(raw)
-	if checksum == "" || hex.EncodeToString(sum[:]) != checksum {
+	if int64(len(raw)) != v.ByteSize || checksum == "" || hex.EncodeToString(sum[:]) != checksum {
 		return nil, v, platform.Conflict("digest_mismatch", "the stored file no longer matches its recorded digest")
 	}
 	return io.NopCloser(bytes.NewReader(raw)), v, nil
@@ -536,13 +540,13 @@ func (s *Service) HandleScan(scanner storage.Scanner) func(ctx context.Context, 
 		if err != nil {
 			return s.recordVerdict(ctx, versionID, "failed", "object unreadable: "+err.Error())
 		}
-		raw, readErr := io.ReadAll(r)
+		raw, readErr := io.ReadAll(io.LimitReader(r, DefaultMaxBytes+1))
 		_ = r.Close()
 		if readErr != nil {
 			return s.recordVerdict(ctx, versionID, "failed", "object unreadable")
 		}
 		sum := sha256.Sum256(raw)
-		if checksum == "" || hex.EncodeToString(sum[:]) != checksum {
+		if len(raw) > DefaultMaxBytes || checksum == "" || hex.EncodeToString(sum[:]) != checksum {
 			return s.recordVerdict(ctx, versionID, "failed", "stored digest does not match the uploaded version")
 		}
 		verdict, scanErr := scanner.Scan(ctx, bytes.NewReader(raw))

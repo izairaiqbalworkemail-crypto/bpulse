@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import {
   ApiError,
+  getProjectsByIdDocuments,
   getProjectsByIdDeliverables,
   getProjectsByIdDecisions,
   postAdminDeliverablesByIdVersions,
@@ -57,6 +58,12 @@ export function DeliverablesPanel({
     return page.deliverables ?? [];
   }, [projectId, orgId]);
 
+  useEffect(() => {
+    const sync = () => deliverables.reload();
+    window.addEventListener("bpulse:workspace", sync);
+    return () => window.removeEventListener("bpulse:workspace", sync);
+  }, [deliverables.reload]);
+
   return (
     <section>
       <SectionHeader
@@ -70,7 +77,7 @@ export function DeliverablesPanel({
         }
       />
       <Card padded={false}>
-        {deliverables.loading ? (
+        {deliverables.loading && !deliverables.data ? (
           <div className="stack stack--sm" style={{ padding: 20 }}>
             <Skeleton lines={3} />
           </div>
@@ -139,6 +146,7 @@ export function DeliverablesPanel({
                           <span>
                             <strong>{lastReview.actor_name || "Client"}</strong>{" "}
                             {lastReview.action === "approved" ? "approved" : "requested changes"}
+                            {lastReview.location && <strong> · {lastReview.location}</strong>}
                             {lastReview.note ? ` — “${lastReview.note}”` : ""}
                           </span>
                         </p>
@@ -154,7 +162,7 @@ export function DeliverablesPanel({
         )}
       </Card>
 
-      <CreateDeliverableDialog
+      <CreateDeliverableDialog key={String(createOpen)}
         open={createOpen}
         projectId={projectId}
         orgId={orgId}
@@ -167,7 +175,7 @@ export function DeliverablesPanel({
         }}
       />
 
-      <SubmitVersionDialog
+      <SubmitVersionDialog key={submitFor?.id ?? "closed"}
         deliverable={submitFor}
         orgId={orgId}
         onDismiss={() => setSubmitFor(null)}
@@ -179,6 +187,24 @@ export function DeliverablesPanel({
       />
     </section>
   );
+}
+
+function EvidencePicker({projectId, orgId, value, onChange}: {
+  projectId: string; orgId: string; value: string; onChange: (id:string) => void;
+}) {
+  const files = useAsync(async () => {
+    const {documents} = await getProjectsByIdDocuments(projectId, { query: { org: orgId } });
+    return documents.filter(doc => doc.status === "published").flatMap(doc =>
+      doc.versions.filter(v => v.scan_status === "clean").map(v => ({
+        id:v.id, label:doc.title + " · " + v.filename + " · v" + v.number
+      })));
+  },[projectId,orgId]);
+  return <Field label="Screenshot or evidence" optional hint={files.error || "Publish a scanned file in Documents to include it here."}>
+    <Select value={value} onChange={e => onChange(e.target.value)} disabled={files.loading}>
+      <option value="">No file</option>
+      {files.data?.map(file => <option key={file.id} value={file.id}>{file.label}</option>)}
+    </Select>
+  </Field>
 }
 
 function CreateDeliverableDialog({
@@ -201,6 +227,7 @@ function CreateDeliverableDialog({
   const [milestoneId, setMilestoneId] = useState("");
   const [whatChanged, setWhatChanged] = useState("");
   const [demoUrl, setDemoUrl] = useState("");
+  const [evidence,setEvidence] = useState("");
   const [testingNotes, setTestingNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -217,7 +244,7 @@ function CreateDeliverableDialog({
           summary,
           what_changed: whatChanged,
           demo_url: demoUrl,
-          testing_notes: testingNotes,
+          testing_notes: testingNotes, evidence_version_id: evidence || undefined,
           ...(milestoneId ? { milestone_id: milestoneId } : {}),
         },
         { query: orgId ? { org: orgId } : {} },
@@ -287,6 +314,7 @@ function CreateDeliverableDialog({
             placeholder="What this version contains…"
           />
         </Field>
+        {open && <EvidencePicker projectId={projectId} orgId={orgId} value={evidence} onChange={setEvidence} />}
         <Field label="Demonstration URL" optional>
           <Input
             type="url"
@@ -317,6 +345,7 @@ function SubmitVersionDialog({
 }) {
   const [whatChanged, setWhatChanged] = useState("");
   const [demoUrl, setDemoUrl] = useState("");
+  const [evidence,setEvidence] = useState("");
   const [testingNotes, setTestingNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -335,7 +364,7 @@ function SubmitVersionDialog({
     try {
       await postAdminDeliverablesByIdVersions(
         deliverable.id,
-        { what_changed: whatChanged, demo_url: demoUrl, testing_notes: testingNotes },
+        { what_changed: whatChanged, demo_url: demoUrl, testing_notes: testingNotes, evidence_version_id: evidence || undefined },
         { query: orgId ? { org: orgId } : {} },
       );
       setWhatChanged("");
@@ -385,6 +414,7 @@ function SubmitVersionDialog({
         <Field label="Demonstration URL" optional>
           <Input type="url" value={demoUrl} onChange={(e) => setDemoUrl(e.target.value)} placeholder="https://…" />
         </Field>
+        {deliverable && <EvidencePicker projectId={deliverable.project_id} orgId={orgId} value={evidence} onChange={setEvidence} />}
         <Field label="Testing instructions" optional>
           <Textarea rows={3} value={testingNotes} onChange={(e) => setTestingNotes(e.target.value)} />
         </Field>

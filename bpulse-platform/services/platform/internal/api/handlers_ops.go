@@ -138,7 +138,14 @@ func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request, sess ident
 				return
 			}
 		case ev, open := <-events:
-			if !open || (ev.Seq > after && !drain()) {
+			// The final hint carries no identifiers or content. A revoked
+			// member can no longer read the project-scoped event in replay.
+			if !open || (ev.Type == "membership.revoked" && ev.Audience == "user" && ev.AudienceUserID == sess.UserID) {
+				fmt.Fprint(w, "event: workspace\ndata: {\"type\":\"membership.revoked\"}\n\n")
+				flusher.Flush()
+				return
+			}
+			if ev.Seq > after && !drain() {
 				return
 			}
 		}

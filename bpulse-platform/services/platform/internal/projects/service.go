@@ -573,7 +573,7 @@ func (s *Service) RevokeMember(ctx context.Context, actor platform.Actor, orgID,
 		tag, err := tx.Exec(ctx, `
 			UPDATE project_participants
 			   SET revoked_at = now()
-			 WHERE project_id = $1 AND user_id = $2 AND revoked_at IS NULL`, projectID, userID)
+			 WHERE project_id = $1 AND user_id = $2 AND organization_id=$3 AND revoked_at IS NULL`, projectID, userID, orgID)
 		if err != nil {
 			return err
 		}

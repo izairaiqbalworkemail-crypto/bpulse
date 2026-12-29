@@ -207,7 +207,12 @@ func (s *Server) handleDownloadVersion(w http.ResponseWriter, r *http.Request, s
 
 	w.Header().Set("Content-Type", safeContentType(v.ContentType))
 	w.Header().Set("Content-Length", strconv.FormatInt(v.ByteSize, 10))
-	w.Header().Set("Content-Disposition", contentDisposition(r.URL.Query().Get("disposition"), v.Filename))
+	mode := r.URL.Query().Get("disposition")
+	if safeContentType(v.ContentType) == "application/octet-stream" {
+		mode = "attachment"
+	}
+	w.Header().Set("Content-Disposition", contentDisposition(mode, v.Filename))
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; sandbox")
 	w.Header().Set("Cache-Control", "private, no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	_, _ = io.Copy(w, body)

@@ -66,8 +66,9 @@ func (s *Server) handleReviewVersion(w http.ResponseWriter, r *http.Request, ses
 	}
 
 	var in struct {
-		Action string `json:"action"`
-		Note   string `json:"note"`
+		Action   string `json:"action"`
+		Note     string `json:"note"`
+		Location string `json:"location"`
 	}
 	if err := platform.DecodeJSON(r, &in); err != nil {
 		platform.WriteErr(w, err)
@@ -79,10 +80,10 @@ func (s *Server) handleReviewVersion(w http.ResponseWriter, r *http.Request, ses
 		DeliverableID:  deliverableID,
 		VersionID:      versionID,
 		Action:         in.Action,
-		Note:           in.Note,
-		ActorID:        sess.UserID,
-		ActorName:      s.displayName(r.Context(), sess.UserID),
-		IP:             platform.ClientIP(r),
+		Note:           in.Note, Location: in.Location,
+		ActorID:   sess.UserID,
+		ActorName: s.displayName(r.Context(), sess.UserID),
+		IP:        platform.ClientIP(r),
 	})
 	if err != nil {
 		platform.WriteErr(w, err)
@@ -110,6 +111,7 @@ func (s *Server) handleAdminCreateDeliverable(w http.ResponseWriter, r *http.Req
 		Summary      string     `json:"summary"`
 		WhatChanged  string     `json:"what_changed"`
 		DemoURL      string     `json:"demo_url"`
+		EvidenceID   *uuid.UUID `json:"evidence_version_id"`
 		TestingNotes string     `json:"testing_notes"`
 	}
 	if err := platform.DecodeJSON(r, &in); err != nil {
@@ -125,10 +127,10 @@ func (s *Server) handleAdminCreateDeliverable(w http.ResponseWriter, r *http.Req
 		Summary:        in.Summary,
 		WhatChanged:    in.WhatChanged,
 		DemoURL:        in.DemoURL,
-		TestingNotes:   in.TestingNotes,
-		ActorID:        sess.UserID,
-		ActorName:      s.displayName(r.Context(), sess.UserID),
-		IP:             platform.ClientIP(r),
+		TestingNotes:   in.TestingNotes, EvidenceID: in.EvidenceID,
+		ActorID:   sess.UserID,
+		ActorName: s.displayName(r.Context(), sess.UserID),
+		IP:        platform.ClientIP(r),
 	})
 	if err != nil {
 		platform.WriteErr(w, err)
@@ -151,9 +153,10 @@ func (s *Server) handleAdminSubmitVersion(w http.ResponseWriter, r *http.Request
 	}
 
 	var in struct {
-		WhatChanged  string `json:"what_changed"`
-		DemoURL      string `json:"demo_url"`
-		TestingNotes string `json:"testing_notes"`
+		WhatChanged  string     `json:"what_changed"`
+		DemoURL      string     `json:"demo_url"`
+		EvidenceID   *uuid.UUID `json:"evidence_version_id"`
+		TestingNotes string     `json:"testing_notes"`
 	}
 	if err := platform.DecodeJSON(r, &in); err != nil {
 		platform.WriteErr(w, err)
@@ -165,10 +168,10 @@ func (s *Server) handleAdminSubmitVersion(w http.ResponseWriter, r *http.Request
 		DeliverableID:  deliverableID,
 		WhatChanged:    in.WhatChanged,
 		DemoURL:        in.DemoURL,
-		TestingNotes:   in.TestingNotes,
-		ActorID:        sess.UserID,
-		ActorName:      s.displayName(r.Context(), sess.UserID),
-		IP:             platform.ClientIP(r),
+		TestingNotes:   in.TestingNotes, EvidenceID: in.EvidenceID,
+		ActorID:   sess.UserID,
+		ActorName: s.displayName(r.Context(), sess.UserID),
+		IP:        platform.ClientIP(r),
 	})
 	if err != nil {
 		platform.WriteErr(w, err)

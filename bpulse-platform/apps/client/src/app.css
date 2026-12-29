@@ -808,3 +808,10 @@
   .room-content .timeline__item { grid-template-columns: auto minmax(0, 1fr); }
   .room-content .timeline__item > .badge { grid-column: 2; justify-self: start; }
 }
+
+.review-pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:1rem; overflow-wrap:anywhere; }
+.review-pair > div { padding:0.875rem; border:1px solid var(--border); border-radius:12px; min-width:0; }
+.review-file { display:grid; gap:.5rem; margin-block:.75rem; overflow-wrap:anywhere; }
+.review-file img { display:block; max-width:100%; height:auto; }
+.review-file button { padding:0; border:0; background:none; justify-self:start; cursor:crosshair; }
+.review-file a { text-decoration:underline; }

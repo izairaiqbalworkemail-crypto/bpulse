@@ -381,6 +381,7 @@ export type DeliverableReview = {
   note: string;
   actor_name: string;
   created_at: string;
+  location?: string;
 };
 
 /** DeliverableVersion */
@@ -394,6 +395,10 @@ export type DeliverableVersion = {
   submitted_by_name: string;
   submitted_at: string;
   reviews: Array<DeliverableReview>;
+  evidence_version_id?: string;
+  document_id?: string;
+  filename?: string;
+  content_type?: string;
 };
 
 /** Deliverable */

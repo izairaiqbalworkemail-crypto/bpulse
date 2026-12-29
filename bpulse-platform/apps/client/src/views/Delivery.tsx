@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 
 import {
+  documentDownloadUrl,
   getProjectsByIdDeliverables,
   getProjectsByIdDecisions,
   postDeliverablesByIdVersionsByVersionIdReview,
@@ -105,6 +106,8 @@ function DeliverableItem({
   onChanged: () => void;
 }) {
   const toast = useToast();
+  const [compare, setCompare] = useState("");
+  const [location, setLocation] = useState("");
   const [requesting, setRequesting] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -113,6 +116,7 @@ function DeliverableItem({
   const versions = deliverable.versions ?? [];
   const latest = versions[0];
   const earlier = versions.slice(1);
+  const previous = earlier.find(item => item.id === compare);
   const reviewable = latest && latest.status === "submitted";
 
   useEffect(() => {
@@ -127,6 +131,7 @@ function DeliverableItem({
     try {
       await postDeliverablesByIdVersionsByVersionIdReview(deliverable.id, latest.id, {
         action,
+        location: action === "changes_requested" ? location : undefined,
         note: action === "changes_requested" ? note : "",
       });
       toast(
@@ -176,6 +181,22 @@ function DeliverableItem({
             <span aria-hidden="true">·</span>
             <span title={absoluteTime(latest.submitted_at)}>{relativeTime(latest.submitted_at)}</span>
           </div>
+          {earlier.length > 0 && <Field label="Compare with">
+            <select className="input" value={compare} onChange={e=>setCompare(e.target.value)}>
+              <option value="">Current version only</option>
+              {earlier.map(v=><option key={v.id} value={v.id}>Version {v.number}</option>)}
+            </select>
+          </Field>}
+          <div className={previous ? "review-pair" : undefined}>
+          {previous && <div>
+            <strong>Version {previous.number}</strong>
+            <p className="version__changed">{previous.what_changed}</p>
+            {previous.testing_notes && <p className="version__testing">{previous.testing_notes}</p>}
+            <Evidence version={previous} />
+            <ReviewTrail version={previous} />
+          </div>}
+          <div>
+          {previous && <strong>Version {latest.number}</strong>}
           <p className="version__changed">{latest.what_changed}</p>
           {latest.testing_notes ? (
             <p className="version__testing">
@@ -184,6 +205,9 @@ function DeliverableItem({
             </p>
           ) : null}
 
+          <Evidence version={latest} onPin={reviewable ? point => {setLocation(point);setRequesting(true)} : undefined} />
+          </div>
+          </div>
           <div className="version__actions">
             {latest.demo_url?.startsWith("https://") ? (
               <Button
@@ -218,7 +242,10 @@ function DeliverableItem({
                 void review("changes_requested");
               }}
             >
-              <Field label="What should change" hint="Be specific; the studio replies with a new version.">
+              <Field label="Where in this version" optional hint="Name the screen, step or area. Leave out credentials.">
+                <input className="input" maxLength={240} value={location} onChange={e=>setLocation(e.target.value)} />
+              </Field>
+              <Field label="What should change" hint="The studio will respond with a new version.">
                 <Textarea
                   value={note}
                   onChange={(event) => setNote(event.target.value)}
@@ -264,6 +291,7 @@ function DeliverableItem({
                     <span title={absoluteTime(version.submitted_at)}>{relativeTime(version.submitted_at)}</span>
                   </div>
                   <p className="version__changed">{version.what_changed}</p>
+                  <Evidence version={version} />
                   <ReviewTrail version={version} />
                 </li>
               ))}
@@ -273,6 +301,26 @@ function DeliverableItem({
       ) : null}
     </li>
   );
+}
+
+function Evidence({version, onPin}: {version: DeliverableVersion; onPin?: (point:string)=>void}) {
+  const [failed,setFailed] = useState(false);
+  if (!version.document_id || !version.evidence_version_id) return null;
+  const url = documentDownloadUrl(version.document_id, version.evidence_version_id);
+  const isImage = ["image/png","image/jpeg","image/webp"].includes(version.content_type ?? "");
+  const image = isImage && !failed && <img loading="lazy" alt={version.filename || "Review screenshot"}
+    src={documentDownloadUrl(version.document_id, version.evidence_version_id, {inline:true})} onError={()=>setFailed(true)} />;
+  return <div className="review-file">
+    {image && onPin ? <button type="button" aria-label="Comment on screenshot" onClick={e=>{
+      const box=e.currentTarget.getBoundingClientRect();
+      const x=Math.round(100*(e.clientX-box.left)/box.width);
+      const y=Math.round(100*(e.clientY-box.top)/box.height);
+      onPin(e.detail ? "Screenshot · "+x+"% from left, "+y+"% from top" : "Screenshot");
+    }}>{image}</button> : image}
+    {image && onPin && <small>Choose a point to comment or describe the area in Request changes.</small>}
+    {failed && <span role="status">Preview unavailable</span>}
+    <a href={url} download>{version.filename || "Download evidence"}</a>
+  </div>
 }
 
 function ReviewTrail({ version }: { version: DeliverableVersion }) {
@@ -292,6 +340,7 @@ function ReviewTrail({ version }: { version: DeliverableVersion }) {
                 · {relativeTime(review.created_at)}
               </span>
             </p>
+            {review.location && <p><strong>{review.location}</strong></p>}
             {review.note ? <p className="review-trail__note">{review.note}</p> : null}
           </div>
         </li>

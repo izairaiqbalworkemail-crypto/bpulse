@@ -247,7 +247,7 @@ function ProjectDetail({ id, orgId, onBack }: { id: string; orgId: string; onBac
         All projects
       </Button>
 
-      {detail.loading || !project ? (
+      {(detail.loading && !detail.data) || !project ? (
         <Card>
           <div className="stack stack--sm">
             <Skeleton lines={3} />
