@@ -222,6 +222,9 @@ func (h *Hub) dispatch(ev Event) {
 		if sub.conv != uuid.Nil && ev.ConversationID != sub.conv {
 			return
 		}
+		if ev.Audience == "user" && sub.user != ev.AudienceUserID {
+			return
+		}
 		if !realtime.Visible(ev, sub.user, sub.staff || sub.studio) {
 			return
 		}

@@ -382,11 +382,14 @@ func (s *Service) Authenticate(ctx context.Context, token string) (Session, erro
 			status    string
 		)
 		err := tx.QueryRow(ctx, `
-			SELECT s.token_digest, s.expires_at, s.revoked_at, u.status
-			  FROM sessions s
-			  JOIN users u ON u.id = s.user_id
-			 WHERE s.id = $1`, sessionID).
-			Scan(&digest, &expiresAt, &revokedAt, &status)
+			SELECT s.token_digest, s.expires_at, s.revoked_at, u.status,
+            coalesce((SELECT m.organization_id FROM organization_memberships m
+              WHERE m.user_id=s.user_id AND m.status='active'
+              ORDER BY m.created_at, m.organization_id LIMIT 1),
+              '00000000-0000-0000-0000-000000000000'::uuid)
+        FROM sessions s JOIN users u ON u.id=s.user_id
+        WHERE s.id=$1 AND s.user_id=$2 AND s.kind=$3`, sessionID, userID, claims.Kind).
+			Scan(&digest, &expiresAt, &revokedAt, &status, &sess.OrganizationID)
 		if err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
 				return platform.Unauthorized("sign in to continue")
@@ -404,21 +407,7 @@ func (s *Service) Authenticate(ctx context.Context, token string) (Session, erro
 			return platform.Unauthorized("sign in to continue")
 		}
 
-		sess = Session{ID: sessionID, UserID: userID, Kind: claims.Kind, ExpiresAt: expiresAt}
-		// Default organization is resolved here so an ordinary read does not
-		// spend a second pooled transaction on the same membership lookup.
-		// A caller with no membership stays unscoped; that is a real state.
-		var orgID uuid.UUID
-		orgErr := tx.QueryRow(ctx, `
-			SELECT organization_id FROM organization_memberships
-			 WHERE user_id = $1 AND status = 'active'
-			 ORDER BY created_at
-			 LIMIT 1`, userID).Scan(&orgID)
-		if orgErr == nil {
-			sess.OrganizationID = orgID
-		} else if !errors.Is(orgErr, pgx.ErrNoRows) {
-			return orgErr
-		}
+		sess.ID, sess.UserID, sess.Kind, sess.ExpiresAt = sessionID, userID, claims.Kind, expiresAt
 		return nil
 	})
 	if err != nil {

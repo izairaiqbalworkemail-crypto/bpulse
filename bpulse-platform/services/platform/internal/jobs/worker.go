@@ -12,6 +12,7 @@ import (
 	"errors"
 	"log/slog"
 	"math/rand"
+	"sync"
 	"time"
 
 	"github.com/google/uuid"
@@ -122,6 +123,10 @@ func (w *Worker) Claim(ctx context.Context) (Job, bool, error) {
 // Run claims and processes jobs until the context is cancelled.
 func (w *Worker) Run(ctx context.Context) {
 	sem := make(chan struct{}, max(1, w.Concurrency))
+	// Stop claiming on shutdown and let jobs with an existing lease reach
+	// their bounded deadline before the connection pool closes.
+	var running sync.WaitGroup
+	defer running.Wait()
 
 	for {
 		if ctx.Err() != nil {
@@ -143,9 +148,11 @@ func (w *Worker) Run(ctx context.Context) {
 		}
 
 		sem <- struct{}{}
+		running.Add(1)
 		go func(j Job) {
+			defer running.Done()
 			defer func() { <-sem }()
-			w.process(ctx, j)
+			w.process(context.WithoutCancel(ctx), j)
 		}(job)
 	}
 }
@@ -192,7 +199,7 @@ func (w *Worker) finish(ctx context.Context, j Job, dead bool, detail string) {
 			UPDATE platform_jobs
 			   SET state = $2, finished_at = now(), locked_at = NULL, locked_by = NULL,
 			       last_error = NULLIF($3, '')
-			 WHERE id = $1`, j.ID, state, detail)
+			 WHERE id = $1 AND state='running' AND locked_by=$4 AND attempts=$5`, j.ID, state, detail, w.identity, j.Attempts)
 		return err
 	})
 	if err != nil {
@@ -223,7 +230,7 @@ func (w *Worker) retry(ctx context.Context, j Job, cause error) {
 			UPDATE platform_jobs
 			   SET state = 'retry_wait', run_at = $2,
 			       last_error = NULLIF($3, ''), locked_at = NULL, locked_by = NULL
-			 WHERE id = $1`, j.ID, runAt, truncate(cause.Error(), 500))
+			 WHERE id = $1 AND state='running' AND locked_by=$4 AND attempts=$5`, j.ID, runAt, truncate(cause.Error(), 500), w.identity, j.Attempts)
 		return err
 	})
 	if err != nil {
@@ -238,8 +245,7 @@ func (w *Worker) RequeueStale(ctx context.Context, olderThan time.Duration) (int
 	err := w.db.StaffSystem(ctx, func(ctx context.Context, tx pgx.Tx) error {
 		tag, err := tx.Exec(ctx, `
 			UPDATE platform_jobs
-			   SET state = CASE WHEN attempts + 1 >= max_attempts THEN 'dead' ELSE 'ready' END,
-			       attempts = attempts + 1,
+			   SET state = CASE WHEN attempts >= max_attempts THEN 'dead' ELSE 'ready' END,
 			       run_at = now(),
 			       locked_at = NULL,
 			       locked_by = NULL,

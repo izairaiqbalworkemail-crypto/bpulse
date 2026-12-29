@@ -312,3 +312,37 @@ func TestClosedConversationRejectsSend(t *testing.T) {
 		t.Fatal("a closed conversation accepted a message")
 	}
 }
+
+func TestThreadRequestStaysInSourceConversation(t *testing.T) {
+	org, _, user, reader, thread := messageFixture(t)
+	svc := messaging.NewService(db, nil)
+	actor := platform.Actor{UserID: user}
+	in := messaging.SendInput{OrganizationID: org, ConversationID: thread, AuthorID: user, Body: "Original"}
+	source, err := svc.Send(t.Context(), actor, in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	in.Request = &messaging.ThreadRequest{Outcome: "Shorten signup", Criteria: "Two fields"}
+	if _, err := svc.Send(t.Context(), actor, in); err == nil {
+		t.Fatal("missing source accepted")
+	}
+	in.ReplyToID = &source.ID
+	other := seedConversation(t, org, nil, user, reader)
+	in.ConversationID = other
+	if _, err := svc.Send(t.Context(), actor, in); err == nil {
+		t.Fatal("cross-thread source accepted")
+	}
+	in.ConversationID = thread
+	op := uuid.New()
+	in.OperationID = &op
+	for range 2 {
+		row, err := svc.Send(t.Context(), actor, in)
+		if err != nil || row.Request == nil || row.Request.Criteria != "Two fields" {
+			t.Fatalf("send request %v", err)
+		}
+	}
+	page, _, err := svc.ListMessages(t.Context(), platform.Actor{UserID: reader}, org, thread, "", 10)
+	if err != nil || len(page) != 2 || page[0].Request == nil || page[0].Request.Outcome != "Shorten signup" || page[0].ReplyToID == nil || *page[0].ReplyToID != source.ID {
+		t.Fatalf("source or request lost %v", err)
+	}
+}

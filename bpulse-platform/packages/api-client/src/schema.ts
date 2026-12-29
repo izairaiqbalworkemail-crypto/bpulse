@@ -184,6 +184,7 @@ export type Message = {
   }>;
   mine?: boolean;
   saved?: boolean;
+  request?: ThreadRequest;
 };
 
 /** MessagePage */
@@ -198,6 +199,7 @@ export type SendMessageInput = {
   reply_to_id?: string;
   operation_id?: string;
   document_ids?: Array<string>;
+  request?: ThreadRequest;
 };
 
 /** AdminOverview */
@@ -582,4 +584,18 @@ export type BriefAnswers = {
   documentation?: string;
   stakeholders?: string;
   expectations?: string;
+};
+
+/** PendingInvitation */
+export type PendingInvitation = {
+  id: string;
+  email: string;
+  role: string;
+  expires_at: string;
+};
+
+/** ThreadRequest */
+export type ThreadRequest = {
+  outcome: string;
+  criteria: string;
 };

@@ -43,7 +43,7 @@ func NewScannerFor(clamdAddr, environment string) Scanner {
 	if clamdAddr != "" {
 		return &Clamd{Addr: clamdAddr}
 	}
-	if environment == "production" {
+	if environment == "production" || environment == "staging" {
 		return FailClosed{}
 	}
 	return Builtin{}

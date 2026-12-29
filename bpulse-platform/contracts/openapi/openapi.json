@@ -1003,7 +1003,7 @@
     "tags": [
      "operations"
     ],
-    "summary": "Invite a client contact (staff)",
+    "summary": "Invite an organization member as admin or founder",
     "security": [
      {
       "sessionCookie": []
@@ -1046,7 +1046,79 @@
     },
     "responses": {
      "201": {
-      "description": "Invited"
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "format": "uuid"
+          },
+          "status": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "status",
+          "message"
+         ]
+        }
+       }
+      }
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "operations"
+    ],
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "in": "query",
+      "name": "org",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "summary": "List up to 100 pending invitations for this organization",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "invitations": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/PendingInvitation"
+           }
+          }
+         },
+         "required": [
+          "invitations"
+         ]
+        }
+       }
+      }
      },
      "403": {
       "$ref": "#/components/responses/Forbidden"
@@ -3873,6 +3945,62 @@
      }
     }
    }
+  },
+  "/admin/invitations/{id}/cancel": {
+   "post": {
+    "tags": [
+     "operations"
+    ],
+    "security": [
+     {
+      "sessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "in": "query",
+      "name": "org",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "summary": "Cancel a pending invitation and its proposed assignments",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "status"
+         ]
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Invitation unavailable"
+     }
+    }
+   }
   }
  },
  "components": {
@@ -4506,6 +4634,9 @@
      },
      "saved": {
       "type": "boolean"
+     },
+     "request": {
+      "$ref": "#/components/schemas/ThreadRequest"
      }
     },
     "required": [
@@ -4556,6 +4687,10 @@
        "type": "string",
        "format": "uuid"
       }
+     },
+     "request": {
+      "$ref": "#/components/schemas/ThreadRequest",
+      "description": "Requires a published reply_to_id in this thread. The server formats the request body."
      }
     }
    },
@@ -5839,6 +5974,50 @@
     },
     "required": [],
     "additionalProperties": false
+   },
+   "PendingInvitation": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "email": {
+      "type": "string"
+     },
+     "role": {
+      "type": "string"
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "id",
+     "email",
+     "role",
+     "expires_at"
+    ]
+   },
+   "ThreadRequest": {
+    "type": "object",
+    "properties": {
+     "outcome": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+     },
+     "criteria": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+     }
+    },
+    "required": [
+     "outcome",
+     "criteria"
+    ]
    }
   }
  }

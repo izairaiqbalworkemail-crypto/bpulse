@@ -391,3 +391,42 @@ func TestPrivateBriefAndPreferences(t *testing.T) {
 		t.Fatal("activation leaked project or missed stage")
 	}
 }
+
+func TestCancelInvitationPreventsAcceptance(t *testing.T) {
+	org := seedOrg(t, "Cancellation")
+	other := seedOrg(t, "Other org")
+	ensureStaffUser(t, org)
+	ensureStaffUser(t, other)
+	staff := newTestAPI(t)
+	signInAs(t, staff, "staff@example.com", "staff")
+	email := uuid.NewString() + "@example.invalid"
+	base := "/api/v1/admin/invitations"
+	resp, data := staff.do(t, "POST", base, map[string]any{"organization_id": org, "email": email, "role": "client"})
+	if resp.StatusCode != 201 {
+		t.Fatalf("create %d %s", resp.StatusCode, data)
+	}
+	var created struct{ ID string }
+	if err := json.Unmarshal(data, &created); err != nil {
+		t.Fatal(err)
+	}
+	token := tokenFromMail(t, staff.mailer.LastTo(email))
+	resp, data = staff.do(t, "GET", base+"?org="+org.String(), nil)
+	if resp.StatusCode != 200 || !strings.Contains(string(data), email) {
+		t.Fatalf("list %d %s", resp.StatusCode, data)
+	}
+	for i, tenant := range []uuid.UUID{other, org, org} {
+		resp, _ = staff.do(t, "POST", base+"/"+created.ID+"/cancel?org="+tenant.String(), nil)
+		if resp.StatusCode != []int{404, 200, 404}[i] {
+			t.Fatalf("attempt %d got %d", i, resp.StatusCode)
+		}
+	}
+	client := newTestAPI(t)
+	resp, _ = client.do(t, "POST", "/api/v1/invitations/accept", map[string]string{"token": token})
+	if resp.StatusCode < 400 || resp.StatusCode >= 500 {
+		t.Fatalf("canceled token returned %d", resp.StatusCode)
+	}
+	var active int
+	if err := admin.QueryRow(t.Context(), `SELECT count(*) FROM organization_memberships m JOIN identities i ON i.user_id=m.user_id WHERE i.email_normalized=$1`, email).Scan(&active); err != nil || active != 0 {
+		t.Fatal("canceled assignment granted access")
+	}
+}

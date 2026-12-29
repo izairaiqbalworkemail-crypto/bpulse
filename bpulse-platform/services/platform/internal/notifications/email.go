@@ -63,7 +63,7 @@ func (r *Relay) Run(ctx context.Context, limit int) (int, error) {
 // Pending reports the unrelayed outbox depth.
 func (r *Relay) Pending(ctx context.Context) (int, error) {
 	var n int
-	err := r.db.System(ctx, func(ctx context.Context, tx pgx.Tx) error {
+	err := r.db.StaffSystem(ctx, func(ctx context.Context, tx pgx.Tx) error {
 		return tx.QueryRow(ctx, `SELECT count(*)::int FROM outbox_events WHERE relayed_at IS NULL`).Scan(&n)
 	})
 	return n, err
@@ -199,7 +199,8 @@ func (e *Emailer) HandleMessageNotification(ctx context.Context, payload []byte)
 	link := fmt.Sprintf("%s/inbox/%s", e.cfg.BaseURL, in.ConversationID)
 
 	providerID, sendErr := e.mailer.Send(ctx, platform.Mail{
-		To: in.RecipientEmail, StaffName: staffName,
+		IdempotencyKey: "notification/" + in.NotificationID.String(),
+		To:             in.RecipientEmail, StaffName: staffName,
 		Subject:  strings.Join(strings.Fields(subject), " "),
 		Template: "message_notification",
 		Tags: map[string]string{
@@ -248,7 +249,10 @@ func contextSuffix(topic string) string {
 // notification_id makes a retried job update the same row instead of
 // creating a second delivery record.
 func (e *Emailer) recordDelivery(ctx context.Context, in MessageNotification, providerID, status, lastError string) error {
-	return e.db.Tenant(ctx, in.OrganizationID, platform.Actor{UserID: in.RecipientID}, func(ctx context.Context, tx pgx.Tx) error {
+	return e.db.StaffSystem(ctx, func(ctx context.Context, tx pgx.Tx) error {
+		if err := lockReceipt(ctx, tx, providerID); err != nil {
+			return err
+		}
 		_, err := tx.Exec(ctx, `
 			INSERT INTO email_deliveries
 				(organization_id, notification_id, message_id, template, recipient, subject,
@@ -261,10 +265,14 @@ func (e *Emailer) recordDelivery(ctx context.Context, in MessageNotification, pr
 			              attempts = email_deliveries.attempts + 1,
 			              last_error = EXCLUDED.last_error,
 			              sent_at = COALESCE(EXCLUDED.sent_at, email_deliveries.sent_at),
-			              updated_at = now()`,
+			              updated_at = now()
+       WHERE email_deliveries.status IN ('queued','failed') AND email_deliveries.provider_message_id IS NULL`,
 			in.OrganizationID, in.NotificationID, in.MessageID, in.RecipientEmail,
 			"message notification", providerID, status, lastError)
-		return err
+		if err != nil || providerID == "" {
+			return err
+		}
+		return replayReceipts(ctx, tx, providerID)
 	})
 }
 
@@ -276,16 +284,51 @@ func (e *Emailer) recordSuppressed(ctx context.Context, in MessageNotification) 
 // verifies the signature. Store only the provider reference, never the mail body.
 func (e *Emailer) RecordResendEvent(ctx context.Context, key, kind, providerID, status string) error {
 	return e.db.StaffSystem(ctx, func(ctx context.Context, tx pgx.Tx) error {
+		if err := lockReceipt(ctx, tx, providerID); err != nil {
+			return err
+		}
 		tag, err := tx.Exec(ctx, `INSERT INTO inbound_events
     (provider,event_key,event_type,payload,status,processed_at)
-    VALUES ('resend',$1,$2,jsonb_build_object('email_id',$3::text),'processed',now())
-    ON CONFLICT (provider,event_key) DO NOTHING`, key, kind, providerID)
+    VALUES ('resend',$1,$2,jsonb_build_object('email_id',$3::text,'delivery_status',$4::text),'processed',now())
+    ON CONFLICT (provider,event_key) DO NOTHING`, key, kind, providerID, status)
 		if err != nil || tag.RowsAffected() == 0 || providerID == "" || status == "" {
 			return err
 		}
-		// A late acceptance cannot erase a delivery or failure. Complaints
-		// can still arrive after delivery.
-		_, err = tx.Exec(ctx, `UPDATE email_deliveries
+		return applyReceipt(ctx, tx, providerID, status)
+	})
+}
+
+func lockReceipt(ctx context.Context, tx pgx.Tx, id string) error {
+	if id == "" {
+		return nil
+	}
+	_, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,321))`, id)
+	return err
+}
+
+func replayReceipts(ctx context.Context, tx pgx.Tx, id string) error {
+	rows, err := tx.Query(ctx, `SELECT payload->>'delivery_status' FROM inbound_events
+   WHERE provider='resend' AND payload->>'email_id'=$1 AND payload->>'delivery_status'<>''
+   ORDER BY received_at,id`, id)
+	if err != nil {
+		return err
+	}
+	statuses, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		return err
+	}
+	for _, status := range statuses {
+		if err := applyReceipt(ctx, tx, id, status); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func applyReceipt(ctx context.Context, tx pgx.Tx, providerID, status string) error {
+	// A late acceptance cannot erase a delivery or failure. Complaints
+	// can still arrive after delivery.
+	_, err := tx.Exec(ctx, `UPDATE email_deliveries
     SET status=$2,
         final_at=CASE WHEN $2 IN ('delivered','bounced','complained','failed','suppressed')
                       THEN now() ELSE final_at END,
@@ -294,8 +337,7 @@ func (e *Emailer) RecordResendEvent(ctx context.Context, key, kind, providerID, 
       AND (status IN ('queued','accepted')
         OR (status='delayed' AND $2<>'accepted')
         OR (status='delivered' AND $2='complained'))`, providerID, status)
-		return err
-	})
+	return err
 }
 
 // Delivery is one row of the delivery ledger.

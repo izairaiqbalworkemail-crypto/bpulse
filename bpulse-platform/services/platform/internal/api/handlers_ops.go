@@ -406,7 +406,7 @@ func (s *Server) handlePreferencesPut(w http.ResponseWriter, r *http.Request, se
 }
 
 func (s *Server) handleDevMail(w http.ResponseWriter, r *http.Request) {
-	if s.cfg.Environment == "production" || !s.cfg.DevInsecureMagicLink {
+	if s.cfg.AllowSecureCookie || !s.cfg.DevInsecureMagicLink {
 		platform.WriteProblem(w, platform.NotFound("not found"))
 		return
 	}
@@ -487,7 +487,7 @@ func (s *Server) allowShared(w http.ResponseWriter, r *http.Request, key string,
 }
 
 func (s *Server) handleOpsHealth(w http.ResponseWriter, r *http.Request) {
-	if s.cfg.Environment == "production" {
+	if s.cfg.AllowSecureCookie {
 		cookie, err := r.Cookie(s.cfg.SessionCookie)
 		if err != nil || cookie.Value == "" {
 			platform.WriteProblem(w, platform.Unauthorized("sign in required"))
@@ -496,6 +496,10 @@ func (s *Server) handleOpsHealth(w http.ResponseWriter, r *http.Request) {
 		sess, err := s.identity.Authenticate(r.Context(), cookie.Value)
 		if err != nil || sess.Kind != "staff" {
 			platform.WriteProblem(w, platform.Forbidden("staff access is required"))
+			return
+		}
+		if _, err := s.studioOrg(r.Context(), sess, "", []string{"founder"}); err != nil {
+			platform.WriteProblem(w, platform.Forbidden("founder access is required"))
 			return
 		}
 	}

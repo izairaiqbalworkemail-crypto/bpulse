@@ -20,6 +20,8 @@ const dir =
 console.log("Private video directory", dir);
 const host = local("CLIENT_PORT"),
   api = local("API_PORT") + "/api/v1/";
+const multi = process.env.P003_ROLES === "1";
+const studio = local("STUDIO_PORT") + (multi ? "/studio/" : "");
 const run = Date.now().toString().slice(-9),
   email = "robin" + run + "@customer.example",
   name = "Wayfinding " + run,
@@ -39,7 +41,46 @@ const mail = async () =>
       await fetch(api + "dev/mail?email=" + encodeURIComponent(email))
     ).json()
   ).messages;
-let browser, s, c, d;
+let browser, s, c, d, founder, administrator, engineer;
+const issued = new Set();
+async function staffLogin(email, role) {
+  const p = await make(false),
+    base = local("STUDIO_PORT") + "/api/v1/";
+  const response = await p.request.post(base + "auth/request-link", {
+    data: { email, kind: "staff" },
+  });
+  if (!response.ok())
+    throw Error("staff link unavailable " + response.status());
+  const messages = (
+    await (
+      await p.request.get(base + "dev/mail?email=" + encodeURIComponent(email))
+    ).json()
+  ).messages;
+  const token = messages[0]?.text.match(/token=([\w.~_-]+)/)?.[1];
+  if (!token) throw Error("missing staff link");
+  await p.goto(local("STUDIO_PORT") + "/verify?kind=staff&token=" + token);
+  if (p.url().includes("token")) throw Error("credential not stripped");
+  await click(p, "Verify and sign in");
+  await p.waitForURL(studio);
+  const grants = (
+    await (await p.request.get(base + "admin/organizations")).json()
+  ).organizations;
+  if (!grants?.some((x) => x.id === seed.organization_id && x.role === role))
+    throw Error("wrong role " + role);
+  const session = await (await p.request.get(base + "auth/session")).json();
+  if (!session.email || issued.has(session.email))
+    throw Error("duplicate session");
+  issued.add(session.email);
+  if (role !== "founder" && (await p.request.get(base + "admin/overview")).ok())
+    throw Error("unscoped overview");
+  await btn(p, "Projects").waitFor();
+  return p;
+}
+function act(page) {
+  s = page;
+  d = s.getByRole("dialog");
+}
+
 async function shot(p, name) {
   await pause(400);
   await p.screenshot({ path: dir + name + ".png" });
@@ -77,7 +118,7 @@ async function make(staff) {
       },
     ]);
   const p = await ctx.newPage();
-  p.setDefaultTimeout(4800);
+  p.setDefaultTimeout(9000);
   p.on("pageerror", (e) => console.log("Page error", e.message.slice(0, 100)));
   p.on("response", (r) => {
     if (r.status() >= 400) console.log("HTTP", r.status());
@@ -86,10 +127,17 @@ async function make(staff) {
 }
 (async () => {
   browser = await chromium.launch();
-  s = await make(true);
   c = await make(false);
-  d = s.getByRole("dialog");
-  await s.goto(local("STUDIO_PORT"));
+  if (multi) {
+    founder = await staffLogin("aneeb@bpulse.example", "founder");
+    administrator = await staffLogin("tomas@bpulse.example", "admin");
+    engineer = await staffLogin("priya@bpulse.example", "staff");
+    act(administrator);
+  } else {
+    act(await make(true));
+    await s.goto(studio);
+  }
+
   await click(s, "Clients");
   await click(s, "Add contact");
   await fill(d, "Name", "Robin Ellis");
@@ -108,6 +156,7 @@ async function make(staff) {
   await shot(c, "accept");
   await click(c, "Accept invitation and verify email");
   await btn(c, "Projects").waitFor();
+  if (multi) act(founder);
   await click(s, "Projects");
   await click(s, "New project");
   await fill(d, "Name", name);
@@ -120,7 +169,7 @@ async function make(staff) {
   await submit("Create project");
   for (const [person, role] of [
     [email, "stakeholder"],
-    ["marcus@northwind.example", "engineer"],
+    [multi ? "priya@bpulse.example" : "marcus@northwind.example", "engineer"],
   ]) {
     await click(s, "Add member");
     await fill(d, "Email", person);
@@ -130,6 +179,15 @@ async function make(staff) {
   }
   await room(c);
   await shot(c, "empty");
+  if (multi) {
+    act(engineer);
+    await click(s, "Projects");
+    await s.reload();
+    const projectRow = s.locator("tr", { hasText: name });
+    await projectRow.getByRole("button", { name: /open/i }).click();
+    if (await btn(s, "Add member").isVisible())
+      throw Error("engineer received lead permissions");
+  }
   await click(s, "Add milestone");
   await fill(d, "Milestone title", "Mobile schedule");
   await fill(
@@ -317,6 +375,7 @@ async function make(staff) {
     });
   if (outsider.status !== 404) throw Error("outsider " + outsider.status);
   await click(s, "Projects");
+  if (multi) act(founder);
   await click(s, "Remove access for " + email.split("@")[0]);
   await shot(s, "remove-access");
   await click(d, "Remove access");
@@ -348,10 +407,17 @@ async function make(staff) {
     process.exitCode = 1;
   })
   .finally(async () => {
-    for (const [p, n] of [
-      [s, "staff"],
-      [c, "client"],
-    ])
+    for (const [p, n] of multi
+      ? [
+          [founder, "founder"],
+          [administrator, "administrator"],
+          [engineer, "engineer"],
+          [c, "customer"],
+        ]
+      : [
+          [s, "staff"],
+          [c, "client"],
+        ])
       if (p) {
         const v = p.video();
         await p.context().close();

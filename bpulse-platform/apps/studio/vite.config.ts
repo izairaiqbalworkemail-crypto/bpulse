@@ -2,7 +2,8 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath, URL } from "node:url";
 
-export default defineConfig({
+export default defineConfig(({command}) => ({
+  base: command === "build" ? "/studio/" : "/",
   root: "apps/studio",
   plugins: [react()],
   resolve: {
@@ -31,4 +32,4 @@ export default defineConfig({
       output: { manualChunks: { react: ["react", "react-dom"] } },
     },
   },
-});
+}));

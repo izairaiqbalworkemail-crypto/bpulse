@@ -5,6 +5,7 @@ package platform
 
 import (
 	"fmt"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -124,22 +125,39 @@ func LoadConfig() (Config, error) {
 	}
 	c.SessionSecret = []byte(secret)
 
-	c.AllowSecureCookie = c.Environment == "production"
-
-	if c.Environment == "production" && c.DevInsecureMagicLink {
-		return c, fmt.Errorf("DEV_INSECURE_MAGIC_LINK cannot be enabled in production")
-	}
-	if c.Environment == "production" && c.ClamdAddr == "" {
-		return c, fmt.Errorf("CLAMD_ADDR is required in production; the EICAR checker is not malware scanning")
-	}
-	if c.Environment == "production" && strings.EqualFold(c.StorageBackend, "local") {
-		return c, fmt.Errorf("STORAGE_BACKEND=local is not allowed in production")
+	c.Environment = strings.ToLower(strings.TrimSpace(c.Environment))
+	switch c.Environment {
+	case "staging", "production":
+		c.AllowSecureCookie = true
+		c.BaseURL = strings.TrimRight(c.BaseURL, "/")
+		if !httpsURL(c.BaseURL) || c.DevInsecureMagicLink {
+			return c, fmt.Errorf("hosted environments require HTTPS BASE_URL with development links off")
+		}
+		if strings.TrimSpace(c.ClamdAddr) == "" || c.StorageBackend != "s3" || (c.S3Endpoint != "" && !httpsURL(c.S3Endpoint)) {
+			return c, fmt.Errorf("hosted environments require CLAMD_ADDR and private S3 over HTTPS")
+		}
+		if strings.TrimSpace(c.ResendAPIKey) == "" || strings.TrimSpace(c.ResendFrom) == "" || strings.TrimSpace(c.ResendWebhookSecret) == "" {
+			return c, fmt.Errorf("hosted environments require a Resend sender, API key and webhook secret")
+		}
+		if c.KeptOrigin != "" || c.KeptKey != "" || c.KeptSecret != "" {
+			if !c.KeptEnabled() || !httpsURL(c.KeptOrigin) {
+				return c, fmt.Errorf("use a complete HTTPS Kept configuration or disable Kept")
+			}
+		}
+	case "development", "test":
+	default:
+		return c, fmt.Errorf("unknown ENVIRONMENT")
 	}
 	if strings.EqualFold(c.StorageBackend, "s3") && (c.S3Bucket == "" || c.S3AccessKey == "" || c.S3SecretKey == "") {
 		return c, fmt.Errorf("S3_BUCKET, S3_ACCESS_KEY and S3_SECRET_KEY are required for S3 storage")
 	}
 
 	return c, nil
+}
+
+func httpsURL(raw string) bool {
+	u, err := url.Parse(raw)
+	return err == nil && u.Scheme == "https" && u.Hostname() != "" && u.User == nil && u.RawQuery == "" && u.Fragment == ""
 }
 
 func intEnv(key string, fallback int) int {
@@ -172,7 +190,7 @@ func (c Config) RelayEnabled() bool {
 	if c.RelayContractVersion != "1" || c.RelayKey == "" || len(c.RelaySecret) < 32 || c.RelayOrigin == "" {
 		return false
 	}
-	if c.Environment == "production" && !c.RelayProductionAgreed {
+	if c.Environment == "staging" || c.Environment == "production" {
 		return false
 	}
 	return true

@@ -81,18 +81,19 @@ func main() {
 	}
 
 	worker := jobs.NewWorker(db, registry, workerIdentity(), log)
+	worker.PollInterval = 500 * time.Millisecond
 	relay := notifications.NewRelay(db)
 
 	// Relay outbox events into jobs.
 	go func() {
-		ticker := time.NewTicker(5 * time.Second)
+		ticker := time.NewTicker(time.Second)
 		defer ticker.Stop()
 		for {
 			select {
 			case <-ctx.Done():
 				return
 			case <-ticker.C:
-				moved, err := relay.Run(ctx, 200)
+				moved, err := relay.Run(ctx, 500)
 				if err != nil {
 					log.Error("outbox relay failed", "error", err)
 					continue

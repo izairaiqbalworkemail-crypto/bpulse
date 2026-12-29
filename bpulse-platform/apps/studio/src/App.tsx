@@ -289,7 +289,7 @@ function StaffSignIn({ onSignedIn }: { onSignedIn: (session: Session) => void })
       await postAuthRequestLink({ email, kind: "staff" });
       setStep("token");
       toast("neutral", "Link requested", "If that address is allowlisted, a link is on its way.");
-      for (let attempt = 0; attempt < 8; attempt += 1) {
+      if (import.meta.env.DEV) for (let attempt = 0; attempt < 8; attempt += 1) {
         await new Promise((resolve) => window.setTimeout(resolve, 400));
         const caught = await fetchDevMail(email).catch(() => ({ messages: [] }));
         const tokenFromCatcher = tokenFromMail(caught.messages[0]?.text);

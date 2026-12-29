@@ -589,3 +589,33 @@ func TestJournalFieldsRoundTrip(t *testing.T) {
 		t.Fatalf("structured fields lost on read: %+v", u)
 	}
 }
+
+func TestScannerRetryAfterOutage(t *testing.T) {
+	org := seedOrg(t, "Scanner recovery")
+	project := seedProject(t, org, "Recovery")
+	ensureStaffUser(t, org)
+	staff := newTestAPI(t)
+	signInAs(t, staff, "staff@example.com", "staff")
+	resp, body := staff.upload(t, "/api/v1/admin/projects/"+project.String()+"/documents?org="+org.String(), "Recovery", "other", "review.txt", "Clean fixture")
+	if resp.StatusCode != 201 {
+		t.Fatalf("upload %d", resp.StatusCode)
+	}
+	var created docPayload
+	if err := json.Unmarshal(body, &created); err != nil {
+		t.Fatal(err)
+	}
+	id := created.Document.Versions[0].ID
+	payload, _ := json.Marshal(map[string]string{"version_id": id.String()})
+	if err := staff.docs.HandleScan(storage.FailClosed{})(t.Context(), payload); err == nil {
+		t.Fatal("scanner outage did not request retry")
+	}
+	resp, _ = staff.do(t, "POST", "/api/v1/admin/documents/"+created.Document.ID.String()+"/publication?org="+org.String(), map[string]bool{"publish": true})
+	if resp.StatusCode != 409 {
+		t.Fatalf("publish during outage %d", resp.StatusCode)
+	}
+	runScans(t, staff)
+	var status string
+	if err := admin.QueryRow(t.Context(), "SELECT scan_status FROM document_versions WHERE id=$1", id).Scan(&status); err != nil || status != "clean" {
+		t.Fatalf("retry verdict %q %v", status, err)
+	}
+}

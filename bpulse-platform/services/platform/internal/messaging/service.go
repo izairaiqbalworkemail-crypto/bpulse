@@ -12,6 +12,7 @@ package messaging
 import (
 	"context"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -22,7 +23,6 @@ import (
 
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/audit"
 	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/platform"
-	"github.com/breakthrough-pulse/bpulse-platform/services/platform/internal/realtime"
 )
 
 // Access errors are deliberately distinct from "not found" only where the
@@ -51,20 +51,21 @@ type Conversation struct {
 
 // Message is a published message.
 type Message struct {
-	Saved          bool       `json:"saved"`
-	Mine           bool       `json:"mine"`
-	ID             uuid.UUID  `json:"id"`
-	ConversationID uuid.UUID  `json:"conversation_id"`
-	AuthorID       *uuid.UUID `json:"author_id"`
-	AuthorKind     string     `json:"author_kind"`
-	AuthorName     string     `json:"author_name"`
-	Body           string     `json:"body"`
-	Format         string     `json:"format"`
-	ReplyToID      *uuid.UUID `json:"reply_to_id"`
-	Status         string     `json:"status"`
-	Revision       int        `json:"revision"`
-	CreatedAt      time.Time  `json:"created_at"`
-	EditedAt       *time.Time `json:"edited_at"`
+	Request        *ThreadRequest `json:"request,omitempty"`
+	Saved          bool           `json:"saved"`
+	Mine           bool           `json:"mine"`
+	ID             uuid.UUID      `json:"id"`
+	ConversationID uuid.UUID      `json:"conversation_id"`
+	AuthorID       *uuid.UUID     `json:"author_id"`
+	AuthorKind     string         `json:"author_kind"`
+	AuthorName     string         `json:"author_name"`
+	Body           string         `json:"body"`
+	Format         string         `json:"format"`
+	ReplyToID      *uuid.UUID     `json:"reply_to_id"`
+	Status         string         `json:"status"`
+	Revision       int            `json:"revision"`
+	CreatedAt      time.Time      `json:"created_at"`
+	EditedAt       *time.Time     `json:"edited_at"`
 	// Pending is only ever set by a client optimistically. The server always
 	// returns a committed message, so this is false here.
 	Pending     bool         `json:"pending"`
@@ -102,67 +103,20 @@ func NewService(db *platform.DB, hub *Hub) *Service {
 func authorize(ctx context.Context, tx pgx.Tx, actor platform.Actor, orgID, conversationID uuid.UUID) (Conversation, error) {
 	var c Conversation
 
-	row := tx.QueryRow(ctx, `
-		SELECT id, project_id, kind, coalesce(topic, ''), status, last_message_at
-		  FROM conversations
-		 WHERE id = $1 AND organization_id = $2`, conversationID, orgID)
-
-	err := row.Scan(&c.ID, &c.ProjectID, &c.Kind, &c.Topic, &c.Status, &c.LastMessageAt)
+	// One snapshot checks the thread, current participation and project grant.
+	// Participant status remains mandatory for staff as well as clients.
+	err := tx.QueryRow(ctx, `SELECT c.id,c.project_id,c.kind,coalesce(c.topic,''),c.status,c.last_message_at
+    FROM conversations c
+    JOIN conversation_participants cp ON cp.conversation_id=c.id AND cp.user_id=$3 AND cp.left_at IS NULL
+    WHERE c.id=$1 AND c.organization_id=$2
+      AND ($4::boolean OR public.bp_project_reader(c.organization_id,c.project_id,$3))`,
+		conversationID, orgID, actor.UserID, actor.Staff).Scan(&c.ID, &c.ProjectID, &c.Kind, &c.Topic, &c.Status, &c.LastMessageAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return c, ErrNotParticipant
 	}
 	if err != nil {
 		return c, err
 	}
-
-	// The participant row is mandatory for everyone, staff included. Staff
-	// can be added to a conversation; being staff does not grant read access
-	// to a private thread they were never part of.
-	var participant bool
-	if err := tx.QueryRow(ctx, `
-		SELECT EXISTS (
-			SELECT 1 FROM conversation_participants
-			 WHERE conversation_id = $1 AND user_id = $2 AND left_at IS NULL)`,
-		conversationID, actor.UserID).Scan(&participant); err != nil {
-		return c, err
-	}
-	if !participant {
-		return c, ErrNotParticipant
-	}
-
-	if actor.Staff {
-		return c, nil
-	}
-
-	// Client: membership must still be active, and a project conversation
-	// requires published project access.
-	var member bool
-	if err := tx.QueryRow(ctx, `
-		SELECT EXISTS (
-			SELECT 1 FROM organization_memberships
-			 WHERE organization_id = $1 AND user_id = $2 AND status = 'active')`,
-		orgID, actor.UserID).Scan(&member); err != nil {
-		return c, err
-	}
-	if !member {
-		return c, ErrNotParticipant
-	}
-
-	if c.ProjectID != nil {
-		var projectAccess bool
-		if err := tx.QueryRow(ctx, `
-			SELECT EXISTS (
-				SELECT 1 FROM project_participants
-				 WHERE project_id = $1 AND user_id = $2
-				   AND revoked_at IS NULL AND visibility = 'published')`,
-			*c.ProjectID, actor.UserID).Scan(&projectAccess); err != nil {
-			return c, err
-		}
-		if !projectAccess {
-			return c, ErrNotParticipant
-		}
-	}
-
 	return c, nil
 }
 
@@ -312,7 +266,7 @@ func (s *Service) SearchMessages(ctx context.Context, actor platform.Actor, orgI
 
 		q := fmt.Sprintf(`
 			SELECT m.id, m.conversation_id, m.author_id, m.author_kind, m.author_name,
-			       m.body, m.format, m.reply_to_id, m.status, m.revision, m.created_at, m.edited_at,
+			       m.body, m.format, m.reply_to_id, m.status, m.revision, m.created_at, m.edited_at,m.request_detail,
  sm.message_id IS NOT NULL,coalesce(m.author_id=$2,false)
  FROM messages m LEFT JOIN saved_messages sm ON sm.message_id=m.id AND sm.user_id=$2
  WHERE m.conversation_id=$1 AND m.status='published'
@@ -330,7 +284,7 @@ func (s *Service) SearchMessages(ctx context.Context, actor platform.Actor, orgI
 		for rows.Next() {
 			var m Message
 			if err := rows.Scan(&m.ID, &m.ConversationID, &m.AuthorID, &m.AuthorKind, &m.AuthorName,
-				&m.Body, &m.Format, &m.ReplyToID, &m.Status, &m.Revision, &m.CreatedAt, &m.EditedAt, &m.Saved, &m.Mine); err != nil {
+				&m.Body, &m.Format, &m.ReplyToID, &m.Status, &m.Revision, &m.CreatedAt, &m.EditedAt, &m.Request, &m.Saved, &m.Mine); err != nil {
 				return err
 			}
 			out = append(out, m)
@@ -361,7 +315,13 @@ func (s *Service) SearchMessages(ctx context.Context, actor platform.Actor, orgI
 // ── Writes ────────────────────────────────────────────────────────────
 
 // SendInput is one message submission.
+type ThreadRequest struct {
+	Outcome  string `json:"outcome"`
+	Criteria string `json:"criteria"`
+}
+
 type SendInput struct {
+	Request        *ThreadRequest
 	OrganizationID uuid.UUID
 	ConversationID uuid.UUID
 	AuthorID       uuid.UUID
@@ -380,6 +340,14 @@ func (s *Service) Send(ctx context.Context, actor platform.Actor, in SendInput) 
 	var out Message
 
 	body := strings.TrimSpace(in.Body)
+	if in.Request != nil {
+		req := ThreadRequest{Outcome: strings.TrimSpace(in.Request.Outcome), Criteria: strings.TrimSpace(in.Request.Criteria)}
+		if in.ReplyToID == nil || req.Outcome == "" || req.Criteria == "" || len([]rune(req.Outcome)) > 600 || len([]rune(req.Criteria)) > 1200 {
+			return out, platform.BadRequest("invalid_request", "Choose a source message, outcome and acceptance criteria.")
+		}
+		in.Request = &req
+		body = "Request: " + req.Outcome + "\nAcceptance criteria: " + req.Criteria
+	}
 	if body == "" && len(in.DocumentIDs) == 0 {
 		return out, platform.BadRequest("invalid_body", "write a message first")
 	}
@@ -418,6 +386,14 @@ func (s *Service) Send(ctx context.Context, actor platform.Actor, in SendInput) 
 			}
 		}
 
+		var requestJSON any
+		if in.Request != nil {
+			encoded, err := json.Marshal(in.Request)
+			if err != nil {
+				return err
+			}
+			requestJSON = string(encoded)
+		}
 		var opID any
 		if in.OperationID != nil {
 			opID = in.OperationID.String()
@@ -426,16 +402,16 @@ func (s *Service) Send(ctx context.Context, actor platform.Actor, in SendInput) 
 		row := tx.QueryRow(ctx, `
 			INSERT INTO messages
 				(conversation_id, organization_id, author_id, author_kind, author_name,
-				 body, reply_to_id, operation_id)
- VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+				 body, reply_to_id, operation_id,request_detail)
+ VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
  ON CONFLICT(author_id,operation_id) DO NOTHING
 			RETURNING id, conversation_id, author_id, author_kind, author_name, body,
-			          format, reply_to_id, status, revision, created_at, edited_at`,
+			          format, reply_to_id, status, revision, created_at, edited_at,request_detail`,
 			in.ConversationID, in.OrganizationID, in.AuthorID, in.AuthorKind, in.AuthorName,
-			body, in.ReplyToID, opID)
+			body, in.ReplyToID, opID, requestJSON)
 
 		if err := row.Scan(&out.ID, &out.ConversationID, &out.AuthorID, &out.AuthorKind, &out.AuthorName,
-			&out.Body, &out.Format, &out.ReplyToID, &out.Status, &out.Revision, &out.CreatedAt, &out.EditedAt); err != nil {
+			&out.Body, &out.Format, &out.ReplyToID, &out.Status, &out.Revision, &out.CreatedAt, &out.EditedAt, &out.Request); err != nil {
 			// Wait for the competing insert without aborting this transaction.
 			// Recheck access before returning the original published message.
 			if !errors.Is(err, pgx.ErrNoRows) || in.OperationID == nil {
@@ -446,12 +422,12 @@ func (s *Service) Send(ctx context.Context, actor platform.Actor, in SendInput) 
 			}
 			err = tx.QueryRow(ctx, `
                 SELECT id,conversation_id,author_id,author_kind,author_name,body,
-                       format,reply_to_id,status,revision,created_at,edited_at
+                       format,reply_to_id,status,revision,created_at,edited_at,request_detail
                   FROM messages WHERE author_id=$1 AND operation_id=$2
                    AND organization_id=$3 AND conversation_id=$4 AND status='published'`,
 				actor.UserID, in.OperationID, in.OrganizationID, in.ConversationID).
 				Scan(&out.ID, &out.ConversationID, &out.AuthorID, &out.AuthorKind, &out.AuthorName,
-					&out.Body, &out.Format, &out.ReplyToID, &out.Status, &out.Revision, &out.CreatedAt, &out.EditedAt)
+					&out.Body, &out.Format, &out.ReplyToID, &out.Status, &out.Revision, &out.CreatedAt, &out.EditedAt, &out.Request)
 			if errors.Is(err, pgx.ErrNoRows) {
 				return platform.Conflict("operation_used", "choose a new operation")
 			}
@@ -505,7 +481,7 @@ func (s *Service) Send(ctx context.Context, actor platform.Actor, in SendInput) 
 			         'recipient_id', n.user_id),
 			       'message:' || $2::uuid::text || ':' || n.id::text
 			     FROM notifications n
-			    WHERE n.resource_id = $2::uuid AND n.kind = 'message'
+			    WHERE n.organization_id=$1 AND n.resource_id = $2::uuid AND n.kind = 'message'
 			      AND n.user_id <> $4::uuid`,
 			in.OrganizationID, out.ID, in.ConversationID, in.AuthorID); err != nil {
 			return err
@@ -533,13 +509,14 @@ func (s *Service) Send(ctx context.Context, actor platform.Actor, in SendInput) 
 		}
 		out.Attachments = attached[0].Attachments
 
-		return realtime.Emit(ctx, tx, realtime.Event{
-			Type:           "message.created",
-			OrganizationID: in.OrganizationID,
-			ConversationID: in.ConversationID,
-			ResourceType:   "message",
-			ResourceID:     out.ID,
-		})
+		// Address each wakeup in the publishing transaction. No serialized
+		// participant lookup on the replica LISTEN loop. Replay still rechecks
+		// the current session, membership, thread and project.
+		_, err = tx.Exec(ctx, `SELECT public.bp_emit_workspace_event(
+      $1,'message.created',NULL,$2,'message',$3,'user',cp.user_id)
+      FROM conversation_participants cp WHERE cp.conversation_id=$2 AND cp.left_at IS NULL`,
+			in.OrganizationID, in.ConversationID, out.ID)
+		return err
 	})
 	if err != nil {
 		return out, err

@@ -47,6 +47,8 @@ import type {
   NextReview,
   MilestoneInput,
   BriefAnswers,
+  PendingInvitation,
+  ThreadRequest,
 } from "./schema";
 
 export type RequestOptions = {
@@ -258,8 +260,24 @@ export function postAdminInvitations(body: {
   organization_id: string;
   email: string;
   role: "owner" | "admin" | "project_lead" | "engineer" | "support" | "client";
-}, options: RequestOptions = {}): Promise<void> {
-  return request<void>("POST", `/admin/invitations`, body, options);
+}, options: RequestOptions = {}): Promise<{
+  id: string;
+  status: string;
+  message: string;
+}> {
+  return request<{
+  id: string;
+  status: string;
+  message: string;
+}>("POST", `/admin/invitations`, body, options);
+}
+
+export function getAdminInvitations(options: RequestOptions = {}): Promise<{
+  invitations: Array<PendingInvitation>;
+}> {
+  return request<{
+  invitations: Array<PendingInvitation>;
+}>("GET", `/admin/invitations`, undefined, options);
 }
 
 export function postWebhooksResend(body: Record<string, unknown>, options: RequestOptions = {}): Promise<void> {
@@ -733,4 +751,12 @@ export function postIntegrationsRelayV1Enquiries(body: {
   reference: string;
   duplicate: boolean;
 }>("POST", `/integrations/relay/v1/enquiries`, body, options);
+}
+
+export function postAdminInvitationsByIdCancel(id: string, options: RequestOptions = {}): Promise<{
+  status: string;
+}> {
+  return request<{
+  status: string;
+}>("POST", `/admin/invitations/${encodeURIComponent(id)}/cancel`, undefined, options);
 }

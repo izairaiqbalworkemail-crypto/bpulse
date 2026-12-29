@@ -73,11 +73,15 @@ type Member struct {
 }
 
 type Service struct {
-	db      *platform.DB
-	mailer  platform.Mailer
-	baseURL string
-	now     func() time.Time
+	keptEnabled bool
+	db          *platform.DB
+	mailer      platform.Mailer
+	baseURL     string
+	now         func() time.Time
 }
+
+// EnableKept registers explicit enquiry links for scheduled reconciliation.
+func (s *Service) EnableKept() { s.keptEnabled = true }
 
 func NewService(db *platform.DB, mailer platform.Mailer, baseURL string) *Service {
 	return &Service{db: db, mailer: mailer, baseURL: baseURL, now: time.Now}
@@ -149,6 +153,13 @@ func (s *Service) Create(ctx context.Context, actor platform.Actor, in CreateInp
 			}
 			if tag.RowsAffected() != 1 {
 				return platform.Conflict("invalid_enquiry", "enquiry unavailable")
+			}
+			if s.keptEnabled {
+				if _, err := tx.Exec(ctx, `INSERT INTO integration_bindings(organization_id,provider,external_id)
+                VALUES($1,'kept',$2) ON CONFLICT(organization_id,provider,external_id) DO NOTHING`,
+					in.OrganizationID, "enquiry:"+in.EnquiryID.String()); err != nil {
+					return err
+				}
 			}
 		}
 		row := tx.QueryRow(ctx, `

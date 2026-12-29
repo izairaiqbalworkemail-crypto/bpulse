@@ -174,7 +174,7 @@ function restorePlatform(path) {
     ["-h", HOST, "-p", String(PORT), "-U", USER, "-d", PLATFORM_DB, "--no-owner", path],
     { encoding: "utf8", env: { ...process.env, PGSSLMODE: "disable" } },
   );
-  // pg_restore returns 1 on warnings; fail only when the database is unusable.
+  if (ran.status !== 0) fail('pg_restore failed: ' + ran.stderr);
   const n = scalar(PLATFORM_DB, "SELECT count(*) FROM users");
   if (!n || n === "0") {
     fail(`pg_restore failed (status ${ran.status}):\n${ran.stdout}\n${ran.stderr}`);
@@ -187,6 +187,12 @@ function fingerprintLivePlatform() {
     "SELECT count(*) FROM pg_database WHERE datname IN ('bpulse_platform', 'bpulse_platform_test')",
   );
   return exists;
+}
+
+function timed(label, operation) {
+  const start = performance.now();
+  operation();
+  log(label + " elapsed_ms=" + Math.round(performance.now() - start));
 }
 
 function main() {
@@ -214,7 +220,7 @@ function main() {
     `${legacyLedger} drizzle files, schema_migrations absent`,
   );
 
-  applyPlatformMigrations();
+  timed("platform migrations", applyPlatformMigrations);
   const platformLedger = scalar(PLATFORM_DB, "SELECT count(*) FROM schema_migrations");
   const drizzleOnPlatform = scalar(
     PLATFORM_DB,
@@ -241,12 +247,12 @@ function main() {
     JSON.stringify(legacyCounts),
   );
 
-  psql(PLATFORM_DB, [], readFileSync(join(ROOT, "scripts/rehearsal/map.sql"), "utf8"));
+  timed("map", () => psql(PLATFORM_DB, [], readFileSync(join(ROOT, "scripts/rehearsal/map.sql"), "utf8")));
   psql(PLATFORM_DB, [], readFileSync(join(ROOT, "scripts/rehearsal/verify.sql"), "utf8"));
   const first = counts(PLATFORM_DB);
   record("first mapping verified", true, JSON.stringify(first));
 
-  psql(PLATFORM_DB, [], readFileSync(join(ROOT, "scripts/rehearsal/map.sql"), "utf8"));
+  timed("map", () => psql(PLATFORM_DB, [], readFileSync(join(ROOT, "scripts/rehearsal/map.sql"), "utf8")));
   psql(PLATFORM_DB, [], readFileSync(join(ROOT, "scripts/rehearsal/verify.sql"), "utf8"));
   const second = counts(PLATFORM_DB);
   const same = JSON.stringify(first) === JSON.stringify(second);
@@ -254,18 +260,44 @@ function main() {
 
   const work = mkdtempSync(join(tmpdir(), "bpulse-gate4-"));
   const dumpPath = join(work, "platform-rehearsal.dump");
-  dumpPlatform(dumpPath);
-  record("pre-destruction dump taken", true, dumpPath);
+  timed("base dump", () => dumpPlatform(dumpPath));
+  const tailPath = join(work, "platform-with-writes.dump");
+  // Simulate writes after cutover, then freeze the fixture before taking a
+  // second full backup. The base alone must never be treated as lossless.
+  psql(PLATFORM_DB, [], `
+    BEGIN;
+    INSERT INTO messages (id, conversation_id, organization_id, author_id, author_kind, author_name, body, status, created_at)
+    SELECT gen_random_uuid(), conversation_id, organization_id, author_id, author_kind, author_name,
+           'rehearsal post-cutover ' || n, 'published', now() + n * interval '1 ms'
+    FROM (SELECT * FROM messages WHERE author_kind='client' LIMIT 1) source
+    CROSS JOIN generate_series(1,1000) n;
+    UPDATE projects SET name = 'rehearsal updated ' || name;
+    COMMIT;
+  `);
+  const fingerprint = () => scalar(PLATFORM_DB, `
+    SELECT md5(string_agg(record, '|' ORDER BY record))
+    FROM (SELECT row_to_json(m)::text AS record FROM messages m
+          UNION ALL SELECT row_to_json(p)::text FROM projects p) records`);
+  const written = fingerprint();
+  record("writes after base backup", scalar(PLATFORM_DB, "SELECT count(*) FROM messages") === "1003" &&
+    scalar(PLATFORM_DB, "SELECT count(*) FROM projects WHERE name LIKE 'rehearsal updated %'") === "3",
+    "1000 new messages, 3 updated projects");
+  timed("frozen dump with writes", () => dumpPlatform(tailPath));
 
   psql(PLATFORM_DB, ["-c", "DELETE FROM messages; DELETE FROM conversations; DELETE FROM documents;"]);
   const damaged = scalar(PLATFORM_DB, "SELECT count(*) FROM messages");
   record("destructive attempt damaged rehearsal only", damaged === "0", "messages=" + damaged);
 
-  restorePlatform(dumpPath);
+  timed("base restore", () => restorePlatform(dumpPath));
   psql(PLATFORM_DB, [], readFileSync(join(ROOT, "scripts/rehearsal/verify.sql"), "utf8"));
   const restored = counts(PLATFORM_DB);
   record("rollback restored dump", JSON.stringify(restored) === JSON.stringify(first), JSON.stringify(restored));
 
+  record("base omits later writes", fingerprint() !== written, "base alone unsafe");
+  timed("restore with writes", () => restorePlatform(tailPath));
+  record("recovered post-cutover writes", fingerprint() === written &&
+    scalar(PLATFORM_DB, "SELECT count(*) FROM consent_records") === "0",
+    "all message and project rows match frozen state, no consent invented");
   const liveAfter = fingerprintLivePlatform();
   record(
     "protected platform database catalog count preserved",

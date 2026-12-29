@@ -59,6 +59,11 @@ func OpenDB(ctx context.Context, url string) (*DB, error) {
 	// safe to reuse across pooled transactions without prepared-statement
 	// state leaking between tenants.
 	cfg.ConnConfig.DefaultQueryExecMode = pgx.QueryExecModeExec
+	// Prepared statements are connection-local. Enable only for a direct
+	// pool or a proxy known to support protocol-level statement tracking.
+	if os.Getenv("DB_DIRECT_STATEMENT_CACHE") == "1" {
+		cfg.ConnConfig.DefaultQueryExecMode = pgx.QueryExecModeCacheStatement
+	}
 	cfg.ConnConfig.Tracer = queryTimer{}
 
 	if cfg.ConnConfig.RuntimeParams == nil {
@@ -168,7 +173,18 @@ func (d *DB) Actor(ctx context.Context, actor Actor, fn func(context.Context, pg
 }
 
 func (d *DB) inTx(ctx context.Context, settings map[string]string, fn func(context.Context, pgx.Tx) error) error {
-	tx, err := d.pool.Begin(ctx)
+	start := time.Now()
+	conn, err := d.pool.Acquire(ctx)
+	if err != nil {
+		return fmt.Errorf("acquire: %w", err)
+	}
+	defer conn.Release()
+	if stats, _ := ctx.Value(statsKey{}).(*queryStats); stats != nil {
+		stats.acquire.Add(time.Since(start).Microseconds())
+		held := time.Now()
+		defer func() { stats.held.Add(time.Since(held).Microseconds()) }()
+	}
+	tx, err := conn.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("begin: %w", err)
 	}

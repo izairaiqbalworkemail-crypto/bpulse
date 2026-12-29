@@ -11,6 +11,6 @@ RUN npm run build
 # cookie is always first-party.
 FROM nginx:1.27-alpine
 COPY infrastructure/docker/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/dist/client /usr/share/nginx/html/client
-COPY --from=build /app/dist/studio /usr/share/nginx/html/studio
+COPY --from=build /app/apps/client/dist/client /usr/share/nginx/html
+COPY --from=build /app/apps/studio/dist/studio /usr/share/nginx/html/studio
 EXPOSE 80

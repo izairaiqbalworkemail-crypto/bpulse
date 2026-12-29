@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const API = process.env.CERT_API ?? "http://127.0.0.1:18081";
-if (!/127\.0\.0\.1|localhost/.test(API)) {
+if (!["localhost","127.0.0.1"].includes(new URL(API).hostname)) {
   console.error("refusing a non-local CERT_API");
   process.exit(1);
 }
@@ -60,7 +60,7 @@ async function waitScan(token, documentId, versionId, orgId) {
     const listed = await call(token, "GET", `/api/v1/projects/${project}/documents?org=${orgId}`);
     const page = JSON.parse(listed.buf.toString("utf8"));
     const doc = (page.documents ?? []).find((item) => item.id === documentId);
-    const version = doc?.versions?.find((item) => item.id === versionId) ?? doc?.versions?.[0];
+    const version = doc?.versions?.find((item) => item.id === versionId);
     if (version && version.scan_status && version.scan_status !== "pending") return version;
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
@@ -98,7 +98,22 @@ const pendingDownload = versionId
   : { status: 0 };
 record("download refused before scan", pendingDownload.status === 409 || pendingDownload.status === 404, `status ${pendingDownload.status}`);
 
-const scanned = versionId ? await waitScan(staff, documentId, versionId, org) : null;
+let scanned = versionId ? await waitScan(staff, documentId, versionId, org) : null;
+if (process.env.CERT_EXPECT_OUTAGE === "1") {
+  record("worker recorded failed scan", scanned?.scan_status === "failed", scanned?.scan_status ?? "timeout");
+  const refused = await call(staff, "GET", `/api/v1/documents/${documentId}/versions/${versionId}/download?org=${org}`);
+  record("download blocked during outage", refused.status === 409, `status ${refused.status}`);
+  const publish = await call(staff, "POST", `/api/v1/admin/documents/${documentId}/publication?org=${org}`,
+    JSON.stringify({ publish: true }), { "Content-Type": "application/json" });
+  record("publication blocked during outage", publish.status === 409, `status ${publish.status}`);
+  console.log("Waiting for healthy worker");
+  for (let i = 0; i < 100 && scanned?.scan_status === "failed"; i++) {
+    await new Promise(resolve => setTimeout(resolve, 500));
+    scanned = await waitScan(staff, documentId, versionId, org);
+  }
+  record("same version recovered without resubmission", scanned?.id === versionId && scanned.scan_status === "clean",
+    scanned?.scan_status ?? "timeout");
+}
 record("clean file passes ClamAV", scanned?.scan_status === "clean", scanned?.scan_status ?? "timeout");
 
 const published = documentId
@@ -132,6 +147,9 @@ const again = versionId
   : { status: 0 };
 record("repeat download stays authorized", again.status === 200, `status ${again.status}`);
 
+const withdrawn=await call(staff,"POST",`/api/v1/admin/documents/${documentId}/publication?org=${org}`,JSON.stringify({publish:false}),{"Content-Type":"application/json"})
+const revoked=await call(client,"GET",`/api/v1/documents/${documentId}/versions/${versionId}/download`)
+record("withdrawal revokes existing file link",withdrawn.status===200 && [403,404,409].includes(revoked.status),`status ${revoked.status}`)
 const versionUpload = multipart({ title: "Cert second version", category: "report" }, "notes-v2.txt", Buffer.from("version two\n"), "text/plain");
 const second = documentId
   ? await call(
@@ -161,7 +179,7 @@ if (infected.status === 201) {
   infectedVer = doc.versions?.[0]?.id ?? "";
 }
 const infectedScan = infectedVer ? await waitScan(staff, infectedDoc, infectedVer, org) : null;
-record("EICAR stays unclean", infectedScan && infectedScan.scan_status !== "clean", infectedScan?.scan_status ?? "timeout");
+record("EICAR stays unclean", infectedScan?.scan_status === "infected", infectedScan?.scan_status ?? "timeout");
 if (infectedDoc) {
   await call(
     staff,
@@ -189,8 +207,8 @@ const interrupted = await fetch(API + `/api/v1/admin/projects/${project}/documen
 }).catch((err) => ({ status: 0, err }));
 record("interrupted upload does not succeed", !interrupted.status || interrupted.status >= 400, `status ${interrupted.status ?? 0}`);
 
-const anon = await fetch(`${process.env.S3_PUBLIC ?? "http://127.0.0.1:9000"}/bpulse-docs/`);
-record("bucket listing is not public", anon.status !== 200, `status ${anon.status}`);
+const anon = await fetch(`${process.env.S3_PUBLIC ?? "http://127.0.0.1:9000"}/${process.env.S3_BUCKET ?? "bpulse-docs"}/`);
+record("bucket listing is not public", anon.status === 403, `status ${anon.status}`);
 
 const out = process.env.CERT_OUT ?? "/tmp/bpulse-storage-cert-014.json";
 writeFileSync(out, JSON.stringify({ api: API, results }, null, 2));

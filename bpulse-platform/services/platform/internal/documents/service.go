@@ -526,7 +526,7 @@ func (s *Service) HandleScan(scanner storage.Scanner) func(ctx context.Context, 
 		err = s.db.StaffSystem(ctx, func(ctx context.Context, tx pgx.Tx) error {
 			return tx.QueryRow(ctx, `
 				SELECT storage_key, checksum_sha256 FROM document_versions
-				 WHERE id = $1 AND scan_status = 'pending'`,
+				 WHERE id = $1 AND scan_status IN ('pending','failed')`,
 				versionID).Scan(&key, &checksum)
 		})
 		if err != nil {
@@ -538,12 +538,14 @@ func (s *Service) HandleScan(scanner storage.Scanner) func(ctx context.Context, 
 
 		r, err := s.store.Open(ctx, key)
 		if err != nil {
-			return s.recordVerdict(ctx, versionID, "failed", "object unreadable: "+err.Error())
+			_ = s.recordVerdict(ctx, versionID, "failed", "object unavailable")
+			return fmt.Errorf("scan object unavailable")
 		}
 		raw, readErr := io.ReadAll(io.LimitReader(r, DefaultMaxBytes+1))
 		_ = r.Close()
 		if readErr != nil {
-			return s.recordVerdict(ctx, versionID, "failed", "object unreadable")
+			_ = s.recordVerdict(ctx, versionID, "failed", "object unreadable")
+			return fmt.Errorf("scan object unreadable")
 		}
 		sum := sha256.Sum256(raw)
 		if len(raw) > DefaultMaxBytes || checksum == "" || hex.EncodeToString(sum[:]) != checksum {
@@ -552,8 +554,8 @@ func (s *Service) HandleScan(scanner storage.Scanner) func(ctx context.Context, 
 		verdict, scanErr := scanner.Scan(ctx, bytes.NewReader(raw))
 		if scanErr != nil {
 			// The scanner itself failed: record and let the job retry.
-			_ = s.recordVerdict(ctx, versionID, "failed", scanErr.Error())
-			return scanErr
+			_ = s.recordVerdict(ctx, versionID, "failed", "scanner unavailable")
+			return fmt.Errorf("scanner unavailable")
 		}
 
 		status := "clean"
@@ -566,10 +568,9 @@ func (s *Service) HandleScan(scanner storage.Scanner) func(ctx context.Context, 
 
 func (s *Service) recordVerdict(ctx context.Context, versionID uuid.UUID, status, detail string) error {
 	return s.db.StaffSystem(ctx, func(ctx context.Context, tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, `
-			UPDATE document_versions
-			   SET scan_status = $2, scan_detail = $3, scanned_at = now()
-			 WHERE id = $1`, versionID, status, detail); err != nil {
+		tag, err := tx.Exec(ctx, `UPDATE document_versions SET scan_status=$2,scan_detail=$3,scanned_at=now()
+    WHERE id=$1 AND scan_status IN ('pending','failed')`, versionID, status, detail)
+		if err != nil || tag.RowsAffected() == 0 {
 			return err
 		}
 		var orgID, docID, projectID uuid.UUID

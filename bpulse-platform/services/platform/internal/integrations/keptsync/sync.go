@@ -76,13 +76,16 @@ func (s *Syncer) load(ctx context.Context) ([]subject, error) {
 	var groups []subject
 	err := s.db.StaffSystem(ctx, func(ctx context.Context, tx pgx.Tx) error {
 		rows, err := tx.Query(ctx, `
-			SELECT b.id, b.organization_id, b.external_id, coalesce(b.external_revision, ''), b.metadata,
+			SELECT DISTINCT b.id, b.organization_id, b.external_id, coalesce(b.external_revision, ''), b.metadata,
 			       u.id, i.email_normalized
 			  FROM integration_bindings b
-			  JOIN organization_memberships m
+			  JOIN enquiries e ON e.organization_id=b.organization_id AND b.external_id='enquiry:'||e.id::text
+              JOIN organization_memberships m
 			    ON m.organization_id = b.organization_id AND m.status = 'active' AND m.role IN ('owner', 'client')
 			  JOIN users u ON u.id = m.user_id
-			  JOIN identities i ON i.user_id = u.id AND i.verified_at IS NOT NULL
+			  JOIN identities i ON i.user_id = u.id AND i.verified_at IS NOT NULL AND i.email_normalized=e.email_normalized AND u.status='active'
+              JOIN projects p ON p.organization_id=b.organization_id AND p.enquiry_id=e.id
+                AND public.bp_project_reader(b.organization_id,p.id,u.id)
 			 WHERE b.provider = 'kept'
 			   AND b.external_id LIKE 'enquiry:%'
 			   AND b.status <> 'disabled'
@@ -152,7 +155,7 @@ func (s *Syncer) apply(ctx context.Context, group subject, ids []string, got map
 				_, err := tx.Exec(ctx, `
 					UPDATE integration_bindings
 					   SET status = 'linked', last_sync_at = now(), last_error = NULL, updated_at = now()
-					 WHERE id = $1`, current.ID)
+					 WHERE id = $1 AND status<>'disabled'`, current.ID)
 				if err != nil {
 					return err
 				}
@@ -166,7 +169,7 @@ func (s *Syncer) apply(ctx context.Context, group subject, ids []string, got map
 				UPDATE integration_bindings
 				   SET status = 'linked', metadata = $2::jsonb,
 				       last_sync_at = now(), last_error = NULL, updated_at = now()
-				 WHERE id = $1`,
+				 WHERE id = $1 AND status<>'disabled'`,
 				current.ID, string(raw))
 			if err != nil {
 				return err

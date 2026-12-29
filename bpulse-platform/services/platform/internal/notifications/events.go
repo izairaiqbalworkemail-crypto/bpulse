@@ -93,12 +93,13 @@ func (e *Emailer) HandleEventNotification(ctx context.Context, payload []byte) e
 
 	link := e.cfg.BaseURL + href
 	providerID, sendErr := e.mailer.Send(ctx, platform.Mail{
-		To:       recipientEmail,
-		Subject:  strings.Join(strings.Fields(title), " "),
-		Template: "event_notification",
+		IdempotencyKey: "notification/" + in.NotificationID.String(),
+		To:             recipientEmail,
+		Subject:        strings.Join(strings.Fields(title), " "),
+		Template:       "event_notification",
 		Tags: map[string]string{
 			"notification": in.NotificationID.String(),
-			"event":        in.EventType,
+			"event":        strings.ReplaceAll(in.EventType, ".", "_"),
 		},
 		Text: fmt.Sprintf(`%s
 
@@ -123,6 +124,9 @@ Breakthrough Pulse`, title, body, link),
 
 func (e *Emailer) recordEventDelivery(ctx context.Context, in EventNotification, recipient, providerID, status, lastError string) error {
 	return e.db.StaffSystem(ctx, func(ctx context.Context, tx pgx.Tx) error {
+		if err := lockReceipt(ctx, tx, providerID); err != nil {
+			return err
+		}
 		_, err := tx.Exec(ctx, `
 			INSERT INTO email_deliveries
 				(organization_id, notification_id, template, recipient, subject,
@@ -135,9 +139,13 @@ func (e *Emailer) recordEventDelivery(ctx context.Context, in EventNotification,
 			              attempts = email_deliveries.attempts + 1,
 			              last_error = EXCLUDED.last_error,
 			              sent_at = COALESCE(EXCLUDED.sent_at, email_deliveries.sent_at),
-			              updated_at = now()`,
+			              updated_at = now()
+       WHERE email_deliveries.status IN ('queued','failed') AND email_deliveries.provider_message_id IS NULL`,
 			in.OrganizationID, in.NotificationID, recipient,
 			in.EventType+" notification", providerID, status, lastError)
-		return err
+		if err != nil || providerID == "" {
+			return err
+		}
+		return replayReceipts(ctx, tx, providerID)
 	})
 }

@@ -8,3 +8,9 @@ docs/screenshots
 .env.*
 !.env.example
 .DS_Store
+
+**/dist
+data
+test-results
+docs/evidence
+**/node_modules

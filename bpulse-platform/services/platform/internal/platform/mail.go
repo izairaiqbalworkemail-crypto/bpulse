@@ -10,6 +10,7 @@ import (
 	"net/mail"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -18,13 +19,14 @@ import (
 // Mail is one outbound message. BodyHTML is optional; the plain text body is
 // always present so a client that strips HTML still gets the content.
 type Mail struct {
-	StaffName string
-	To        string
-	Subject   string
-	Text      string
-	HTML      string
-	Template  string
-	Tags      map[string]string
+	IdempotencyKey string
+	StaffName      string
+	To             string
+	Subject        string
+	Text           string
+	HTML           string
+	Template       string
+	Tags           map[string]string
 }
 
 // Mailer sends mail. The interface exists so tests and local development can
@@ -85,6 +87,7 @@ func (r *ResendMailer) Send(ctx context.Context, m Mail) (string, error) {
 		for name, value := range m.Tags {
 			tags = append(tags, map[string]string{"name": name, "value": value})
 		}
+		sort.Slice(tags, func(i, j int) bool { return tags[i]["name"] < tags[j]["name"] })
 		body["tags"] = tags
 	}
 
@@ -99,6 +102,9 @@ func (r *ResendMailer) Send(ctx context.Context, m Mail) (string, error) {
 	}
 	req.Header.Set("Authorization", "Bearer "+r.APIKey)
 	req.Header.Set("Content-Type", "application/json")
+	if m.IdempotencyKey != "" {
+		req.Header.Set("Idempotency-Key", m.IdempotencyKey)
+	}
 
 	client := r.Client
 	if client == nil {
@@ -124,6 +130,9 @@ func (r *ResendMailer) Send(ctx context.Context, m Mail) (string, error) {
 	}
 	if err := json.Unmarshal(raw, &out); err != nil {
 		return "", fmt.Errorf("resend: decode response: %w", err)
+	}
+	if out.ID == "" {
+		return "", fmt.Errorf("resend: missing provider ID")
 	}
 	return out.ID, nil
 }

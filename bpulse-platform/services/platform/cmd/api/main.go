@@ -101,6 +101,7 @@ func main() {
 
 	server := api.New(cfg, log, db, ident, in, msg, hub, emailer, relay, projectService, knowledgeService, deliveryService, documentService, handoverService)
 	if cfg.KeptEnabled() {
+		projectService.EnableKept()
 		server.SetKept(keptsync.New(db, kept.New(kept.Config{Origin: cfg.KeptOrigin, Key: cfg.KeptKey, Secret: cfg.KeptSecret})))
 	} else {
 		log.Info("kept integration disabled")

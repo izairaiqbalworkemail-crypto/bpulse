@@ -13,8 +13,9 @@ type queryTimer struct{}
 type statsKey struct{}
 type startKey struct{}
 type queryStats struct {
-	count atomic.Int64
-	nanos atomic.Int64
+	acquire, held atomic.Int64
+	count         atomic.Int64
+	nanos         atomic.Int64
 }
 
 func (queryTimer) TraceQueryStart(ctx context.Context, _ *pgx.Conn, _ pgx.TraceQueryStartData) context.Context {
@@ -41,4 +42,13 @@ func QueryTotals(ctx context.Context) (count, microseconds int64) {
 		return 0, 0
 	}
 	return stats.count.Load(), stats.nanos.Load() / 1000
+}
+
+// PoolTimes returns cumulative acquisition and connection hold times in microseconds.
+func PoolTimes(ctx context.Context) (int64, int64) {
+	stats, _ := ctx.Value(statsKey{}).(*queryStats)
+	if stats == nil {
+		return 0, 0
+	}
+	return stats.acquire.Load(), stats.held.Load()
 }

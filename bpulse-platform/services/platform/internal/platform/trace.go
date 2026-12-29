@@ -57,6 +57,8 @@ func Tracing(next http.Handler) http.Handler {
 			span.SetAttributes(attribute.String("http.route", req.Pattern))
 		}
 		count, elapsed := QueryTotals(ctx)
+		acquire, held := PoolTimes(ctx)
+		span.SetAttributes(attribute.Int64("db.acquire_us", acquire), attribute.Int64("db.held_us", held))
 		span.SetAttributes(attribute.Int64("db.query_count", count), attribute.Int64("db.query_us", elapsed))
 	})
 }

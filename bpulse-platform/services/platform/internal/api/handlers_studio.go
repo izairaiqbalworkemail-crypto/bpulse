@@ -496,3 +496,68 @@ func (s *Server) handleAdminCreateClient(w http.ResponseWriter, r *http.Request,
 		"message": "Contact saved. This is not an account and grants no access.",
 	})
 }
+
+// The invitation row serializes acceptance and cancellation. A canceled or
+// replaced credential cannot pass bp_accept_invitation, so verification rolls back.
+func (s *Server) handlePendingInvitations(w http.ResponseWriter, r *http.Request, sess identity.Session) {
+	org, err := uuid.Parse(r.URL.Query().Get("org"))
+	if err != nil || org == uuid.Nil {
+		platform.WriteProblem(w, platform.BadRequest("invalid_org", "Choose an organization."))
+		return
+	}
+	type pending struct {
+		ID      uuid.UUID `json:"id"`
+		Email   string    `json:"email"`
+		Role    string    `json:"role"`
+		Expires time.Time `json:"expires_at"`
+	}
+	list := []pending{}
+	err = s.db.Tenant(r.Context(), org, actorFor(sess), func(ctx context.Context, tx pgx.Tx) error {
+		var ok bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT FROM studio_grants g JOIN organizations o ON o.id=g.organization_id
+   WHERE g.user_id=$1 AND g.organization_id=$2 AND g.revoked_at IS NULL AND g.role IN ('admin','founder') AND o.status='active')`, sess.UserID, org).Scan(&ok); err != nil {
+			return err
+		}
+		if !ok {
+			return platform.NotFound("organization not found")
+		}
+		if r.Method == http.MethodGet {
+			rows, err := tx.Query(ctx, `SELECT id,email_normalized,role,expires_at FROM invitations
+    WHERE organization_id=$1 AND status='pending' AND expires_at>now() ORDER BY created_at DESC,id LIMIT 100`, org)
+			if err != nil {
+				return err
+			}
+			defer rows.Close()
+			for rows.Next() {
+				var item pending
+				if err := rows.Scan(&item.ID, &item.Email, &item.Role, &item.Expires); err != nil {
+					return err
+				}
+				list = append(list, item)
+			}
+			return rows.Err()
+		}
+		id, err := uuid.Parse(r.PathValue("id"))
+		if err != nil {
+			return platform.NotFound("invitation unavailable")
+		}
+		tag, err := tx.Exec(ctx, `UPDATE invitations SET status='revoked'
+   WHERE id=$1 AND organization_id=$2 AND status='pending' AND expires_at>now()`, id, org)
+		if err != nil {
+			return err
+		}
+		if tag.RowsAffected() != 1 {
+			return platform.NotFound("invitation unavailable")
+		}
+		return audit.Record(ctx, tx, audit.Event{OrganizationID: &org, ActorID: &sess.UserID, ActorKind: "staff", Action: "invitation.revoked", ResourceType: "invitation", ResourceID: &id, IP: platform.ClientIP(r)})
+	})
+	if err != nil {
+		platform.WriteErr(w, err)
+		return
+	}
+	if r.Method == http.MethodGet {
+		platform.WriteJSON(w, 200, map[string]any{"invitations": list})
+		return
+	}
+	platform.WriteJSON(w, 200, map[string]string{"status": "revoked"})
+}

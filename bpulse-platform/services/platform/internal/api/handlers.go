@@ -329,17 +329,9 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request, sess ide
 		}
 
 		if err := tx.QueryRow(ctx, `
-			SELECT count(*)::int FROM projects p
-			 WHERE p.organization_id = $1 AND ($2 OR `+visible("p")+`)`, orgID, staff, sess.UserID).
-			Scan(&out.Projects); err != nil {
-			return err
-		}
-
-		if err := tx.QueryRow(ctx, `
-			SELECT count(*)::int FROM projects p
-			 WHERE p.organization_id = $1 AND p.stage IN ('scoping', 'active')
-			   AND ($2 OR `+visible("p")+`)`, orgID, staff, sess.UserID).
-			Scan(&out.Active); err != nil {
+    SELECT count(*)::int, count(*) FILTER (WHERE p.stage IN ('scoping','active'))::int
+    FROM projects p WHERE p.organization_id=$1 AND ($2 OR `+visible("p")+`)`, orgID, staff, sess.UserID).
+			Scan(&out.Projects, &out.Active); err != nil {
 			return err
 		}
 
@@ -358,35 +350,20 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request, sess ide
 			return err
 		}
 
-		// A review is a submitted deliverable version awaiting the client's
-		// decision. Row scope matches what the caller can actually open.
-		if err := tx.QueryRow(ctx, `
-			SELECT count(*)::int FROM deliverable_versions v
-			  JOIN deliverables d ON d.id = v.deliverable_id
-			  JOIN projects p ON p.id = d.project_id
-			 WHERE v.organization_id = $1 AND v.status = 'submitted'
-			   AND ($2 OR `+visible("p")+`)`, orgID, staff, sess.UserID).
-			Scan(&out.OpenReviews); err != nil {
+		// The count and the first actionable review must describe one snapshot.
+		var nr NextReview
+		err := tx.QueryRow(ctx, `
+      SELECT count(*) OVER (),p.id,p.name,d.id,d.title,v.number,v.id
+      FROM deliverable_versions v
+      JOIN deliverables d ON d.id=v.deliverable_id
+      JOIN projects p ON p.id=d.project_id
+      WHERE v.organization_id=$1 AND v.status='submitted' AND ($2 OR `+visible("p")+`)
+      ORDER BY v.submitted_at,v.id LIMIT 1`, orgID, staff, sess.UserID).
+			Scan(&out.OpenReviews, &nr.ProjectID, &nr.ProjectName, &nr.DeliverableID, &nr.Title, &nr.Number, &nr.VersionID)
+		if err == nil {
+			out.NextReview = &nr
+		} else if err != pgx.ErrNoRows {
 			return err
-		}
-
-		if out.OpenReviews > 0 {
-			var nr NextReview
-			err := tx.QueryRow(ctx, `
-				SELECT p.id, p.name, d.id, d.title, v.number,v.id
-				  FROM deliverable_versions v
-				  JOIN deliverables d ON d.id = v.deliverable_id
-				  JOIN projects p ON p.id = d.project_id
-				 WHERE v.organization_id = $1 AND v.status = 'submitted'
-				   AND ($2 OR `+visible("p")+`)
-				 ORDER BY v.submitted_at
-				 LIMIT 1`, orgID, staff, sess.UserID).
-				Scan(&nr.ProjectID, &nr.ProjectName, &nr.DeliverableID, &nr.Title, &nr.Number, &nr.VersionID)
-			if err == nil {
-				out.NextReview = &nr
-			} else if err != pgx.ErrNoRows {
-				return err
-			}
 		}
 
 		rows, err := tx.Query(ctx, `
@@ -515,7 +492,14 @@ func (s *Server) handleVisit(w http.ResponseWriter, r *http.Request, sess identi
 }
 
 func notifyVisibleSQL() string {
-	return `(public.bp_is_staff() OR public.bp_project_reader(n.organization_id,n.project_id,n.user_id))
+	// Build the actor's readable project set once per statement, rather than
+	// invoking a membership function on every notification. Scope both keys.
+	return `(public.bp_is_staff() OR (
+   (n.organization_id,n.user_id) IN (SELECT organization_id,user_id FROM organization_memberships
+      WHERE user_id=public.bp_actor_id() AND organization_id=public.bp_tenant_id() AND status='active')
+   AND (n.project_id IS NULL OR n.project_id IN (
+      SELECT project_id FROM project_participants WHERE organization_id=public.bp_tenant_id()
+      AND user_id=public.bp_actor_id() AND revoked_at IS NULL AND visibility='published'))))
     AND (n.resource_type IS DISTINCT FROM 'message' OR EXISTS(
         SELECT FROM messages m JOIN conversations c ON c.id=m.conversation_id
          JOIN conversation_participants cp ON cp.conversation_id=c.id
@@ -970,10 +954,11 @@ func (s *Server) handleSendMessage(w http.ResponseWriter, r *http.Request, sess 
 	}
 
 	var in struct {
-		Body        string      `json:"body"`
-		ReplyToID   *uuid.UUID  `json:"reply_to_id"`
-		OperationID *uuid.UUID  `json:"operation_id"`
-		DocumentIDs []uuid.UUID `json:"document_ids"`
+		Body        string                   `json:"body"`
+		ReplyToID   *uuid.UUID               `json:"reply_to_id"`
+		Request     *messaging.ThreadRequest `json:"request"`
+		OperationID *uuid.UUID               `json:"operation_id"`
+		DocumentIDs []uuid.UUID              `json:"document_ids"`
 	}
 	if err := platform.DecodeJSON(r, &in); err != nil {
 		platform.WriteErr(w, err)
@@ -998,6 +983,7 @@ func (s *Server) handleSendMessage(w http.ResponseWriter, r *http.Request, sess 
 		AuthorName:     authorName,
 		Body:           in.Body,
 		ReplyToID:      in.ReplyToID,
+		Request:        in.Request,
 		OperationID:    in.OperationID,
 		DocumentIDs:    in.DocumentIDs,
 		IP:             platform.ClientIP(r),
@@ -1250,7 +1236,7 @@ func (s *Server) handleAdminCreateInvitation(w http.ResponseWriter, r *http.Requ
 	platform.WriteJSON(w, http.StatusCreated, map[string]any{
 		"id":      id,
 		"status":  "pending",
-		"message": "The invitation is queued. It is not access until it is accepted.",
+		"message": "The invitation was sent. Access requires acceptance.",
 	})
 }
 

@@ -3,7 +3,7 @@ import { useState } from "react";
 import {
   ApiError,
   getAdminClients,
-  getAdminOverview,
+  getAdminInvitations, postAdminInvitationsByIdCancel, type PendingInvitation,
   postAdminClients,
   postAdminInvitations,
   type ClientContact,
@@ -41,13 +41,26 @@ export function Clients({ orgId,canManage,canInvite }: { orgId: string;canManage
     [orgId],
   );
 
-  const invitations = useAsync<number>(
-    async () => {
-      const data = await getAdminOverview();
-      return data.pending_invitations ?? 0;
-    },
-    [],
-  );
+  const [cancel,setCancel] = useState<PendingInvitation>();
+  const [canceling,setCanceling] = useState(false);
+  const invitations = useAsync(async () => {
+    if(!orgId || !canInvite) return [];
+    return (await getAdminInvitations({query:{org:orgId}})).invitations;
+  },[orgId,canInvite]);
+  async function cancelInvitation(){
+    if(!cancel || canceling) return;
+    setCanceling(true);
+    try{
+      await postAdminInvitationsByIdCancel(cancel.id,{query:{org:orgId}});
+      toast("success","Invitation canceled");
+      setCancel(undefined);
+    }catch(err){
+      toast("danger","Could not cancel invitation",err instanceof Error?err.message:undefined)
+    }finally{
+      setCanceling(false);
+      void invitations.reload();
+    }
+  }
 
   const visible = (clients.data ?? []).filter((client) => {
     const term = query.trim().toLowerCase();
@@ -87,10 +100,26 @@ export function Clients({ orgId,canManage,canInvite }: { orgId: string;canManage
           className="clients-bar__search"
         />
         <Badge tone="neutral">{visible.length} contact{visible.length === 1 ? "" : "s"}</Badge>
-        <Badge tone="amber" dot>
-          {invitations.data ?? 0} pending invitation{(invitations.data ?? 0) === 1 ? "" : "s"}
-        </Badge>
+        {canInvite && <Button variant="ghost" size="sm" onClick={()=>void invitations.reload()}>Refresh invitations</Button>}
       </div>
+      {canInvite && invitations.error && <p role="alert">{invitations.error}</p>}
+      {canInvite && !!invitations.data?.length && <Card>
+        <details>
+          <summary>Pending invitations ({invitations.data.length}{invitations.data.length===100?"+":""})</summary>
+          <ul className="notice-list">{invitations.data.map(item=><li key={item.id} className="notice-list__item">
+            <div className="notice-list__text" style={{overflowWrap:"anywhere"}}>
+              <strong>{item.email}</strong>
+              <div className="muted">{item.role} · Expires {absoluteTime(item.expires_at)}</div>
+              <Button variant="ghost" size="sm" onClick={()=>setCancel(item)}>Cancel invitation</Button>
+            </div>
+          </li>)}</ul>
+        </details>
+      </Card>}
+      {cancel && <Dialog open title="Cancel invitation?" onDismiss={()=>{if(!canceling)setCancel(undefined)}}>
+        <div className="stack"><p style={{overflowWrap:"anywhere"}}>{cancel.email} will no longer be able to accept this link or its pending project assignments.</p>
+        <div className="cluster"><Button variant="secondary" disabled={canceling} onClick={()=>setCancel(undefined)}>Keep invitation</Button>
+        <Button loading={canceling} onClick={()=>void cancelInvitation()}>Cancel invitation</Button></div></div>
+      </Dialog>}
 
       <Card padded={false}>
         {clients.loading ? (
@@ -177,7 +206,7 @@ export function Clients({ orgId,canManage,canInvite }: { orgId: string;canManage
         onDone={() => {
           setInviteOpen(false);
           void invitations.reload();
-          toast("success", "Invitation queued", "It is not access until it is accepted.");
+          toast("success", "Invitation sent", "It is not access until it is accepted.");
         }}
       />
     </>

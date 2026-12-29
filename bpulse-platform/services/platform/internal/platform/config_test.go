@@ -117,3 +117,28 @@ func TestLimiterSweepDropsIdleKeys(t *testing.T) {
 		t.Fatal("an idle bucket survived the sweep")
 	}
 }
+
+func TestStagingRequiresHostedControls(t *testing.T) {
+	valid := map[string]string{
+		"ENVIRONMENT": "staging", "SESSION_SECRET": "test-only-secret-with-at-least-32-bytes",
+		"DATABASE_URL": "postgres://localhost/synthetic", "BASE_URL": "https://test.example.invalid",
+		"STORAGE_BACKEND": "s3", "S3_BUCKET": "fixture", "S3_ACCESS_KEY": "fixture", "S3_SECRET_KEY": "fixture", "S3_ENDPOINT": "https://store.example.invalid",
+		"RESEND_API_KEY": "fixture", "RESEND_FROM": "staff@example.invalid", "RESEND_WEBHOOK_SECRET": "fixture", "CLAMD_ADDR": "scanner:3310",
+		"DEV_INSECURE_MAGIC_LINK": "false", "KEPT_ORIGIN": "", "KEPT_INTEGRATION_KEY": "", "KEPT_INTEGRATION_SECRET": "",
+		"RELAY_CONTRACT_VERSION": "1", "RELAY_ORIGIN": "https://relay.invalid", "RELAY_INTEGRATION_KEY": "fixture", "RELAY_INTEGRATION_SECRET": "fixture-012345678901234567890123456789", "RELAY_PRODUCTION_AGREED": "true",
+	}
+	for k, v := range valid {
+		t.Setenv(k, v)
+	}
+	c, err := LoadConfig()
+	if err != nil || !c.AllowSecureCookie || c.RelayEnabled() {
+		t.Fatalf("unsafe hosted config %v", err)
+	}
+	for k, bad := range map[string]string{"ENVIRONMENT": "stag", "STORAGE_BACKEND": "local", "CLAMD_ADDR": "", "RESEND_WEBHOOK_SECRET": "", "S3_ENDPOINT": "http://storage.invalid", "BASE_URL": "http://test.invalid", "DEV_INSECURE_MAGIC_LINK": "true", "KEPT_ORIGIN": "https://kept.invalid"} {
+		t.Setenv(k, bad)
+		if _, err := LoadConfig(); err == nil {
+			t.Errorf("accepted invalid %s", k)
+		}
+		t.Setenv(k, valid[k])
+	}
+}

@@ -33,6 +33,7 @@ services:
     build:
       context: .
       dockerfile: infrastructure/docker/api.Dockerfile
+      target: api
     depends_on:
       migrate:
         condition: service_completed_successfully

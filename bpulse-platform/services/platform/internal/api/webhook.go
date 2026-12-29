@@ -53,8 +53,8 @@ func (s *Server) verifyResend(r *http.Request) (resendEvent, error) {
 		return out, errors.New("stale timestamp")
 	}
 
-	body, err := io.ReadAll(io.LimitReader(r.Body, maxWebhookBytes))
-	if err != nil {
+	body, err := io.ReadAll(io.LimitReader(r.Body, maxWebhookBytes+1))
+	if err != nil || len(body) > maxWebhookBytes {
 		return out, errors.New("could not read body")
 	}
 
@@ -65,8 +65,8 @@ func (s *Server) verifyResend(r *http.Request) (resendEvent, error) {
 	// The header may carry several signatures; any valid one is enough.
 	valid := false
 	for _, part := range strings.Fields(signature) {
-		_, sig, ok := strings.Cut(part, ",")
-		if !ok {
+		version, sig, ok := strings.Cut(part, ",")
+		if !ok || version != "v1" {
 			continue
 		}
 		if hmac.Equal([]byte(sig), []byte(expected)) {
@@ -116,7 +116,7 @@ func statusForEvent(eventType string) string {
 		return "accepted"
 	case "email.delivered":
 		return "delivered"
-	case "email.delayed":
+	case "email.delayed", "email.delivery_delayed":
 		return "delayed"
 	case "email.bounced":
 		return "bounced"

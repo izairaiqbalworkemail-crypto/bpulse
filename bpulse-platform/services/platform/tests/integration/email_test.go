@@ -197,3 +197,40 @@ func TestResendReceiptAndLedgerAreAtomic(t *testing.T) {
 		t.Fatalf("status %s, receipts %d", status, receipts)
 	}
 }
+
+func TestReceiptBeforeWorkerAcceptance(t *testing.T) {
+	org, _, sender, _, conv := messageFixture(t)
+	mailer := &platform.CaptureMailer{}
+	emailer := notifications.NewEmailer(db, mailer, cfg)
+	ctx := t.Context()
+	msg, err := messaging.NewService(db, nil).Send(ctx, platform.Actor{UserID: sender}, messaging.SendInput{OrganizationID: org, ConversationID: conv, AuthorID: sender, Body: "Review"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	provider := "early-" + uuid.NewString()
+	if err := emailer.RecordResendEvent(ctx, uuid.NewString(), "email.delivered", provider, "delivered"); err != nil {
+		t.Fatal(err)
+	}
+	workerMailer := notifications.NewEmailer(db, fixedProvider{provider}, cfg)
+	if _, err := notifications.NewRelay(db).Run(ctx, 500); err != nil {
+		t.Fatal(err)
+	}
+	reg := jobs.NewRegistry()
+	reg.Register("email.message_notification", workerMailer.HandleMessageNotification)
+	w := jobs.NewWorker(db, reg, "early-test", nil)
+	for range 10 {
+		if ok, err := w.RunOnce(ctx); err != nil {
+			t.Fatal(err)
+		} else if !ok {
+			break
+		}
+	}
+	var status string
+	if err := admin.QueryRow(ctx, "SELECT status FROM email_deliveries WHERE message_id=$1 AND provider_message_id=$2", msg.ID, provider).Scan(&status); err != nil || status != "delivered" {
+		t.Fatalf("lost early receipt %s %v", status, err)
+	}
+}
+
+type fixedProvider struct{ id string }
+
+func (m fixedProvider) Send(context.Context, platform.Mail) (string, error) { return m.id, nil }

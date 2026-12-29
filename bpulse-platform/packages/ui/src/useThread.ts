@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  getConversationsByIdDraft, getConversationsByIdMessages, postConversationsByIdRead,
+  postConversationsByIdMessages, getConversationsByIdDraft, getConversationsByIdMessages, postConversationsByIdRead,
   postMessagesByIdSave, putConversationsByIdDraft, documentDownloadUrl, type Message,
 } from "@api";
 import type { StreamMessage } from "./conversation";
@@ -132,6 +132,15 @@ export function useThread(id: string, org?: string) {
     } catch { setError("Could not update your saved messages."); }
   }
 
+  async function request(source:string,operation:string,outcome:string,criteria:string){
+    const row=await postConversationsByIdMessages(id,{
+      reply_to_id:source, operation_id:operation, body:outcome,request:{outcome,criteria}
+    },{query:{org}});
+    // Keep an unrelated draft and its reply target intact.
+    if(saved || query){setSaved(false);setQuery("")}
+    else setMessages(current=>[...current.filter(item=>item.id!==row.id),present(row,org)]);
+  }
+
   function sent(row: Message) {
     if (saved || query) {setSaved(false);setQuery("");}
     else setMessages(current=>[...current.filter(item=>item.id!==row.id),present(row,org)]);
@@ -141,5 +150,5 @@ export function useThread(id: string, org?: string) {
   }
   return {messages,loading,error,setError,draft,setDraft,queueDraft,draftState,ready,
     sent,reply,flush,loadMessages,
-    controls:{pane,query,setQuery,saved,setSaved,toggle,reply,setReply,more:cursor ? ()=>loadMessages(cursor) : undefined}};
+    controls:{request,pane,query,setQuery,saved,setSaved,toggle,reply,setReply,more:cursor ? ()=>loadMessages(cursor) : undefined}};
 }

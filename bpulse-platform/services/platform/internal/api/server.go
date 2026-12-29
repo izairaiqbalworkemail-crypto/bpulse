@@ -112,10 +112,11 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 
 		trace := platform.TraceFrom(r.Context())
 		count, micros := platform.QueryTotals(r.Context())
+		acquire, held := platform.PoolTimes(r.Context())
 		s.log.Info("request",
 			"method", r.Method,
 			"route", r.Pattern,
-			"db_queries", count, "db_us", micros,
+			"acquire_us", acquire, "held_us", held, "db_queries", count, "db_us", micros,
 			"status", sw.status,
 			"ms", time.Since(start).Milliseconds(),
 			"request_id", platform.RequestIDFrom(r.Context()),
@@ -252,6 +253,8 @@ func (s *Server) routes() {
 	// Operations.
 	s.mux.HandleFunc("GET /api/v1/admin/overview", s.requireStudio(s.handleAdminOverview, "founder"))
 	s.mux.HandleFunc("GET /api/v1/admin/deliveries", s.withStaff(s.handleAdminDeliveries))
+	s.mux.HandleFunc("GET /api/v1/admin/invitations", s.withStaff(s.handlePendingInvitations))
+	s.mux.HandleFunc("POST /api/v1/admin/invitations/{id}/cancel", s.withStaff(s.handlePendingInvitations))
 	s.mux.HandleFunc("POST /api/v1/admin/invitations", s.withStaff(s.handleAdminCreateInvitation))
 
 	// Provider webhook. Authenticated by signature, not by session.

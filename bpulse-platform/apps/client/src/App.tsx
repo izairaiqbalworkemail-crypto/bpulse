@@ -54,6 +54,7 @@ const NAV: NavItem[] = [
 // Keep the one-time credential in memory until the recipient chooses to
 // continue. Opening a mail link must never spend an invitation automatically.
 const linkPath = window.location.pathname;
+const staffLink = linkPath === "/verify" && new URLSearchParams(window.location.search).get("kind") === "staff";
 const linkToken = ["/accept", "/verify"].includes(linkPath)
   ? new URLSearchParams(window.location.search).get("token") : null;
 if (linkToken) window.history.replaceState(null, "", linkPath);
@@ -66,8 +67,8 @@ function EmailLink({ token }: { token: string }) {
     setBusy(true);
     try {
       if (invitation) await postInvitationsAccept({ token });
-      else await postAuthVerify({ token, kind: "client" });
-      window.location.replace("/");
+      else await postAuthVerify({ token, kind: staffLink ? "staff" : "client" });
+      window.location.replace(staffLink ? "/studio/" : "/");
     } catch (error) {
       setFailure(error instanceof ApiError ? error.message : "Could not verify your email. Try again.");
       setBusy(false);
@@ -222,6 +223,15 @@ function Workspace() {
     [navigate, openProject],
   );
 
+  // Mail links carry only record IDs. The destination still reads through
+  // the current session and the authorized project or conversation APIs.
+  useEffect(() => {
+    if (!session || !/^\/(projects|inbox)\/[a-f0-9-]{36}\/?$/i.test(window.location.pathname)) return;
+    const href = window.location.pathname + window.location.search;
+    window.history.replaceState(null, "", "/");
+    openHref(href);
+  }, [session, openHref]);
+
   const signOut = useCallback(async () => {
     await postAuthLogout().catch(() => undefined);
     setSession(null);
@@ -357,7 +367,7 @@ function SignIn({ onSignedIn }: { onSignedIn: (session: Session) => void }) {
       await postAuthRequestLink({ email, kind: "client" });
       setStep("token");
       toast("neutral", "Link requested", "If that address can open a workspace, a link is on its way.");
-      for (let attempt = 0; attempt < 8; attempt += 1) {
+      if (import.meta.env.DEV) for (let attempt = 0; attempt < 8; attempt += 1) {
         await new Promise((resolve) => window.setTimeout(resolve, 400));
         const caught = await fetchDevMail(email).catch(() => ({ messages: [] }));
         const tokenFromCatcher = tokenFromMail(caught.messages[0]?.text);

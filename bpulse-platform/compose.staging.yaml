@@ -1,0 +1,57 @@
+# Standalone staging definition. Never combine with the development compose file.
+# Both env files must be outside the build context. Each supplies its own DATABASE_URL.
+name: bpulse-p003-staging
+x-runtime: &runtime
+  env_file:
+    - ${P003_RUNTIME_FILE:?absolute path to staging application environment}
+  environment:
+    ENVIRONMENT: staging
+    ADDR: ":8080"
+    STORAGE_BACKEND: s3
+    DEV_INSECURE_MAGIC_LINK: "false"
+    RELAY_CONTRACT_VERSION: ""
+    RELAY_PRODUCTION_AGREED: "false"
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+  restart: unless-stopped
+  stop_grace_period: 2m
+services:
+  migrate:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/api.Dockerfile
+      target: migrate
+    env_file:
+      - ${P003_MIGRATOR_FILE:?absolute path to staging migrator environment}
+    restart: "no"
+  api:
+    <<: *runtime
+    build:
+      context: .
+      dockerfile: infrastructure/docker/api.Dockerfile
+      target: api
+    deploy:
+      replicas: 2
+    healthcheck:
+      test: ["CMD", "/app/bin/api", "-healthcheck"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+  worker:
+    <<: *runtime
+    build:
+      context: .
+      dockerfile: infrastructure/docker/api.Dockerfile
+      target: worker
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/web.Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    # Bind only to the host's existing TLS ingress.
+    ports:
+      - "127.0.0.1:8083:80"
+    restart: unless-stopped

@@ -1,4 +1,6 @@
-import { useLayoutEffect, useEffect, useRef } from "react";
+import { Dialog } from "./overlays";
+import { Field, Textarea } from "./primitives";
+import { useState, useLayoutEffect, useEffect, useRef } from "react";
 
 import { Icon } from "./icons";
 import { Avatar, Button, EmptyState, Skeleton, absoluteTime, clockTime, cx, dayLabel, isSameDay } from "./primitives";
@@ -58,6 +60,9 @@ export function MessageStream({
   selfLabel?: string;
   otherLabel?: string;
 }) {
+  const [request,setRequest]=useState<{source:StreamMessage;operation:string}>();
+  const [sending,setSending]=useState(false);
+  const [failure,setFailure]=useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const bottom = useRef(true);
@@ -73,6 +78,26 @@ export function MessageStream({
 
   return (
     <>
+    {request && <Dialog open title="Create request" onDismiss={()=>{if(!sending)setRequest(undefined)}}>
+      <form className="stack" onSubmit={async event=>{
+        event.preventDefault();
+        if(sending)return;
+        const values=new FormData(event.currentTarget);
+        setSending(true);setFailure("");
+        try{
+          await controls.request(request.source.id,request.operation,String(values.get("outcome")),String(values.get("criteria")));
+          setRequest(undefined);
+        }catch(err){setFailure(err instanceof Error?err.message:"Could not send the request. Try again.")}
+        finally{setSending(false)}
+      }}>
+        <p className="muted">This request stays in the conversation and links to the original message.</p>
+        <blockquote className="thread-quote" style={{overflowWrap:"anywhere"}}>{request.source.body.slice(0,200)}</blockquote>
+        <Field label="Requested outcome"><Textarea name="outcome" required maxLength={600} rows={2}/></Field>
+        <Field label="Acceptance criteria"><Textarea name="criteria" required maxLength={1200} rows={3}/></Field>
+        {failure && <p role="alert">{failure}</p>}
+        <Button type="submit" loading={sending}>Send request</Button>
+      </form>
+    </Dialog>}
     <div className="thread-search" ref={controls.pane}>
       <input type="search" aria-label="Find in conversation" placeholder="Find in conversation"
         value={controls.query} maxLength={64} onChange={e=>controls.setQuery(e.target.value)} />
@@ -163,6 +188,7 @@ export function MessageStream({
                     </div>
                     {!message.id.startsWith("local-") && <div className="thread-actions">
                       <button type="button" onClick={()=>controls.setReply(message)}>Reply</button>
+                      <button type="button" onClick={()=>{setFailure("");setRequest({source:message,operation:crypto.randomUUID()})}}>Create request</button>
                       {onPropose && <button type="button" onClick={()=>onPropose(message)}>Propose decision</button>}
                       <button type="button" aria-pressed={message.saved} onClick={()=>void controls.toggle(message)}>{message.saved ? "Unsave" : "Save"}</button>
                     </div>}
