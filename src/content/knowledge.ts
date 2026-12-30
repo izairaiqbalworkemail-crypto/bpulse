@@ -15,6 +15,7 @@
  * from a literal.
  */
 import { capabilities, type Capability } from "./capabilities";
+import { cleanupToolNames } from "./cleanup-tools";
 import { guides } from "./guides";
 import { productPath, products } from "./products";
 import { projects, type ProjectEntry } from "./projects";
@@ -341,7 +342,7 @@ export type SearchEntry = {
 };
 
 const pages: [title: string, sub: string, href: string, keywords: string][] = [
-  ["Vibe Code Cleanup", "Review an AI-built app before launch", "/vibe-code-cleanup", "lovable cursor claude code replit bolt v0 rescue audit prototype production"],
+  ["Vibe Code Cleanup", "Review and repair an AI-built app", "/vibe-code-cleanup", cleanupToolNames.join(" ").toLowerCase() + " rescue audit prototype production AI-generated code removal refactoring cleanup lab"],
   ["Start a project", "Tell us what you are building", "/start", "brief enquiry quote hire"],
   ["Pricing", "Published prices for every engagement", "/pricing", "cost rates price"],
   ["How it works", "What happens after you write to us", "/how-it-works", "process steps delivery"],

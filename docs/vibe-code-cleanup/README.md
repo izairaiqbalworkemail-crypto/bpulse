@@ -1,3 +1,5 @@
+> [Current Cleanup and Start pages, screenshots and walkthrough](studio-pages/README.md) · [Homepage printer](receipt-press/README.md) · [Mission 016 review](mission-016/README.md). The original campaign review follows.
+
 # Vibe Code Cleanup · design review
 
 [Open the local campaign](http://127.0.0.1:3341/vibe-code-cleanup) · [Homepage](http://127.0.0.1:3341/) · 30 December 2026

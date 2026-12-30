@@ -7,6 +7,7 @@ import {
   emptyMatchState,
   type MatchActionState,
 } from "@/lib/match/action-state";
+import { cleanupTerms } from "@/content/cleanup-tools";
 import { type SignalId } from "@/content/signals";
 import {
   Docket,
@@ -142,7 +143,7 @@ export function MatchDesk({
     <div className={compact ? "" : "bpe-mt-desk"}>
       {showResults && current.outcome ? (
         <div ref={resultRef}>
-          {/\b(lovable|cursor|claude code|replit|bolt|v0|vibe[ -]?cod\w*|ai[ -](built|generated))\b/i.test(current.description || draft) && (
+          {cleanupTerms.test(current.description || draft) && (
             <Link className="bp-btn bp-btn-quiet" href="/vibe-code-cleanup#launch-check">
               Launch Check for AI apps →
             </Link>

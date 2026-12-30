@@ -1,0 +1,48 @@
+.board {
+  margin: 0;
+  padding: 22px 22px 8px;
+  border-radius: 24px;
+  background: #e3e8ff;
+}
+.board header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.board header p {
+  margin: 0;
+  color: var(--bp-blue-deep);
+  font-size: 14px;
+  font-weight: 620;
+}
+.board header strong {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.board ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.board li {
+  padding: 16px 4px;
+  border-top: 1px solid #cfd6f6;
+}
+.board b {
+  display: block;
+  font-size: 18px;
+  letter-spacing: -0.03em;
+}
+.board li p {
+  margin: 4px 0 0;
+  color: var(--bp-soft);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.board figcaption {
+  margin: 4px 0 12px;
+  color: var(--bp-soft);
+  font-size: 14px;
+}

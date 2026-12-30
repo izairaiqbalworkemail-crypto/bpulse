@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Studio Day · Invoice 1042</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #fff; color: #152133; font: 15px/1.32 Arial,sans-serif; letter-spacing: -.02em }
+    main { width: min(100%,364px); margin: auto; padding: 21px 22px 18px; }
+    header,section,div,footer {display: flex; align-items: center; gap: 10px}
+    header { font-size: 19px; letter-spacing: -.05em; font-weight: bold; padding-bottom: 18px; }
+    header small { font: 12px/1.4 monospace; letter-spacing: 0; color:#5d6270; margin-left:auto }
+    section { border-block:1px solid #e2e4ec; padding:15px 0; margin-bottom: 13px; }
+    section svg {border-radius:6px}
+    span {margin-left:auto; font-variant-numeric:tabular-nums}
+    section b {font-size:16px}
+    section small {display:block;color:#5d6270;font-size:13px;margin-top:3px;font-weight:400}
+    div { margin-top:7px; color:#52596a }
+    .total { font-weight: bold; color: #152133; font-size:17px; }
+    footer { margin-top:16px; padding:10px 13px; background:#e0f7ed; color:#106046; font-weight:bold; border-radius:6px; }
+    footer.due {background:#ffede6; color:#a43418}
+    footer span {font-size:20px;letter-spacing:-.035em}
+  </style>
+  <main>
+    <header>
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <path d="M13 0v26 M0 13h26 M3.8 3.8l18.4 18.4 M3.8 22.2 22.2 3.8 M8 1l10 24 M1 8l24 10 M1 18 25 8 M8 25 18 1" stroke="#f05022" stroke-width="2.8"/>
+      </svg>
+      Studio Day <small>INV-1042</small>
+    </header>
+    <section>
+      <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
+        <path fill="#323dd6" d="M0 0h42v42H0z"/>
+        <path stroke="#fff" d="M8 19v5m4-11v17m4-21v24m4-17v12m4-16v18m4-21v25m4-17v8" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <b>Recording session<small>Studio A · 2 hours</small></b>
+      <span id="price"></span>
+    </section>
+    <div>Discount <span id="discount"></span></div>
+    <div>Tax (10%) <span id="tax"></span></div>
+    <div class="total">Invoice total <span id="invoice"></span></div>
+    <div>Paid at checkout <span id="checkout"></span></div>
+    <footer><b id="status"></b><span id="balance"></span></footer>
+  </main>
+  <script type="module">
+    import { orderTotal } from "./totals.mjs";
+    import { invoiceTotal } from "./invoice.mjs";
+    const order = { price: 12000, discount: 2000 };
+    const invoice = invoiceTotal(order);
+    const paid = orderTotal(order);
+    const balance = invoice - paid;
+    const amounts = {
+      price: order.price, discount: -order.discount,
+      tax: invoice - (order.price - order.discount),
+      invoice, checkout: paid, balance
+    };
+    const usd = new Intl.NumberFormat("en-US", {style:"currency", currency:"USD"});
+    for (const [id, value] of Object.entries(amounts)) {
+      document.getElementById(id).textContent = usd.format(value / 100);
+    }
+    document.querySelector("footer").classList.toggle("due", balance !== 0);
+    document.getElementById("status").textContent = balance ? "Balance due" : "Paid in full";
+  </script>
+</html>

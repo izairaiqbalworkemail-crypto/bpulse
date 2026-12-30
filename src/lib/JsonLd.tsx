@@ -175,7 +175,7 @@ function amountsIn(price: number | string): number[] {
 export function ServiceJsonLd(props: {
   name: string;
   description: string;
-  price: number | string;
+  price: number | string | ReadonlyArray<{ name: string; body: string; from: number | null }>;
   /** Path of the page that sells the service, for example "/check". */
   path?: string;
   /** What kind of service it is, in plain words. */
@@ -183,7 +183,7 @@ export function ServiceJsonLd(props: {
 }) {
   // One published amount is an Offer. A published band is an AggregateOffer
   // with both ends. Anything else carries no price.
-  const amounts = amountsIn(props.price);
+  const amounts = typeof props.price === "object" ? [] : amountsIn(props.price);
   const monthly = typeof props.price === "string" && /per month/i.test(props.price);
   const url = props.path ? `${brand.url}${props.path}` : undefined;
   const offers =
@@ -207,6 +207,22 @@ export function ServiceJsonLd(props: {
             ...(url ? { url } : {}),
           }
         : undefined;
+  // A starting price is a minimum. Custom work has no published amount.
+  const catalog = typeof props.price === "object" && {
+    "@type": "OfferCatalog",
+    name: props.name,
+    itemListElement: props.price.map(({ name, body, from }) => ({
+      "@type": "Offer",
+      itemOffered: { "@type": "Service", name, description: body },
+      ...(from === null ? {} : {
+        priceSpecification: {
+          "@type": "PriceSpecification",
+          priceCurrency: "USD",
+          ...(from === 0 ? { price: 0 } : { minPrice: from }),
+        },
+      }),
+    })),
+  };
   const data: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -215,6 +231,7 @@ export function ServiceJsonLd(props: {
     ...(url ? { url } : {}),
     ...(props.serviceType ? { serviceType: props.serviceType } : {}),
     provider,
+    ...(catalog ? { hasOfferCatalog: catalog } : {}),
     ...(offers ? { offers } : {}),
   };
   return <JsonLdScript data={data} />;

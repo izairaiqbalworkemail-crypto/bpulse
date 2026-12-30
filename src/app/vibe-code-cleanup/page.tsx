@@ -1,16 +1,20 @@
-import Image from "next/image";
+import { ToolRail } from "@/components/pulse/cleanup/ToolRail";
 import Link from "next/link";
 import { metadataFor, seoCopy } from "@/content/seo-copy";
+import { cleanupPackages } from "@/content/cleanup";
 import { getProject } from "@/content/projects";
 import { BreadcrumbJsonLd, ServiceJsonLd, WebPageJsonLd } from "@/lib/JsonLd";
 import { canonicalUrl } from "@/lib/seo";
 import { ProjectIllustration } from "@/components/pulse/work/ProjectIllustration";
-import { buildSteps, offerNote } from "@/components/pulse/pricing3/data";
-import { Audit, Workspace } from "./Examples";
+import { Portrait } from "@/components/pulse/Portrait";
+import { affiliationOf, getSpecialist } from "@/content/specialists";
+import { Inspection } from "@/components/pulse/cleanup/Inspection";
+import { ServiceLockup } from "@/components/pulse/cleanup/ServiceMark";
+import { CleanupLab, ReportDetails, Workspace } from "./Examples";
 import { LaunchFlow } from "./LaunchFlow";
 import { Icon } from "@/components/pulse/cleanup/Icon";
-import { Monitor } from "@/components/pulse/cleanup/Monitor";
-import { findings, reportText, tools } from "./data";
+import { Handover } from "@/components/pulse/cleanup/Handover";
+import { findings, reportText } from "./data";
 import s from "./campaign.module.css";
 
 const path = "/vibe-code-cleanup";
@@ -22,127 +26,116 @@ function Hero() {
     <header className={s.hero}>
       <div className={"bp-shell " + s.heroGrid}>
         <div className={s.pitch}>
-          <p className={s.label}>Vibe Code Cleanup</p>
+          <p className={s.label}>
+            <ServiceLockup stacked />
+          </p>
           <h1>
-            You built it with AI. <br />
-            Let&apos;s make it ready <br />
-            <em>
-              for the world.
-              <svg aria-hidden="true" viewBox="0 0 365 16" preserveAspectRatio="none">
-                <path d="M3 13C89 1 239 0 361 9" pathLength="1" />
-              </svg>
-            </em>
+            Show us the bug.
+            <span> An engineer finds the cause.</span>
           </h1>
           <p className={s.lede}>{copy.intro}</p>
           <div className={s.actions}>
-            <a href="#launch-check" className="bp-btn bp-btn-pulse">
-              Start Launch Check <Icon name="arrow" />
+            <a href="#enquiry" className="bp-btn">
+              Get a free review <Icon name="arrow" />
             </a>
-            <a href="#report" className={s.link}>
-              <Icon name="file" size={19} />
-              Sample report
+            <a href="#audit" className={s.link}>
+              Repair examples <Icon name="arrow" size={18} />
             </a>
           </div>
-          <p className={s.hint}>Free · Four questions · No repository access</p>
+          <p className={s.hint}>
+            <Icon name="lock" size={15} /> No repository access needed for the first review.
+          </p>
         </div>
-        <Monitor />
+        <Inspection />
       </div>
-      <div className={"bp-shell " + s.tools}>
-        <div>
-          <p>For founders building with</p>
-          <ul>
-            {tools.slice(0, 6).map(({ name, src }) => (
-              <li key={name}>
-                {src ? (
-                  <Image
-                    src={"/brands/" + src + ".svg"}
-                    width={name === "v0" ? 46 : 27}
-                    height={name === "v0" ? 46 : 27}
-                    unoptimized
-                    alt={name === "v0" ? name : ""}
-                  />
-                ) : (
-                  <svg width="23" height="27" viewBox="0 0 24 26" aria-hidden="true">
-                    <path fill="currentColor" d="M15 0 2 15h8L8 26 22 10h-9z" />
-                  </svg>
-                )}
-                {name !== "v0" && name}
-              </li>
-            ))}
-          </ul>
+      <div className={s.rail}>
+        <div className="bp-shell">
+          <ToolRail />
         </div>
       </div>
     </header>
   );
 }
 
-const decisions = [
+const stages = [
   [
-    "Keep",
-    "The invoice editor",
-    "It saves a draft, survives a refresh and restores every line. Keep the flow and add that check to the test suite.",
+    "Reproduce the bug",
+    "We start with the last thing you did before the problem showed up. If it only happens on a phone, with a particular account or after a refund, that’s where we’ll look first.",
   ],
   [
-    "Repair",
-    "The export query",
-    "The export works but needs an account boundary. Scope the query and test it with two separate accounts.",
+    "Agree on access and cost",
+    "The first reply is free. If we need to read the code, we agree on a price and the parts of the repository we can open. We use test data in an isolated environment. Sharing code with an outside AI provider takes separate permission.",
   ],
   [
-    "Rebuild",
-    "Only the part that needs it",
-    "If the data model can’t represent separate owners, compare a migration with patching every query. Agree the cost and rollback plan first.",
+    "Remove the extra code",
+    "A file that looks unused might still run a nightly job. We check those jobs, imports, feature flags and database migrations before deleting anything. We make the changes you approve on a separate branch so you can review every line.",
+  ],
+  [
+    "Test the change and hand it over",
+    "We rerun the failing test and check the parts that already worked. Depending on the bug, we also check access rules, browser behavior and performance. You get the code, test results and rollback steps. You decide when to release. Temporary access ends at handover.",
   ],
 ];
 
-function Decisions() {
+function Process() {
   return (
-    <section className={s.band} aria-labelledby="decisions">
-      <div className="bp-shell">
-        <p className={s.label}>How we decide</p>
-        <h2 id="decisions">What’s worth keeping?</h2>
-        <div className={s.decisions}>
-          {decisions.map(([name, title, detail], i) => (
-            <article key={name}>
-              <svg viewBox="0 0 230 76" aria-hidden="true">
-                <path
-                  d="M17 38H213"
-                  stroke="currentColor"
-                  strokeDasharray="4 4"
-                  opacity=".5"
-                  fill="none"
-                />
-                {[0, 1, 2].map((n) => (
-                  <g key={n} transform={`translate(${23 + 70 * n} 16)`}>
-                    <rect
-                      width="44"
-                      height="44"
-                      rx={i === 2 ? 22 : 9}
-                      fill={i === 2 || (i === 1 && n === 1) ? "currentColor" : "white"}
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    />
-                    <path
-                      d={
-                        i === 1 && n === 1
-                          ? "M13 22h18M22 13v18"
-                          : i === 2
-                            ? "m14 22 8-8 8 8-8 8z"
-                            : "m14 22 6 6 11-12"
-                      }
-                      fill="none"
-                      stroke={i === 2 || (i === 1 && n === 1) ? "white" : "currentColor"}
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                    />
-                  </g>
-                ))}
-              </svg>
-              <h3>{name}</h3>
-              <strong>{title}</strong>
-              <p>{detail}</p>
-            </article>
-          ))}
+    <section id="process" className={s.band} aria-labelledby="process-heading">
+      <div className={"bp-shell " + s.process}>
+        <div>
+          <h2 id="process-heading">How a repair actually runs</h2>
+          <ol className={s.timeline}>
+            {stages.map(([title, body], i) => (
+              <li key={title}>
+                <details open={i === 0}>
+                  <summary>
+                    <span>0{i + 1}</span>
+                    {title}
+                    <Icon name="plus" size={18} />
+                  </summary>
+                  <p>{body}</p>
+                </details>
+              </li>
+            ))}
+          </ol>
+          <a className={s.link} href="#launch-check">
+            Build a free launch checklist <Icon name="arrow" />
+          </a>
         </div>
+        <Handover />
+      </div>
+    </section>
+  );
+}
+
+function People() {
+  return (
+    <section aria-labelledby="people-heading">
+      <h2 id="people-heading">Our engineers</h2>
+      <p className={s.note}>
+        We’ll agree on a lead engineer with you before work starts. We bring in independent specialists by
+        arrangement.
+      </p>
+      <div className={s.people} data-studio-object="">
+        {["aneeb", "fizza", "hamza"].map((id) => {
+          const person = getSpecialist(id);
+          return (
+            <Link key={id} href={"/team/" + person.id}>
+              <Portrait person={person} className={s.person} sizes="(max-width: 660px) 30vw, 170px" />
+              <h3>
+                {person.name} <Icon name="open" size={16} />
+              </h3>
+              <p>{person.role}</p>
+              <small>{affiliationOf(person)}</small>
+            </Link>
+          );
+        })}
+      </div>
+      <div className={s.teamLinks}>
+        <Link className={s.link} href="/team">
+          Meet the whole team <Icon name="arrow" />
+        </Link>
+        <Link className={s.link} href="/team/zaira">
+          SaaS and AI with Zaira <Icon name="open" size={16} />
+        </Link>
       </div>
     </section>
   );
@@ -150,147 +143,105 @@ function Decisions() {
 
 function Report() {
   return (
-    <section className={s.band + " " + s.mist} aria-labelledby="report-heading" id="report">
-      <div className={"bp-shell " + s.split}>
-        <div>
-          <p className={s.label}>Sample report</p>
-          <h2 id="report-heading">A fix you can verify.</h2>
-          <p className={s.lede}>
-            Each finding tells you what happened, why it matters and which test would prove the fix. Take
-            the plan to your own team or ask us to work through it.
-          </p>
-          <a
-            className="bp-btn bp-btn-ink"
-            download="bpulse-illustrative-findings.txt"
-            href={"data:text/plain;charset=utf-8," + encodeURIComponent(reportText)}
-          >
-            <Icon name="download" size={18} />
-            Download sample (.txt)
-          </a>
-        </div>
-        <article className={s.report}>
-          <div className={s.reportMeta}>
-            <span>ENG / 024</span>
-            <b>Illustrative</b>
+    <section className={s.caseFile} id="report" aria-label="Sample report and repair log">
+      <div className="bp-shell">
+        <ReportDetails>
+          <summary>
+            <span>
+              <i className={s.folder} aria-hidden="true" data-studio-object=""><i/></i> Sample report
+            </span>
+            <span>The wrong invoice in a CSV download</span>
+            <Icon name="plus" size={26} />
+          </summary>
+          <div className={s.fileSpread}>
+            <div>
+              <article className={s.report}>
+                <div className={s.reportMeta}>
+                  <span>Sample report</span>
+                  <b>Test accounts</b>
+                </div>
+                <h3>Invoice exports</h3>
+
+                <p className={s.verdict}>
+                  <strong>Hold the release</strong> Account A can download an invoice from account B.
+                </p>
+                {findings.map(({ id, title, severity, evidence, action, test }, i) => (
+                  <details key={id} open={i === 0}>
+                    <summary>
+                      <span>
+                        {id} · {severity}
+                      </span>
+                      <strong>{title}</strong>
+                      <Icon name="plus" size={18} />
+                    </summary>
+                    <div>
+                      <p>
+                        <b>Evidence</b> {evidence}
+                      </p>
+                      <p>
+                        <b>Fix</b> {action}
+                      </p>
+                      <p>
+                        <b>Verify</b> {test}
+                      </p>
+                    </div>
+                  </details>
+                ))}
+                <small>Scope excludes live data, billing and third-party services.</small>
+              </article>
+              <a
+                className={s.link}
+                download="bpulse-illustrative-findings.txt"
+                href={"data:text/plain;charset=utf-8," + encodeURIComponent(reportText)}
+              >
+                <Icon name="download" size={18} /> Download sample (.txt)
+              </a>
+            </div>
+            <Workspace />
           </div>
-          <h3>Invoice exports</h3>
-          <p>Staging · Revision 8fa12c4 · Synthetic accounts</p>
-          <p className={s.verdict}>
-            <strong>Repair</strong> Hold release until the access check passes.
-          </p>
-          {findings.map(({ id, title, severity, evidence, action, test }, i) => (
-            <details key={id} open={i === 0}>
-              <summary>
-                <span>
-                  {id} · {severity}
-                </span>
-                <strong>{title}</strong>
-                <Icon name="plus" size={18} />
-              </summary>
-              <div>
-                <p>
-                  <b>Evidence</b> {evidence}
-                </p>
-                <p>
-                  <b>Fix</b> {action}
-                </p>
-                <p>
-                  <b>Verify</b> {test}
-                </p>
-              </div>
-            </details>
-          ))}
-          <small>Scope excludes live data, billing and third-party services.</small>
-        </article>
+        </ReportDetails>
       </div>
     </section>
   );
 }
 
 const studies = [
-  [
-    "tenant-isolation",
-    "Engineering study",
-    "How a Lovable compliance app can separate each organisation’s evidence in the database.",
-  ],
-  [
-    "relay",
-    "Studio product",
-    "How Relay uses PostgreSQL policies to keep each organisation’s sales workspace private.",
-  ],
+  ["tenant-isolation", "Engineering study", "Keeping each company’s documents private in a Lovable app."],
+  ["relay", "Studio product", "The database rules that keep one sales team out of another’s workspace."],
   [
     "breakthrough-pulse",
     "Studio website",
-    "How this site keeps prices, search results and enquiry details consistent across pages.",
+    "Where the prices on this page come from and how we keep them in sync.",
   ],
 ];
 
 function Evidence() {
   return (
-    <section className={s.band + " " + s.cloud} aria-labelledby="evidence">
-      <div className="bp-shell">
-        <p className={s.label}>Engineering evidence</p>
-        <div className={s.heading}>
-          <h2 id="evidence">See the work up close.</h2>
-          <Link className={s.link} href="/lab">
-            Run the browser demo in our proof lab <Icon name="arrow" />
-          </Link>
-        </div>
-        <div className={s.studies}>
-          {studies.map(([id, kind, description]) => {
-            const project = getProject(id);
-            return (
-              <Link key={id} href={"/work/" + project.lotSlug}>
-                <div>
-                  <ProjectIllustration project={project} />
-                </div>
+    <section aria-labelledby="evidence">
+      <h2 id="evidence">Selected work</h2>
+      <div className={s.studies} data-studio-object="">
+        {studies.map(([id, kind, description]) => {
+          const project = getProject(id);
+          return (
+            <Link key={id} href={"/work/" + project.lotSlug}>
+              <div>
+                <ProjectIllustration project={project} />
+              </div>
+              <div>
                 <span>{kind}</span>
                 <h3>
                   {project.name}
                   <Icon name="open" />
                 </h3>
                 <p>{description}</p>
-              </Link>
-            );
-          })}
-        </div>
+              </div>
+            </Link>
+          );
+        })}
       </div>
-    </section>
-  );
-}
-
-function Packages() {
-  const offer = offerNote();
-  return (
-    <section className={s.band} id="packages" aria-labelledby="pricing-heading">
-      <div className="bp-shell">
-        <p className={s.label}>Engagements</p>
-        <div className={s.heading}>
-          <h2 id="pricing-heading">Choose where to start.</h2>
-          <Link className={s.link} href="/pricing">
-            Compare all packages <Icon name="arrow" />
-          </Link>
-        </div>
-        {offer && <p className={s.offer}>{offer.line}</p>}
-        <div className={s.prices}>
-          {buildSteps()
-            .filter((step) => ["read", "session", "check", "slice"].includes(step.id))
-            .map((step) => (
-              <Link key={step.id} href={step.href}>
-                <div>
-                  <h3>{step.name}</h3>
-                  <span>{step.meter}</span>
-                </div>
-                <p>{step.body}</p>
-                <strong>
-                  {step.price.was && <s>{step.price.was}</s>}
-                  {step.price.now}
-                </strong>
-                <Icon name="open" />
-              </Link>
-            ))}
-        </div>
-      </div>
+      <Link className={s.link} href="/lab">
+        Try the browser demo <Icon name="arrow" />
+      </Link>
     </section>
   );
 }
@@ -311,18 +262,19 @@ export default function CleanupPage() {
       <ServiceJsonLd
         name="Vibe Code Cleanup"
         path={path}
-        price=""
+        price={Object.values(cleanupPackages)}
         serviceType="AI app review and remediation"
         description={copy.intro}
       />
       <Hero />
-      <Audit />
+      <CleanupLab />
+      <Process />
+      <Report />
       <LaunchFlow>
-        <Decisions />
-        <Report />
-        <Workspace />
-        <Evidence />
-        <Packages />
+        <div className={"bp-shell " + s.studio}>
+          <People />
+          <Evidence />
+        </div>
       </LaunchFlow>
     </div>
   );

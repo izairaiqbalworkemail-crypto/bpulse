@@ -1,4 +1,5 @@
-Lobe Icons · cursor.svg, replit-color.svg, v0.svg
+Lobe Icons · cursor.svg, replit-color.svg, v0.svg, antigravity-color.svg, cline.svg, codex-color.svg,
+geminicli-color.svg, githubcopilot.svg, kiro-color.svg, opencode.svg, windsurf.svg
 https://github.com/lobehub/lobe-icons
 
 MIT License

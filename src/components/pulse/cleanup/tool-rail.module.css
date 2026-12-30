@@ -1,0 +1,185 @@
+.rail {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(16px, 2.4vw, 36px);
+  border-block: 1px solid var(--bp-line);
+  padding-block: clamp(14px, calc(10vh - 60px), 28px);
+  color: var(--bp-ink);
+}
+.rail button {
+  display: inline-flex;
+  min-height: 44px;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  color: var(--bp-soft);
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 540;
+  white-space: nowrap;
+}
+.rail button:focus-visible {
+  outline: 2px solid var(--bp-blue);
+  outline-offset: 3px;
+}
+.rail button:hover {
+  color: var(--bp-blue-deep);
+}
+.rail .pause {
+  width: 44px;
+  border: 1px solid var(--bp-line);
+  background: white;
+  border-radius: 50%;
+}
+.rail .pause:hover {
+  border-color: currentColor;
+}
+.rail button svg {
+  stroke-width: 2.3;
+}
+.window {
+  min-width: 0;
+  container-type: inline-size;
+  overflow: hidden;
+}
+.rail[data-expanded="true"] .all svg {
+  transform: rotate(45deg);
+}
+.track ul[aria-hidden] {
+  display: none;
+}
+
+/* The expanded view also works without motion or scripting. */
+.track ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.track li {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: clamp(6px, 1.3cqw, 9px);
+  font-size: clamp(13px, 1.85cqw, 18px);
+  line-height: 1.15;
+  letter-spacing: -0.043em;
+  font-weight: 640;
+  white-space: nowrap;
+  min-height: 40px;
+}
+.track [data-logo="cursor"] {
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.track [data-logo="bolt"] {
+  font-weight: 820;
+  font-style: italic;
+}
+.track [data-logo="claude-code"] {
+  font-family: Georgia, serif;
+  font-weight: 550;
+}
+.track [data-logo="opencode"] {
+  font-family: var(--font-plex-mono), monospace;
+  letter-spacing: -0.07em;
+}
+.track [data-logo="codex-color"] img {
+  transform: scale(1.18);
+  mix-blend-mode: multiply;
+}
+.track li :is(img, svg) {
+  width: var(--mark-size, clamp(19px, 2.8cqw, 28px));
+  height: var(--mark-size, clamp(19px, 2.8cqw, 28px));
+  object-fit: contain;
+}
+.track [data-logo="v0"] img {
+  width: 40px;
+  height: 40px;
+}
+@container (width < 900px) {
+  .track ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (width < 540px) {
+  .track ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .rail[data-expanded="false"] {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    --space: clamp(44px, 4.25vw, 68px);
+    --mark-size: clamp(25px, 3vw, 30px);
+  }
+  .rail[data-expanded="false"] .window {
+    mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+  }
+  .rail[data-expanded="false"] .track {
+    display: flex;
+    width: max-content;
+    animation: tools var(--duration, 52s) linear infinite;
+  }
+  .rail[data-expanded="false"] ul {
+    display: flex;
+    gap: var(--space);
+    padding: 0 calc(var(--space) / 2);
+  }
+  .rail[data-expanded="false"] li {
+    font-size: clamp(20px, 1.7vw, 25px);
+    min-height: 48px;
+  }
+  .rail[data-expanded="false"] [data-logo="cursor"] {
+    font-size: clamp(16px, 1.35vw, 21px);
+  }
+  .rail[data-expanded="false"] [data-logo="opencode"] {
+    font-size: 21px;
+  }
+  .rail[data-expanded="false"] [data-logo="v0"] img {
+    width: 52px;
+    height: 48px;
+  }
+}
+.rail[data-paused="true"] .track {
+  animation-play-state: paused;
+}
+@media (hover: hover) {
+  .window:hover .track {
+    animation-play-state: paused;
+  }
+}
+@keyframes tools {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 660px) {
+  .rail[data-expanded] {
+    grid-template-columns: 1fr;
+    gap: 6px 14px;
+    padding-block: 10px 19px;
+    align-items: center;
+    --duration: 44s;
+  }
+  .all {
+    justify-self: start;
+  }
+  .window {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+}
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .rail {
+    display: block;
+  }
+  .rail button {
+    display: none;
+  }
+}

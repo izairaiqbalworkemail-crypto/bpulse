@@ -81,6 +81,17 @@ function ServiceGlyph({ id }: { id: string }) {
         <circle cx="32" cy="20" r="4" fill={CORAL} data-float />
       </svg>
     );
+  if (id === "cleanup")
+    return (
+      <svg {...props}>
+        <rect x="20" y="6" width="30" height="42" rx="5" fill="#c9d2ff" />
+        <rect x="12" y="12" width="30" height="42" rx="5" fill="#fff" stroke={INK} strokeWidth="1.6" data-float />
+        <rect x="18" y="22" width="16" height="3" rx="1.5" fill={INK} />
+        <rect x="18" y="29" width="12" height="3" rx="1.5" fill={INK} />
+        <rect x="18" y="36" width="14" height="3" rx="1.5" fill={INK} />
+        <rect x="18" y="45" width="8" height="4" rx="1.5" fill={CORAL} data-float />
+      </svg>
+    );
   return (
     <svg {...props}>
       <rect x="10" y="26" width="28" height="28" rx="6" fill={INK} />
@@ -154,7 +165,7 @@ export function WorkPanel({ onNavigate }: { onNavigate: () => void }) {
 export function ServicesPanel({ onNavigate }: { onNavigate: () => void }) {
   return (
     <>
-      <div className="bp-nav-tiles">
+      <div className="bp-nav-tiles bp-nav-tiles-services">
         {serviceTiles.map((tile, index) => (
           <Link
             key={tile.id}

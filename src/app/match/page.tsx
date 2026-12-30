@@ -73,8 +73,8 @@ export default function MatchPage() {
               <p>
                 See which terms in your description point to a specialist or a related engineering study.
               </p>
-              <Link className="bp-label" href="/vibe-code-cleanup">
-                Built with AI? Explore Vibe Code Cleanup →
+              <Link className="bp-label" href="/vibe-code-cleanup#launch-check">
+                Built with AI? Try the Cleanup assessment →
               </Link>
             </div>
           </div>

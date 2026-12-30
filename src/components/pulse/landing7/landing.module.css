@@ -41,34 +41,13 @@
 }
 .band {
   position: relative;
-  padding: 72px 0;
+  padding: 88px 0;
 }
 .white {
   background: #fff;
 }
 .cloud {
   background: var(--cloud);
-}
-.cleanup {
-  display: grid;
-  grid-template-columns: 1fr 0.91fr;
-  gap: 8%;
-  align-items: center;
-}
-.cleanup h2 {
-  max-width: 16ch;
-  margin: 16px 0 20px;
-}
-.cleanup .lede {
-  max-width: 43ch;
-  margin-bottom: 22px;
-}
-@media (max-width: 860px) {
-  .cleanup {
-    max-width: 610px;
-    grid-template-columns: 100%;
-    gap: 32px;
-  }
 }
 .mint {
   background: #e3e8ff;
@@ -160,7 +139,7 @@
 
 .hero {
   position: relative;
-  padding: 40px 0 0;
+  padding: 48px 0 56px;
   background: var(--cloud);
   color: var(--ink);
   overflow: hidden;
@@ -259,7 +238,7 @@
   margin-left: 19px;
 }
 .heroStage {
-  margin-top: 20px;
+  margin-top: 36px;
   animation: stage-up 1s 0.35s var(--ease) both;
 }
 @keyframes stage-up {
@@ -270,7 +249,7 @@
 }
 .heroPanel {
   padding: 20px 16px 28px;
-  border-radius: 24px 24px 0 0;
+  border-radius: 24px;
   background: #e3e8ff;
 }
 .heroNote {
@@ -1162,7 +1141,7 @@
     padding-right: 40px;
   }
   .band {
-    padding: 88px 0;
+    padding: 104px 0;
   }
   .situation {
     grid-template-columns: 132px 1fr;
@@ -1194,16 +1173,16 @@
 
 @media (min-width: 1040px) {
   .hero {
-    padding-top: 56px;
+    padding: 64px 0 72px;
   }
   .heroStage {
     max-width: 1392px;
-    margin: 44px auto 0;
+    margin: 52px auto 0;
     padding: 0 16px;
   }
   .heroPanel {
-    padding: 22px 32px 0;
-    border-radius: 32px 32px 0 0;
+    padding: 28px 32px 36px;
+    border-radius: 32px;
   }
   .heroNote {
     margin-bottom: 30px;
@@ -1700,7 +1679,7 @@
 }
 .products {
   display: grid;
-  gap: 16px;
+  gap: 24px;
 }
 .productCard {
   display: grid;
@@ -1768,9 +1747,193 @@
     gap: 24px 20px;
   }
   .band.needs {
-    padding: 64px 0;
+    padding: 88px 0;
   }
   .band.needs .head {
     margin-bottom: 20px;
+  }
+}
+
+/* The print room */
+.rescue {
+  overflow: clip;
+}
+.tools {
+  padding-block: 28px 8px;
+}
+.printRoom {
+  position: relative;
+  overflow: clip;
+  color: white;
+  background: radial-gradient(ellipse at 77% 30%, #4559fe, transparent 53%), #2d3fe6;
+}
+.cleanup {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  gap: 8%;
+  align-items: center;
+  padding-block: clamp(72px, 7vw, 108px);
+}
+.service {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 550;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  color: white;
+}
+.service svg {
+  width: 35px;
+  height: 35px;
+}
+.service:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.statement h2 {
+  margin-block: 28px 28px;
+  font-size: clamp(44px, 5.2vw, 72px);
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+  font-weight: 570;
+}
+.statement h2 em {
+  font: inherit;
+  color: #dce2ff;
+}
+.statement p {
+  max-width: 38ch;
+  font-size: clamp(17px, 1.48vw, 21px);
+  letter-spacing: -0.019em;
+  line-height: 1.47;
+  color: #f1f2ff;
+  text-wrap: pretty;
+}
+.cleanupActions {
+  display: flex;
+  align-items: center;
+  gap: 8px 25px;
+  flex-wrap: wrap;
+  margin-block: 28px 32px;
+}
+.cleanupActions .more {
+  color: white;
+  font-size: 16px;
+}
+.cleanupActions .more span {
+  text-decoration: none;
+}
+.cleanupActions .more:hover span {
+  text-decoration: underline;
+}
+.rescueButton {
+  display: inline-flex;
+  align-items: center;
+  padding: 14px 22px;
+  background: white;
+  color: var(--ink);
+  border-radius: 12px;
+  min-height: 54px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.rescueButton span {
+  font-size: 20px;
+  line-height: 1;
+  margin-left: 22px;
+}
+.rescueButton:hover {
+  background: var(--bp-mist);
+}
+.printRoom a:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 5px;
+}
+.statement h2 em span {
+  position: relative;
+}
+.statement h2 svg {
+  position: absolute;
+  width: 104%;
+  bottom: -0.285em;
+  left: 0;
+  overflow: visible;
+}
+@media (scripting: none) {
+  .statement .proof {
+    display: none;
+  }
+}
+.statement .proof b {
+  color: white;
+  margin-right: 5px;
+  font-weight: 650;
+}
+.statement .proof {
+  border-top: 1px solid #ffffff55;
+  font-size: 16px;
+  max-width: 48ch;
+  padding-top: 19px;
+}
+@media (max-width: 900px) {
+  .cleanup {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+    max-width: 594px;
+    padding-block: 56px 48px;
+  }
+  .statement h2 {
+    font-size: clamp(40px, 13vw, 84px);
+    margin-block: 16px 32px;
+  }
+  .cleanupActions {
+    margin-block: 20px 0;
+    gap: 4px 14px;
+  }
+  .statement .proof {
+    display: none;
+  }
+  .service {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 540px) {
+  .statement p {
+    font-size: 16px;
+  }
+  .rescueButton {
+    font-size: 15px;
+    min-height: 48px;
+    padding: 10px 15px;
+  }
+  .rescueButton span {
+    margin-left: 12px;
+  }
+  .cleanupActions .more {
+    font-size: 15px;
+  }
+  .cleanupActions {
+    justify-content: space-between;
+  }
+  .cleanupActions .more svg {
+    margin-left: 4px;
+  }
+}
+@media (max-width: 375px) {
+  .rescueButton {
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+  .rescueButton span {
+    display: none;
+  }
+  .cleanupActions .more {
+    font-size: 14px;
+  }
+  .cleanupActions {
+    gap: 4px;
   }
 }

@@ -75,3 +75,27 @@ describe("Vibe Code Cleanup workspace choice", () => {
     );
   });
 });
+
+describe("Cleanup contact references", () => {
+  it("stores optional http links as plain metadata", () => {
+    const fields = {
+      link: "https://example.org/demo",
+      codeLocation: "https://example.org/org/project.git",
+    };
+    expect(validateEnquiry("contact", { ...enquiry, ...fields })?.payload).toMatchObject(fields);
+  });
+
+  it.each([
+    "https://user:secret@example.org",
+    "https://example.org/?token=demo",
+    "https://example.org/#access",
+    "file:///etc/example",
+    "javascript:example()",
+    "http://localhost",
+    "https://example.org/" + "a".repeat(500),
+  ])("declines unsafe or unsupported links", (value) => {
+    for (const key of ["link", "codeLocation"]) {
+      expect(validateEnquiry("contact", { ...enquiry, [key]: value })).toBeNull();
+    }
+  });
+});

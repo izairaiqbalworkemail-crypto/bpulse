@@ -356,6 +356,28 @@
   gap: 12px;
 }
 
+.bp-nav-sheet:has(.bp-nav-tiles-services) {
+  width: min(1080px, calc(100vw - 2 * var(--bp-gutter)));
+}
+
+.bp-nav-tiles-services {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.bp-nav-tiles-services .bp-nav-service {
+  min-height: 168px;
+  padding: 14px;
+}
+
+.bp-nav-tiles-services .bp-nav-service-glyph {
+  width: 64px;
+  height: 64px;
+}
+
+.bp-nav-tiles-services .bp-nav-service-name {
+  font-size: 0.98rem;
+}
+
 .bp-nav-tile {
   position: relative;
   display: flex;

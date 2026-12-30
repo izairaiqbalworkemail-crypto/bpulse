@@ -1,0 +1,66 @@
+{
+  "before": {
+    "commit": "771950c393aca819f1df4edec8649d13aa155293",
+    "lines": [
+      "export function invoiceTotal(order) {",
+      "  const { price, discount } = order;",
+      "  const tax = Math.round(price / 10);",
+      "  return price - discount + tax;",
+      "}"
+    ],
+    "tests": [
+      {
+        "name": "Full price",
+        "pass": true
+      },
+      {
+        "name": "$20 discount",
+        "pass": false
+      },
+      {
+        "name": "Full discount",
+        "pass": false
+      },
+      {
+        "name": "Half-cent rounding",
+        "pass": true
+      }
+    ],
+    "invoice": "$112.00",
+    "checkout": "$110.00",
+    "balance": "$2.00",
+    "tax": "$12.00",
+    "width": 364,
+    "height": 336
+  },
+  "after": {
+    "commit": "242d2f43cf398f262c445e8ff91172fc704d84ff",
+    "lines": [
+      "export { orderTotal as invoiceTotal } from \"./totals.mjs\";"
+    ],
+    "tests": [
+      {
+        "name": "Full price",
+        "pass": true
+      },
+      {
+        "name": "$20 discount",
+        "pass": true
+      },
+      {
+        "name": "Full discount",
+        "pass": true
+      },
+      {
+        "name": "Half-cent rounding",
+        "pass": true
+      }
+    ],
+    "invoice": "$110.00",
+    "checkout": "$110.00",
+    "balance": "$0.00",
+    "tax": "$10.00",
+    "width": 364,
+    "height": 336
+  }
+}

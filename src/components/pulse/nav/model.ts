@@ -81,28 +81,33 @@ export const workQuiet: NavLink[] = [
   { label: "Proof lab", href: "/lab" },
 ];
 
-/* ── Services panel: four capabilities, then the rest ──────────────────── */
+/* ── Services panel: four capabilities, the cleanup service, then the rest ─ */
 
 const leadServices = ["ai", "web", "mobile", "cloud"];
-const tones = ["mist", "mint", "coral", "tint"] as const;
+const tones = ["mist", "mint", "coral", "tint", "mist"] as const;
 
 const picked = leadServices
   .map((id) => capabilities.find((c) => c.id === id))
   .filter((c) => c !== undefined);
 
-export const serviceTiles = (picked.length === 4 ? picked : capabilities.slice(0, 4)).map(
-  (c, index) => ({ id: c.id, label: c.need, href: c.href, tone: tones[index] })
-);
+const cleanup = { label: "Vibe Code Cleanup", href: "/vibe-code-cleanup" };
+
+export const serviceTiles = [
+  ...(picked.length === 4 ? picked : capabilities.slice(0, 4)).map((c, index) => ({
+    id: c.id,
+    label: c.need,
+    href: c.href,
+    tone: tones[index],
+  })),
+  { id: "cleanup", label: cleanup.label, href: cleanup.href, tone: tones[4] },
+];
 
 export const servicesAll: NavLink = {
   label: `All ${stats.capabilities} services`,
   href: "/missions",
 };
 
-const cleanup = { label: "Vibe Code Cleanup", href: "/vibe-code-cleanup" };
-
 export const servicesQuiet: NavLink[] = [
-  cleanup,
   ...discovery,
   { label: "Find your engineer", href: "/match" },
 ];
@@ -120,6 +125,7 @@ export const menuQuiet: NavLink[] = [
 
 export const footerLinks: NavLink[] = [
   ...navItems.map(({ label, href }) => ({ label, href })),
+  cleanup,
   { label: "Products", href: "/products" },
   { label: "Careers", href: "/careers" },
   { label: "Contact", href: "/contact" },

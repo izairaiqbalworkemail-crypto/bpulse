@@ -10,14 +10,16 @@ export function MobileBar() {
   useEffect(() => {
     const hero = document.querySelector("[data-l7-hero]");
     const close = document.querySelector("[data-l7-close]");
+    const cleanup = document.getElementById("l7-cleanup")?.closest("section");
     if (!hero || !close || !("IntersectionObserver" in window)) return;
     const on = new Map<Element, boolean>();
     const io = new IntersectionObserver((entries) => {
       for (const entry of entries) on.set(entry.target, entry.isIntersecting);
-      setShow(!on.get(hero) && !on.get(close));
+      setShow(!on.get(hero) && !on.get(close) && !(cleanup && on.get(cleanup)));
     });
     io.observe(hero);
     io.observe(close);
+    if (cleanup) io.observe(cleanup);
     return () => io.disconnect();
   }, []);
 

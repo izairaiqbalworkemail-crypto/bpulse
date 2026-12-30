@@ -1,0 +1,79 @@
+.mark {
+  width: 2em;
+  height: 2em;
+  flex: none;
+  overflow: visible;
+}
+.back {
+  fill: #c9d2ff;
+}
+.front {
+  fill: #fff;
+  stroke: #3545ee;
+  stroke-width: 2;
+}
+.mark[data-on-dark] .back {
+  fill: #ffffff55;
+}
+.mark[data-on-dark] .front {
+  stroke: white;
+}
+.line {
+  fill: #171923;
+}
+.gap {
+  fill: #ff6547;
+}
+.lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  color: inherit;
+}
+.lockup[data-stacked] .words {
+  display: grid;
+  line-height: 0.95;
+}
+.words {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+}
+.words b {
+  font-weight: 620;
+  letter-spacing: -0.04em;
+}
+.words i {
+  font-style: normal;
+  font-weight: 560;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.78em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .back {
+    transform-origin: 34px 30px;
+    animation: register 0.9s var(--bp-ease, cubic-bezier(0.22, 1, 0.36, 1)) 0.15s both;
+  }
+  .gap {
+    animation: slip 0.9s var(--bp-ease, cubic-bezier(0.22, 1, 0.36, 1)) 0.15s both;
+  }
+}
+@keyframes register {
+  from {
+    transform: translate(5px, -4px);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes slip {
+  from {
+    transform: translateX(6px);
+    opacity: 0.35;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}

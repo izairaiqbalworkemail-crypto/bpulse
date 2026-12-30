@@ -1,7 +1,10 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { BrandMark } from "@/components/BrandMark";
-import { Monitor } from "../cleanup/Monitor";
+import { ToolRail } from "../cleanup/ToolRail";
+import { ReceiptPress } from "../cleanup/ReceiptPress";
+import { ServiceLockup } from "../cleanup/ServiceMark";
+import { cleanupPackages, cleanupPrice } from "@/content/cleanup";
 import { Explorer } from "@/components/pulse/Explorer";
 import { Portrait } from "@/components/pulse/Portrait";
 import { ProjectIllustration } from "@/components/pulse/work/ProjectIllustration";
@@ -100,20 +103,54 @@ function Hero() {
 
 function Cleanup() {
   return (
-    <section className={`${s.band} ${s.cloud}`} aria-labelledby="l7-cleanup">
-      <div className={`${s.wrap} ${s.cleanup}`}>
-        <div>
-          <p className="bp-label">Vibe Code Cleanup</p>
-          <h2 id="l7-cleanup">The last 20% isn&apos;t another prompt.</h2>
-          <p className={s.lede}>
-            You built a working app with AI. We help you decide what to keep, test the
-            parts your users count on and get the release ready.
-          </p>
-          <More href="/vibe-code-cleanup">Explore Vibe Code Cleanup</More>
+    <Seen as="section" labelledBy="l7-cleanup" className={s.rescue}>
+      <div className={s.printRoom}>
+        <div className={s.wrap + " " + s.cleanup}>
+          <div className={s.statement}>
+            <Link href="/vibe-code-cleanup" className={s.service}>
+              <ServiceLockup onDark />
+            </Link>
+            <h2 id="l7-cleanup">
+              Keep the app.
+              <br />
+              <em>
+                Lose the{" "}
+                <span>
+                  bugs.
+                  <svg viewBox="0 0 260 40" aria-hidden="true">
+                    <path
+                      d="M4 31Q98 1 254 10Q141 13 61 35"
+                      fill="none"
+                      stroke="#ff805e"
+                      strokeWidth="6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
+              </em>
+            </h2>
+            <p>
+              Built it with AI? We keep what works, remove duplicate code and fix security and
+              performance issues.
+            </p>
+            <div className={s.cleanupActions}>
+              <Link className={s.rescueButton} href="/vibe-code-cleanup#launch-check">
+                Rescue my app <span aria-hidden="true">↗</span>
+              </Link>
+              <More href="/vibe-code-cleanup#audit">See the $2 fix</More>
+            </div>
+            <p className={s.proof}>
+              <b>Sample shop.</b> The printer shows the original $2 balance, then the fixed receipt.
+            </p>
+          </div>
+          <ReceiptPress />
         </div>
-        <Monitor />
       </div>
-    </section>
+      <div className={s.wrap + " " + s.tools}>
+        <ToolRail />
+      </div>
+    </Seen>
   );
 }
 
@@ -396,15 +433,15 @@ function Prices({ now }: { now: Date }) {
     price: price.replace(monthly, ""),
     was: was ? was.replace(monthly, "") : null,
   }));
-  const existing = starts.find((plan) => plan.id === "existing");
-  if (existing) {
-    starts.push({
-      ...existing,
-      id: "ai-built",
-      label: "AI-built app",
-      href: "/vibe-code-cleanup#packages",
-    });
-  }
+  starts.push({
+    id: "ai-built",
+    label: "AI-built app",
+    engagement: cleanupPackages.review.name,
+    meter: "Written response",
+    price: cleanupPrice("review"),
+    was: null,
+    href: "/vibe-code-cleanup#packages",
+  });
   return (
     <section className={`${s.band} ${s.blue}`} aria-labelledby="l7-prices">
       <Seen className={`${s.wrap} ${s.startWrap}`}>

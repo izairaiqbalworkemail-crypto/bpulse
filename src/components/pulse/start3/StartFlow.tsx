@@ -2,13 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { brand } from "@/config/brand";
 import { goals, resolveGoal } from "@/content/goals";
@@ -38,6 +32,7 @@ import {
 import { Portrait } from "@/components/pulse/Portrait";
 import { ProjectIllustration } from "@/components/pulse/work/ProjectIllustration";
 import { Icon } from "./icons";
+import { Logo } from "@/components/Logo";
 import s from "./s3.module.css";
 
 /**
@@ -56,32 +51,32 @@ const DRAFT_KEY = "bp-start-draft-v3";
 const stepMeta: Record<StepId, { kicker: string; question: string; hint: string }> = {
   goal: {
     kicker: "Goal",
-    question: "What’s your goal?",
-    hint: "Pick a starting point or describe it in one sentence.",
+    question: "What are you building?",
+    hint: "Choose a starting point or tell us in your own words.",
   },
   stage: {
     kicker: "Stage",
-    question: "Where is it today?",
-    hint: "Choose the description that fits best. You can change it later.",
+    question: "Where does it stand?",
+    hint: "Pick the closest match. You can edit any answer in your brief.",
   },
   conditions: {
     kicker: "Challenges",
-    question: "Which issues have you run into?",
-    hint: "Pick any that apply or continue without selecting one.",
+    question: "What is going wrong?",
+    hint: "Choose any issues across the four categories, or skip this step.",
   },
   constraints: {
     kicker: "Constraints",
-    question: "What constraints apply?",
+    question: "What should we not miss?",
     hint: "These details help us plan access, handover and review.",
   },
   timing: {
     kicker: "Timing",
-    question: "When would you like to start?",
+    question: "When do you need it?",
     hint: "An approximate date helps us check availability.",
   },
   budget: {
     kicker: "Budget",
-    question: "What is the budget range?",
+    question: "What can you spend?",
     hint: "Optional. We use this range to check whether the proposed scope fits.",
   },
 };
@@ -95,7 +90,12 @@ function readDraft(): Draft | null {
     if (!raw) return null;
     const data = JSON.parse(raw) as Partial<Draft>;
     const a = data.answers;
-    if (!a || typeof a.goalText !== "string" || !Array.isArray(a.conditions) || !Array.isArray(a.constraints)) {
+    if (
+      !a ||
+      typeof a.goalText !== "string" ||
+      !Array.isArray(a.conditions) ||
+      !Array.isArray(a.constraints)
+    ) {
       return null;
     }
     return {
@@ -194,8 +194,14 @@ export function StartFlow({
   useEffect(() => {
     if (!ready || submission) return;
     try {
-      const empty = !answers.goalText && !answers.stage && !answers.conditions.length &&
-        !answers.constraints.length && !answers.timing && !answers.budget && !goalDraft;
+      const empty =
+        !answers.goalText &&
+        !answers.stage &&
+        !answers.conditions.length &&
+        !answers.constraints.length &&
+        !answers.timing &&
+        !answers.budget &&
+        !goalDraft;
       if (empty) window.sessionStorage.removeItem(DRAFT_KEY);
       else {
         const draft: Draft = { origin: query, answers, goalDraft, step: stepIndex };
@@ -273,9 +279,12 @@ export function StartFlow({
     }
   }, [stepIndex, reduce, moved]);
 
-  useEffect(() => () => {
-    if (advance.current) window.clearTimeout(advance.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (advance.current) window.clearTimeout(advance.current);
+    },
+    [],
+  );
 
   function set<K extends keyof BuilderAnswers>(key: K, value: BuilderAnswers[K]) {
     setAnswers((prev) => ({ ...prev, [key]: value }));
@@ -400,7 +409,7 @@ export function StartFlow({
   /* ── The real submission: the same request the live builder sends ── */
   async function submit() {
     if (!contact.name.trim() || !contact.email.trim() || !contact.consent) {
-      setError("A name, an email, and the consent box. That is all this needs.");
+      setError("Enter your name and email, then check the consent box to send your brief.");
       return;
     }
     if (!canReview || submitting) return;
@@ -556,7 +565,7 @@ export function StartFlow({
               <ProjectIllustration project={proof} />
             </span>
             <span className={s.ticketCoverText}>
-              <small>{proof.status === "study" ? "Engineering study" : projectStatusLabel[proof.status]}</small>
+              <small>{proof.status === "study" ? "Studio study" : projectStatusLabel[proof.status]}</small>
               <b>{proof.name}</b>
             </span>
           </Link>
@@ -635,21 +644,14 @@ export function StartFlow({
             </button>
           </div>
           <p className={s.fine}>
-            Write to <a href={`mailto:${brand.contact.email}`}>{brand.contact.email}</a> and quote
-            the reference above.
+            Write to <a href={`mailto:${brand.contact.email}`}>{brand.contact.email}</a> and quote the
+            reference above.
           </p>
         </div>
       </div>
     );
   }
 
-  const left = REVIEW - stepIndex;
-  const progressText =
-    step === "review"
-      ? "Review and send"
-      : left === 1
-        ? "Last question"
-        : `${left} quick questions left`;
   const meta = step === "review" ? null : stepMeta[step];
   const focusHeading = moved;
   const hint = (n: number) =>
@@ -674,18 +676,15 @@ export function StartFlow({
         ) : (
           <p className={s.context}>
             <span>
-              <small>Start a project</small>
-              <b>Six questions, one brief</b>
+              <b>Start a project</b>
             </span>
           </p>
         )}
 
         <div className={s.progress}>
           <p className={s.progressText} aria-live="polite">
-            <b>
-              {step === "review" ? "Brief" : `${stepIndex + 1} of ${REVIEW}`}
-            </b>
-            <span>{progressText}</span>
+            <b>{step === "review" ? "Review" : `0${stepIndex + 1} / 0${REVIEW}`}</b>
+            <span>{meta?.kicker ?? "Send your brief"}</span>
           </p>
           <ol className={s.dots} aria-label="Progress">
             {STEP_IDS.map((id, index) => (
@@ -731,11 +730,11 @@ export function StartFlow({
 
       <div className={s.grid}>
         {/* ── The question ── */}
-        <div className={s.ask}>
+        <div>
           <AnimatePresence mode="wait" initial={false} custom={dir}>
             <motion.div
               key={step}
-              className={s.panel}
+
               custom={dir}
               variants={{
                 enter: (d: number) => (reduce ? { opacity: 1, x: 0 } : { opacity: 0, x: 56 * d }),
@@ -755,9 +754,8 @@ export function StartFlow({
                   <p className={s.hint} id="s3-hint">
                     {preset && step === "goal" ? (
                       <>
-                        You came from{" "}
-                        <Link href={`/missions/${preset.mission ?? ""}`}>{preset.label}</Link>. It is
-                        pre-filled. Change it if it is wrong.
+                        We’ve filled in <Link href={`/missions/${preset.mission ?? ""}`}>{preset.label}</Link>{" "}
+                        for you. You can change it below.
                       </>
                     ) : (
                       meta.hint
@@ -774,11 +772,7 @@ export function StartFlow({
                     next();
                   }}
                 >
-                  <div
-                    className={`${s.tiles} ${s.tilesGoal}`}
-                    role="radiogroup"
-                    aria-labelledby="s3-question"
-                  >
+                  <div className={s.tiles} role="radiogroup" aria-labelledby="s3-question">
                     {goals.map((goal, index) => (
                       <label
                         key={goal.id}
@@ -807,6 +801,18 @@ export function StartFlow({
                   </div>
                   <label className={s.write}>
                     <span className="bp-sr">Or describe your project in one sentence</span>
+                    <svg
+                      aria-hidden="true"
+                      width="21"
+                      height="21"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M4 15 17 2l5 5L9 20l-6 1 1-6ZM4 15l5 5M14 5l5 5" />
+                    </svg>
                     <input
                       type="text"
                       value={goalDraft}
@@ -839,7 +845,7 @@ export function StartFlow({
 
               {step === "stage" ? (
                 <div className={s.answer}>
-                  <div className={`${s.tiles} ${s.tilesTwo}`} role="radiogroup" aria-labelledby="s3-question">
+                  <div className={s.tiles} role="radiogroup" aria-labelledby="s3-question">
                     {stages.map((option, index) => (
                       <label
                         key={option.id}
@@ -902,7 +908,7 @@ export function StartFlow({
                       );
                     })}
                   </div>
-                  <div className={s.groups}>
+                  <div>
                     {conditionGroups.map((name) => (
                       <fieldset key={name} className={s.group} data-active={group === name || undefined}>
                         <legend>
@@ -930,7 +936,7 @@ export function StartFlow({
                   </div>
                   <p className={s.count} aria-live="polite">
                     {answers.conditions.length === 0
-                      ? "None picked. You can skip this and the stage alone will do the matching."
+                      ? "No issues selected. We’ll use your project stage."
                       : `${answers.conditions.length} picked.`}
                   </p>
                 </div>
@@ -939,7 +945,7 @@ export function StartFlow({
               {step === "constraints" ? (
                 <fieldset className={`${s.answer} ${s.plainSet}`}>
                   <legend className="bp-sr">{stepMeta.constraints.question}</legend>
-                  <div className={`${s.tiles} ${s.tilesTwo}`}>
+                  <div className={s.tiles}>
                     {constraints.map((item, index) => (
                       <label key={item.id} className={`${s.tile} ${s.tileCheck}`}>
                         <input
@@ -960,11 +966,7 @@ export function StartFlow({
 
               {step === "timing" || step === "budget" ? (
                 <div className={s.answer}>
-                  <div
-                    className={`${s.tiles} ${step === "timing" ? s.tilesTwo : s.tilesBudget}`}
-                    role="radiogroup"
-                    aria-labelledby="s3-question"
-                  >
+                  <div className={s.tiles} role="radiogroup" aria-labelledby="s3-question">
                     {(step === "timing" ? timings : budgets).map((option, index) => (
                       <label
                         key={option}
@@ -1010,8 +1012,8 @@ export function StartFlow({
                     Where should we reply?
                   </Question>
                   <p className={s.hint}>
-                    An engineer reviews new briefs and usually replies within one business day. The
-                    reply is free.
+                    An engineer will read your brief and usually reply within one business day. There’s no
+                    charge for the first reply.
                   </p>
                   <input
                     type="text"
@@ -1061,8 +1063,8 @@ export function StartFlow({
                       <Icon name="check" size={16} />
                     </span>
                     <span className={s.tileLabel}>
-                      I agree that Breakthrough Pulse may store this brief and reply to this address.
-                      I can ask for it to be deleted at any time.
+                      I agree that Breakthrough Pulse may store this brief and reply to this address. I can
+                      ask for it to be deleted at any time.
                     </span>
                   </label>
                   {error ? (
@@ -1096,48 +1098,65 @@ export function StartFlow({
 
           {step !== "review" ? (
             <div className={s.foot}>
-            <div className={s.nav}>
-              {offer ? (
-                <button type="button" onClick={showBrief} className={s.peek}>
-                  <Icon name="doc" size={18} />
-                  <span>
-                    {offer.name} · <b>{deal ? deal.offer : offer.price}</b>
-                  </span>
-                  <i aria-hidden="true">↓</i>
-                </button>
-              ) : null}
-              {stepIndex > 0 ? (
+              <div className={s.nav}>
+                {offer ? (
+                  <button type="button" onClick={showBrief} className={s.peek}>
+                    <Icon name="doc" size={18} />
+                    <span>
+                      {offer.name} · <b>{deal ? deal.offer : offer.price}</b>
+                    </span>
+                    <i aria-hidden="true">↓</i>
+                  </button>
+                ) : null}
+                {stepIndex > 0 ? (
+                  <button
+                    type="button"
+                    onClick={back}
+                    className={`bp-btn bp-btn-quiet ${s.backBtn}`}
+                    aria-keyshortcuts="Backspace"
+                  >
+                    <Icon name="back" size={18} />
+                    <span>Back</span>
+                  </button>
+                ) : null}
                 <button
                   type="button"
-                  onClick={back}
-                  className={`bp-btn bp-btn-quiet ${s.backBtn}`}
-                  aria-keyshortcuts="Backspace"
+                  onClick={next}
+                  className={`bp-btn bp-btn-pulse ${s.go}`}
+                  aria-keyshortcuts="Enter"
                 >
-                  <Icon name="back" size={18} />
-                  <span>Back</span>
+                  {stepIndex < REVIEW - 1 ? "Continue" : "See my brief"}
+                  <span className="bp-btn-arrow" aria-hidden="true">
+                    →
+                  </span>
                 </button>
-              ) : null}
-              <button
-                type="button"
-                onClick={next}
-                className={`bp-btn bp-btn-pulse ${s.go}`}
-                aria-keyshortcuts="Enter"
-              >
-                {stepIndex < REVIEW - 1 ? "Continue" : "See my brief"}
-                <span className="bp-btn-arrow" aria-hidden="true">
-                  →
-                </span>
-              </button>
-              <p className={s.keys} aria-hidden="true">
-                <kbd>1</kbd>–<kbd>{Math.min(9, step === "goal" ? goals.length : step === "stage" ? stages.length : step === "conditions" ? conditions.filter((item) => item.group === group).length : step === "constraints" ? constraints.length : step === "timing" ? timings.length : budgets.length)}</kbd> choose
-                <kbd>Enter</kbd> continue
-                {stepIndex > 0 ? (
-                  <>
-                    <kbd>⌫</kbd> back
-                  </>
-                ) : null}
-              </p>
-            </div>
+                <p className={s.keys} aria-hidden="true">
+                  <kbd>1</kbd>–
+                  <kbd>
+                    {Math.min(
+                      9,
+                      step === "goal"
+                        ? goals.length
+                        : step === "stage"
+                          ? stages.length
+                          : step === "conditions"
+                            ? conditions.filter((item) => item.group === group).length
+                            : step === "constraints"
+                              ? constraints.length
+                              : step === "timing"
+                                ? timings.length
+                                : budgets.length,
+                    )}
+                  </kbd>{" "}
+                  choose
+                  <kbd>Enter</kbd> continue
+                  {stepIndex > 0 ? (
+                    <>
+                      <kbd>⌫</kbd> back
+                    </>
+                  ) : null}
+                </p>
+              </div>
               <span className={s.navEnd}>
                 {canReview && stepIndex < REVIEW - 1 ? (
                   <button type="button" onClick={() => goTo(REVIEW)} className={s.textBtn}>
@@ -1162,17 +1181,24 @@ export function StartFlow({
           aria-label="Your project brief so far"
           data-open={briefOpen || step === "review" || undefined}
         >
+          <div className={s.clamp} aria-hidden="true">
+            <i />
+          </div>
           <div className={s.paper}>
+            <div className={s.letterhead} aria-hidden="true">
+              <Logo />
+              bpulse
+              <span>Draft</span>
+            </div>
             <div className={s.paperHead}>
               <p className={s.paperTitle}>
-                <small>Pulse Brief · Draft</small>
-                <b>Your brief</b>
+                <b>Project brief</b>
               </p>
               <span className={s.paperCount}>
                 {answeredCount} / {REVIEW}
               </span>
               {canReview ? (
-                <button type="button" onClick={downloadBrief} className={s.save}>
+                <button type="button" onClick={downloadBrief} className={s.save} title="Save my brief">
                   <Icon name="download" size={18} />
                   <span>Save my brief</span>
                 </button>
@@ -1191,19 +1217,19 @@ export function StartFlow({
               ) : null}
             </div>
 
-            <div className={s.paperBody}>
-              <dl id="s3-brief-lines" className={s.lines}>
+            <div className={s.paperBody} id="s3-brief-lines">
+              <dl>
                 {lines.map((line) => (
                   <div
                     key={line.label}
                     className={s.line}
-                    data-set={Boolean(line.value) || undefined}
                     data-current={line.step === stepIndex || undefined}
                   >
                     <dt>{line.label}</dt>
                     <dd>
                       <button
                         type="button"
+                        title={`Edit ${line.label.toLowerCase()}`}
                         onClick={() => goTo(line.step)}
                         aria-label={`${line.label}: ${line.value ?? "not answered"}. Edit`}
                       >
@@ -1219,7 +1245,11 @@ export function StartFlow({
                           </motion.span>
                         ) : (
                           <span className={s.blank} aria-hidden="true">
-                            {line.step === stepIndex ? <i className={s.caret} /> : null}
+                            {line.step === stepIndex ? (
+                              <i className={s.caret} />
+                            ) : step === "review" ? (
+                              "Add"
+                            ) : null}
                           </span>
                         )}
                       </button>
@@ -1228,12 +1258,22 @@ export function StartFlow({
                 ))}
               </dl>
 
-              <div className={s.match} aria-live="polite">
+              <div aria-live="polite">
                 {ticket ?? (
                   <p className={s.waiting}>
-                    <span aria-hidden="true" className={s.waitingMark} />
-                    {result.emptyReason ??
-                      "Choose a goal or stage to see a recommendation and its published price."}
+                    <svg
+                      viewBox="0 0 36 36"
+                      width="33"
+                      height="33"
+                      aria-hidden="true"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    >
+                      <path d="M7 3Q-1 26 31 21M23 14l9 7-8 8" />
+                    </svg>
+                    {result.emptyReason ?? "Choose a goal or stage to see how we’d start and what it costs."}
                   </p>
                 )}
               </div>
@@ -1289,8 +1329,8 @@ export function StartFlow({
                       ) : null}
                     </section>
                     <p>
-                      We confirm who can join before you commit. Independent collaborators
-                      participate by agreement.
+                      We confirm who can join before you commit. Independent collaborators participate by
+                      agreement.
                     </p>
                   </div>
                 </details>
@@ -1298,8 +1338,8 @@ export function StartFlow({
 
               {step === "review" && !offer ? (
                 <p className={s.fine}>
-                  Your brief needs an individual review before we can recommend an engagement. Send
-                  it to the studio for a free written response.
+                  Your brief needs an individual review before we can recommend an engagement. Send it to the
+                  studio for a free written response.
                 </p>
               ) : null}
 
@@ -1307,9 +1347,14 @@ export function StartFlow({
                 <p className={s.fine}>
                   An engineer confirms scope, availability and pricing before work starts.{" "}
                   <Link href={offer.href + query}>See offer</Link>
+                  {proof?.status === "study" &&
+                    " We built the linked example in the studio to illustrate this approach."}
                 </p>
               ) : null}
             </div>
+          </div>
+          <div aria-hidden="true" className={s.pencil}>
+            <i />
           </div>
         </aside>
       </div>

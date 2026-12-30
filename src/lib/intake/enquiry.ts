@@ -8,6 +8,7 @@ import { getMatch } from "@/lib/match/store";
 import { checkIntakeLimit } from "@/lib/rate-limit";
 import { generateRead } from "@/lib/read/generate";
 import { digest, emailAddress, issueLink, jsonBody, limited } from "@/lib/workspace/security";
+import { validCleanupLink } from "./cleanup";
 import { readAttribution } from "./attribution";
 import { safeDbError } from "./log-error";
 import { resolveOrigin } from "./origin";
@@ -33,7 +34,8 @@ export function validateEnquiry(channel: Channel, body: Fields) {
   const requestId = text(body.requestId ?? body.clientId);
   if (!email || !/^[a-zA-Z0-9:_-]{8,128}$/.test(requestId)) return null;
   const cleanup = channel === "contact" && text(body.source) === "vibe-code-cleanup";
-  if (cleanup && text(body.type) !== "project-enquiry") return null;
+  if (cleanup && (text(body.type) !== "project-enquiry" ||
+    !validCleanupLink(input.link) || !validCleanupLink(input.codeLocation))) return null;
   if (!Object.entries(input).every(([key,value]) => {
     if (!/^[a-zA-Z][a-zA-Z0-9_-]{0,49}$/.test(key) || key === "constructor") return false;
     if (key === "workspaceConsent") return cleanup && typeof value === "boolean";
