@@ -3,10 +3,10 @@
   "version": "12.8.2",
   "metrics": {
     "largest-contentful-paint": "3.2 s",
-    "first-contentful-paint": "1.4 s",
+    "first-contentful-paint": "1.5 s",
     "cumulative-layout-shift": "0",
     "total-blocking-time": "30 ms",
-    "speed-index": "1.4 s"
+    "speed-index": "1.5 s"
   },
   "scores": {
     "performance": 0.93,

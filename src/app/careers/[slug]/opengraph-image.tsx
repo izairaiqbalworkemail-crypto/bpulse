@@ -18,14 +18,12 @@ export default async function Image({
         padding: 72,
         width: "100%",
         height: "100%",
-        background: "#191916",
-        color: "white",
+        background: "#f8f9fc",
+        color: "#171923",
         fontSize: 38,
       }}
     >
-      <div style={{ borderLeft: "14px solid #ff4928", paddingLeft: 24 }}>
-        Breakthrough Pulse / Careers
-      </div>
+      <div style={{ color: "#3545ee" }}>Breakthrough Pulse / Careers</div>
       <div
         style={{
           fontSize: role.title.length > 50 ? 58 : 88,
@@ -34,7 +32,7 @@ export default async function Image({
       >
         {role.title}
       </div>
-      <div style={{ color: "#ff866a" }}>
+      <div style={{ color: "#3545ee" }}>
         {role.location + " · " + role.band}
       </div>
     </div>,

@@ -1,15 +1,15 @@
 # Careers at Breakthrough Pulse
 
-[Desktop](desktop.jpg) · [Mobile](mobile.jpg) · [27-second browser recording](walkthrough.mp4)
+[Desktop](desktop.jpg) · [Mobile](mobile.jpg) · [Browser walkthrough](walkthrough.mp4)
 
-The new opening brings three people from the public directory into one photographic composition. Switching the centre portrait changes the caption and profile link. The directory distinguishes the founder, independent practice and professional network. The introduction names Lahore as the studio’s home.
+The original “Apply to the studio” page is back, with its blue and white palette, animated hiring path, role list and application form. The job pages, candidate portal and onboarding use the same typography and controls. Role titles open the full descriptions. Applicants can still apply directly from the list.
 
 ## Walk through the work
 
 | Visit | Evidence |
 | --- | --- |
-| Find an opening and check the pay | [Openings](openings.jpg) · [Role](role.jpg) · [Mobile role](mobile-role.jpg) |
-| Explore the work and meet the people | [Products](products.jpg) · [Engineering decision](culture.jpg) · [Profiles](profiles.jpg) |
+| Find an opening and check the pay | [Desktop openings](roles-list.jpg) · [Mobile openings](openings.jpg) · [Role](role.jpg) · [Mobile role](mobile-role.jpg) |
+| Explore the work and meet the people | [How we work](culture.jpg) · [Profiles](profiles.jpg) |
 | Understand the process and apply | [Hiring](process.jpg) · [Application](apply.jpg) · [Confirmation](confirmation.jpg) |
 | Verify a private link and complete the diagnostic | [Access](access.jpg) · [Candidate portal](portal.jpg) · [Diagnostic](diagnostic.jpg) |
 | Assign, review and decide | [Studio](board.jpg) · [Mobile desk](studio-mobile.jpg) · [Independent review](reviewer.jpg) · [Offer](offer.jpg) |
@@ -20,14 +20,14 @@ The initial audit compared [the public site](https://www.bpulse.dev/careers) wit
 ## Verification
 
 - The isolated Next.js 16.5.3 production build, TypeScript and scoped ESLint passed. Vitest passed 405 tests and skipped 92. A separate run with local database integration enabled passed 12 careers and mail tests, including tests shared with the main suite. The local migration used the existing PostgreSQL schema.
-- [Browser results](matrix.json) cover Chromium, Firefox and WebKit at 320, 390, 430, 768, 1024, 1440 and 1920 pixels. Twelve views include the directory, open and planned roles, access, Studio, role editor, candidate file, onboarding, diagnostic, offer, peer review and receipt. Automated checks cover HTTP status, horizontal overflow, headings, image errors, indexing directives and selected keyboard interactions. Public pages used a production build over local HTTPS. Authenticated work and fixture submissions used an isolated development server.
-- [Synthetic journey](journey.json) covers discovery, a restored draft, a saved application, verified access, diagnostic, interview and rescheduling, paid sample, two independent reviewers, offer acceptance, onboarding acknowledgement and supervised work. Browser actions and direct authenticated requests exercised the same handlers. The scripted 390px run found the role in 1.04 seconds and reached confirmation in 3 seconds from the first click. Those are automation timings. Human completion time, satisfaction and field INP remain unmeasured.
+- [Browser results](matrix.json) cover Chromium, Firefox and WebKit at 320, 390, 430, 768, 1024, 1440 and 1920 pixels. Twelve views include the directory, open and planned roles, access, Studio, role editor, candidate file, onboarding, diagnostic, offer, peer review and receipt. Automated checks cover HTTP status, horizontal overflow, headings, image errors, indexing directives and selected keyboard interactions. Public pages used a production build over local HTTPS. Authenticated work and fixture submissions used an isolated development server. An initial Firefox visit to Studio reported a script syntax error. It did not recur in either of two full reruns. All 252 checks passed on the final build.
+- [Synthetic journey](journey.json) covers discovery, a restored draft, a saved application, verified access, diagnostic, interview and rescheduling, paid sample, two independent reviewers, offer acceptance, onboarding acknowledgement and supervised work. Browser actions and direct authenticated requests exercised the same handlers. The scripted 390px run found the role in 0.29 seconds and reached confirmation in 3.93 seconds from the automated scroll to the openings. Those are automation timings. Human completion time, satisfaction and field INP remain unmeasured.
 - [Additional cases](additional.json) cover publication permissions, paused and closed intake controls, assignment, cross-application isolation, rejection, withdrawal, retention and erasure. The main journey also checked receipt visibility after a rapid submission of a restored draft and challenged link replay, expiry, unauthorized access, stage skipping, duplicate votes, sign-out, an unsafe URL and a failed provider. Mail went only to a loopback simulator. Signed webhook tests used local fixtures.
 - [Burst results](scale.json) used 10,067 synthetic applications, 160 paginated reads and 160 writes. Sixteen concurrent submissions for one address produced one record. A [two-minute run](steady.json) sustained two Studio reads and four unique applications per second. All 720 requests succeeded. Read and write p95s were 519 and 462 ms respectively. All 480 receipts reached simulated provider acceptance. The local dev server shared the machine with other checks, used two DB connections and bypassed Upstash. Real provider throughput and production capacity remain unverified.
 
 | Mobile Lighthouse 12.8.2 | Performance | Accessibility | SEO | LCP | CLS |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [Careers](perf.json) | 89 | 100 | 100 | 3.7 s | 0 |
+| [Careers](perf.json) | 90 | 100 | 100 | 3.6 s | 0 |
 | [Role](roleperf.json) | 93 | 100 | 100 | 3.2 s | 0 |
 
 These are simulated mobile runs against local production builds. Performance and LCP remain short of the 95 and 2.5 s targets. The detailed files list remaining costs including shared CSS and JavaScript. Repeat on staging with production caching and consent settings.
@@ -47,12 +47,12 @@ No deployment, outbound candidate emails, new paid infrastructure or migration t
 
 An early-career contributor can **learn** by reproducing a failure and **contribute** a regression test. An independent specialist or product engineer can **own** a release and its handover. A technical lead can **lead** a review, a principal specialist can **teach** the reasoning behind the decision, and product or engineering leadership can **build** the next practice or product. This proposal carries no promotion, compensation or mentoring commitment.
 
-## Art direction and references
+## Design and references
 
-Three browser passes changed the composition. A single portrait became a three-person photographic spread. The second pass aligned the crops on small screens, tied each caption to its portrait and moved product exploration into a keyboard-operated product selector. The last pass tightened role headings, application recovery, receipt positioning and onboarding numbering. The skyline asset was removed.
+The reference for the restored design was the original careers page at `98a14907a602fe43c9fd834915bed35fdc1275c6`. The team section distinguishes studio members from the wider network. Links below the working principles take visitors to existing products, engineering studies and the proof lab. Keyboard users can move through the hiring steps with arrow keys and retain focus when using the panel controls. Darker secondary text improves readability on tinted sections.
 
 - Role discovery and process clarity drew on [Linear](https://linear.app/careers), [Stripe](https://stripe.com/jobs), [Figma](https://www.figma.com/careers/), [Vercel](https://vercel.com/careers), [PostHog](https://posthog.com/careers), [GitLab](https://about.gitlab.com/jobs/), [Notion](https://www.notion.com/careers), [Apple](https://www.apple.com/careers/us/) and [Anthropic](https://www.anthropic.com/careers).
-- For pacing, image captions and linking a decision to a case study, references included [Instrument](https://www.instrument.com/careers), [Pentagram](https://www.pentagram.com/work), [COLLINS](https://www.wearecollins.com/work/), [Magnum Photos](https://www.magnumphotos.com/) and [MoMA Magazine](https://www.moma.org/magazine/). [D&AD's Recruitment Race](https://www.dandad.org/work/d-ad-awards-archive/recruitment-race) informed the choice to show a candidate an engineering decision before asking for an application.
+- Other references reviewed during exploration included [Instrument](https://www.instrument.com/careers), [Pentagram](https://www.pentagram.com/work), [COLLINS](https://www.wearecollins.com/work/), [Magnum Photos](https://www.magnumphotos.com/) and [MoMA Magazine](https://www.moma.org/magazine/). [D&AD's Recruitment Race](https://www.dandad.org/work/d-ad-awards-archive/recruitment-race) was also reviewed.
 - Gallery research included [Awwwards typography](https://www.awwwards.com/websites/typography/), [minimal sites](https://www.awwwards.com/websites/minimal/), [CSS Design Awards](https://www.cssdesignawards.com/) and [Siteinspire](https://www.siteinspire.com/). Some galleries and interactive sites were only partially accessible. No independently verified count of hundreds of examples is claimed.
 - Implementation references included [Google's job posting requirements](https://developers.google.com/search/docs/appearance/structured-data/job-posting), [OWASP's recovery guidance](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) and [Resend event types](https://resend.com/docs/webhooks/event-types).
 
@@ -66,5 +66,6 @@ Three browser passes changed the composition. A single portrait became a three-p
 | Candidate access and mail | `d87626d5e835fb80f0b28fe9d7d818d038c9120e` |
 | Recruitment Studio | `64aca23e16151112b9a98f403313fe31c279a883` |
 | Offer acceptance and onboarding | `fa46621d34207385ecbefc009dbe238709fd19a5` |
+| Superseded photo layout | `b4578996b9dd55606551506d9fde4aaaf77c72b3` |
 
-The final redesign is the commit introducing this report. Find it with `git log -1 --diff-filter=A --format=%H -- docs/talent-001/README.md`. These checkpoints are local. Reverting code does not roll back database changes.
+Find the local restoration checkpoint with `git log -1 --diff-filter=A --format=%H -- src/components/pulse/careers5/Path.tsx`. Reverting application code leaves database migrations in place.

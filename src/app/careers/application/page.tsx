@@ -35,9 +35,7 @@ export default async function Application() {
               Careers ↗
             </Link>
           </div>
-          <h1>
-            My <em>application</em>
-          </h1>
+          <h1>My application</h1>
           <p>
             Use the email you applied with. Your private link works once and
             expires in 15 minutes.
