@@ -2,6 +2,16 @@
 
 Updated 30 Dec 2026. The newest section supersedes historical notes below.
 
+## Mission 015 · Product portfolio integration checkpoint
+
+The parent site now presents four company products from `src/content/products.ts`:
+Relay, Kept, Clipdesk and Perkly. Public pages: `/products` and
+`/products/[slug]`. Perkly's parent page is `/products/perkly`. External Perkly
+CTA: `https://perkly.bpulse.dev/`, verified 200 on 30 December 2026. Perkly
+remains early access. Production health reported the database unavailable.
+Payments, sponsorships and payouts stay off. Nothing from this mission was
+deployed. Record: `docs/MISSION-015.md`.
+
 ## P003 · Production certification pending
 
 Local candidate `0238cd39324c75ba9c011811ea6dd0a1a5ed7b63` descends from `faa9833` with all 11 checkpoints preserved. See the [release record](../bpulse-platform/docs/P003.md), [four-role recording](../bpulse-platform/docs/evidence/p003/local-four-roles.mp4) and [performance report](../bpulse-platform/docs/P003-PERFORMANCE.md). The local checks cover two API processes, actual local MinIO and ClamAV, mail-catcher continuity, a Kept test server, permissions and recovery. Hosted staging, live Resend, approved providers and authorized customer migration remain open. Legacy Next.js stays authoritative. No cutover or new paid service.

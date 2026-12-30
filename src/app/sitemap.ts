@@ -43,7 +43,11 @@ const pageUpdated: Record<string, string> = {
   "/work": "2026-12-24",
   "/team": "2026-12-24",
   "/team/aneeb": "2026-12-27",
-  "/products": "2026-12-26",
+  "/products": "2026-12-30",
+  "/products/relay": "2026-12-30",
+  "/products/kept": "2026-12-30",
+  "/products/clipdesk": "2026-12-30",
+  "/products/perkly": "2026-12-30",
 };
 
 /** A guide carries its own updated date; a legal document carries its version date. */
@@ -56,6 +60,8 @@ const documentUpdated = new Map(
 const projectUpdated: Record<string, string> = {
   "/work/relay": "2026-12-25",
   "/work/clipdesk": "2026-12-25",
+  "/work/kept": "2026-12-30",
+  "/work/perkly": "2026-12-30",
   "/work/breakthrough-pulse": "2026-12-25",
 };
 
@@ -79,8 +85,10 @@ function imagesFor(path: string): string[] {
     if (person?.photo) images.add(abs(person.photo));
   }
 
-  if (path === "/products") {
-    for (const product of products) {
+  if (path === "/products" || path.startsWith("/products/")) {
+    const listed =
+      path === "/products" ? products : products.filter((product) => `/products/${product.slug}` === path);
+    for (const product of listed) {
       for (const view of product.views) images.add(abs(view.src));
       images.add(abs(product.mobile.src));
     }
@@ -153,6 +161,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...publishedTechnologies.map((technology) => technology.href),
     ...guides.map((guide) => `/guides/${guide.slug}`),
     ...projects.map((p) => "/work/" + p.id),
+    ...products.map((product) => `/products/${product.slug}`),
     ...capabilities.map((c) => c.href),
     ...missions.map((mission) => `/missions/${mission.slug}`),
     ...specialists.map((person) => `/team/${person.id}`),

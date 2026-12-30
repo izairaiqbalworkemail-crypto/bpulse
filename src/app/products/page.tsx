@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ClipdeskMark, RelayMark } from "@/components/pulse/products/identity";
+import { ProductMark } from "@/components/pulse/products/identity";
 import { Closing, cx } from "@/components/pulse/pricing2/parts";
 import p from "@/components/pulse/pricing2/p2.module.css";
 import { Cross, Tick } from "@/components/pulse/engage2/art";
@@ -11,11 +11,13 @@ import { FeatureTiles, ProductStage } from "@/components/pulse/engage2/stage";
 import c from "@/components/pulse/engage2/stage.module.css";
 import { technologyHref } from "@/content/knowledge";
 import {
-  productStatusLabel,
+  productCta,
+  productPath,
   products,
   productsAhead,
   productsCheckedOn,
   productsIntro,
+  releaseLabel,
 } from "@/content/products";
 import { getProject } from "@/content/projects";
 import { metadataFor, seoCopy } from "@/content/seo-copy";
@@ -27,10 +29,6 @@ export const metadata: Metadata = metadataFor("/products");
 
 const action = { href: "/read", label: "Get a free project review" };
 
-function Mark({ slug }: Readonly<{ slug: string }>) {
-  return slug === "relay" ? <RelayMark /> : <ClipdeskMark />;
-}
-
 export default function ProductsPage() {
   return (
     <>
@@ -40,7 +38,7 @@ export default function ProductsPage() {
         path="/products"
         items={products.map((product) => ({
           name: product.name,
-          url: `/work/${product.slug}`,
+          url: productPath(product.slug),
           description: product.line,
         }))}
       />
@@ -50,30 +48,15 @@ export default function ProductsPage() {
           slug={product.slug}
           name={product.name}
           description={product.line}
-          url={product.site.href}
-          applicationCategory={
-            product.slug === "clipdesk" ? "MultimediaApplication" : "BusinessApplication"
-          }
-          operatingSystem={product.slug === "clipdesk" ? "macOS" : "Web"}
+          url={product.site.available ? product.site.href : productPath(product.slug)}
+          applicationCategory={product.applicationCategory}
+          operatingSystem={product.operatingSystem}
           image={product.views[0]?.src}
           screenshot={product.views.map((view) => view.src)}
           authorId="aneeb"
-          offers={{
-            price: 0,
-            priceCurrency: "USD",
-            description:
-              product.slug === "relay"
-                ? "Free plan, no card required. Pro and Team plans are listed as coming soon."
-                : "Free and MIT licensed.",
-          }}
-          license={
-            product.slug === "clipdesk" ? "https://opensource.org/licenses/MIT" : undefined
-          }
-          codeRepository={
-            product.slug === "clipdesk"
-              ? "https://github.com/aneebiqbal/dare-engine"
-              : undefined
-          }
+          offers={product.offers}
+          license={product.license}
+          codeRepository={product.codeRepository}
         />
       ))}
     <Page>
@@ -82,7 +65,7 @@ export default function ProductsPage() {
           <div className={s.howSay}>
             <Trail items={[{ name: "Products" }]} path="/products" />
             <h1 id="products-heading" className={p.h1}>
-              Products the studio <em>builds and runs.</em>
+              Products the company <em>builds and runs.</em>
             </h1>
             <p className={s.lead}>{productsIntro}</p>
             <Link href={action.href} className={cx("bp-btn bp-btn-pulse", p.big)}>
@@ -92,26 +75,34 @@ export default function ProductsPage() {
               </span>
             </Link>
             <p className={c.heroVisits}>
-              {products.map((product) => (
-                <ProductLink
-                  key={product.slug}
-                  href={product.site.href}
-                  className={s.textLink}
-                >
-                  Visit {product.name}
-                  <i aria-hidden="true">↗</i>
-                </ProductLink>
-              ))}
+              {products.map((product) => {
+                const cta = productCta(product);
+                return cta.external ? (
+                  <ProductLink key={product.slug} href={cta.href} className={s.textLink}>
+                    {cta.label}
+                    <i aria-hidden="true">↗</i>
+                  </ProductLink>
+                ) : (
+                  <Link key={product.slug} href={cta.href} className={s.textLink}>
+                    {cta.label}
+                  </Link>
+                );
+              })}
             </p>
           </div>
 
           <nav className={s.pair} aria-label="Jump to a product">
             {products.map((product) => (
-              <a key={product.slug} href={`#${product.slug}`} className={s.pairTile}>
-                <Mark slug={product.slug} />
+              <a
+                key={product.slug}
+                href={`#${product.slug}`}
+                className={s.pairTile}
+                data-tone={product.slug}
+              >
+                <ProductMark slug={product.slug} />
                 <span>
                   <b>{product.name}</b>
-                  <span>{productStatusLabel[product.status]}</span>
+                  <span>{releaseLabel[product.release]}</span>
                 </span>
               </a>
             ))}
@@ -121,6 +112,7 @@ export default function ProductsPage() {
 
       {products.map((product) => {
         const project = getProject(product.slug);
+        const cta = productCta(product);
         return (
           <article
             key={product.slug}
@@ -132,9 +124,9 @@ export default function ProductsPage() {
             <div className="bp-shell">
               <div className={s.productGrid}>
                 <div className={s.productSay}>
-                  <p className={s.status}>{productStatusLabel[product.status]}</p>
+                  <p className={s.status}>{releaseLabel[product.release]}</p>
                   <h2 id={`${product.slug}-heading`} className={s.productName}>
-                    <Mark slug={product.slug} />
+                    <ProductMark slug={product.slug} />
                     {product.name}
                   </h2>
                   <p className={s.productLine}>{product.line}</p>
@@ -150,10 +142,19 @@ export default function ProductsPage() {
                     ))}
                   </ol>
                   <p className={c.actions}>
-                    <ProductLink href={product.site.href} className={s.productLink}>
-                      Visit {product.name}
-                      <i aria-hidden="true">↗</i>
-                    </ProductLink>
+                    {cta.external ? (
+                      <ProductLink href={cta.href} className={s.productLink}>
+                        {cta.label}
+                        <i aria-hidden="true">↗</i>
+                      </ProductLink>
+                    ) : (
+                      <Link href={cta.href} className={s.productLink}>
+                        {cta.label}
+                      </Link>
+                    )}
+                    <Link href={productPath(product.slug)} className={c.ghost}>
+                      Product page
+                    </Link>
                     <Link href={`/work/${product.slug}`} className={c.ghost}>
                       How we built it
                     </Link>
@@ -161,10 +162,11 @@ export default function ProductsPage() {
                 </div>
                 <ProductStage
                   host={product.site.host}
-                  href={product.site.href}
+                  href={product.site.available ? product.site.href : productPath(product.slug)}
                   views={product.views}
                   mobile={product.mobile}
                   checkedOn={productsCheckedOn}
+                  caption={product.site.available ? "The public site" : "Product illustration"}
                 />
               </div>
 

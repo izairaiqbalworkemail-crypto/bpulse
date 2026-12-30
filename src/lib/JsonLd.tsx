@@ -132,7 +132,7 @@ export function OrganizationJsonLd() {
       "@type": "Brand",
       "@id": productEntityId(product.slug),
       name: product.name,
-      url: product.site.href,
+      url: product.site.available ? product.site.href : `${brand.url}/products/${product.slug}`,
     })),
   };
   const founder = findSpecialist("aneeb");

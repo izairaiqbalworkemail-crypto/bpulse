@@ -5,6 +5,7 @@ import { capabilities } from "@/content/capabilities";
 import { ladder, noDiscount } from "@/content/ladder";
 import { activeOffer, offerEndLabel, offerPrice } from "@/content/launch-offer";
 import { pricingIncluded } from "@/content/pricing";
+import { studioKindLabel } from "@/content/products";
 import { projects, projectStatusLabel, type ProjectEntry } from "@/content/projects";
 import { readAfter, readSpecimen } from "@/content/read";
 import { slicePage } from "@/content/slice";
@@ -95,7 +96,7 @@ export const email = brand.contact.email;
 
 const project = (id: string) => projects.find((item) => item.id === id);
 export const statusOf = (item: ProjectEntry) =>
-  item.kind === "studio" ? `Studio product · ${projectStatusLabel[item.status]}` : projectStatusLabel[item.status];
+  studioKindLabel(item.id, item.kind, projectStatusLabel[item.status]);
 
 export const shelf = ["myusta", "deepidv", "wearmeout", "sully", "olx-mall", "mythos-archive", "fullscript", "dubizzle-motors"]
   .map(project)

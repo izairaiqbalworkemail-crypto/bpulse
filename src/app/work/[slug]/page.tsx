@@ -52,29 +52,14 @@ export default async function ProjectPage({ params }: Props) {
           name={product.name}
           description={product.line}
           url={product.site.href}
-          applicationCategory={
-            product.slug === "clipdesk" ? "MultimediaApplication" : "BusinessApplication"
-          }
-          operatingSystem={product.slug === "clipdesk" ? "macOS" : "Web"}
+          applicationCategory={product.applicationCategory}
+          operatingSystem={product.operatingSystem}
           image={product.views[0]?.src}
           screenshot={product.views.map((view) => view.src)}
           authorId={p.contributions[0]?.personId}
-          offers={{
-            price: 0,
-            priceCurrency: "USD",
-            description:
-              product.slug === "relay"
-                ? "Free plan, no card required. Pro and Team plans are listed as coming soon."
-                : "Free and MIT licensed.",
-          }}
-          license={
-            product.slug === "clipdesk" ? "https://opensource.org/licenses/MIT" : undefined
-          }
-          codeRepository={
-            product.slug === "clipdesk"
-              ? "https://github.com/aneebiqbal/dare-engine"
-              : undefined
-          }
+          offers={product.offers}
+          license={product.license}
+          codeRepository={product.codeRepository}
         />
       ) : null}
       <TrackOnMount event="lot.opened" props={{ slug: p.id }} />

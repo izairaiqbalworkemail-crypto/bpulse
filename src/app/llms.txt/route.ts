@@ -2,6 +2,7 @@ import { brand } from "@/config/brand";
 import { capabilities } from "@/content/capabilities";
 import { publishedIndustries, publishedTechnologies } from "@/content/knowledge";
 import { ladder } from "@/content/ladder";
+import { productPath, products, releaseLabel } from "@/content/products";
 import { missions } from "@/content/missions";
 
 export const revalidate = 86400;
@@ -61,6 +62,8 @@ ${item("Home", "/", "studio homepage")}
 ${item("Services", "/services", "engineering disciplines")}
 ${item("Services by product need", "/missions", "problem-focused services")}
 ${item("Work library", "/work", "engineering studies and studio products")}
+${item("Products", "/products", "the company product portfolio")}
+${products.map((product) => item(product.name, productPath(product.slug), `${releaseLabel[product.release]}. ${product.line}`)).join("\n")}
 ${item("Pricing", "/pricing", "published prices")}
 ${item("Process", "/how-it-works", "how a project runs")}
 ${item("Team", "/team", "specialist profiles")}

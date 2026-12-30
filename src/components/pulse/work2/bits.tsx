@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCapability, offerForCapability } from "@/content/capabilities";
 import { activeOffer, offerEndLabel, offerPrice } from "@/content/launch-offer";
+import { studioKindLabel } from "@/content/products";
 import {
   projectStatusLabel,
   type ProjectEntry,
@@ -19,9 +20,7 @@ export const STUDY_LINE =
   "A study describes an engineering pattern. It does not establish that bpulse delivered work for the company named.";
 
 export const kindLabel = (p: ProjectEntry) =>
-  p.kind === "studio"
-    ? `Studio product · ${projectStatusLabel[p.status]}`
-    : projectStatusLabel[p.status];
+  studioKindLabel(p.id, p.kind, projectStatusLabel[p.status]);
 
 export function Arrow() {
   return (
@@ -49,9 +48,7 @@ export function CoverCard({
         <ProjectCover project={project} />
       </span>
       <span className={studio ? `${s.cardKind} ${s.cardKindStudio}` : s.cardKind}>
-        {studio
-          ? `Studio product · ${projectStatusLabel[project.status]}`
-          : projectStatusLabel[project.status]}
+        {kindLabel(project)}
       </span>
       <span className={s.cardName}>
         {project.name}

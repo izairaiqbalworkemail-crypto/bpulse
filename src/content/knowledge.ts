@@ -16,6 +16,7 @@
  */
 import { capabilities, type Capability } from "./capabilities";
 import { guides } from "./guides";
+import { productPath, products } from "./products";
 import { projects, type ProjectEntry } from "./projects";
 import { specialists } from "./specialists";
 
@@ -345,7 +346,7 @@ const pages: [title: string, sub: string, href: string, keywords: string][] = [
   ["Pricing", "Published prices for every engagement", "/pricing", "cost rates price"],
   ["How it works", "What happens after you write to us", "/how-it-works", "process steps delivery"],
   ["The standard", "How quality is kept", "/standard", "engineering standard quality"],
-  ["Products", "Relay and Clipdesk", "/products", "relay clipdesk"],
+  ["Products", "Relay, Kept, Clipdesk and Perkly", "/products", "relay kept clipdesk perkly"],
   ["About", "Who owns and runs the studio", "/about", "company studio lahore"],
   ["Contact", "Write to the studio directly", "/contact", "email phone"],
   ["Careers", "Work with us", "/careers", "jobs hiring"],
@@ -408,6 +409,14 @@ export function buildSearchIndex(): SearchEntry[] {
         .join(" · "),
       href: t.href,
       keywords: join(t.group, t.usedWith.slice(0, 6)),
+    })),
+    ...products.map((product) => ({
+      kind: "page" as const,
+      id: productPath(product.slug),
+      title: product.name,
+      sub: product.availability,
+      href: productPath(product.slug),
+      keywords: `${product.slug} ${product.category} ${product.audience}`.toLowerCase(),
     })),
     ...pages.map(([title, sub, href, keywords]) => ({
       kind: "page" as const,

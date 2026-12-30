@@ -135,7 +135,7 @@ export const noIndex = {
 } satisfies Metadata["robots"];
 
 /** Sections whose pages each have a generated share image of their own. */
-const imageSections = ["work", "team", "missions", "industries", "technologies", "guides"];
+const imageSections = ["work", "team", "missions", "industries", "technologies", "guides", "products"];
 
 /**
  * The address of a public page's own share image: the `opengraph-image`

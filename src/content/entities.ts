@@ -23,7 +23,7 @@ export const WEBSITE_ID = `${brand.url}/#website`;
 
 export const personEntityId = (id: string) => `${brand.url}/team/${id}#person`;
 export const profileEntityId = (id: string) => `${brand.url}/team/${id}#profile`;
-export const productEntityId = (slug: string) => `${brand.url}/products#${slug}`;
+export const productEntityId = (slug: string) => `${brand.url}/products/${slug}#product`;
 export const projectEntityId = (id: string) => `${brand.url}/work/${id}#project`;
 export const serviceEntityId = (id: string) => `${brand.url}/services#${id}`;
 export const guideEntityId = (slug: string) => `${brand.url}/guides/${slug}#article`;
@@ -111,8 +111,8 @@ export function productEntities(): RegistryEntity[] {
     id: productEntityId(product.slug),
     kind: "product" as const,
     name: product.name,
-    url: product.site.href,
-    sameAs: [product.site.href],
+    url: `${brand.url}/products/${product.slug}`,
+    sameAs: product.site.available ? [product.site.href] : [],
   }));
 }
 

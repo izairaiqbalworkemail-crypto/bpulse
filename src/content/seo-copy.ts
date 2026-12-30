@@ -43,6 +43,7 @@ import {
 import { closeRange, ladder, ladderPrices, money, type LadderRung } from "./ladder";
 import { missions, type Mission } from "./missions";
 import { pricingQuestions } from "./pricing";
+import { productBySlug } from "./products";
 import { projects, type ProjectEntry } from "./projects";
 import { secondChairQuestions } from "./second-chair";
 import { specialists } from "./specialists";
@@ -416,12 +417,12 @@ export const seoCopy: Record<StaticPublicRoute, SeoCopy> = {
   },
 
   "/products": {
-    title: "Relay and Clipdesk, the studio's own products",
+    title: "Relay, Kept, Clipdesk and Perkly",
     description:
-      "Relay, a live workspace for enquiries and follow-up with a free plan, and Clipdesk, an open-source desktop app for video scripts on local models.",
-    h1: "The tools the studio builds for itself",
+      "The Breakthrough Pulse product portfolio: Relay, Kept, Clipdesk and Perkly, each with its release state, public destination and real screenshots.",
+    h1: "The tools the company builds for itself",
     intro:
-      "Two products built by the studio, shown with screenshots from the live sites.",
+      "Four products built by Breakthrough Pulse, shown with verified destinations and real screenshots.",
   },
 
   "/standard": {
@@ -896,6 +897,33 @@ export function guideSeo(guide: Guide): SeoCopy {
   };
 }
 
+export function productSeo(slug: string): SeoCopy | null {
+  const product = productBySlug(slug);
+  if (!product) return null;
+  const titles: Record<string, string> = {
+    relay: "Relay: leads, inbox and the next move",
+    kept: "Kept: delivery work without chasing",
+    clipdesk: "Clipdesk: scripts from research on a Mac",
+    perkly: "Perkly: attention, growth and choice",
+  };
+  const descriptions: Record<string, string> = {
+    relay:
+      "Relay is the Breakthrough Pulse workspace for leads, inbox and follow-up. Live at relay.bpulse.dev with a free plan and no card required.",
+    kept:
+      "Kept is the Breakthrough Pulse workspace for project context, weekly work and client commitments. Public in early access at kept.bpulse.dev.",
+    clipdesk:
+      "Clipdesk is open-source creator intelligence from Breakthrough Pulse. Public beta for macOS, with models running on the creator's own machine.",
+    perkly:
+      "Perkly is a Breakthrough Pulse companion for clearer prompts and practical learning. Early access at perkly.bpulse.dev. Rewards are not payable yet.",
+  };
+  return {
+    title: titles[slug] ?? product.name,
+    description: descriptions[slug] ?? product.description,
+    h1: product.name,
+    intro: product.description,
+  };
+}
+
 /* ── Lookup ─────────────────────────────────────────────────────────────── */
 
 const clean = (path: string) => path.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
@@ -911,6 +939,9 @@ export function seoFor(path: string): SeoCopy | null {
   if (section === "work") {
     const project = projects.find((p) => p.id === id);
     return project ? projectSeo(project) : null;
+  }
+  if (section === "products") {
+    return productSeo(id);
   }
   if (section === "missions") {
     const capability = capabilities.find((c) => c.href === route);

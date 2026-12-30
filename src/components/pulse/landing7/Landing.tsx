@@ -39,6 +39,7 @@ import { Review } from "./Review";
 import { Seen } from "./Seen";
 import { Start, type StartPlan } from "./Start";
 import { TechMap } from "./TechMap";
+import { Products } from "./Products";
 import s from "./landing.module.css";
 
 const at = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
@@ -494,6 +495,7 @@ export function Landing({ now }: { now: Date }) {
       <HowWeWork />
       <WhatWeBuild now={now} />
       <Work />
+      <Products />
       <Needs now={now} />
       <People />
       <Prices now={now} />

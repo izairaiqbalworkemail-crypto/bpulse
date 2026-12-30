@@ -897,6 +897,78 @@ export const projects: ProjectEntry[] = [
   ),
   studio(
     {
+      id: "kept",
+      name: "Kept",
+      art: "kept",
+      industry: "Software",
+      platforms: ["Web"],
+      technologies: ["Next.js", "TypeScript", "PostgreSQL"],
+      capabilities: ["saas", "architecture", "web"],
+      urls: [{ label: "kept.bpulse.dev", href: "https://kept.bpulse.dev/" }],
+      scope:
+        "An execution workspace for software teams: project context, weekly work and client commitments in one place.",
+      challenge:
+        "Delivery updates live in chats, tickets and meetings. A client asks what happened, and someone has to reconstruct the week from memory.",
+      walkthrough: {
+        title: "From a client commitment to a visible week",
+        steps: [
+          "Keep the project context beside the work, not in a separate folder.",
+          "Plan the week against what was promised to the client.",
+          "Record daily progress and blockers without chasing people.",
+          "Show the client what moved, what is stuck and what is due.",
+        ],
+        note: "The public site describes Kept as an execution OS for software teams. Paid plans are not published.",
+      },
+      flow: ["Context", "Plan", "Update", "Commit"],
+      work: [
+        "Connect project knowledge, weekly planning and client commitments in one workspace.",
+        "Show daily updates, blockers and due commitments on a team overview.",
+        "Keep client-aware replies beside the work they refer to.",
+        "Early access is stated on the public pricing page: free for the first 30 organisations.",
+      ],
+      outcome:
+        "Public at kept.bpulse.dev in early access. The pricing page states the product is free for the first 30 organisations and that paid plans will come later.",
+    },
+    "ongoing",
+  ),
+  studio(
+    {
+      id: "perkly",
+      name: "Perkly",
+      art: "perkly",
+      industry: "Education",
+      platforms: ["Web", "Browser extension"],
+      technologies: ["Next.js", "TypeScript", "PostgreSQL", "Drizzle"],
+      capabilities: ["ai", "saas", "security", "architecture"],
+      urls: [{ label: "perkly.bpulse.dev", href: "https://perkly.bpulse.dev/" }],
+      scope:
+        "A browser companion for asking better questions, discovering useful skills and, later, optional sponsor-funded rewards.",
+      challenge:
+        "People already work beside AI tools, but a rough question stays rough, learning is scattered, and attention is usually taken rather than chosen.",
+      walkthrough: {
+        title: "From a rough draft to a clearer next step",
+        steps: [
+          "Type or paste a draft into Perkly. The companion does not read another site.",
+          "Improve the draft with context, objective, constraints and the output wanted.",
+          "Open Learn for a term, a resource or a practical next skill.",
+          "Choose Discover only if a labelled sponsored card is wanted.",
+        ],
+        note: "Prompt improvement currently runs as rules in the browser. The extension is limited to Perkly's own demonstration surface.",
+      },
+      flow: ["Improve", "Learn", "Discover", "Rewards"],
+      work: [
+        "A Next.js application, PostgreSQL ledger and WXT extension live in the Perkly repository.",
+        "Prompt improvement is deterministic and runs in the browser, with no network request.",
+        "The advertising engine is rules-based. Campaigns remain simulated until commercial gates close.",
+        "The marketing site is public at perkly.bpulse.dev. On 30 December 2026 the health check reported the database unavailable.",
+      ],
+      outcome:
+        "Early access. The marketing site is public. The extension is not on the Chrome Web Store. Real payments and withdrawals are not open.",
+    },
+    "ongoing",
+  ),
+  studio(
+    {
       id: "breakthrough-pulse",
       image: "/projects/breakthrough-pulse.png",
       imageFit: "contain",
