@@ -19,7 +19,7 @@ export async function proxy(request: NextRequest) {
   const session = readSessionFromNextRequest(request);
 
   if (pathname.startsWith("/api/")) {
-    const { limited, retryAfterSeconds } = await checkRateLimit(pathname, ip);
+    const { limited, retryAfterSeconds } = await checkRateLimit(pathname.replace(/^(\/api\/careers\/diagnostic)\/.+/, "$1"), ip);
     if (limited) {
       return new NextResponse(
         JSON.stringify({ ok: false, error: "too many requests" }),
@@ -96,7 +96,7 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  if (pathname === "/workspace" || pathname.startsWith("/workspace/") || pathname.startsWith("/api/workspace/")) {
+  if (/^\/(?:careers\/(?:application|status|diagnostic)|api\/careers|studio\/careers|admin\/(?:candidates|jobs))/.test(pathname) || pathname === "/workspace" || pathname.startsWith("/workspace/") || pathname.startsWith("/api/workspace/")) {
     const response = NextResponse.next();
     response.headers.set("Cache-Control","private, no-store");
     response.headers.set("X-Robots-Tag","noindex, nofollow, noarchive");

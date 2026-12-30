@@ -375,7 +375,7 @@ export function openDiagnostic(token: string) {
   return diagnostic;
 }
 
-function validatePayload(payload: DiagnosticPayload) {
+export function validatePayload(payload: DiagnosticPayload) {
   if (payload.read.trim().length < 80) {
     return "Initial read must be at least 80 characters.";
   }

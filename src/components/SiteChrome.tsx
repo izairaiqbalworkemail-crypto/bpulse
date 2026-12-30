@@ -15,6 +15,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     pathname.startsWith("/report/") ||
     pathname.startsWith("/read/") ||
     pathname.startsWith("/match/") ||
+    pathname.startsWith("/careers/application") ||
     pathname.startsWith("/careers/diagnostic/") ||
     pathname.startsWith("/careers/status/");
   // Application surfaces carry their own shell. The marketing masthead and
