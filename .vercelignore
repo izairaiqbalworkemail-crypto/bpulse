@@ -1,0 +1,34 @@
+# Vercel CLI is not applying this repo's .gitignore, so local and private
+# files are listed here and stay off the production upload.
+
+.git
+.vercel
+node_modules
+.next
+.next-e2e
+out
+build
+
+.DS_Store
+*.pem
+
+.env*
+!.env.example
+
+.data
+.backups
+.storage
+
+docs/screenshots
+polish-checkpoints/audit-*
+
+public/bpulse-brand.zip
+
+*.tsbuildinfo
+next-env.d.ts
+
+opencode-pair-qr.png
+opencode-public-qr.png
+
+# The marketing site does not import the platform workspace.
+bpulse-platform
