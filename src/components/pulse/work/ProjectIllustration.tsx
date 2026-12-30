@@ -470,6 +470,10 @@ function artwork(key: string) {
       return [blue, aperture()] as const;
     case "clipdesk":
       return [coral, aperture()] as const;
+    case "kept":
+      return [mist, layers(blue)] as const;
+    case "perkly":
+      return [blue, aperture()] as const;
     case "cloud":
       return [blue, layers(mint)] as const;
     case "mobile":

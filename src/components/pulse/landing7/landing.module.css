@@ -1698,6 +1698,67 @@
   font-size: 15px;
   color: var(--soft);
 }
+.products {
+  display: grid;
+  gap: 16px;
+}
+.productCard {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 24px;
+  background: var(--cloud);
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+}
+.productShot {
+  display: block;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #111;
+  aspect-ratio: 16 / 10;
+}
+.productShot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.productMeta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.productMeta svg {
+  width: 36px;
+  height: 36px;
+}
+.productMeta b {
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+}
+.productMeta span:last-child {
+  margin-left: auto;
+  color: var(--mute);
+  font-size: 0.9375rem;
+}
+.productLine {
+  color: var(--soft);
+  line-height: 1.45;
+}
+.productCard[data-tone="perkly"] {
+  background: #eef1ff;
+}
+.productCard[data-tone="kept"] {
+  background: #eef5f8;
+}
+@media (min-width: 760px) {
+  .products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (min-width: 1040px) {
   .shelf {
     grid-template-columns: repeat(3, minmax(0, 1fr));

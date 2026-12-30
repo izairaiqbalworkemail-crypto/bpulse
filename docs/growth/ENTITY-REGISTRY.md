@@ -35,7 +35,7 @@ Stable `@id` pattern:
 | Published `sameAs` | `https://www.linkedin.com/company/breakthroughpulse/` | Existing company profile. LinkedIn blocked the live check (HTTP 999). The current website field is unknown. |
 | Founder | Aneeb Iqbal | affiliation `Studio founder`; only person with `worksFor` the organization |
 | Employee in Organization schema | Aneeb Iqbal only | other directory profiles are not published as employees |
-| Owned brands | Relay, Clipdesk | `src/content/products.ts` |
+| Owned brands | Relay, Kept, Clipdesk, Perkly | `src/content/products.ts` |
 
 Not added to Organization `sameAs`:
 
@@ -103,8 +103,10 @@ These URLs appeared in search. They are **not** in `sameAs`.
 
 | Entity | Class | Canonical product URL on www | Live product host | Notes |
 |---|---|---|---|---|
-| Relay | company-owned | `/products`, `/work/relay` | `https://relay.bpulse.dev/` | Live, free plan. Product-site Organization schema names the org Relay and `sameAs` `github.com/relay` and `linkedin.com/company/relay`, which are unrelated. Relay's "Studio" feature is a workspace, not the company website |
-| Clipdesk | company-owned | `/products`, `/work/clipdesk` | `https://clipdesk.bpulse.dev/` | Early beta, MIT. Signed-out `/` is the public landing page and the canonical product URL. `/landing` stays reachable and canonicalises to `/`. App, auth and admin routes stay disallowed. Name collides with clipdesk.gg, clipdesk.tech, clipdesk.app and the npm package `clipdesk`. Code: `https://github.com/aneebiqbal/dare-engine` (live, homepage clipdesk.bpulse.dev) |
+| Relay | company-owned | `/products/relay`, `/work/relay` | `https://relay.bpulse.dev/` | Generally available, free plan. Product-site Organization schema names the org Relay and `sameAs` `github.com/relay` and `linkedin.com/company/relay`, which are unrelated. Relay's "Studio" feature is a workspace, not the company website |
+| Kept | company-owned | `/products/kept`, `/work/kept` | `https://kept.bpulse.dev/` | Early access. The product site states it is free for the first 30 organisations. |
+| Clipdesk | company-owned | `/products/clipdesk`, `/work/clipdesk` | `https://clipdesk.bpulse.dev/` | Public beta, MIT. Signed-out `/` is the public landing page and the canonical product URL. `/landing` stays reachable and canonicalises to `/`. App, auth and admin routes stay disallowed. Name collides with clipdesk.gg, clipdesk.tech, clipdesk.app and the npm package `clipdesk`. Code: `https://github.com/aneebiqbal/dare-engine` (live, homepage clipdesk.bpulse.dev) |
+| Perkly | company-owned | `/products/perkly`, `/work/perkly` | `https://perkly.bpulse.dev/` | Early access. Marketing site live on 30 December 2026. `/api/health` returned 503 because the database was unavailable. The extension is not on the Chrome Web Store. Payments and withdrawals are not open. |
 | Breakthrough Pulse website | company-owned studio project | `/work/breakthrough-pulse` | this site | The company site, not a third product |
 | MVP cost calculator | company-owned tool | `/tools/mvp-cost` | this site | WebApplication |
 | Build vs buy | company-owned tool | `/tools/build-vs-buy` | this site | WebApplication |
@@ -136,11 +138,11 @@ Classification used by the registry:
 - `practice` → engineering study
 - `experience` → client work
 
-Public register on 26 Dec 2026: three studio projects (Relay, Clipdesk, the
-Breakthrough Pulse website) and engineering studies. No public project currently
-uses `kind: "experience"`. Studies stay labelled as studies. Client names that
-appear on study pages are the study subjects already published; they are not
-claimed as current retained clients.
+Public register on 30 Dec 2026: five studio projects (Relay, Kept, Clipdesk,
+Perkly and the Breakthrough Pulse website) and engineering studies. No public
+project currently uses `kind: "experience"`. Studies stay labelled as studies.
+Client names that appear on study pages are the study subjects already
+published; they are not claimed as current retained clients.
 
 Studio-owned:
 

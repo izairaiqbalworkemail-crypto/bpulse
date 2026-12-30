@@ -16,12 +16,14 @@ export function ProductStage({
   views,
   mobile,
   checkedOn,
+  caption = "The live site",
 }: Readonly<{
   host: string;
   href: string;
   views: readonly ProductView[];
   mobile: { src: string; alt: string };
   checkedOn: string;
+  caption?: string;
 }>) {
   const [on, setOn] = useState(0);
   const scene = useRef<HTMLDivElement>(null);
@@ -47,7 +49,7 @@ export function ProductStage({
   return (
     <div className={c.stage}>
       <p className={c.top}>
-        <span>The live site</span>
+        <span>{caption}</span>
         <span className={c.stamp}>Real screenshots · {checkedOn}</span>
       </p>
 

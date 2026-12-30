@@ -3,6 +3,8 @@ import { aboutBeliefs, aboutWhat, aboutWhere } from "@/content/about";
 import { stats } from "@/content/knowledge";
 import { closeStages } from "@/content/process";
 import { findProject, projectStatusLabel } from "@/content/projects";
+import { productPath, products, releaseLabel } from "@/content/products";
+import { ProductMark } from "../products/identity";
 import { Portrait } from "../Portrait";
 import { directory } from "../people/portfolio";
 import { Arrow, Book, Reveals, StickyBook } from "./bits";
@@ -107,6 +109,31 @@ export function AboutPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* 2b · The products the company builds */}
+      <section className={a.products} aria-labelledby="c4-products">
+        <div className={c.wrap}>
+          <div className={a.peopleHead}>
+            <h2 id="c4-products" className={c.h2} data-rv="">
+              Products the company <em>builds.</em>
+            </h2>
+            <Link href="/products" className={c.quiet}>
+              See the portfolio <Arrow />
+            </Link>
+          </div>
+          <ul className={a.productList} data-rv="">
+            {products.map((product) => (
+              <li key={product.slug} data-tone={product.slug}>
+                <Link href={productPath(product.slug)}>
+                  <ProductMark slug={product.slug} />
+                  <b>{product.name}</b>
+                  <span>{releaseLabel[product.release]}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       {/* 3 · How the studio works with clients */}

@@ -1,12 +1,13 @@
 import type { CSSProperties } from "react";
 
 /**
- * Two identities, drawn rather than photographed. Neither product has a public
- * interface to show, so nothing here imitates one: each system has a symbol and
- * one large composition built from the symbol's own shape.
+ * Product marks, drawn rather than photographed. Screenshots of the public
+ * sites live in the product registry. Each product keeps its own colour.
  *
  *   Relay    — two batons and the stretch where both hands hold one.
  *   Clipdesk — one finished disc, cut into pieces that leave it.
+ *   Kept     — a kept P on a deep tile.
+ *   Perkly   — a P with a coral pip, on the product blue.
  */
 
 const C = {
@@ -70,6 +71,35 @@ export function ClipdeskMark({ className }: { className?: string }) {
       </g>
     </svg>
   );
+}
+
+export function KeptMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden="true" focusable="false">
+      <rect width="48" height="48" rx="12" fill="#1b4d6e" />
+      <path d="M16 12h8.5c7.2 0 12 4.2 12 10.2 0 6.1-4.8 10.3-12 10.3H22V36h-6V12Zm6 6.2v8.2h2.2c3.4 0 5.6-1.6 5.6-4.1 0-2.5-2.2-4.1-5.6-4.1H22Z" fill={C.white} />
+    </svg>
+  );
+}
+
+export function PerklyMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden="true" focusable="false">
+      <rect width="48" height="48" rx="12" fill="#2448ff" />
+      <path
+        d="M16 11.5h9.2c6.6 0 11 3.8 11 9.4 0 5.5-4.4 9.3-11 9.3H21.8V36.5H16V11.5Zm5.8 5.4v8.2h3.1c3.2 0 5.2-1.5 5.2-4.1s-2-4.1-5.2-4.1h-3.1Z"
+        fill={C.white}
+      />
+      <circle cx="27.4" cy="20.9" r="3.1" fill="#ff6547" />
+    </svg>
+  );
+}
+
+export function ProductMark({ slug, className }: { slug: string; className?: string }) {
+  if (slug === "relay") return <RelayMark className={className} />;
+  if (slug === "clipdesk") return <ClipdeskMark className={className} />;
+  if (slug === "kept") return <KeptMark className={className} />;
+  return <PerklyMark className={className} />;
 }
 
 /* ── Relay: the hand-on ────────────────────────────────────────── */

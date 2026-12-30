@@ -78,7 +78,7 @@ describe("entity registry", () => {
     expect(projectClass("practice")).toBe("engineering-study");
     expect(projectClass("experience")).toBe("client-work");
     for (const product of products) {
-      expect(productEntityId(product.slug)).toBe(`${brand.url}/products#${product.slug}`);
+      expect(productEntityId(product.slug)).toBe(`${brand.url}/products/${product.slug}#product`);
     }
   });
 

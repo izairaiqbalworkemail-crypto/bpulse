@@ -1734,7 +1734,7 @@ a.person:hover {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  align-items: end;
+  align-items: stretch;
   min-height: clamp(240px, 28vw, 400px);
 }
 
@@ -1754,14 +1754,29 @@ a.person:hover {
   transform: translateY(-10px);
 }
 
-.pairTile:first-child {
-  height: 100%;
+.pairTile {
+  min-height: 168px;
   background: var(--bp-blue);
 }
 
-.pairTile:last-child {
-  height: 78%;
+.pairTile[data-tone="relay"] {
+  background: var(--bp-blue);
+}
+
+.pairTile[data-tone="kept"] {
+  background: #1b4d6e;
+}
+
+.pairTile[data-tone="clipdesk"] {
   background: var(--bp-graphite);
+}
+
+.pairTile[data-tone="perkly"] {
+  background: #2448ff;
+}
+
+.pairTile:nth-child(2),
+.pairTile:nth-child(4) {
   animation-delay: 140ms;
 }
 
@@ -1812,6 +1827,26 @@ a.person:hover {
   --chip: rgba(255, 255, 255, 0.12);
   --stage: #20233a;
   --hot: var(--bp-coral);
+  --hot-ink: #fff;
+}
+
+.product[data-tone="kept"] {
+  --bg: #1b4d6e;
+  --fg: #fff;
+  --fg-soft: rgba(255, 255, 255, 0.86);
+  --chip: rgba(255, 255, 255, 0.16);
+  --stage: #163e58;
+  --hot: #fff;
+  --hot-ink: #1b4d6e;
+}
+
+.product[data-tone="perkly"] {
+  --bg: #2448ff;
+  --fg: #fff;
+  --fg-soft: rgba(255, 255, 255, 0.88);
+  --chip: rgba(255, 255, 255, 0.16);
+  --stage: #1b38d6;
+  --hot: #ff6547;
   --hot-ink: #fff;
 }
 
@@ -2317,6 +2352,11 @@ a.person:hover {
 }
 
 @media (max-width: 719px) {
+  .pair {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
   .bar {
     display: flex;
   }

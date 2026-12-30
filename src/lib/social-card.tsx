@@ -28,6 +28,7 @@ import { ladder, type LadderRung } from "@/content/ladder";
 import { activeOffer, offerEndLabel, offerPrice } from "@/content/launch-offer";
 import type { Mission } from "@/content/missions";
 import { pricingLadder } from "@/content/pricing";
+import { studioKindLabel } from "@/content/products";
 import { getProject, projectStatusLabel, type ProjectEntry } from "@/content/projects";
 import {
   capabilitySeo,
@@ -576,7 +577,7 @@ export async function projectCard(project: ProjectEntry) {
   return socialCard({
     label:
       project.kind === "studio"
-        ? `${studyType.studio} · ${projectStatusLabel[project.status]}`
+        ? studioKindLabel(project.id, project.kind, projectStatusLabel[project.status])
         : studyType[project.kind],
     title: project.name,
     subtitle: project.scope,

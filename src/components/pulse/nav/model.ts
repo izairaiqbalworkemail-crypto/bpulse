@@ -12,6 +12,7 @@ import { DISCOVERY_PAGES_LIVE, stats } from "@/content/knowledge";
 import { ladder } from "@/content/ladder";
 import { projects, projectStatusLabel } from "@/content/projects";
 import { projectArtwork } from "@/components/pulse/projectArtwork";
+import { productPath, products } from "@/content/products";
 
 export type NavLink = { label: string; href: string };
 export type NavItem = NavLink & {
@@ -76,6 +77,7 @@ export const workAll = { count: stats.projects, label: "All projects", href: "/w
 
 export const workQuiet: NavLink[] = [
   { label: "Products", href: "/products" },
+  ...products.map((product) => ({ label: product.name, href: productPath(product.slug) })),
   { label: "Proof lab", href: "/lab" },
 ];
 

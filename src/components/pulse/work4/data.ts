@@ -1,6 +1,7 @@
 import { bookingUrl } from "@/content/booking";
 import { getCapability } from "@/content/capabilities";
 import { industryForProject, technologies, technologyHref } from "@/content/knowledge";
+import { studioKindLabel } from "@/content/products";
 import { projectStatusLabel, relatedProjects, type ProjectEntry } from "@/content/projects";
 import { peopleForProject } from "../work2/bits";
 
@@ -10,7 +11,7 @@ export const workHref = (id: string) => `/work/${id}`;
 export const bookHref = (projectId: string) => bookingUrl ?? `/start?project=${projectId}`;
 
 export const statusOf = (p: ProjectEntry) =>
-  p.kind === "studio" ? `Studio product · ${projectStatusLabel[p.status]}` : projectStatusLabel[p.status];
+  studioKindLabel(p.id, p.kind, projectStatusLabel[p.status]);
 
 export type MapGroup = "people" | "stack" | "field" | "related";
 export type MapTone = "person" | "credit" | "tech" | "industry" | "capability" | "project";

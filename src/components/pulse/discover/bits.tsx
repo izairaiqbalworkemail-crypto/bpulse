@@ -4,6 +4,7 @@ import { type Capability, offerForCapability } from "@/content/capabilities";
 import type { DiscoverFaq, DiscoverProblem } from "@/content/discover";
 import { BrandMark } from "@/components/BrandMark";
 import { technologyHref } from "@/content/knowledge";
+import { studioKindLabel } from "@/content/products";
 import { activeOffer, offerEndLabel, offerPrice } from "@/content/launch-offer";
 import {
   getProject,
@@ -104,9 +105,7 @@ export function TechChip({ name, note }: { name: string; note?: string }) {
 }
 
 const kindOf = (project: ProjectEntry) =>
-  project.kind === "studio"
-    ? `Studio product · ${projectStatusLabel[project.status]}`
-    : projectStatusLabel[project.status];
+  studioKindLabel(project.id, project.kind, projectStatusLabel[project.status]);
 
 /** Up to three projects as large covers. The rest sit behind "Show all". */
 export function Covers({ projects }: { projects: ProjectEntry[] }) {
