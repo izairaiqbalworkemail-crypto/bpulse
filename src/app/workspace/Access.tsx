@@ -2,8 +2,35 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
-import styles from "./access.module.css";
 import { Icon } from "@/components/workspace/Icon";
+import styles from "./access.module.css";
+
+/**
+ * The studio route: brief, then work, then handover. Drawn on the dark panel
+ * as the studio's own motion graphic — a track that draws in, a signal that
+ * keeps flowing along it, and a coral arrival dot. Nothing here is a picture
+ * of the interface.
+ */
+const ROUTE = "M16 208 C112 208 118 64 214 64 S312 208 384 208";
+
+function Route() {
+  return (
+    <svg
+      className={styles.route}
+      viewBox="0 0 400 272"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path className={styles.track} d={ROUTE} />
+      <path className={styles.progress} d={ROUTE} />
+      <circle className={styles.station} cx="16" cy="208" r="6" />
+      <circle className={styles.station} cx="214" cy="64" r="6" style={{ animationDelay: "0.4s" }} />
+      <circle className={styles.halo} cx="384" cy="208" r="17" />
+      <circle className={styles.arrive} cx="384" cy="208" r="8" />
+    </svg>
+  );
+}
 
 export default function Access({ verify = false }: { verify?: boolean }) {
   const [state, setState] = useState<
@@ -20,37 +47,25 @@ export default function Access({ verify = false }: { verify?: boolean }) {
   return (
     <section className={styles.access}>
       <div className={styles.art}>
-        <div className={styles.accessBrand}>
+        <div className={styles.brand}>
           <Logo />
           bpulse
         </div>
-        <p>
+        <p className={styles.tag}>
           From the first brief
           <br />
           to the final handover.
         </p>
-        <svg
-          aria-hidden="true"
-          className={styles.contours}
-          viewBox="0 0 440 320"
-          fill="none"
-        >
-          {Array.from({ length: 32 }, (_, i) => (
-            <path
-              key={i}
-              stroke={i === 9 ? "#faca83" : "#7df4d6"}
-              strokeOpacity={i === 9 ? 1 : 0.35 + i / 66}
-              strokeWidth={i === 9 ? 2.6 : 1}
-              d={`M -10 ${90 + i * 6} C 100 ${-130 + i * 16}, 210 ${430 - i * 14}, 450 ${58 + i * 9}`}
-            />
-          ))}
-        </svg>
+        <Route />
       </div>
+
       <div className={styles.entry}>
+        <p className={styles.eyebrow}>Client workspace</p>
         <h1>{verify ? "Confirm your email" : "Open your workspace"}</h1>
+
         {state === "sent" ? (
           <div>
-            <p role="status">
+            <p role="status" className={styles.status}>
               Check your inbox and spam folder. Open the email within 15 minutes
               to sign in.
             </p>
@@ -59,10 +74,11 @@ export default function Access({ verify = false }: { verify?: boolean }) {
               onClick={() => setState("ready")}
             >
               Request another link
+              <Icon name="arrow" />
             </button>
           </div>
         ) : state === "invalid" ? (
-          <p role="alert">
+          <p role="alert" className={styles.alert}>
             This link has expired or was already used.{" "}
             <a href="/workspace">Request a new link</a>.
           </p>
@@ -106,10 +122,11 @@ export default function Access({ verify = false }: { verify?: boolean }) {
                 : "Enter the email you shared with the studio. We’ll send a one-time link that expires in 15 minutes."}
             </p>
             {!verify && (
-              <>
+              <div className={styles.field}>
                 <label htmlFor="email">Email address</label>
                 <input
                   id="email"
+                  className={styles.input}
                   placeholder="you@company.com"
                   name="email"
                   type="email"
@@ -124,25 +141,26 @@ export default function Access({ verify = false }: { verify?: boolean }) {
                   tabIndex={-1}
                   autoComplete="off"
                 />
-              </>
+              </div>
             )}
             <button className={styles.primary} disabled={state === "working"}>
               {state === "working"
                 ? "Please wait…"
                 : verify
                   ? "Verify and open workspace"
-                  : "Email me a link"}{" "}
+                  : "Email me a link"}
               <Icon name="arrow" />
             </button>
             {state === "error" && (
-              <p role="alert">
+              <p role="alert" className={styles.alert}>
                 We couldn’t complete that request. Check your details and try
                 again shortly.
               </p>
             )}
           </form>
         )}
-        <p className={styles.accessFoot}>
+
+        <p className={styles.foot}>
           Need help? <a href="mailto:contact@bpulse.dev">Contact the studio</a>
         </p>
       </div>
