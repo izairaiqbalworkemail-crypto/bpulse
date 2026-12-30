@@ -53,3 +53,5 @@
 {"at":"2026-12-30T13:22:11.085Z","type":"run","dryRun":false,"base":"https://www.bpulse.dev","checked":138,"unchanged":134,"changed":4,"deleted":0,"submitted":4,"failed":0}
 {"at":"2026-12-30T15:39:18.666Z","type":"batch","batch":1,"count":1,"urls":["https://www.bpulse.dev/match"],"status":200,"ok":true,"attempt":1,"response":""}
 {"at":"2026-12-30T15:39:18.671Z","type":"run","dryRun":false,"base":"https://www.bpulse.dev","checked":138,"unchanged":137,"changed":1,"deleted":0,"submitted":1,"failed":0}
+{"at":"2026-12-30T19:08:06.279Z","type":"batch","batch":1,"count":4,"urls":["https://www.bpulse.dev/","https://www.bpulse.dev/match","https://www.bpulse.dev/tools/build-vs-buy","https://www.bpulse.dev/tools/mvp-cost"],"status":200,"ok":true,"attempt":1,"response":""}
+{"at":"2026-12-30T19:08:06.284Z","type":"run","dryRun":false,"base":"https://www.bpulse.dev","checked":138,"unchanged":134,"changed":4,"deleted":0,"submitted":4,"failed":0}

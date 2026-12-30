@@ -1,11 +1,11 @@
 {
   "version": 1,
   "host": "www.bpulse.dev",
-  "updated": "2026-12-30T15:39:17.477Z",
+  "updated": "2026-12-30T19:08:04.977Z",
   "urls": {
     "/": {
-      "hash": "fab7ca84a9c009bf1d5ddb7634d508bcf8e14bb1d93cb23306074e74a832fb8b",
-      "submittedAt": "2026-12-30T13:22:09.989Z"
+      "hash": "365ee6b130ad1fffa0919aa08f8b50ee12c30609474798250d9180f94e0f2e32",
+      "submittedAt": "2026-12-30T19:08:04.977Z"
     },
     "/about": {
       "hash": "8d7d838e9694033ca9685adbe833807950fbcb41fe83be2353dc1d47edb7972b",
@@ -384,12 +384,12 @@
       "submittedAt": "2026-12-30T11:57:21.118Z"
     },
     "/tools/build-vs-buy": {
-      "hash": "f5570a4c55d05b26fc68c0192efecef4990b4711550ba305d111938151989dcb",
-      "submittedAt": "2026-12-27T11:12:59.326Z"
+      "hash": "cac8957ed088b76b85db756337a82b78cdc77b0ba4bdc8d6aeba9a0989f072ef",
+      "submittedAt": "2026-12-30T19:08:04.977Z"
     },
     "/tools/mvp-cost": {
-      "hash": "42a1d1d37d16189121c4ec68887c49d298ff9b6fe3a9575c02c8ad76dbd999a4",
-      "submittedAt": "2026-12-27T11:12:59.326Z"
+      "hash": "77a188689141f334b4cd01c09ac6a91551c1af9933797c0b89e9f70cdfdb7f83",
+      "submittedAt": "2026-12-30T19:08:04.977Z"
     },
     "/work": {
       "hash": "7f36af9d300195b8d79ddeb147d73a51b714fdd8496355101d4f7d50b4b994f1",
@@ -512,8 +512,8 @@
       "submittedAt": "2026-12-27T11:12:59.326Z"
     },
     "/match": {
-      "hash": "84e415ceedbfc3838fa479e9c4896e5af6a25f29320da7196739244343e9e203",
-      "submittedAt": "2026-12-30T15:39:17.477Z"
+      "hash": "589024105b0e656961b922fa042b649be2e233817021ea33cc4fcbb4b31bcaf8",
+      "submittedAt": "2026-12-30T19:08:04.977Z"
     },
     "/read": {
       "hash": "8f9537547e2d697720ff424e412c2e13060bbe8b7a9a4f76b03477ba7b8752f9",
