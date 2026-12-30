@@ -1,11 +1,11 @@
 {
   "version": 1,
   "host": "www.bpulse.dev",
-  "updated": "2026-12-30T11:57:21.118Z",
+  "updated": "2026-12-30T13:22:09.989Z",
   "urls": {
     "/": {
-      "hash": "7c9a0fd31f37f5d6dd39ec06f4bc8b1196db20ade02998a51c37a60d0e842ebc",
-      "submittedAt": "2026-12-30T11:57:21.118Z"
+      "hash": "fab7ca84a9c009bf1d5ddb7634d508bcf8e14bb1d93cb23306074e74a832fb8b",
+      "submittedAt": "2026-12-30T13:22:09.989Z"
     },
     "/about": {
       "hash": "8d7d838e9694033ca9685adbe833807950fbcb41fe83be2353dc1d47edb7972b",
@@ -264,8 +264,8 @@
       "submittedAt": "2026-12-27T11:12:59.326Z"
     },
     "/start": {
-      "hash": "dd22578771ae5e59f27e53cf376c05866ec791de80c34ec87f33849ee1190571",
-      "submittedAt": "2026-12-27T11:12:59.326Z"
+      "hash": "b5f815a1631e007d69cacaae352038b645b9b6c3aacdce86166bf644b5e5551b",
+      "submittedAt": "2026-12-30T13:22:09.989Z"
     },
     "/team": {
       "hash": "e1fc363ccba1d69ce9de20a0f535c16c1492eb3aa944fa7ff5b02d4363c3e12c",
@@ -512,8 +512,8 @@
       "submittedAt": "2026-12-27T11:12:59.326Z"
     },
     "/match": {
-      "hash": "26be6a4fc1afa1018fd843863b9ba4f23f230e44a59b2940d0b1de85b8725227",
-      "submittedAt": "2026-12-30T11:57:21.118Z"
+      "hash": "32cf0f3b4f0b67e924219182bb1ea856fe9b1b6b7bfa94a55564ff44272947cb",
+      "submittedAt": "2026-12-30T13:22:09.989Z"
     },
     "/read": {
       "hash": "8f9537547e2d697720ff424e412c2e13060bbe8b7a9a4f76b03477ba7b8752f9",
@@ -544,8 +544,8 @@
       "submittedAt": "2026-12-30T11:57:21.118Z"
     },
     "/vibe-code-cleanup": {
-      "hash": "1a11b6bf400bab4d93debf111a6f3bb7d71b7931f4b5983a4d204aea8fda1bb0",
-      "submittedAt": "2026-12-30T11:57:21.118Z"
+      "hash": "b39d6e2827f56bbd2445223bd93f8c7ffeafb82ab3d3f93169e008146e86c3c5",
+      "submittedAt": "2026-12-30T13:22:09.989Z"
     },
     "/work/kept": {
       "hash": "a8c6a2ddb1f50f66ea9f3885c0e44257e0919b444aadaf9bbaaf2d4a37f65489",
