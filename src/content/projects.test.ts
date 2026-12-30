@@ -28,11 +28,12 @@ import {
 } from "./projects";
 import { getSpecialist, specialists } from "./specialists";
 
+vi.mock("@/lib/careers/registry", () => ({listOpenings: async () => []}));
 vi.mock("server-only", () => ({}));
 
 describe("publication and referral boundaries", () => {
-  it("keeps internal candidates, aliases and unpublished agreements out of public routes and intake", () => {
-    const paths = sitemap().map((item) => new URL(item.url).pathname);
+  it("keeps internal candidates, aliases and unpublished agreements out of public routes and intake", async () => {
+    const paths = (await sitemap()).map((item) => new URL(item.url).pathname);
     expect(new Set(paths).size).toBe(paths.length);
     expect(new Set(projectRegister.map((p) => p.id)).size).toBe(
       projectRegister.length

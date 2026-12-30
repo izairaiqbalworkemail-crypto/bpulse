@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import sitemap from "@/app/sitemap";
 import robots from "@/app/robots";
 import { brand } from "@/config/brand";
@@ -22,7 +22,9 @@ import {
 } from "./seo-copy";
 import { specialists } from "./specialists";
 
-const paths = sitemap().map((entry) => entry.url.replace(brand.url, "") || "/");
+vi.mock("@/lib/careers/registry", () => ({ listOpenings: async () => [] }));
+const entries = await sitemap();
+const paths = entries.map((entry) => entry.url.replace(brand.url, "") || "/");
 const pages = paths.map((path) => [path, seoFor(path)] as const);
 const written = pages.filter((page): page is readonly [string, SeoCopy] => page[1] !== null);
 
@@ -183,7 +185,7 @@ describe("sitemap and robots", () => {
       expect(path).not.toMatch(/^\/(preview|admin|studio|portal|api|access|brief|report|design)(\/|$)/);
       expect(path).not.toMatch(/\[|\?|#/);
     }
-    for (const entry of sitemap()) {
+    for (const entry of entries) {
       expect(entry.url.startsWith(brand.url)).toBe(true);
       expect(entry.url.endsWith("/")).toBe(false);
       expect(String(entry.lastModified)).toMatch(/^\d{4}-\d{2}-\d{2}$/);

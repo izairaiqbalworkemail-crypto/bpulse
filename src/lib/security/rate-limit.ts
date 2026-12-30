@@ -55,7 +55,7 @@ export type RateLimitResult = {
 
 function limiterFor(pathname: string): Ratelimit | null {
   const { contact, api } = limiters();
-  if (pathname.startsWith("/api/contact")) return contact;
+  if (pathname.startsWith("/api/contact") || pathname === "/api/careers/apply" || pathname === "/api/careers/access") return contact;
   if (pathname.startsWith("/api/")) return api;
   return null;
 }

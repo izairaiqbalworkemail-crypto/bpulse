@@ -1,4 +1,7 @@
 import type { MetadataRoute } from "next";
+import { listOpenings } from "@/lib/careers/registry";
+import { rolePath } from "@/lib/careers/roles";
+export const dynamic="force-dynamic";
 import { brand } from "@/config/brand";
 import { projects } from "@/content/projects";
 import { capabilities } from "@/content/capabilities";
@@ -23,6 +26,7 @@ import {
  * site-wide content pass.
  */
 const pageUpdated: Record<string, string> = {
+  "/careers": "2026-12-31",
   "/": "2026-12-30",
   "/services": "2026-12-30",
   "/vibe-code-cleanup": "2026-12-30",
@@ -154,7 +158,11 @@ function weight(path: string): { priority: number; changeFrequency: Frequency } 
   return { priority: 0.7, changeFrequency: "monthly" };
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const roles = await listOpenings().catch(() => []);
+  const jobs: MetadataRoute.Sitemap = roles.filter(r=>r.status==="open").map(r=>({
+    url:canonicalUrl(rolePath(r)),changeFrequency:"daily",priority:0.8
+  }));
   const indexedRoutes = [
     ...staticPublicRoutes,
     ...publishedIndustries.map((industry) => industry.href),
@@ -170,7 +178,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   // One entry per address, and nothing robots.txt blocks.
-  return [...new Set<string>(indexedRoutes)]
+  const entries = [...new Set<string>(indexedRoutes)]
     .filter((path) => !isDisallowed(path))
     .map((path) => ({
       url: canonicalUrl(path),
@@ -178,4 +186,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...weight(path),
       images: imagesFor(path),
     }));
+  return [...entries,...jobs];
 }

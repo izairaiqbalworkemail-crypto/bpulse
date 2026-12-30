@@ -47,6 +47,7 @@ export const disallowedPaths = [
   "/brief/",
   "/careers/diagnostic/",
   "/careers/status/",
+  "/careers/application",
   // Workspaces and sign-in.
   "/studio",
   "/admin",
