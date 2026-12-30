@@ -5,7 +5,11 @@ import { submissions, clientReplies, submissionLead } from "@/lib/db/schema";
 import { leadDue, type LeadDue } from "@/lib/admin/lead";
 import { reportMeta } from "@/db/schema/ops";
 import { env } from "@/lib/env";
-import { listAdminBoardData } from "@/lib/careers/repo";
+
+
+function customerEnquiry() {
+  return sql`(${customerAddress(submissions.email)} and ${submissions.type} not like 'careers%')`;
+}
 
 export const submissionOutcomes = [
   "new",
@@ -88,7 +92,7 @@ export type AdminFollowUpRow = AdminReportRow & {
   daysSinceSent: number;
 };
 
-export type AdminCandidateRow = Awaited<ReturnType<typeof listAdminBoardData>>[number];
+
 
 export type ReplyTarget = {
   id: string;
@@ -113,7 +117,7 @@ export async function listRecentSubmissions(limit = 120): Promise<AdminSubmissio
       valueUsd: submissions.valueUsd,
     })
     .from(submissions)
-    .where(customerAddress(submissions.email))
+    .where(customerEnquiry())
     .orderBy(desc(submissions.createdAt))
     .limit(limit);
 
@@ -146,7 +150,7 @@ export async function updateSubmissionOutcome(input: {
       outcomeAt: new Date(),
       valueUsd: value ?? null,
     })
-    .where(eq(submissions.id, input.id))
+    .where(and(customerEnquiry(),eq(submissions.id, input.id)))
     .returning({ id: submissions.id });
 
   return updated.length > 0;
@@ -157,7 +161,7 @@ export async function markSubmissionTriaged(id: string): Promise<boolean> {
   const updated = await getDb()
     .update(submissions)
     .set({ status: "triaged" })
-    .where(eq(submissions.id, id))
+    .where(and(customerEnquiry(),eq(submissions.id, id)))
     .returning({ id: submissions.id });
   return updated.length > 0;
 }
@@ -170,7 +174,7 @@ export async function updateSubmissionStatus(input: {
   const updated = await getDb()
     .update(submissions)
     .set({ status: input.status })
-    .where(eq(submissions.id, input.id))
+    .where(and(customerEnquiry(),eq(submissions.id, input.id)))
     .returning({ id: submissions.id });
   return updated.length > 0;
 }
@@ -187,7 +191,7 @@ export async function getReplyTarget(id: string): Promise<ReplyTarget | null> {
       payload: submissions.payload,
     })
     .from(submissions)
-    .where(and(eq(submissions.id, id), customerAddress(submissions.email)))
+    .where(and(eq(submissions.id, id), customerEnquiry()))
     .limit(1);
   if (!row) return null;
   return {
@@ -209,7 +213,7 @@ export async function markSubmissionReplied(id: string): Promise<boolean> {
       outcomeAt: new Date(),
       status: "triaged",
     })
-    .where(eq(submissions.id, id))
+    .where(and(customerEnquiry(),eq(submissions.id, id)))
     .returning({ id: submissions.id });
   return updated.length > 0;
 }
@@ -237,7 +241,7 @@ export async function queryInbox(filters: InboxFilters = {}): Promise<AdminInbox
   const limit = Math.min(Math.max(filters.limit ?? 120, 1), 300);
   const term = filters.q?.trim();
 
-  const conditions: SQL[] = [customerAddress(submissions.email)];
+  const conditions: SQL[] = [customerEnquiry()];
   if (filters.status) conditions.push(eq(submissions.status, filters.status));
   else conditions.push(sql`${submissions.status} <> 'closed'`);
   if (filters.outcome) conditions.push(eq(submissions.outcome, filters.outcome));
@@ -387,7 +391,7 @@ export async function getInboxDetail(id: string): Promise<InboxDetail | null> {
     })
     .from(submissions)
     .leftJoin(submissionLead, eq(submissionLead.submissionId, submissions.id))
-    .where(and(eq(submissions.id, id), customerAddress(submissions.email)))
+    .where(and(eq(submissions.id, id), customerEnquiry()))
     .limit(1);
 
   if (!row) return null;
@@ -515,10 +519,6 @@ export async function listFollowUpQueue(limit = 200): Promise<AdminFollowUpRow[]
     });
 }
 
-export async function listCandidateBoard(): Promise<AdminCandidateRow[]> {
-  return listAdminBoardData();
-}
-
 function summarizeSubmissionPayload(payload: unknown): string {
   if (!payload || typeof payload !== "object") return "No structured fields.";
   const record = payload as Record<string, unknown>;
@@ -551,18 +551,18 @@ export async function getFunnelRatios(windowDays: 30 | 90): Promise<FunnelRatios
       .from(submissions)
       .where(
         and(
-          and(customerAddress(submissions.email), gte(submissions.createdAt, since)),
+          and(customerEnquiry(), gte(submissions.createdAt, since)),
           inArray(submissions.type, ["read", "check-intake"]),
         ),
       ),
     getDb()
       .select({ c: sql<number>`count(*)` })
       .from(submissions)
-      .where(and(and(customerAddress(submissions.email), gte(submissions.createdAt, since)), sql`${submissions.outcome} = 'call_booked'`)),
+      .where(and(and(customerEnquiry(), gte(submissions.createdAt, since)), sql`${submissions.outcome} = 'call_booked'`)),
     getDb()
       .select({ c: sql<number>`count(*)` })
       .from(submissions)
-      .where(and(and(customerAddress(submissions.email), gte(submissions.createdAt, since)), sql`${submissions.outcome} = 'paid'`)),
+      .where(and(and(customerEnquiry(), gte(submissions.createdAt, since)), sql`${submissions.outcome} = 'paid'`)),
     getDb()
       .select({ c: sql<number>`count(*)` })
       .from(reportMeta)

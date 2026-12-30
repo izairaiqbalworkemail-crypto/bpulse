@@ -1,41 +1,41 @@
-import { headers } from "next/headers";
-import { notFound } from "next/navigation";
-import { AdminBoard } from "@/components/careers/AdminBoard";
-import { getAdminDiagnosticData, listAdminBoardData } from "@/lib/careers/repo";
-import { readSessionFromCookieHeader } from "@/lib/security/studio-auth";
-
-export const dynamic = "force-dynamic";
-
-type Props = {
-  searchParams: Promise<{ token?: string }>;
-};
-
-export default async function StudioCareersPage({ searchParams }: Props) {
-  const headerStore = await headers();
-  const session = readSessionFromCookieHeader(headerStore.get("cookie"));
-  if (!session) notFound();
-
-  const params = await searchParams;
-  const board = await listAdminBoardData();
-  const selectedToken =
-    params.token ?? board.find((item) => item.hasSubmission)?.diagnosticToken ?? null;
-  const selected = selectedToken ? await getAdminDiagnosticData(selectedToken) : null;
-
-  return (
-    <section className="w-full bg-paper pb-24">
-      <div className="grid-container pt-14">
-        <p className="font-plex-mono text-[12px] uppercase tracking-[0.08em] text-quill/70">Careers pipeline</p>
-        <h1 className="mt-2 font-newsreader text-[38px] leading-[1.08] text-ink">Gate board and reviewer desk</h1>
-        <p className="mt-3 max-w-[58ch] font-newsreader text-[18px] leading-[1.5] text-quill">
-          Candidate movement by gate with direct scoring from submitted diagnostics.
-          Items past seven days in gate are flagged for action.
-        </p>
-        <AdminBoard
-          board={board}
-          selectedDiagnosticToken={selected?.diagnostic.token ?? null}
-          selectedPayload={selected?.diagnostic.payload ?? selected?.diagnostic.draft ?? null}
-        />
-      </div>
-    </section>
-  );
+import {sql} from "drizzle-orm";
+import {AdminBoard,Reviews} from "@/components/careers/AdminBoard";
+import {Batch} from "@/components/careers/Batch";
+import {getDb} from "@/lib/db";
+import {staff,team} from "@/lib/careers/staff";
+import {states,stageNames,date} from "@/lib/careers/records";
+import s from "@/components/careers/talent.module.css";
+export const dynamic="force-dynamic";
+export default async function Careers({searchParams}:{searchParams:Promise<Record<string,string>>}){
+ const user=await staff();
+ if(user.reviewer)return <div className={s.page}><Reviews email={user.email}/></div>;
+ const {id,role="",q="",state="",page,owner=""}=await searchParams;
+ if(id)return <div className={s.page}><AdminBoard id={id} owner={user.owner}/></div>;
+ const n=Math.min(100000,Math.max(1,parseInt(page)||1)),limit=25;
+ const db=getDb(),like="%"+String(q).trim().slice(0,128)+"%";
+ const [jobs,rows,counts]=await Promise.all([
+ db.execute<{id:string;title:string}>(sql`select id,title from roles order by title`),
+ db.execute<{id:string;name:string;assignee:string;title:string;state:string;gate:string;submitted_at:string;flagged:boolean;privacy_request:string}>(sql`
+ select a.id,a.name,a.assignee,r.title,a.state,a.gate,a.submitted_at,a.updated_at<now()-interval '7 days' flagged,a.privacy_request
+ from applications a left join roles r on r.id=a.role_id where a.state<>'erased'
+ ${role?sql`and a.role_id=${role}`:sql``}
+ ${owner?sql`and coalesce(a.assignee,'-')=${owner}`:sql``}
+ ${state==="privacy"?sql`and a.privacy_request is not null`:state?sql`and a.state=${state}`:sql``}
+ ${q?sql`and (a.name ilike ${like} or a.email ilike ${like} or a.id ilike ${like})`:sql``}
+ order by a.submitted_at desc,a.id limit ${limit+1} offset ${(n-1)*limit}`),
+ db.execute<{assignee:string;total:string}>(sql`select coalesce(assignee,'Unassigned') assignee,count(*) total from applications where state='active' group by assignee`)]);
+ const link=(page:number)=>"?"+new URLSearchParams({role,q,state,owner,page:String(page)});
+ const list=rows.slice(0,limit);
+ return <div className={s.page}><div className={s.desk}>
+ <div className={s.inline}><h1>Candidates</h1>{user.owner&&<a href="/admin/jobs" className={s.text}>Manage roles ↗</a>}</div>
+ <p>Active applications · {counts.map(r=>r.assignee+" ("+r.total+")").join(" · ")||"None"}</p>
+ <form className={s.filters} method="get"><input name="q" aria-label="Search candidates" placeholder="Name, email or reference" defaultValue={q}/>
+ <select aria-label="Role" name="role" defaultValue={role}><option value="">All roles</option>{jobs.map(r=><option key={r.id} value={r.id}>{r.title}</option>)}</select>
+ <select name="state" aria-label="Status" defaultValue={state}><option value="">All statuses</option>{Object.entries({active:"Active",...states,privacy:"Privacy requests"}).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
+ <select name="owner" aria-label="Recruiter" defaultValue={owner}><option value="">All owners</option><option value="-">Unassigned</option>{team().recruiters.map(v=><option key={v}>{v}</option>)}</select><button className={s.primary}>Search</button></form>
+ {list.map(r=><a className={s.line} href={"?id="+encodeURIComponent(r.id)} key={r.id}><strong>{r.name}{r.privacy_request&&" · Privacy request"}</strong><span>{r.title}</span><span>{states[r.state]||stageNames[Number(r.gate)]}{r.flagged&&r.state==="active"&&" · Over 7 days"}</span><span>{r.assignee||"Unassigned"}</span><time>{date(r.submitted_at)}</time></a>)}
+ {!list.length&&<p>No applications match this view.</p>}
+ <div className={s.inline}>{n>1&&<a className={s.text} href={link(n-1)}>← Previous</a>}Page {n}{rows.length>limit&&<a className={s.text} href={link(n+1)}>Next →</a>}</div>
+ <Batch key={link(n)} rows={list.filter(r=>r.state==="active").map(({name,id})=>({name,id}))} owners={team().recruiters}/>
+ </div></div>
 }

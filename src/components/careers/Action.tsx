@@ -11,7 +11,7 @@ export function Action({id,action,label,endpoint="application",children,quiet=fa
  const fields=Object.fromEntries(new FormData(e.currentTarget));
  setPending(true);setError("");setDone(false);
  try{
- const res=await fetch("/api/careers/"+endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...fields,id,action}),signal:AbortSignal.timeout(20000)});
+ const res=await fetch(endpoint.startsWith("/")?endpoint:"/api/careers/"+endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...fields,id,action}),signal:AbortSignal.timeout(20000)});
  const data=await res.json();
  if(!res.ok||!data.ok){setError(res.status===429?"Please wait a minute and try again.":data.error||"Please try again.");setPending(false);return}
  if(stay){setPending(false);setDone(true);return}

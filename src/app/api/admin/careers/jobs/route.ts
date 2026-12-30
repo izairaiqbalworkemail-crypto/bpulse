@@ -1,65 +1,38 @@
-import { NextResponse } from "next/server";
-import { recordAuditEvent } from "@/lib/security/audit-log";
-import {
-  extractClientIp,
-  readSessionFromRequest,
-  studioNotFound,
-} from "@/lib/security/studio-auth";
-import { upsertRoleData } from "@/lib/careers/repo";
+import {sql} from "drizzle-orm";
+import {getDb} from "@/lib/db";
+import {auditLog} from "@/db/schema/ops";
+import {readSessionFromRequest,studioNotFound} from "@/lib/security/studio-auth";
+import {permissions} from "@/lib/careers/staff";
+import {allowedPost} from "@/lib/careers/access";
+import {ensure,Invalid} from "@/lib/careers/records";
+import {textField,validDay} from "@/lib/careers/repo";
+import {statuses,type Profile} from "@/lib/careers/roles";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
-const statusValues = new Set(["open", "pipeline", "closed"]);
-
-export async function POST(request: Request) {
-  const session = readSessionFromRequest(request);
-  const ip = extractClientIp(request.headers);
-  if (!session) return studioNotFound();
-
-  let body: Record<string, unknown>;
-  try {
-    body = (await request.json()) as Record<string, unknown>;
-  } catch {
-    return NextResponse.json({ ok: false, error: "Invalid body." }, { status: 400 });
-  }
-
-  const id = typeof body.id === "string" ? body.id.trim() : "";
-  const title = typeof body.title === "string" ? body.title.trim() : "";
-  const pod = typeof body.pod === "string" ? body.pod.trim() : "";
-  const status = typeof body.status === "string" ? body.status : "";
-  const location = typeof body.location === "string" ? body.location.trim() : "";
-  const band = typeof body.band === "string" ? body.band.trim() : "";
-  const summary = typeof body.summary === "string" ? body.summary.trim() : "";
-
-  if (!title || !pod || !location || !band || !summary || !statusValues.has(status)) {
-    return NextResponse.json({ ok: false, error: "Missing or invalid fields." }, { status: 400 });
-  }
-
-  const result = await upsertRoleData({
-    id: id || undefined,
-    title,
-    pod,
-    status: status as "open" | "pipeline" | "closed",
-    location,
-    band,
-    summary,
-  });
-
-  try {
-    await recordAuditEvent({
-      actor: session.email,
-      action: "admin.careers.job.write",
-      target: result.id,
-      ip,
-      metadata: { title, status },
-    });
-  } catch {
-    return NextResponse.json(
-      { ok: false, error: "Audit logging failed. Request blocked until logging is restored." },
-      { status: 500 },
-    );
-  }
-
-  return NextResponse.json({ ok: true, id: result.id });
+export async function POST(req:Request){
+ const session=readSessionFromRequest(req);
+ if(!session||!permissions(session.email).owner||!allowedPost(req))return studioNotFound();
+ try{
+ const b=await req.json().catch(()=>null);
+ ensure(b&&b.confirm==="yes");
+ const id=b.id?textField(b,"id",128):crypto.randomUUID();
+ const status=textField(b,"status",12),title=textField(b,"title",100),pod=textField(b,"pod",80),location=textField(b,"location",150),band=textField(b,"band",100),summary=textField(b,"summary",500);
+ ensure(Object.hasOwn(statuses,status));
+ const p:Profile={};
+ for(const key of ["employment","hours","country","seniority","published","closes","responsibilities","required","preferred","team"] as const)if(b[key])p[key]=textField(b,key,key==="published"||key==="closes"?10:1000);
+ ensure(!p.employment||["FULL_TIME","PART_TIME","CONTRACTOR","INTERN","TEMPORARY","OTHER"].includes(p.employment));
+ ensure((!p.published||validDay(p.published))&&(!p.closes||validDay(p.closes)),"Check dates.");
+ await getDb().transaction(async tx=>{
+ const [old]=await tx.execute<{status:string;profile:Profile}>(sql`select status,profile from roles where id=${id} for update`);
+ if(b.id)ensure(old);
+ if(old?.profile.published)p.published=old.profile.published;
+ if(status==="open"&&!p.published&&(!old||old.status==="pipeline"))p.published=new Date().toISOString().slice(0,10);
+ ensure(!p.closes||!p.published||p.closes>=p.published,"Closing date must follow publication.");
+ if(status==="open"&&id!=="fd-001")ensure(p.employment&&p.team&&p.required&&p.preferred&&p.hours&&p.seniority&&p.responsibilities,"Complete the job description and terms before publication.");
+ await tx.execute(sql`insert into roles(id,status,title,pod,location,band,summary,profile)
+ values (${id},${status},${title},${pod},${location},${band},${summary},${JSON.stringify(p)}::jsonb)
+ on conflict(id) do update set status=excluded.status,title=excluded.title,pod=excluded.pod,location=excluded.location,band=excluded.band,summary=excluded.summary,profile=excluded.profile`);
+ await tx.insert(auditLog).values({actor:session.email,action:"careers.role."+status,target:id,metadata:{previous:old?.status,title,band}});
+ });
+ return Response.json({ok:true,id});
+ }catch(e){return Response.json({error:e instanceof Invalid?e.message:"Couldn’t save this role."},{status:400})}
 }
