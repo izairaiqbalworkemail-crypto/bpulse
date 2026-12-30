@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Closing } from "@/components/pulse/pricing2/parts";
+import { Page } from "@/components/pulse/engage2/parts";
 import { ProductMark } from "@/components/pulse/products/identity";
-import { Closing, cx } from "@/components/pulse/pricing2/parts";
-import p from "@/components/pulse/pricing2/p2.module.css";
-import { Cross, Tick } from "@/components/pulse/engage2/art";
-import { StickyBar } from "@/components/pulse/engage2/client";
-import { Go, Page } from "@/components/pulse/engage2/parts";
-import s from "@/components/pulse/engage2/e2.module.css";
-import { FeatureTiles, ProductStage } from "@/components/pulse/engage2/stage";
-import c from "@/components/pulse/engage2/stage.module.css";
+import { Showcase } from "./showcase";
+import s from "./products.module.css";
 import { technologyHref } from "@/content/knowledge";
 import {
   productCta,
@@ -16,12 +12,11 @@ import {
   products,
   productsAhead,
   productsCheckedOn,
-  productsIntro,
+  type Product,
   releaseLabel,
 } from "@/content/products";
 import { getProject } from "@/content/projects";
 import { metadataFor, seoCopy } from "@/content/seo-copy";
-import { ProductLink } from "@/components/analytics/ProductLink";
 import { Trail } from "@/components/Trail";
 import { CollectionPageJsonLd, SoftwareApplicationJsonLd } from "@/lib/JsonLd";
 
@@ -48,7 +43,11 @@ export default function ProductsPage() {
           slug={product.slug}
           name={product.name}
           description={product.line}
-          url={product.site.available ? product.site.href : productPath(product.slug)}
+          url={
+            product.site.available
+              ? product.site.href
+              : productPath(product.slug)
+          }
           applicationCategory={product.applicationCategory}
           operatingSystem={product.operatingSystem}
           image={product.views[0]?.src}
@@ -59,210 +58,98 @@ export default function ProductsPage() {
           codeRepository={product.codeRepository}
         />
       ))}
-    <Page>
-      <section className={s.howHero} aria-labelledby="products-heading">
-        <div className={cx("bp-shell", s.howGrid)}>
-          <div className={s.howSay}>
-            <Trail items={[{ name: "Products" }]} path="/products" />
-            <h1 id="products-heading" className={p.h1}>
-              Products the company <em>builds and runs.</em>
-            </h1>
-            <p className={s.lead}>{productsIntro}</p>
-            <Link href={action.href} className={cx("bp-btn bp-btn-pulse", p.big)}>
-              {action.label}
-              <span className="bp-btn-arrow" aria-hidden="true">
-                →
-              </span>
-            </Link>
-            <p className={c.heroVisits}>
-              {products.map((product) => {
-                const cta = productCta(product);
-                return cta.external ? (
-                  <ProductLink key={product.slug} href={cta.href} className={s.textLink}>
-                    {cta.label}
-                    <i aria-hidden="true">↗</i>
-                  </ProductLink>
-                ) : (
-                  <Link key={product.slug} href={cta.href} className={s.textLink}>
-                    {cta.label}
-                  </Link>
-                );
-              })}
-            </p>
-          </div>
-
-          <nav className={s.pair} aria-label="Jump to a product">
-            {products.map((product) => (
-              <a
-                key={product.slug}
-                href={`#${product.slug}`}
-                className={s.pairTile}
-                data-tone={product.slug}
-              >
-                <ProductMark slug={product.slug} />
-                <span>
-                  <b>{product.name}</b>
-                  <span>{releaseLabel[product.release]}</span>
-                </span>
-              </a>
-            ))}
-          </nav>
-        </div>
-      </section>
-
-      {products.map((product) => {
-        const project = getProject(product.slug);
-        const cta = productCta(product);
-        return (
-          <article
-            key={product.slug}
-            id={product.slug}
-            className={s.product}
-            data-tone={product.slug}
-            aria-labelledby={`${product.slug}-heading`}
-          >
-            <div className="bp-shell">
-              <div className={s.productGrid}>
-                <div className={s.productSay}>
-                  <p className={s.status}>{releaseLabel[product.release]}</p>
-                  <h2 id={`${product.slug}-heading`} className={s.productName}>
-                    <ProductMark slug={product.slug} />
-                    {product.name}
-                  </h2>
-                  <p className={s.productLine}>{product.line}</p>
-                  <p className={s.productWhy}>{product.purpose}</p>
-                  <ul className={c.chips}>
-                    {product.chips.map((chip) => (
-                      <li key={chip}>{chip}</li>
-                    ))}
-                  </ul>
-                  <ol className={c.flow} aria-label={`How ${product.name} works`}>
-                    {project.flow.map((step) => (
-                      <li key={step}>{step}</li>
-                    ))}
-                  </ol>
-                  <p className={c.actions}>
-                    {cta.external ? (
-                      <ProductLink href={cta.href} className={s.productLink}>
-                        {cta.label}
-                        <i aria-hidden="true">↗</i>
-                      </ProductLink>
-                    ) : (
-                      <Link href={cta.href} className={s.productLink}>
-                        {cta.label}
-                      </Link>
-                    )}
-                    <Link href={productPath(product.slug)} className={c.ghost}>
-                      Product page
-                    </Link>
-                    <Link href={`/work/${product.slug}`} className={c.ghost}>
-                      How we built it
-                    </Link>
-                  </p>
-                </div>
-                <ProductStage
-                  host={product.site.host}
-                  href={product.site.available ? product.site.href : productPath(product.slug)}
-                  views={product.views}
-                  mobile={product.mobile}
-                  checkedOn={productsCheckedOn}
-                  caption={product.site.available ? "The public site" : "Product illustration"}
-                />
-              </div>
-
-              <FeatureTiles title={product.featuresTitle} features={product.features} />
-
-              <div className={s.facts}>
-                <section className={s.fact}>
-                  <h3>What it does</h3>
-                  <ul>
-                    {product.verified.map((line) => (
-                      <li key={line}>
-                        <span className={s.token}>
-                          <Tick />
-                        </span>
-                        {line}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-                <section className={s.fact} data-kind="not">
-                  <h3>What it does not do</h3>
-                  <ul>
-                    {product.notClaimed.map((line) => (
-                      <li key={line}>
-                        <span className={s.token}>
-                          <Cross />
-                        </span>
-                        {line}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-                <section className={s.fact}>
-                  <h3>Built with</h3>
-                  <div className={s.techs}>
-                    {project.technologies.map((name) => {
-                      const href = technologyHref(name);
-                      return href ? (
-                        <Link key={name} href={href}>
-                          {name}
-                        </Link>
-                      ) : (
-                        <span key={name}>{name}</span>
-                      );
-                    })}
-                  </div>
-                  <p style={{ color: "var(--fg-soft)" }}>{product.role}</p>
-                </section>
-              </div>
-            </div>
-          </article>
-        );
-      })}
-
-      <section className={p.sec} aria-labelledby="lab-heading">
+      <Page>
         <div className="bp-shell">
-          <div className={s.lab}>
-            <div>
-              <p className={s.status} style={{ background: "#fff", marginBottom: 16 }}>
-                Still ahead
-              </p>
-              <h2 id="lab-heading">
-                What is <em style={{ color: "var(--bp-blue)" }}>not finished.</em>
-              </h2>
-              <p className={s.labLinks}>
-                <Link href="/work" className={s.textLink}>
-                  Project library
-                  <Go />
-                </Link>
-                <Link href="/lab" className={s.textLink}>
-                  Proof lab
-                  <Go />
-                </Link>
-              </p>
-            </div>
-            <ul className={c.ahead}>
-              {productsAhead.map((item) => (
-                <li key={item.line}>
-                  <b>{item.product}</b>
-                  <em>{item.label}</em>
-                  <span>{item.line}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <Trail items={[{ name: "Products" }]} path="/products" />
+          <Showcase
+            checkedOn={productsCheckedOn}
+            items={products.map((product) => ({
+              slug: product.slug,
+              name: product.name,
+              ...product.spotlight,
+              release: releaseLabel[product.release],
+              cta: productCta(product),
+              available: product.release === "generally-available",
+              views: [
+                ...product.views,
+                { ...product.mobile, id: "mobile", label: "Mobile" },
+              ],
+              mark: <ProductMark slug={product.slug} />,
+              details: <ProductDetails product={product} />,
+            }))}
+          />
         </div>
-      </section>
-
-      <Closing
-        id="products-close"
-        title="What could we build for you?"
-        href={action.href}
-        label={action.label}
-      />
-      <StickyBar href={action.href} label="Start" note="Free written review" />
-    </Page>
+        <Closing
+          id="products-close"
+          title="What could we build for you?"
+          href={action.href}
+          label={action.label}
+        />
+      </Page>
     </>
+  );
+}
+
+function ProductDetails({ product }: { product: Product }) {
+  const project = getProject(product.slug);
+  const ahead = productsAhead.filter((item) => item.product === product.name);
+
+  return (
+    <div className={s.details}>
+      <p>{product.availability}</p>
+      <div className={s.links}>
+        <Link href={productPath(product.slug)}>Product page →</Link>
+        <Link href={`/work/${product.slug}`}>How we built it →</Link>
+      </div>
+      <details>
+        <summary>Features</summary>
+        <ul>
+          {product.features.map((feature) => (
+            <li key={feature.name}>
+              <strong>{feature.name}</strong> {feature.line}
+              {feature.tag && <small>{feature.tag}</small>}
+            </li>
+          ))}
+        </ul>
+      </details>
+      <details>
+        <summary>How it works</summary>
+        <p>{product.purpose}</p>
+        <ol>
+          {(project.walkthrough?.steps ?? product.verified).map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      </details>
+      <details>
+        <summary>Limits and upcoming releases</summary>
+        <ul>
+          {product.notClaimed.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+          {ahead.map((item) => (
+            <li key={item.line}>
+              <strong>{item.label}</strong> {item.line}
+            </li>
+          ))}
+        </ul>
+      </details>
+      <details>
+        <summary>Technology and team</summary>
+        <p>{product.role}</p>
+        <div className={s.links}>
+          {project.technologies.map((name) => {
+            const href = technologyHref(name);
+            return href ? (
+              <Link key={name} href={href}>
+                {name}
+              </Link>
+            ) : (
+              <span key={name}>{name}</span>
+            );
+          })}
+        </div>
+      </details>
+    </div>
   );
 }

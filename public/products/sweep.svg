@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0.55" x2="0.96" y2="0">
+      <stop stop-color="#f1f4ff" stop-opacity="0"/>
+      <stop offset="0.43" stop-color="#b6cdff"/>
+      <stop offset="0.78" stop-color="#8c9eff"/>
+      <stop offset="1" stop-color="#cedfff"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="0.35" y1="0" x2="0.78" y2="0.82">
+      <stop stop-color="#839aff"/>
+      <stop offset="0.24" stop-color="#dae8ff"/>
+      <stop offset="0.42" stop-color="#f4f7ff"/>
+      <stop offset="0.64" stop-color="#95afff"/>
+      <stop offset="0.9" stop-color="#5768fc"/>
+      <stop offset="1" stop-color="#2830da"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="0.45" y1="0.2" x2="0.74" y2="0.84">
+      <stop stop-color="#ddeaff"/>
+      <stop offset="0.32" stop-color="#abc6ff"/>
+      <stop offset="0.54" stop-color="#738cff"/>
+      <stop offset="0.78" stop-color="#394bfb"/>
+      <stop offset="0.97" stop-color="#1b21cf"/>
+      <stop offset="1" stop-color="#292ded"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0.48" y1="0.25" x2="0.85" y2="0.72">
+      <stop stop-color="#c1deff"/>
+      <stop offset="0.28" stop-color="#748cff"/>
+      <stop offset="0.54" stop-color="#3439ff"/>
+      <stop offset="0.84" stop-color="#929aff"/>
+      <stop offset="1" stop-color="#cee3ff"/>
+    </linearGradient>
+    <path id="fin" d="M36 680C490 588 490 298 781 -36L1260 -126V680Z"/>
+    <g id="fan" fill="none" stroke="#effaff" stroke-width="1.1">
+      <use href="#fin"/>
+      <use href="#fin" x="8"/>
+      <use href="#fin" x="16"/>
+      <use href="#fin" x="24"/>
+      <use href="#fin" x="32"/>
+      <use href="#fin" x="40"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1000v600H0z"/>
+  <path fill="url(#fold)" d="M-40 640C500 590 365 152 758 -30L1040 -30V640Z"/>
+  <use href="#fin" fill="url(#wave)"/>
+  <use href="#fan" opacity=".35"/>
+  <use href="#fan" x="48" opacity=".23"/>
+  <use href="#fan" x="96" opacity=".12"/>
+  <path fill="url(#edge)" d="M220 630C808 494 850 166 1040 84V640Z"/>
+  <path fill="url(#fold)" d="M426 630C780 532 840 432 1040 191V640Z"/>
+  <path fill="url(#wave)" d="M595 660C926 456 953 357 1040 281V640Z"/>
+</svg>
