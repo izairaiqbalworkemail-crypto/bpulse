@@ -38,15 +38,15 @@ export default async function CareersPage() {
       <div className={s.body}>
         <RoleChoice initial={open[0]?.id ?? ""}>
           <Hero
-            h1={copy.h1}
+            title={copy.h1}
             sentence={copy.intro}
             open={open.length > 0}
             loaded={roles !== null}
           />
-          <HowWeWork />
           <Roles roles={roles} />
-          <Process />
+          <HowWeWork />
           <Team />
+          <Process open={open.length > 0} />
           {roles && open.length > 0 ? <ApplySection roles={roles} /> : null}
         </RoleChoice>
       </div>

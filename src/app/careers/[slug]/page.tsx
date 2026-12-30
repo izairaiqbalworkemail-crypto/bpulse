@@ -2,12 +2,7 @@ import { Trail } from "@/components/Trail";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { findOpening } from "@/lib/careers/registry";
-import {
-  description,
-  jobPosting,
-  rolePath,
-  statuses,
-} from "@/lib/careers/roles";
+import { description, jobPosting, rolePath, statuses } from "@/lib/careers/roles";
 import { buildMetadata } from "@/lib/seo";
 import { Process, ApplySection } from "@/components/pulse/careers5/Sections";
 import { Page, Wrap, Section, shell } from "@/components/pulse/landing5/Shell";
@@ -37,6 +32,7 @@ export default async function Opening({ params }: Props) {
   const p = r.profile,
     open = r.status === "open",
     job = jobPosting(r);
+  const lastWord = r.title.lastIndexOf(" ") + 1;
   const facts = [
     ["Department", r.pod],
     ["Location", r.location],
@@ -66,19 +62,19 @@ export default async function Opening({ params }: Props) {
 
         <header className={s.hero}>
           <Wrap grid className={s.heroGrid}>
+            <Trail
+              path={rolePath(r)}
+              items={[{ name: "Careers", href: "/careers" }, { name: r.title }]}
+            />
             <div className={s.copy}>
-              <Trail
-                path={rolePath(r)}
-                items={[
-                  { name: "Careers", href: "/careers" },
-                  { name: r.title },
-                ]}
-              />
               <p className={s.kicker}>
                 <i data-open={open || undefined} aria-hidden="true" />
                 {statuses[r.status as keyof typeof statuses]}
               </p>
-              <h1 className={s.jobTitle}>{r.title}</h1>
+              <h1 className={s.jobTitle}>
+                {r.title.slice(0, lastWord)}
+                <span>{r.title.slice(lastWord)}</span>
+              </h1>
               <p className={s.sentence}>
                 {open && r.id === "fd-001"
                   ? "Sometimes a product works in a demo and falls apart on release day. Your job is to find out why and get the fix into people’s hands."
@@ -95,10 +91,7 @@ export default async function Opening({ params }: Props) {
                     Apply for this role
                   </a>
                 ) : (
-                  <Link
-                    className={shell.btn + " " + shell.primary}
-                    href="/careers#roles"
-                  >
+                  <Link className={shell.btn + " " + shell.primary} href="/careers#roles">
                     See other roles
                   </Link>
                 )}
@@ -133,12 +126,7 @@ export default async function Opening({ params }: Props) {
         </header>
         {open && (
           <>
-            <Section
-              id="work"
-              index="01"
-              eyebrow="The role"
-              title="What you’ll work on"
-            >
+            <Section id="work" tone="white" title="What you’ll work on">
               <ul className={s.work}>
                 {description(r).map(([heading, text]) => (
                   <li className={s.jobItem} key={heading}>
@@ -151,8 +139,8 @@ export default async function Opening({ params }: Props) {
                 <Link href="/work">Explore engineering studies →</Link>
               </p>
             </Section>
-            <Process index="02" />
-            <ApplySection roles={[r]} index="03" />
+            <Process />
+            <ApplySection roles={[r]} />
           </>
         )}
       </div>

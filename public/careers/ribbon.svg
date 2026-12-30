@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 292" fill="none">
+  <defs>
+    <linearGradient id="fabric" x1="0" y1="0" x2=".87" y2="-0.06">
+      <stop stop-color="#0c1346"/><stop offset=".08" stop-color="#2936a3"/>
+      <stop offset=".13" stop-color="#202ead"/><stop offset=".3" stop-color="#384bf5"/>
+      <stop offset=".72" stop-color="#3140d1"/><stop offset=".94" stop-color="#2333ba"/>
+      <stop offset="1" stop-color="#202b8b"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#151e85"/><stop offset=".75" stop-color="#2d3ed0"/>
+      <stop offset=".91" stop-color="#0f1747"/><stop offset="1" stop-color="#020720"/>
+    </linearGradient>
+    <linearGradient id="silver">
+      <stop stop-color="#363845"/><stop offset=".05" stop-color="#151723"/>
+      <stop offset=".1" stop-color="#fff"/><stop offset=".19" stop-color="#ebeaf1"/>
+      <stop offset=".36" stop-color="#9ba0ac"/><stop offset=".48" stop-color="#e6e8ea"/>
+      <stop offset=".7" stop-color="#676a74"/><stop offset=".82" stop-color="#2b2e3e"/>
+      <stop offset=".9" stop-color="#44454c"/><stop offset=".96" stop-color="#fff"/>
+      <stop offset="1" stop-color="#181b2b"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#202131"/><stop offset=".14" stop-color="#fff"/>
+      <stop offset=".3" stop-color="#656970"/><stop offset=".65" stop-color="#f8fbff"/>
+      <stop offset=".85" stop-color="#424553"/><stop offset="1" stop-color="#171929"/>
+    </linearGradient>
+    <radialGradient id="rivet" cx=".32" cy=".28" r=".74">
+      <stop stop-color="#fff"/><stop offset=".41" stop-color="#bdc1c7"/>
+      <stop offset=".79" stop-color="#3b3c46"/><stop offset=".97" stop-color="#959aa5"/>
+      <stop offset="1" stop-color="#1c212c"/>
+    </radialGradient>
+    <pattern id="weave" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+      <path d="M0 0V3M1.5 0V3" stroke="#fff" stroke-opacity=".18" stroke-width=".6"/>
+      <path d="M0 1H3M0 2.5H3" stroke="#070b20" stroke-opacity=".36" stroke-width=".7"/>
+    </pattern>
+    <path id="rear" d="M226-12h52L148 199q-3 8-12 8l-33-5Z"/>
+    <path id="strap" d="M-6-9H38l111 203q2 5-1 9l-43 1q-2-14-10-28Z"/>
+  </defs>
+  <use href="#rear" fill="url(#fold)"/>
+  <use href="#rear" fill="url(#weave)"/>
+  <rect x="98" y="195" width="56" height="21" rx="6" stroke="#16172a" stroke-width="6"/>
+  <rect x="98" y="195" width="56" height="21" rx="6" stroke="url(#silver)" stroke-width="5"/>
+  <use href="#strap" fill="url(#fabric)"/>
+  <path d="m2 0 94 170q6 10 10 27m-71-204 111 201" stroke="#a8b8ff" stroke-opacity=".7" stroke-dasharray="2 2"/>
+  <path d="M100 184l40-1m-37 5 39-1" stroke="#141866" stroke-dasharray="1 2"/>
+  <g transform="translate(18 0) rotate(61)" font-family="Helvetica,Arial,sans-serif" font-size="22" letter-spacing="-.9" font-weight="bold" fill="#fff">
+    <text x="11" y="7">bpulse</text><circle cx="97" r="4.5" fill="#ff7353"/>
+    <text x="133" y="6" font-size="19">bpulse</text>
+  </g>
+  <use href="#strap" fill="url(#weave)"/>
+  <path fill="url(#silver)" stroke="#202231" stroke-width=".7" d="M118 221h16v18h-16z"/>
+  <rect x="109" y="211" width="34" height="13" rx="4" fill="url(#silver)" stroke="#292c40"/>
+  <path d="M111 223h30" stroke="url(#edge)" stroke-width="2"/>
+  <rect x="97" y="271" width="58" height="12" rx="6" fill="#13206e" stroke="#7885ff" stroke-width="1.5"/>
+  <rect x="99" y="273" width="54" height="9" rx="5" fill="#c2c6d5"/>
+  <path d="M114 260h29v20h-29z" fill="#121647" opacity=".42"/>
+  <rect x="111" y="232" width="30" height="48" rx="4" fill="url(#silver)" stroke="#2f3042"/>
+  <rect x="114" y="237" width="24" height="37" rx="4" fill="#e5e7ed" opacity=".46"/>
+  <rect x="116" y="229" width="20" height="5" rx="2" fill="url(#edge)"/>
+  <circle cx="126" cy="247" r="7.4" fill="url(#edge)"/>
+  <circle cx="126" cy="247" r="6.4" fill="url(#rivet)"/>
+  <path d="M113 276h26" stroke="url(#edge)" stroke-width="3"/>
+</svg>

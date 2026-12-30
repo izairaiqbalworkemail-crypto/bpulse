@@ -3,9 +3,9 @@
   "viewport": 390,
   "mail": "loopback simulator",
   "events": [
-    "Role found · 294 ms",
+    "Role found · 378 ms",
     "Interrupted draft restored",
-    "Confirmation · 3928 ms",
+    "Confirmation · 4522 ms",
     "Duplicates safe · planned role, unsafe URL and anonymous staff access blocked",
     "Private link verified · replay refused",
     "Studio invited · premature onboarding and gate skip blocked",

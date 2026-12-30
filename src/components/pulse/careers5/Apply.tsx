@@ -12,6 +12,7 @@ import {
 } from "react";
 import type { Role } from "./data";
 import s from "./c5.module.css";
+import ui from "./studio.module.css";
 
 import Link from "next/link";
 import { rolePath, statuses } from "@/lib/careers/roles";
@@ -22,13 +23,7 @@ const Choice = createContext<{
 } | null>(null);
 
 /** Shares the chosen role between the roles list and the form. */
-export function RoleChoice({
-  initial,
-  children,
-}: {
-  initial: string;
-  children: ReactNode;
-}) {
+export function RoleChoice({ initial, children }: { initial: string; children: ReactNode }) {
   const [roleId, setRoleId] = useState(initial);
   const value = useMemo(() => ({ roleId, setRoleId }), [roleId]);
   return <Choice.Provider value={value}>{children}</Choice.Provider>;
@@ -43,29 +38,31 @@ const Arrow = () => (
 export function RoleRows({ roles }: { roles: Role[] }) {
   const choice = useContext(Choice);
   return (
-    <ul className={s.roles}>
+    <ul className={ui.roles}>
       {roles.map((role) => {
         const open = role.status === "open";
-        const chosen = open && choice?.roleId === role.id;
         return (
-          <li
-            key={role.id}
-            className={s.role}
-            data-status={role.status}
-            data-chosen={chosen || undefined}
-          >
-            <div className={s.roleMain}>
-              <p className={s.rolePod}>{role.pod}</p>
+          <li key={role.id} className={ui.job} data-status={role.status}>
+            <div className={ui.jobInfo}>
+              <div className={ui.meta}>
+                <span className={ui.state}>
+                  {statuses[role.status as keyof typeof statuses] ?? role.status}
+                </span>
+                {role.pod}
+              </div>
               <h3>
                 <Link prefetch={false} href={rolePath(role)}>
-                  {role.title}
+                  {role.title}{" "}
+                  <span aria-hidden="true">
+                    <Arrow />
+                  </span>
                 </Link>
               </h3>
               <p>{role.summary}</p>
             </div>
-            <dl className={s.roleFacts}>
+            <dl className={ui.terms}>
               <div>
-                <dt>Where</dt>
+                <dt>Location</dt>
                 <dd>{role.location}</dd>
               </div>
               <div>
@@ -73,22 +70,15 @@ export function RoleRows({ roles }: { roles: Role[] }) {
                 <dd>{role.band}</dd>
               </div>
             </dl>
-            <div className={s.roleAct}>
-              <span className={s.status} data-status={role.status}>
-                <i aria-hidden="true" />
-                {statuses[role.status as keyof typeof statuses] ?? role.status}
-              </span>
-              {open ? (
-                <a
-                  href="#apply"
-                  className={s.roleBtn}
-                  onClick={() => choice?.setRoleId(role.id)}
-                >
-                  Apply to this role
-                  <Arrow />
-                </a>
-              ) : null}
-            </div>
+            {open ? (
+              <a href="#apply" className={ui.applyLink} onClick={() => choice?.setRoleId(role.id)}>
+                Apply to this role <Arrow />
+              </a>
+            ) : (
+              <Link prefetch={false} className={ui.textLink} href={rolePath(role)}>
+                Role details <Arrow />
+              </Link>
+            )}
           </li>
         );
       })}
@@ -105,14 +95,7 @@ export function ApplyForm({ roles }: { roles: Role[] }) {
 
   const role = openRoles.find((r) => r.id === roleId) ?? openRoles[0];
   if (!role) return null;
-  return (
-    <Application
-      key={role.id}
-      role={role}
-      roles={openRoles}
-      choose={setRoleId}
-    />
-  );
+  return <Application key={role.id} role={role} roles={openRoles} choose={setRoleId} />;
 }
 
 function Application({
@@ -150,11 +133,7 @@ function Application({
     try {
       const draft = JSON.parse(sessionStorage.getItem(key) || "null");
       if (!draft) {
-        if (
-          form.current?.querySelector(
-            ":valid:is([name=name],[name=email],[name=detail])"
-          )
-        )
+        if (form.current?.querySelector(":valid:is([name=name],[name=email],[name=detail])"))
           queueMicrotask(save);
         return;
       }
@@ -163,9 +142,7 @@ function Application({
         return;
       }
       for (const field of ["name", "email", "link", "detail"]) {
-        const node = form.current?.elements.namedItem(
-          field
-        ) as HTMLInputElement;
+        const node = form.current?.elements.namedItem(field) as HTMLInputElement;
         if (node && !node.value) node.value = draft.fields[field] || "";
       }
       queueMicrotask(() => setHint("Draft restored in this tab."));
@@ -192,13 +169,9 @@ function Application({
           <h3 ref={receipt} tabIndex={-1}>
             Thank you for applying.
           </h3>
-          <p>
-            Your application for {title} is on file. If you applied before, we
-            kept the original.
-          </p>
+          <p>Your application for {title} is on file. If you applied before, we kept the original.</p>
           <p className={s.note}>
-            Check your inbox for a private link. If you need another, request
-            one below.
+            Check your inbox for a private link. If you need another, request one below.
           </p>
           <p className={s.workLink}>
             <Link prefetch={false} href="/careers/application">
@@ -231,11 +204,7 @@ function Application({
           });
           const data = await res.json();
           if (!res.ok || !data.ok) {
-            setError(
-              res.status === 429
-                ? "Please wait a minute before trying again."
-                : data.error
-            );
+            setError(res.status === 429 ? "Please wait a minute before trying again." : data.error);
             setStatus("idle");
             return;
           }
@@ -244,9 +213,7 @@ function Application({
             sessionStorage.removeItem(key);
           } catch {}
         } catch {
-          setError(
-            "We lost the connection. Your answers are here and it’s safe to retry."
-          );
+          setError("We lost the connection. Your answers are here and it’s safe to retry.");
           setStatus("idle");
         }
       }}
@@ -261,11 +228,7 @@ function Application({
       <fieldset disabled={status === "saving"} className={s.fields}>
         <label className={s.field} data-wide>
           <span>Role</span>
-          <select
-            name="roleId"
-            value={id}
-            onChange={(event) => choose(event.target.value)}
-          >
+          <select name="roleId" value={id} onChange={(event) => choose(event.target.value)}>
             {roles.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.title}
@@ -279,13 +242,7 @@ function Application({
         </label>
         <label className={s.field}>
           <span>Email</span>
-          <input
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            maxLength={254}
-          />
+          <input name="email" type="email" autoComplete="email" required maxLength={254} />
         </label>
         <label className={s.field} data-wide>
           <span>
@@ -332,11 +289,7 @@ function Application({
             </Link>
           </p>
         )}
-        <button
-          className={s.submit}
-          type="submit"
-          disabled={status === "saving"}
-        >
+        <button className={s.submit} type="submit" disabled={status === "saving"}>
           {status === "saving" ? "Submitting…" : "Submit application"} <Arrow />
         </button>
       </div>

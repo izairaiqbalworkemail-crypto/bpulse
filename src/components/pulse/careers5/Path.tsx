@@ -1,10 +1,5 @@
-"use client";
-
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { Step } from "./data";
+import type { ReactNode } from "react";
 import s from "./c5.module.css";
-
-const HOLD = 3800;
 
 /* One small drawing per step: what that step is made of. */
 const stage: Record<string, ReactNode> = {
@@ -86,114 +81,6 @@ const stage: Record<string, ReactNode> = {
   ),
 };
 
-/**
- * The hiring path, drawn: the application and the five gates on one line, and
- * a sample of what each step is made of. The server renders it at Gate 0 with
- * everything readable; the script only advances it.
- */
-export function Path({ steps }: { steps: Step[] }) {
-  const [at, setAt] = useState(1);
-  const [auto, setAuto] = useState(true);
-  const held = useRef(false);
-
-  useEffect(() => {
-    if (!auto) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => {
-      if (held.current || document.hidden) return;
-      setAt((value) => (value + 1) % steps.length);
-    }, HOLD);
-    return () => window.clearInterval(timer);
-  }, [auto, steps.length]);
-
-  const pick = (index: number) => {
-    setAuto(false);
-    setAt(index);
-  };
-
-  return (
-    <figure
-      className={s.path}
-      onPointerEnter={() => (held.current = true)}
-      onPointerLeave={() => (held.current = false)}
-    >
-      <div className={s.pathCard}>
-        <div className={s.pathHead}>
-          <span>The path from application to client work</span>
-          <b>
-            {String(at + 1).padStart(2, "0")} / {String(steps.length).padStart(2, "0")}
-          </b>
-        </div>
-
-        <ol className={s.track}>
-          {steps.map((step, index) => {
-            const state = index < at ? "done" : index === at ? "on" : "todo";
-            return (
-              <li key={step.id} data-s={state} data-last={index === steps.length - 1 || undefined}>
-                {index > 0 ? (
-                  <span className={s.link} aria-hidden="true">
-                    <i />
-                  </span>
-                ) : null}
-                <button
-                  type="button"
-                  className={s.node}
-                  aria-current={index === at ? "step" : undefined}
-                  onClick={() => pick(index)}
-                >
-                  <svg className={s.dot} viewBox="0 0 28 28" aria-hidden="true">
-                    <circle className={s.halo} cx="14" cy="14" r="13" />
-                    <circle className={s.ring} cx="14" cy="14" r="9" />
-                    <circle className={s.core} cx="14" cy="14" r="3.5" />
-                    <path className={s.tick} d="M10 14.4l2.7 2.7 5.4-5.8" />
-                  </svg>
-                  <span className={s.nodeTag}>{step.tag}</span>
-                  <span className={s.nodeName}>{step.short}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-
-        <div className={s.sheets}>
-          {steps.map((step, index) => (
-            <div key={step.id} className={s.sheet} data-on={index === at || undefined} aria-hidden={index !== at}>
-              <div className={s.sheetHead}>
-                <b>{step.title}</b>
-                <span>Sample</span>
-              </div>
-              <div className={s.sheetBody}>
-              <div className={s.stage}>{stage[step.id]}</div>
-              <dl className={s.rows}>
-                {step.rows.map((row, i) => (
-                  <div key={row.label} style={{ transitionDelay: `${120 + i * 90}ms` }}>
-                    <dt>{row.label}</dt>
-                    <dd>
-                      {row.value}
-                      <svg viewBox="0 0 16 16" aria-hidden="true">
-                        <circle cx="8" cy="8" r="7.25" />
-                        <path d="M5 8.3l2 2 4-4.3" />
-                      </svg>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              </div>
-              <div className={s.sheetFoot}>
-                <span>{step.foot}</span>
-                <em>{step.chip}</em>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <figcaption className={s.pathNote}>
-        <span>Illustration of the process. Sample content.</span>
-        <button type="button" onClick={() => setAuto((value) => !value)} aria-pressed={!auto}>
-          {auto ? "Pause" : "Play"}
-        </button>
-      </figcaption>
-    </figure>
-  );
+export function StepArt({ id }: { id: string }) {
+  return <div className={s.stage} aria-hidden="true">{stage[id]}</div>;
 }

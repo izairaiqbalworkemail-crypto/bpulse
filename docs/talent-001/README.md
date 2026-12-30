@@ -2,35 +2,35 @@
 
 [Desktop](desktop.jpg) · [Mobile](mobile.jpg) · [Browser walkthrough](walkthrough.mp4)
 
-The original “Apply to the studio” page is back, with its blue and white palette, animated hiring path, role list and application form. The job pages, candidate portal and onboarding use the same typography and controls. Role titles open the full descriptions. Applicants can still apply directly from the list.
+The careers page shows current openings, location and pay directly after the introduction. Flip the [studio pass](pass.jpg) for hiring facts or [tap it on mobile](mobile-pass.jpg). Choose a product to see a capture from its public site. The directory shows each person’s relationship to the studio. The hiring guide combines the five gates and the initial application in a single timeline.
 
 ## Walk through the work
 
 | Visit | Evidence |
 | --- | --- |
 | Find an opening and check the pay | [Desktop openings](roles-list.jpg) · [Mobile openings](openings.jpg) · [Role](role.jpg) · [Mobile role](mobile-role.jpg) |
-| Explore the work and meet the people | [How we work](culture.jpg) · [Profiles](profiles.jpg) |
+| Explore the work and meet the people | [Products and engineering](culture.jpg) · [Profiles](profiles.jpg) |
 | Understand the process and apply | [Hiring](process.jpg) · [Application](apply.jpg) · [Confirmation](confirmation.jpg) |
 | Verify a private link and complete the diagnostic | [Access](access.jpg) · [Candidate portal](portal.jpg) · [Diagnostic](diagnostic.jpg) |
 | Assign, review and decide | [Studio](board.jpg) · [Mobile desk](studio-mobile.jpg) · [Independent review](reviewer.jpg) · [Offer](offer.jpg) |
 | Start after acceptance | [Onboarding](onboard.jpg) |
 
-The initial audit compared [the public site](https://www.bpulse.dev/careers) with the existing Next.js routes, role configuration, database migrations, status links, assessments, submissions and staff permissions. The Forward-Deployed Engineer opening retains USD 2,600–3,600 per month. QA Engineer retains USD 1,800–2,400 and remains planned. Production records were never queried or modified. All private screens, mailboxes, workload totals, offers and candidate activity in this folder use synthetic local data.
+The original audit compared [the public site](https://www.bpulse.dev/careers) with the existing Next.js routes, role configuration, database migrations, status links, assessments, submissions and staff permissions. The Forward-Deployed Engineer opening retains USD 2,600–3,600 per month. QA Engineer retains USD 1,800–2,400 and remains planned. Production records were never queried or modified. All private screens, mailboxes, workload totals, offers and candidate activity in this folder use synthetic local data.
 
 ## Verification
 
 - The isolated Next.js 16.5.3 production build, TypeScript and scoped ESLint passed. Vitest passed 405 tests and skipped 92. A separate run with local database integration enabled passed 12 careers and mail tests, including tests shared with the main suite. The local migration used the existing PostgreSQL schema.
-- [Browser results](matrix.json) cover Chromium, Firefox and WebKit at 320, 390, 430, 768, 1024, 1440 and 1920 pixels. Twelve views include the directory, open and planned roles, access, Studio, role editor, candidate file, onboarding, diagnostic, offer, peer review and receipt. Automated checks cover HTTP status, horizontal overflow, headings, image errors, indexing directives and selected keyboard interactions. Public pages used a production build over local HTTPS. Authenticated work and fixture submissions used an isolated development server. An initial Firefox visit to Studio reported a script syntax error. It did not recur in either of two full reruns. All 252 checks passed on the final build.
-- [Synthetic journey](journey.json) covers discovery, a restored draft, a saved application, verified access, diagnostic, interview and rescheduling, paid sample, two independent reviewers, offer acceptance, onboarding acknowledgement and supervised work. Browser actions and direct authenticated requests exercised the same handlers. The scripted 390px run found the role in 0.29 seconds and reached confirmation in 3.93 seconds from the automated scroll to the openings. Those are automation timings. Human completion time, satisfaction and field INP remain unmeasured.
+- [Browser results](matrix.json) cover Chromium, Firefox and WebKit at 320, 390, 430, 768, 1024, 1440 and 1920 pixels. Twelve views include the directory, open and planned roles, access, Studio, role editor, candidate file, onboarding, diagnostic, offer, peer review and receipt. Automated checks cover HTTP status, horizontal overflow, headings, image errors, indexing directives and selected keyboard interactions. Public pages used a production build over local HTTPS. Authenticated work and fixture submissions used an isolated development server. All 252 combinations passed. One earlier Firefox run sampled Studio before its robots meta tag appeared. The final check waited for the tag and verified the noindex HTTP header in all three engines. Separate interactions covered role selection, pass rotation, product switching, the profile carousel, keyboard focus and playback controls. The pass was also checked on all three engines at seven widths from 320 to 740 pixels.
+- [Synthetic journey](journey.json) covers discovery, a restored draft, a saved application, verified access, diagnostic, interview and rescheduling, paid sample, two independent reviewers, offer acceptance, onboarding acknowledgement and supervised work. Browser actions and direct authenticated requests exercised the same handlers. The scripted 390px run found the role in 0.38 seconds and reached confirmation in 4.52 seconds from the automated scroll to the openings. Those are automation timings. Human completion time, satisfaction and field INP remain unmeasured.
 - [Additional cases](additional.json) cover publication permissions, paused and closed intake controls, assignment, cross-application isolation, rejection, withdrawal, retention and erasure. The main journey also checked receipt visibility after a rapid submission of a restored draft and challenged link replay, expiry, unauthorized access, stage skipping, duplicate votes, sign-out, an unsafe URL and a failed provider. Mail went only to a loopback simulator. Signed webhook tests used local fixtures.
-- [Burst results](scale.json) used 10,067 synthetic applications, 160 paginated reads and 160 writes. Sixteen concurrent submissions for one address produced one record. A [two-minute run](steady.json) sustained two Studio reads and four unique applications per second. All 720 requests succeeded. Read and write p95s were 519 and 462 ms respectively. All 480 receipts reached simulated provider acceptance. The local dev server shared the machine with other checks, used two DB connections and bypassed Upstash. Real provider throughput and production capacity remain unverified.
+- Earlier [backend burst tests](scale.json) used 10,067 synthetic applications, 160 paginated reads and 160 writes. Sixteen concurrent submissions for one address produced one record. A [two-minute run](steady.json) sustained two Studio reads and four unique applications per second. All 720 requests succeeded. Read and write p95s were 519 and 462 ms respectively. All 480 receipts reached simulated provider acceptance. The local dev server shared the machine with other checks, used two DB connections and bypassed Upstash. Real provider throughput and production capacity remain unverified.
 
 | Mobile Lighthouse 12.8.2 | Performance | Accessibility | SEO | LCP | CLS |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [Careers](perf.json) | 90 | 100 | 100 | 3.6 s | 0 |
+| [Careers](perf.json) | 93 | 100 | 100 | 3.2 s | 0 |
 | [Role](roleperf.json) | 93 | 100 | 100 | 3.2 s | 0 |
 
-These are simulated mobile runs against local production builds. Performance and LCP remain short of the 95 and 2.5 s targets. The detailed files list remaining costs including shared CSS and JavaScript. Repeat on staging with production caching and consent settings.
+These are simulated mobile runs against the final local production build. Performance and LCP missed the 95 and 2.5 s targets. During development the landing page varied from 89 to 93 on performance. The reports flag shared CSS and JavaScript, and image sizing on the directory. Repeat on staging with production caching and consent settings.
 
 ## Before release
 
@@ -49,7 +49,7 @@ An early-career contributor can **learn** by reproducing a failure and **contrib
 
 ## Design and references
 
-The reference for the restored design was the original careers page at `98a14907a602fe43c9fd834915bed35fdc1275c6`. The team section distinguishes studio members from the wider network. Links below the working principles take visitors to existing products, engineering studies and the proof lab. Keyboard users can move through the hiring steps with arrow keys and retain focus when using the panel controls. Darker secondary text improves readability on tinted sections.
+The page uses the current site’s Geist typography, cloud background, blue and coral headline treatment and rounded controls. Browser comparisons included the homepage, Products, Work, About, People, Services, Pricing and How it works. The studio pass is a new interactive design for the careers page. Its reverse shows the existing hiring rules. All four product captures come from the public product registry. Team photography comes from the approved specialist directory.
 
 - Role discovery and process clarity drew on [Linear](https://linear.app/careers), [Stripe](https://stripe.com/jobs), [Figma](https://www.figma.com/careers/), [Vercel](https://vercel.com/careers), [PostHog](https://posthog.com/careers), [GitLab](https://about.gitlab.com/jobs/), [Notion](https://www.notion.com/careers), [Apple](https://www.apple.com/careers/us/) and [Anthropic](https://www.anthropic.com/careers).
 - Other references reviewed during exploration included [Instrument](https://www.instrument.com/careers), [Pentagram](https://www.pentagram.com/work), [COLLINS](https://www.wearecollins.com/work/), [Magnum Photos](https://www.magnumphotos.com/) and [MoMA Magazine](https://www.moma.org/magazine/). [D&AD's Recruitment Race](https://www.dandad.org/work/d-ad-awards-archive/recruitment-race) was also reviewed.
@@ -67,5 +67,6 @@ The reference for the restored design was the original careers page at `98a14907
 | Recruitment Studio | `64aca23e16151112b9a98f403313fe31c279a883` |
 | Offer acceptance and onboarding | `fa46621d34207385ecbefc009dbe238709fd19a5` |
 | Superseded photo layout | `b4578996b9dd55606551506d9fde4aaaf77c72b3` |
+| Restored original careers layout | `24897fcfa9c5ba979d948d2c6bdf31c6dc4f42ba` |
 
-Find the local restoration checkpoint with `git log -1 --diff-filter=A --format=%H -- src/components/pulse/careers5/Path.tsx`. Reverting application code leaves database migrations in place.
+Find the current design checkpoint with `git log -1 --diff-filter=A --format=%H -- src/components/pulse/careers5/StudioPass.tsx`. Reverting application code leaves database migrations in place.
