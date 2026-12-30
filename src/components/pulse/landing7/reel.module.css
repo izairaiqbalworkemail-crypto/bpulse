@@ -1,0 +1,368 @@
+.portfolio {
+  max-width: 1360px;
+  padding: clamp(54px, 7vw, 108px) var(--bp-gutter);
+  margin: auto;
+}
+.portfolio h2 {
+  font-size: clamp(38px, 4.55vw, 66px);
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+  font-weight: 590;
+  text-wrap: balance;
+}
+.portfolio .products {
+  margin: 32px 0 36px;
+}
+.portfolio .product {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.intro h3 {
+  font-size: clamp(28px, 3.2vw, 46px);
+  font-weight: 570;
+  letter-spacing: -0.04em;
+  line-height: 1.09;
+  text-wrap: balance;
+}
+.intro .release {
+  font-size: 15px;
+  color: var(--deep);
+  font-weight: 560;
+  margin-bottom: 16px;
+}
+.visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 21px;
+  color: white;
+  background: var(--blue);
+  border-radius: 40px;
+  font-size: 16px;
+  font-weight: 560;
+  text-decoration: none;
+}
+.visit:hover {
+  background: var(--deep);
+}
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 0.93fr) minmax(0, 1.07fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+}
+.intro .summary {
+  max-width: 46ch;
+  margin-block: clamp(18px, 3svh, 32px) clamp(22px, 4svh, 38px);
+  font-size: clamp(17px, 1.44vw, 20px);
+  line-height: 1.5;
+  letter-spacing: -0.013em;
+  text-wrap: pretty;
+  color: var(--soft);
+}
+.portfolio :is(a, button):focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.stage {
+  width: 100%;
+  height: 100%;
+  max-height: 640px;
+  min-height: 352px;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  container-type: size;
+  color: white;
+  background: var(--ink);
+  --accent: #97a4ff;
+  --edge: clamp(20px, 2.3vw, 36px);
+  border-radius: 14px;
+  transition: background-color 0.36s;
+}
+.stage[data-film="kept"] {
+  background: #164662;
+  --accent: #b3f3d2;
+}
+.stage[data-film="clipdesk"] {
+  background: var(--coral);
+  color: var(--ink);
+  --accent: var(--ink);
+}
+.stage[data-film="perkly"] {
+  background: #2448ff;
+  --accent: white;
+}
+.credit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: absolute;
+  inset: 0 0 auto;
+  padding: var(--edge);
+  z-index: 1;
+}
+.credit a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+  font-size: clamp(26px, 2.5vw, 36px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-weight: 580;
+}
+.credit a svg {
+  width: 16px;
+  transition: transform 0.3s var(--ease);
+}
+.credit a:hover svg {
+  transform: translate(3px, -3px);
+}
+.pause {
+  display: grid;
+  place-items: center;
+  color: inherit;
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.pause svg {
+  width: 20px;
+}
+.pause:hover {
+  border-color: currentColor;
+}
+.portfolio .credit :is(a, button):focus-visible {
+  outline-color: currentColor;
+}
+.film {
+  position: absolute;
+  inset: 0;
+}
+.art {
+  position: absolute;
+  inset: 12% 0 18%;
+  mask-image: linear-gradient(transparent, #000 22%, #000 82%, transparent);
+}
+.workflow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  bottom: var(--edge);
+  inset-inline: var(--edge);
+  list-style: none;
+  gap: 10px;
+}
+.workflow li {
+  position: relative;
+  font-size: clamp(13px, 1.06vw, 16px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  padding-top: 14px;
+}
+.workflow li::before,
+.workflow li::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: currentColor;
+  opacity: 0.3;
+}
+.workflow li::after {
+  opacity: 1;
+  background: var(--accent);
+  transform-origin: left;
+}
+
+.products {
+  border-bottom: 1px solid #d1d5e0;
+  padding-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+}
+.all,
+.product {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+  min-height: 46px;
+}
+.all {
+  font-size: 16px;
+  font-weight: 520;
+  gap: 10px;
+}
+.all svg {
+  width: 15px;
+}
+.all:hover svg {
+  transform: translate(2px, -2px);
+}
+.product {
+  font-size: 22px;
+  font-weight: 615;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.product::before {
+  content: "";
+  height: 3px;
+  position: absolute;
+  bottom: -17px;
+  left: 0;
+  right: 0;
+  background: var(--blue);
+  transform: scaleX(0);
+  transition: transform 0.5s var(--ease);
+}
+.product[aria-pressed="true"]::before {
+  transform: none;
+}
+
+.mark {
+  width: 42px;
+}
+.product:hover .mark {
+  transform: translateY(-3px) rotate(-6deg);
+}
+.mark,
+.all svg {
+  transition: transform 0.32s var(--ease);
+}
+.product:hover,
+.all:hover {
+  color: var(--blue);
+}
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes develop {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .intro,
+  .art {
+    animation: develop 0.58s var(--ease) backwards;
+  }
+  .intro .summary {
+    animation-delay: 90ms;
+  }
+  .workflow li::after {
+    animation: progress 2s linear both;
+  }
+  .workflow li:nth-child(2)::after {
+    animation-delay: 2s;
+  }
+  .workflow li:nth-child(3)::after {
+    animation-delay: 4s;
+  }
+  .workflow li:nth-child(4)::after {
+    animation-delay: 6s;
+  }
+
+  .stage[data-paused] .film :is(g, path, circle, rect),
+  .stage[data-paused] .film li::after,
+  .stage:has(a:is(:hover, :focus)) .film :is(g, path, circle, rect),
+  .stage:has(a:is(:hover, :focus)) .film li::after {
+    animation-play-state: paused;
+  }
+}
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .pause {
+    display: none;
+  }
+}
+@media (max-width: 880px) {
+  .main {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .stage {
+    grid-row: 1;
+    min-height: 0;
+    height: clamp(260px, 62vw, 384px);
+    --edge: 18px;
+  }
+  .product {
+    font-size: 18px;
+    gap: 8px;
+  }
+  .mark {
+    width: 32px;
+  }
+  .intro .summary {
+    margin-block: 14px 20px;
+  }
+}
+@media (max-width: 680px) {
+  .portfolio .products {
+    margin: 22px 0;
+    gap: 8px;
+  }
+  .product {
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .all {
+    display: none;
+  }
+}
+@container (max-width:470px) {
+  .credit a {
+    font-size: 22px;
+    gap: 8px;
+  }
+  .credit a svg {
+    width: 13px;
+  }
+  .pause {
+    width: 35px;
+    height: 35px;
+  }
+  .workflow {
+    gap: 6px;
+  }
+  .workflow li {
+    font-size: 12px;
+    padding-top: 9px;
+    line-height: 1.15;
+  }
+  .art {
+    inset: 14% 0 20%;
+  }
+}
+@media (scripting: none) {
+  .product {
+    display: none;
+  }
+  .all {
+    display: flex;
+  }
+}

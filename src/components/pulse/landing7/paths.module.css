@@ -1,0 +1,235 @@
+.section {
+  max-width: 1360px;
+  margin: auto;
+  padding: clamp(52px, 7vw, 104px) var(--bp-gutter);
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  align-items: center;
+  gap: 6%;
+}
+.choose h2 {
+  font-size: clamp(40px, 4.55vw, 66px);
+  font-weight: 590;
+  line-height: 1.035;
+  letter-spacing: -0.055em;
+}
+.choose a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 22px;
+  color: var(--blue);
+  font-weight: 550;
+}
+.section :is(a, summary):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+}
+.paths {
+  width: 100%;
+  max-width: 660px;
+  justify-self: center;
+  --icon: clamp(100px, 10vw, 145px);
+}
+.paths details {
+  border-top: 1px solid #d2d8e6;
+}
+.paths details:last-child {
+  border-bottom: 1px solid #d2d8e6;
+}
+.paths summary {
+  display: grid;
+  grid-template-columns: var(--icon) minmax(0, 1fr) 22px;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  padding: clamp(14px, 2.35svh, 28px) 6px clamp(14px, 2.35svh, 28px) 0;
+  list-style: none;
+}
+.paths summary::-webkit-details-marker {
+  display: none;
+}
+.paths summary:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.paths summary b {
+  display: block;
+  font-size: clamp(20px, 1.88vw, 27px);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  font-weight: 570;
+}
+.benefit {
+  display: block;
+  font-size: clamp(15px, 1.19vw, 17px);
+  line-height: 1.35;
+  color: var(--soft);
+  margin-top: 7px;
+  text-wrap: pretty;
+}
+.instrument {
+  position: relative;
+  filter: drop-shadow(0 8px 6px #17296922);
+}
+.instrument img,
+.needle {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.56s var(--ease);
+}
+.needle {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 48%;
+}
+.toggle {
+  width: 100%;
+  color: var(--blue);
+}
+.toggle path:last-child {
+  transform-origin: center;
+  transition: transform 0.35s var(--ease);
+}
+.paths details[open] .toggle path:last-child {
+  transform: rotate(90deg);
+}
+.paths summary:hover b,
+.paths details[open] summary b {
+  color: var(--blue);
+}
+.answer {
+  margin: -4px 16px 22px calc(var(--icon) + 14px);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.answer div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 16px;
+}
+.answer b {
+  font-weight: 580;
+}
+.answer a {
+  color: var(--deep);
+  text-underline-offset: 4px;
+  text-decoration: underline;
+}
+
+@media (max-width: 1050px) {
+  .section {
+    grid-template-columns: 1fr;
+    max-width: 760px;
+    gap: 20px;
+  }
+  .choose br {
+    display: none;
+  }
+  .choose a {
+    margin-top: 8px;
+  }
+  .paths {
+    --icon: clamp(72px, 18vw, 125px);
+  }
+  .paths summary {
+    gap: 8px;
+    grid-template-columns: var(--icon) minmax(0, 1fr) 18px;
+  }
+  .paths summary b {
+    font-size: clamp(17px, 3.6vw, 23px);
+  }
+  .benefit {
+    font-size: 14px;
+  }
+  .answer {
+    margin: 0 0 18px;
+    font-size: 15px;
+  }
+}
+@keyframes launch {
+  0% {
+    opacity: 0;
+    translate: -15% 20%;
+    rotate: -9deg;
+  }
+  54% {
+    opacity: 1;
+    translate: 4% -6%;
+    rotate: 3deg;
+  }
+}
+@keyframes check {
+  0% {
+    rotate: -154deg;
+  }
+  54% {
+    rotate: 19deg;
+  }
+  76% {
+    rotate: -6deg;
+  }
+}
+@keyframes boot {
+  0% {
+    opacity: 0;
+    scale: 0.8;
+    rotate: 11deg;
+  }
+  57% {
+    opacity: 1;
+    scale: 1.09;
+    rotate: -3deg;
+  }
+}
+@keyframes broadcast {
+  from {
+    opacity: 1;
+    scale: 0.65;
+  }
+  to {
+    opacity: 0;
+    scale: 1.25;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .section[data-seen="in"] details:first-child img {
+    animation: launch 1.12s var(--ease) backwards;
+  }
+  .section[data-seen="in"] details .needle {
+    animation: check 1.28s 0.14s cubic-bezier(0.3, 0.04, 0.2, 1) backwards;
+  }
+  .section[data-seen="in"] details:last-child img {
+    animation: boot 0.98s 160ms var(--ease) backwards;
+  }
+  .paths details:last-child .instrument::before,
+  .paths details:last-child .instrument::after {
+    content: "";
+    position: absolute;
+    inset: 7% 20%;
+    border: 1.6px solid var(--blue);
+    border-radius: 13%;
+    transform: scaleY(0.68) rotate(45deg);
+    opacity: 0;
+    z-index: -1;
+  }
+  .section[data-seen="in"] details:last-child .instrument::before {
+    animation: broadcast 1.2s 0.44s ease-out 2;
+  }
+  .paths details:last-child summary:is(:hover, :focus-visible) .instrument::after {
+    animation: broadcast 1.35s ease-out;
+  }
+  .paths details:first-child summary:is(:hover, :focus-visible) img {
+    transform: translate(5%, -8%) rotate(6deg);
+  }
+  .paths details:nth-child(2) summary:is(:hover, :focus-visible) .needle {
+    transform: rotate(30deg);
+  }
+  .paths details:last-child summary:is(:hover, :focus-visible) img {
+    transform: translateY(-6%);
+  }
+}

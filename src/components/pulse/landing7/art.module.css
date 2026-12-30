@@ -1,0 +1,163 @@
+.art {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.lines {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: #596080;
+}
+.symbol {
+  position: absolute;
+  width: min(67cqw, 115cqh);
+  overflow: visible;
+}
+.symbol > rect:first-child {
+  display: none;
+}
+.art[data-symbol="kept"] .lines {
+  color: #62a3b8;
+}
+.art[data-symbol="kept"] .symbol {
+  width: min(59cqw, 101cqh);
+}
+.art[data-symbol="perkly"] .lines {
+  color: #758cff;
+}
+.art[data-symbol="perkly"] .symbol {
+  width: min(55cqw, 94cqh);
+}
+.lane {
+  opacity: 0.63;
+}
+.lane:nth-child(4n + 2) {
+  stroke: #a4afff;
+}
+.page {
+  fill: #164662;
+}
+.art :global(.bpr-cut-wide) {
+  width: min(102cqw, 256cqh);
+  overflow: visible;
+}
+.art :global(.bpr-cut-tall) {
+  display: none;
+}
+.art :global(.bpr-piece) {
+  transform: translate(var(--x), var(--y));
+}
+
+@keyframes pass {
+  0%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dashoffset: -350;
+  }
+}
+@keyframes echo {
+  0%,
+  35%,
+  100% {
+    opacity: 0.48;
+  }
+  12% {
+    opacity: 1;
+    stroke: #a3b0ff;
+  }
+}
+@keyframes hold {
+  0%,
+  100% {
+    translate: var(--from) 0;
+  }
+  18%,
+  85% {
+    translate: 0 0;
+  }
+}
+@keyframes lock {
+  0%,
+  14%,
+  90%,
+  100% {
+    opacity: 0;
+  }
+  18%,
+  85% {
+    opacity: 1;
+  }
+}
+@keyframes leaf {
+  0%,
+  100% {
+    translate: 0 -26px;
+  }
+  42%,
+  68% {
+    translate: 0 8px;
+  }
+}
+@keyframes cut {
+  0%,
+  100% {
+    transform: none;
+  }
+  24%,
+  82% {
+    transform: translate(var(--x), var(--y));
+  }
+}
+@keyframes orbit {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes ripple {
+  50% {
+    scale: 1.08;
+    stroke: white;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .lane {
+    animation: echo 4s calc(var(--n) * 0.11s) infinite;
+  }
+  .lane:nth-child(4n + 2) path {
+    stroke-dasharray: 45 315;
+    animation: pass 8s ease-in-out infinite;
+  }
+  .symbol :global(.bpr-mark-a) {
+    --from: -16px;
+  }
+  .symbol :global(.bpr-mark-b) {
+    --from: 16px;
+  }
+  .symbol :global(.bpr-mark-a),
+  .symbol :global(.bpr-mark-b) {
+    animation: hold 8s var(--ease) infinite;
+  }
+  .symbol :global(.bpr-mark-o) {
+    animation: lock 8s ease infinite;
+  }
+  .page {
+    animation: leaf 4s calc(var(--n) * 0.075s) ease-in-out infinite;
+  }
+  .orbit {
+    transform-origin: 360px 210px;
+    animation: ripple 4s calc(var(--n) * 0.09s) ease-in-out infinite;
+  }
+  .satellite {
+    animation: orbit 8s linear infinite;
+  }
+  .art :global(.bpr-piece) {
+    animation: cut 7s calc(0.09s * var(--i)) var(--ease) both;
+  }
+}

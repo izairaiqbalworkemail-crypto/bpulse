@@ -73,13 +73,13 @@ function Ticket({ fixed }: { fixed: boolean }) {
 export function ReceiptPress() {
   const [runs, print] = useState(0);
   const { ref, visible, motion } = useExhibit<HTMLDivElement>();
-  const fixed = runs % 2 === 0;
+  const fixed = runs % 2 === 1;
 
   useEffect(() => {
-    if (!visible || !motion) return;
-    const timer = window.setInterval(() => print((n) => n + 1), 4200);
-    return () => window.clearInterval(timer);
-  }, [visible, motion]);
+    if (!visible || !motion || runs !== 0) return;
+    const timer = window.setTimeout(() => print(1), 3100);
+    return () => window.clearTimeout(timer);
+  }, [visible, motion, runs]);
 
   return (
     <div ref={ref} className={s.device}>
@@ -106,9 +106,14 @@ export function ReceiptPress() {
             <Ticket fixed={fixed} />
           </div>
         </div>
-        <div className={s.key} aria-hidden="true">
+        <button
+          className={s.key}
+          type="button"
+          onClick={() => print((n) => n + 1)}
+          aria-label={fixed ? "Print original receipt" : "Print fix for sample receipt"}
+        >
           <span>
-            {fixed ? "Original" : "Fixed"}
+            {fixed ? "Original" : "Print fix"}
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -120,7 +125,7 @@ export function ReceiptPress() {
               <path d="M5 9V3h14v6M6 17H2V9h20v8h-4M6 14h12v7H6z" />
             </svg>
           </span>
-        </div>
+        </button>
       </div>
       <span className="bp-sr" aria-live="polite" aria-atomic="true">
         Sample invoice 1042. {fixed ? "After cleanup" : "Original"}. Paid {invoice.after.checkout}.

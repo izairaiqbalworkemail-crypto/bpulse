@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { BrandMark } from "@/components/BrandMark";
@@ -8,52 +9,40 @@ import { cleanupPackages, cleanupPrice } from "@/content/cleanup";
 import { Explorer } from "@/components/pulse/Explorer";
 import { Portrait } from "@/components/pulse/Portrait";
 import { ProjectIllustration } from "@/components/pulse/work/ProjectIllustration";
-import { activeOffer } from "@/content/launch-offer";
 import { buildData } from "../landing6/b/data";
 import { plans } from "../landing6/data";
 import {
   call,
-  closePromise,
   email,
   everyone,
   shelf,
-  statusOf,
   founder,
   founderWords,
-  lookFirst,
-  notMarketplace,
   prices,
-  readers,
   scope,
-  situations,
+  lookFirst,
+  readers,
 } from "./data";
-import {
-  DemoAndInbox,
-  LahoreLine,
-  LetterSent,
-  NapkinSketch,
-  Pen,
-  PriceTag,
-  StuckBar,
-} from "./Illustrations";
+import { LahoreLine } from "./Illustrations";
 import { MobileBar } from "./MobileBar";
 import { ReadForm } from "./ReadForm";
+import { StartingPoints } from "./StartingPoints";
 import { Review } from "./Review";
 import { Seen } from "./Seen";
 import { Start, type StartPlan } from "./Start";
 import { TechMap } from "./TechMap";
 import { Products } from "./Products";
+import { StudyRail } from "./StudyRail";
+import post from "./layers/post.webp";
 import s from "./landing.module.css";
 
 const at = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 function More({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className={s.more}>
-      <span>{children}</span>
-      <svg viewBox="0 0 20 20" aria-hidden="true">
-        <path d="M4 10h12M11 5l5 5-5 5" />
-      </svg>
+    <Link className={s.more} href={href}>
+      {children}
+      <span aria-hidden="true">↗</span>
     </Link>
   );
 }
@@ -77,7 +66,9 @@ function Hero() {
             </span>
           </span>
         </h1>
-        <p className={s.heroLede}>A free written review of your site or your idea, within one business day.</p>
+        <p className={s.heroLede}>
+          A free written review of your site or your idea, within one business day.
+        </p>
         <div className={s.heroForm}>
           <ReadForm id="hero" tone="blue" promise="No call, no pitch. One reply, then we stop.">
             <span className={s.readers}>
@@ -103,7 +94,7 @@ function Hero() {
 
 function Cleanup() {
   return (
-    <Seen as="section" labelledBy="l7-cleanup" className={s.rescue}>
+    <Seen as="section" labelledBy="l7-cleanup" className={s.rescue} loop>
       <div className={s.printRoom}>
         <div className={s.wrap + " " + s.cleanup}>
           <div className={s.statement}>
@@ -113,35 +104,33 @@ function Cleanup() {
             <h2 id="l7-cleanup">
               Keep the app.
               <br />
-              <em>
-                Lose the{" "}
-                <span>
-                  bugs.
-                  <svg viewBox="0 0 260 40" aria-hidden="true">
-                    <path
-                      d="M4 31Q98 1 254 10Q141 13 61 35"
-                      fill="none"
-                      stroke="#ff805e"
-                      strokeWidth="6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </span>
-              </em>
+              Lose the{" "}
+              <span>
+                bugs.
+                <svg viewBox="0 0 260 40" fill="none" aria-hidden="true">
+                  <path
+                    d="M4 31Q98 1 254 10Q141 13 61 35"
+                    pathLength={1}
+                    stroke="#ff805e"
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
             </h2>
             <p>
-              Built it with AI? We keep what works, remove duplicate code and fix security and
-              performance issues.
+              Built with AI? We remove duplicate code, repair security gaps and test the fixes before you
+              ship.
             </p>
             <div className={s.cleanupActions}>
-              <Link className={s.rescueButton} href="/vibe-code-cleanup#launch-check">
+              <Link className={s.button} href="/vibe-code-cleanup#launch-check">
                 Rescue my app <span aria-hidden="true">↗</span>
               </Link>
               <More href="/vibe-code-cleanup#audit">See the $2 fix</More>
             </div>
             <p className={s.proof}>
-              <b>Sample shop.</b> The printer shows the original $2 balance, then the fixed receipt.
+              This sample shop charged the right amount but invoiced $2 extra. Press the orange key to
+              compare receipts.
             </p>
           </div>
           <ReceiptPress />
@@ -154,172 +143,77 @@ function Cleanup() {
   );
 }
 
-function Situation() {
-  const rows = [
-    {
-      art: <NapkinSketch />,
-      said: "I have an idea and nobody technical.",
-      answer: `${situations.slice.body} It takes ${situations.slice.meter}.`,
-      href: "/first-slice",
-      link: "See what a first slice includes",
-    },
-    {
-      art: <StuckBar />,
-      said: "The build has been at ninety percent for months.",
-      answer:
-        "We spend five business days inside your repository and give you a written verdict: keep, repair or rebuild, with what each would take.",
-      href: "/check",
-      link: "See a real check report",
-    },
-    {
-      art: <DemoAndInbox />,
-      said: "The AI demo was great. Then real users showed up.",
-      answer:
-        "We build the evaluation, and the fallback for when the model is wrong, so the feature holds up on real data.",
-      href: "/missions/ai",
-      link: "How we put a model into a product",
-    },
-  ];
-  return (
-    <section className={`${s.band} ${s.white}`} aria-labelledby="l7-situation">
-      <div className={s.wrap}>
-        <Seen as="header" className={s.head}>
-          <h2 id="l7-situation" data-a="rise">
-            Most projects do not fail on the code.
-          </h2>
-        </Seen>
-        <ul className={s.situations}>
-          {rows.map((row) => (
-            <Seen as="li" key={row.href} className={s.situation}>
-              <div className={s.sitArt}>{row.art}</div>
-              <p className={s.said} data-a="rise" style={at(80)}>
-                “{row.said}”
-              </p>
-              <div className={s.answer} data-a="rise" style={at(200)}>
-                <p>{row.answer}</p>
-                <More href={row.href}>{row.link}</More>
-              </div>
-            </Seen>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
 function HowWeWork() {
-  const parts = [
-    { note: "Written before we start.", title: "In scope", items: scope.included, kind: "in" },
-    { note: "What is left out, said out loud.", title: "Not in scope", items: scope.excluded, kind: "out" },
-    { note: "The price does not move.", title: "Price", items: [scope.price], kind: "price" },
-  ] as const;
   return (
-    <section className={`${s.band} ${s.cloud}`} aria-labelledby="l7-how">
-      <Seen className={`${s.wrap} ${s.how}`}>
-        <div className={s.howText}>
-          <h2 id="l7-how" data-a="rise">
-            Nothing moves on a handshake.
+    <Seen as="section" className={s.band + " " + s.process} labelledBy="l7-how">
+      <div className={s.wrap + " " + s.how}>
+        <div>
+          <h2 id="l7-how">
+            Your project,
+            <br />
+            <span>in writing.</span>
           </h2>
-          <p className={s.lede} data-a="rise" style={at(100)}>
-            The scope is agreed in writing before any code. Every change is priced and re-signed before we do
-            it.
+          <p className={s.lede}>
+            Before the first line of code, we agree on the scope, the price and what you’ll be able to
+            use.
           </p>
-          <p className={s.aside} data-a="rise" style={at(200)}>
-            At the end: runbook, credentials transfer, training. Then we revoke what we held.{" "}
-            <b>No hostage codebases.</b>
-          </p>
+          <ol className={s.steps}>
+            <li>Approve the work and price in writing.</li>
+            <li>Review changes and their cost before we start them.</li>
+            <li>Take over the code, accounts and runbook with training from your engineers.</li>
+          </ol>
+          <More href="/demo/handover">Open a sample handover</More>
         </div>
-
-        <div className={s.sheetGrid}>
-          <div className={s.paper} data-a="settle" aria-hidden="true" />
-          <header className={s.sheetHead} data-a="rise" style={at(250)}>
-            <p>
-              <span>Scope of work</span>
-              <span>{scope.meter}</span>
-            </p>
-            <h3>{scope.name}</h3>
-            <p>{scope.dek}</p>
-          </header>
-          {parts.map((part, index) => (
-            <div key={part.title} className={s.sheetRow} data-kind={part.kind}>
-              <p className={s.note} style={at(900 + index * 520)}>
-                <span data-a="write" style={at(900 + index * 520)}>
-                  {part.note}
-                </span>
-                <svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true">
-                  <path
-                    d={index % 2 ? "M0 14C28 26 62 2 100 12" : "M0 10C30 -2 66 24 100 12"}
-                    pathLength={1}
-                    data-a="draw"
-                    style={at(1150 + index * 520)}
-                  />
+        <Seen className={s.sheet}>
+          <div className={s.sheetHead}>
+            <span>Sample scope of work</span>
+            <span>{scope.meter}</span>
+          </div>
+          <h3>{scope.name}</h3>
+          <p>{scope.dek}</p>
+          <h4>Included</h4>
+          <ul>
+            {scope.included.map((text, i) => (
+              <li key={text}>
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="m2 10 5 5L18 4" pathLength={1} style={at(460 + i * 150)} />
                 </svg>
-                {index === parts.length - 1 ? (
-                  <i className={s.pen} data-a="pen" aria-hidden="true">
-                    <Pen />
-                  </i>
-                ) : null}
-              </p>
-              <div className={s.sheetPart} data-a="rise" style={at(380 + index * 130)}>
-                <h4>{part.title}</h4>
-                <ul>
-                  {part.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          ))}
-          <footer className={s.sheetFoot} data-a="rise" style={at(800)}>
-            <span>Signed, client</span>
-            <span>Signed, studio</span>
-          </footer>
-        </div>
-      </Seen>
-    </section>
+                {text}
+              </li>
+            ))}
+          </ul>
+          <details>
+            <summary>What’s outside this scope</summary>
+            <ul>
+              {scope.excluded.map((text) => (
+                <li key={text}>
+                  <span aria-hidden="true">–</span>
+                  {text}
+                </li>
+              ))}
+            </ul>
+          </details>
+          <div className={s.sheetFoot}>
+            <b>{scope.price}</b>
+            <More href="/first-slice">Full scope</More>
+          </div>
+        </Seen>
+      </div>
+    </Seen>
   );
 }
 
 function WhatWeBuild({ now }: { now: Date }) {
   return (
-    <section className={`${s.band} ${s.mist}`} aria-labelledby="l7-build">
-      <div className={s.wrap}>
-        <Seen as="header" className={`${s.head} ${s.headSplit}`}>
-          <h2 id="l7-build" data-a="rise">
-            Bring the idea. We will help you build it.
-          </h2>
-          <p className={s.lede} data-a="rise" style={at(120)}>
-            You do not need to know what a vector index is. You need to know what your customer should be
-            able to do.
-          </p>
-        </Seen>
-        <Seen>
-          <div data-a="rise" style={at(160)}>
-            <TechMap data={buildData(now)} />
-          </div>
-        </Seen>
-      </div>
-    </section>
-  );
-}
-
-function Needs({ now }: { now: Date }) {
-  const offer = prices(now).offer;
-  return (
-    <section className={`${s.band} ${s.white} ${s.needs}`} aria-labelledby="l7-needs">
+    <section className={s.band + " " + s.mist} aria-labelledby="l7-build">
       <div className={s.wrap}>
         <Seen as="header" className={s.head}>
-          <h2 id="l7-needs" data-a="rise">
-            Tell us what you need. See who picks it up.
-          </h2>
+          <h2 id="l7-build">Under the hood.</h2>
+          <p className={s.lede}>
+            Pick a discipline to see the tools, an engineering example and a starting price.
+          </p>
         </Seen>
-        <Explorer />
-        {offer ? (
-          <Seen className={s.needsOffer}>
-            <p data-a="rise">{offer}</p>
-            <More href="/pricing">See every price</More>
-          </Seen>
-        ) : null}
+        <TechMap data={buildData(now)} />
       </div>
     </section>
   );
@@ -327,66 +221,76 @@ function Needs({ now }: { now: Date }) {
 
 function Work() {
   return (
-    <section className={`${s.band} ${s.cloud}`} aria-labelledby="l7-work">
+    <section className={s.band + " " + s.studies} aria-labelledby="l7-work">
       <div className={s.wrap}>
-        <Seen as="header" className={`${s.head} ${s.headRow}`}>
-          <h2 id="l7-work" data-a="rise">
-            Work you can read before you write to us.
-          </h2>
-          <div data-a="rise" style={at(120)}>
-            <More href="/work">See all the work</More>
-          </div>
+        <Seen as="header" className={s.head}>
+          <h2 id="l7-work">Engineering studies.</h2>
+          <p className={s.lede}>
+            See how we’d solve a specific problem, from verifying an identity to moving medical records.
+          </p>
         </Seen>
-        <Seen>
-          <ul className={s.shelf}>
-            {shelf.slice(0, 6).map((item, index) => (
-              <li key={item.id} data-a="rise" style={at((index % 3) * 90 + Math.floor(index / 3) * 160)}>
-                <Link href={`/work/${item.id}`} className={s.card}>
-                  <span className={s.cover}>
-                    <ProjectIllustration project={item} />
-                  </span>
-                  <span className={s.cardStatus}>
-                    {statusOf(item)} · {item.industry}
-                  </span>
-                  <b>{item.name}</b>
-                  <span className={s.cardLine}>{item.scope}</span>
-                  <span className={s.chips}>
-                    {item.technologies.slice(0, 3).map((tech) => (
-                      <i key={tech}>
-                        <BrandMark name={tech} size={22} />
-                        {tech}
-                      </i>
-                    ))}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Seen>
+        <StudyRail>
+          {shelf.map((item, index) => (
+            <Seen key={item.id} as="li" className={s.study}>
+              <Link href={`/work/${item.id}`} style={at((index % 3) * 85)}>
+                <span className={s.cover}>
+                  <ProjectIllustration project={item} />
+                </span>
+                <span className={s.industry}>{item.industry}</span>
+                <h3>
+                  {item.name} <span aria-hidden="true">↗</span>
+                </h3>
+                <p>{item.scope}</p>
+                <span className={s.chips}>
+                  {item.technologies.slice(0, 3).map((tech) => (
+                    <span key={tech}>
+                      <BrandMark size={20} name={tech} />
+                      {tech}
+                    </span>
+                  ))}
+                </span>
+              </Link>
+            </Seen>
+          ))}
+        </StudyRail>
+        <More href="/work">See all the work</More>
       </div>
     </section>
   );
 }
 
+function Needs() {
+  return (
+    <Seen as="section" className={s.band + " " + s.needs} labelledBy="l7-needs">
+      <div className={s.wrap}>
+        <header className={s.head}>
+          <h2 id="l7-needs">Who fits your project?</h2>
+          <More href="/match">Find a match</More>
+        </header>
+        <Explorer />
+      </div>
+    </Seen>
+  );
+}
+
 function People() {
   return (
-    <section className={`${s.band} ${s.cloud} ${s.people}`} aria-labelledby="l7-people">
+    <section className={s.band + " " + s.people} aria-labelledby="l7-people">
       <div className={s.wrap}>
         <Seen className={s.peopleGrid}>
-          <div className={s.founderHead}>
-            <h2 id="l7-people" data-a="rise">
-              You will know who is building it.
+          <div>
+            <h2 id="l7-people">
+              Your team in
+              <br />
+              <span>Lahore.</span>
             </h2>
-            <p className={s.lede} data-a="rise" style={at(100)}>
-              {notMarketplace} The people who scope the work are the people who ship it.
-            </p>
+            <p className={s.lede}>Based in Pakistan, working with teams in the US and Europe.</p>
+            <More href="/team">All {everyone.length} profiles</More>
           </div>
-          <figure className={s.founder} data-a="rise" style={at(180)}>
-            <blockquote>
-              <p>{founderWords}</p>
-            </blockquote>
+          <figure className={s.founder}>
+            <blockquote>“{founderWords}”</blockquote>
             <figcaption>
-              <Portrait person={founder} sizes="64px" className={s.sign} />
+              <Portrait person={founder} sizes="52px" className={s.sign} />
               <span>
                 <b>{founder.name}</b>
                 {founder.role}
@@ -396,20 +300,21 @@ function People() {
         </Seen>
         <Seen>
           <ul className={s.crew}>
-            {everyone.map(({ person, first }, index) => (
-              <li key={person.id} data-a="rise" style={at((index % 6) * 70 + Math.floor(index / 6) * 140)}>
-                <Link href={`/team/${person.id}`} className={s.member}>
-                  <Portrait person={person} sizes="(min-width: 1040px) 190px, 45vw" className={s.face} />
-                  <b>{person.name}</b>
-                  <span className={s.role}>{person.role}</span>
-                  <span className={s.memberLink}>See what {first} has built</span>
-                </Link>
-              </li>
-            ))}
+            {everyone
+              .filter((person) => person.id !== founder.id)
+              .map((person, i) => (
+                <li key={person.id} style={at((i % 3) * 65 + Math.floor(i / 3) * 80)}>
+                  <Link href={`/team/${person.id}`} className={s.member}>
+                    <Portrait person={person} sizes="64px" className={s.face} />
+                    <span>
+                      <b>{person.name}</b>
+                      {person.role}
+                    </span>
+                    <span aria-hidden="true">↗</span>
+                  </Link>
+                </li>
+              ))}
           </ul>
-          <p className={s.crewMore}>
-            <More href="/team">Meet all {everyone.length} people</More>
-          </p>
         </Seen>
       </div>
       <Seen className={s.skyline}>
@@ -418,10 +323,8 @@ function People() {
     </section>
   );
 }
-
 function Prices({ now }: { now: Date }) {
   const data = prices(now);
-  const offer = activeOffer(now);
   /* "per month" moves beside the duration so the amount stays short */
   const monthly = / per month$/;
   const starts: StartPlan[] = plans(now).map(({ id, label, engagement, href, meter, price, was }) => ({
@@ -443,97 +346,100 @@ function Prices({ now }: { now: Date }) {
     href: "/vibe-code-cleanup#packages",
   });
   return (
-    <section className={`${s.band} ${s.blue}`} aria-labelledby="l7-prices">
-      <Seen className={`${s.wrap} ${s.startWrap}`}>
-        <div data-a="rise">
+    <Seen as="section" className={s.band + " " + s.blue} labelledBy="l7-prices">
+      <div className={s.wrap + " " + s.prices}>
+        <div>
+          <h2 id="l7-prices">What will it cost?</h2>
+          <p className={s.lede}>
+            Choose the closest project type for a suggested first step, its price and how long it takes.
+          </p>
           <Start plans={starts} />
         </div>
-      </Seen>
-      <Seen className={`${s.wrap} ${s.prices}`}>
-        <div className={s.pricesText}>
-          <h2 id="l7-prices" data-a="rise">
-            These are the prices.
-          </h2>
-          <p className={s.lede} data-a="rise" style={at(100)}>
-            {data.line}
-          </p>
-          <div className={s.tag}>
-            <PriceTag label={offer ? `−${offer.percent}%` : "$"} />
-          </div>
-        </div>
-        <div className={s.list}>
+        <Seen className={s.list}>
           <ul>
-            {data.rows.map((row, index) => (
-              <li key={row.id} data-a="rise" style={at(180 + index * 110)}>
-                <div>
-                  <h3>{row.name}</h3>
-                  <p>{row.what}</p>
-                </div>
-                <p className={s.price}>
-                  {row.was ? (
-                    <s>
-                      <span className={s.sr}>Published price </span>
-                      {row.was}
-                    </s>
-                  ) : null}
-                  <b>{row.price}</b>
-                </p>
+            {data.rows.map((row, i) => (
+              <li key={row.id} style={at(80 * i)}>
+                <Link href={row.href}>
+                  <span>
+                    <b>{row.name}</b>
+                    {row.meter}
+                  </span>
+                  <span className={s.price}>
+                    {row.was && (
+                      <s>
+                        <span className={s.sr}>Published price </span>
+                        {row.was}
+                      </s>
+                    )}
+                    <b>{row.price}</b>
+                  </span>
+                </Link>
               </li>
             ))}
           </ul>
-          <div className={s.listFoot} data-a="rise" style={at(680)}>
-            {data.offer ? <p>{data.offer}</p> : null}
-            <More href="/pricing">Every price, and what each includes</More>
-          </div>
-        </div>
-      </Seen>
-    </section>
+          {data.offer && <p className={s.offer}>{data.offer}</p>}
+          <More href="/pricing">See prices and what’s included</More>
+        </Seen>
+      </div>
+    </Seen>
   );
 }
 
 function Close() {
   return (
-    <section className={`${s.band} ${s.ink}`} id="free-read" aria-labelledby="l7-close" data-l7-close>
-      <Seen className={`${s.wrap} ${s.close}`}>
+    <Seen as="section" id="free-read" className={s.band + " " + s.ink} labelledBy="l7-close">
+      <div className={s.wrap + " " + s.close}>
         <div className={s.closeText}>
-          <h2 id="l7-close" data-a="rise">
-            One read. <span>Then we stop.</span>
+          <h2 id="l7-close">
+            What’s next for <span>your product?</span>
           </h2>
-          <p className={s.lede} data-a="rise" style={at(120)}>
-            {closePromise}
+          <p className={s.lede}>
+            Send us your idea or a link. A senior engineer will email you what they’d check first and
+            why.
           </p>
-          <div data-a="rise" style={at(240)}>
-            <ReadForm id="close" tone="ink" promise="Free. A written reply within one business day." />
-          </div>
-          <p className={s.alt} data-a="rise" style={at(340)}>
-            Prefer to talk first?{" "}
-            <a href={call.href} {...(call.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+          <ReadForm id="close" tone="ink" promise="Free. One written reply within one business day." />
+          <p className={s.alt}>
+            <a
+              href={call.href}
+              {...(call.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            >
               Book a call
             </a>
-            <span aria-hidden="true"> · </span>
             <a href={`mailto:${email}`}>{email}</a>
           </p>
         </div>
-        <div className={s.closeArt}>
-          <LetterSent />
+        <div className={s.mail} aria-hidden="true">
+          <svg viewBox="0 0 540 378" fill="none">
+            <path
+              stroke="#929eed"
+              strokeDasharray="2 7"
+              d="M-20 341C176 342 168 49 392 40S533 181 427 145C342 103 500 14 591 26"
+            />
+            <path
+              stroke="#ff775a"
+              strokeWidth="3"
+              pathLength={1}
+              d="M-20 341C176 342 168 49 392 40S533 181 427 145C342 103 500 14 591 26"
+            />
+          </svg>
+          <Image src={post} alt="" sizes="(min-width: 980px) 540px, 230px" />
         </div>
-      </Seen>
-    </section>
+      </div>
+    </Seen>
   );
 }
 
-/** The homepage as one offer: the free read, told in seven episodes. */
 export function Landing({ now }: { now: Date }) {
   return (
     <div className={s.page}>
       <Hero />
+      <StartingPoints now={now} />
       <Cleanup />
-      <Situation />
-      <HowWeWork />
-      <WhatWeBuild now={now} />
-      <Work />
       <Products />
-      <Needs now={now} />
+      <Work />
+      <WhatWeBuild now={now} />
+      <HowWeWork />
+      <Needs />
       <People />
       <Prices now={now} />
       <Close />

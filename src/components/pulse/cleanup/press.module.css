@@ -134,8 +134,8 @@
   box-shadow:
     0 0.4cqw 0.28cqw white,
     0 -0.28cqw 0.23cqw #a5a29e;
-  cursor: default;
-  pointer-events: none;
+  cursor: pointer;
+  border: none;
 }
 .key span {
   display: flex;

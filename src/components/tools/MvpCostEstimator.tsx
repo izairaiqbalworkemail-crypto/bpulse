@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { money } from "@/content/ladder";
+import { ladderPrices, money } from "@/content/ladder";
 import { track } from "@/lib/analytics/public";
 import { estimateMvpCost, type Existing, type Features } from "./mvp-cost-logic";
-import styles from "./mvp-cost.module.css";
+import { Money } from "./Money";
+import s from "./studio.module.css";
 
 const existingOptions: { value: Existing; label: string; note: string }[] = [
   { value: "none", label: "No code yet", note: "An idea, a spec or a design" },
@@ -57,142 +58,210 @@ export function MvpCostEstimator() {
     );
   };
 
+  const range = estimate.range;
+  const span = ladderPrices.closeMax - ladderPrices.closeMin || 1;
+  const band = range
+    ? {
+        left: Math.min(100, Math.max(0, ((range.low - ladderPrices.closeMin) / span) * 100)),
+        width: Math.min(100, Math.max(0, ((range.high - range.low) / span) * 100)),
+      }
+    : null;
+
   return (
-    <div className={styles.wrap}>
-      <form className={styles.form} onChange={(event) => event.preventDefault()}>
-        <fieldset className={styles.field}>
-          <legend className={styles.legend}>Where are you starting?</legend>
-          <div className={styles.options}>
-            {existingOptions.map((option) => (
-              <label
-                key={option.value}
-                className={`${styles.option} ${existing === option.value ? styles.on : ""}`}
-              >
-                <input
-                  type="radio"
-                  name="existing"
-                  value={option.value}
-                  checked={existing === option.value}
-                  onChange={() => { mark(); setExisting(option.value); }}
-                />
-                <span className={styles.optionLabel}>{option.label}</span>
-                <span className={styles.optionNote}>{option.note}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+    <section className={`bp-shell ${s.bench}`} aria-label="The calculator">
+      <form className={s.sheet} onChange={(event) => event.preventDefault()}>
+        <div className={s.sheetHead}>
+          <span className={s.sheetTitle}>Four questions</span>
+          <span className={s.sheetNote}>Runs in your browser</span>
+        </div>
+        <div className={s.controls}>
+          <fieldset className={s.question}>
+            <legend className={s.legend}>
+              Where are you starting?
+              <span>01</span>
+            </legend>
+            <div className={s.choices}>
+              {existingOptions.map((option) => (
+                <label
+                  key={option.value}
+                  className={`${s.choice} ${existing === option.value ? s.choiceOn : ""}`}
+                >
+                  <input
+                    type="radio"
+                    name="existing"
+                    value={option.value}
+                    checked={existing === option.value}
+                    onChange={() => {
+                      mark();
+                      setExisting(option.value);
+                    }}
+                  />
+                  <span className={s.choiceLabel}>{option.label}</span>
+                  <span className={s.choiceNote}>{option.note}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-        <fieldset className={styles.field}>
-          <legend className={styles.legend}>How much are you building?</legend>
-          <div className={styles.options}>
-            {featureOptions.map((option) => (
-              <label
-                key={option.value}
-                className={`${styles.option} ${features === option.value ? styles.on : ""}`}
-              >
-                <input
-                  type="radio"
-                  name="features"
-                  value={option.value}
-                  checked={features === option.value}
-                  onChange={() => { mark(); setFeatures(option.value); }}
-                />
-                <span className={styles.optionLabel}>{option.label}</span>
-                <span className={styles.optionNote}>{option.note}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+          <fieldset className={s.question}>
+            <legend className={s.legend}>
+              How much are you building?
+              <span>02</span>
+            </legend>
+            <div className={s.choices}>
+              {featureOptions.map((option) => (
+                <label
+                  key={option.value}
+                  className={`${s.choice} ${features === option.value ? s.choiceOn : ""}`}
+                >
+                  <input
+                    type="radio"
+                    name="features"
+                    value={option.value}
+                    checked={features === option.value}
+                    onChange={() => {
+                      mark();
+                      setFeatures(option.value);
+                    }}
+                  />
+                  <span className={s.choiceLabel}>{option.label}</span>
+                  <span className={s.choiceNote}>{option.note}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-        <fieldset className={styles.field}>
-          <legend className={styles.legend}>What is in scope?</legend>
-          <div className={styles.options}>
-            {integrationOptions.map((option) => (
-              <label
-                key={option.value}
-                className={`${styles.option} ${
-                  integrations.includes(option.value) ? styles.on : ""
-                }`}
-              >
-                <input
-                  type="checkbox"
-                  name="integrations"
-                  value={option.value}
-                  checked={integrations.includes(option.value)}
-                  onChange={() => toggle(option.value)}
-                />
-                <span className={styles.optionLabel}>{option.label}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+          <fieldset className={s.question}>
+            <legend className={s.legend}>
+              What is in scope?
+              <span>03</span>
+            </legend>
+            <div className={s.choices}>
+              {integrationOptions.map((option) => (
+                <label
+                  key={option.value}
+                  className={`${s.choice} ${
+                    integrations.includes(option.value) ? s.choiceOn : ""
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    name="integrations"
+                    value={option.value}
+                    checked={integrations.includes(option.value)}
+                    onChange={() => toggle(option.value)}
+                  />
+                  <span className={s.choiceLabel}>{option.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-        <fieldset className={styles.field}>
-          <legend className={styles.legend}>Is there a hard deadline?</legend>
-          <div className={styles.options}>
-            {[
-              { value: "flexible", label: "Flexible", on: !deadline },
-              { value: "fixed", label: "Yes, a fixed date", on: deadline },
-            ].map((option) => (
-              <label
-                key={option.value}
-                className={`${styles.option} ${option.on ? styles.on : ""}`}
-              >
-                <input
-                  type="radio"
-                  name="deadline"
-                  value={option.value}
-                  checked={option.on}
-                  onChange={() => { mark(); setDeadline(option.value === "fixed"); }}
-                />
-                <span className={styles.optionLabel}>{option.label}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+          <fieldset className={s.question}>
+            <legend className={s.legend}>
+              Is there a hard deadline?
+              <span>04</span>
+            </legend>
+            <div className={s.choices}>
+              {[
+                { value: "flexible", label: "Flexible", on: !deadline },
+                { value: "fixed", label: "Yes, a fixed date", on: deadline },
+              ].map((option) => (
+                <label
+                  key={option.value}
+                  className={`${s.choice} ${option.on ? s.choiceOn : ""}`}
+                >
+                  <input
+                    type="radio"
+                    name="deadline"
+                    value={option.value}
+                    checked={option.on}
+                    onChange={() => {
+                      mark();
+                      setDeadline(option.value === "fixed");
+                    }}
+                  />
+                  <span className={s.choiceLabel}>{option.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
       </form>
 
-      <div className={styles.result} aria-live="polite">
-        <p className={styles.resultLabel}>Start with</p>
-        <p className={styles.stepName}>{estimate.firstStep.name}</p>
-        <p className={styles.stepPrice}>{estimate.firstStep.price}</p>
-        <p className={styles.stepWhy}>{estimate.firstStep.why}</p>
+      <aside className={s.readout} aria-live="polite">
+        <div className={s.readoutHead}>
+          <span className={s.readoutTitle}>The estimate</span>
+          <span className={s.live}>Live</span>
+        </div>
 
-        {estimate.range ? (
-          <div className={styles.range}>
-            <p className={styles.rangeLabel}>Full build, planning range</p>
-            <p className={styles.rangeValue}>
-              {money(estimate.range.low)} – {money(estimate.range.high)}
-            </p>
-            <p className={styles.rangeNote}>
-              Inside the published band. The number for your matter is written before any code.
-            </p>
+        <div className={s.figure}>
+          <p className={s.figureLabel}>
+            {range ? "Planning range for the full build" : "Fixed price for one feature"}
+          </p>
+          <p className={s.figureValue}>
+            {range ? (
+              <>
+                <Money value={range.low} />
+                <span className={s.affixRange}> – {money(range.high)}</span>
+              </>
+            ) : (
+              estimate.firstStep.price
+            )}
+          </p>
+          <p className={s.figureSub}>
+            Start with <strong>{estimate.firstStep.name}</strong>. {estimate.firstStep.why}
+          </p>
+        </div>
+
+        {band ? (
+          <div className={s.band}>
+            <div className={s.bandHead}>
+              <span className={s.figureLabel}>Inside the published band</span>
+              <span className={s.bandValue}>
+                {money(range!.low)} – {money(range!.high)}
+              </span>
+            </div>
+            <div className={s.bandTrack}>
+              <span
+                className={s.bandFill}
+                style={
+                  {
+                    "--left": `${band.left}%`,
+                    "--width": `${band.width}%`,
+                  } as CSSProperties
+                }
+              />
+            </div>
+            <div className={s.bandFoot}>
+              <span>{money(ladderPrices.closeMin)}</span>
+              <span>{money(ladderPrices.closeMax)}</span>
+            </div>
           </div>
         ) : (
-          <p className={styles.rangeNote}>
+          <p className={s.figureSub}>
             One feature is a fixed published price, so there is no range to guess at.
           </p>
         )}
 
-        <div className={styles.actions}>
-          <Link href={estimate.firstStep.href} className={styles.primary}>
-            {estimate.firstStep.name}
-            <span aria-hidden="true"> →</span>
+        <div className={s.actions}>
+          <Link href={estimate.firstStep.href} className={s.primary}>
+            {estimate.firstStep.name} <span aria-hidden="true">→</span>
           </Link>
-          <Link href="/read" className={styles.secondary}>
+          <Link href="/read" className={s.secondary}>
             Get a free written read
           </Link>
         </div>
 
-        <details className={styles.assumptions}>
+        <details className={s.details}>
           <summary>How this is worked out</summary>
-          <ul>
+          <ul className={s.detailsList}>
             {estimate.assumptions.map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>
         </details>
-      </div>
-    </div>
+      </aside>
+    </section>
   );
 }

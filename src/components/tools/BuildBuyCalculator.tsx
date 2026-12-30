@@ -1,14 +1,11 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { track } from "@/lib/analytics/public";
-import {
-  compareBuildBuy,
-  usd,
-  type BuildBuyInput,
-} from "./build-vs-buy-logic";
-import styles from "./build-vs-buy.module.css";
+import { compareBuildBuy, type BuildBuyInput } from "./build-vs-buy-logic";
+import { Money } from "./Money";
+import s from "./studio.module.css";
 
 /**
  * The inputs are the buyer's own. The defaults are examples, not benchmarks:
@@ -114,7 +111,7 @@ const fields: Field[] = [
     hint: "The period the totals cover",
     min: 3,
     max: 60,
-    suffix: "months",
+    suffix: "mo",
   },
 ];
 
@@ -132,123 +129,156 @@ export function BuildBuyCalculator() {
     setInput((current) => ({ ...current, [key]: value }));
   };
 
+  const maxTotal = Math.max(...result.options.map((option) => option.total), 1);
+
   return (
-    <div className={styles.wrap}>
-      <form className={styles.form} onSubmit={(event) => event.preventDefault()}>
-        <div className={styles.grid}>
-          {fields.map((field) => (
-            <label key={field.key} className={styles.field}>
-              <span className={styles.label}>{field.label}</span>
-              <span className={styles.inputRow}>
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min={field.min}
-                  max={field.max}
-                  step={field.step ?? 1}
-                  value={input[field.key]}
-                  onChange={(event) => set(field.key, Number(event.target.value))}
-                  className={styles.input}
-                />
-                {field.suffix ? <span className={styles.suffix}>{field.suffix}</span> : null}
-              </span>
-              <span className={styles.hint}>{field.hint}</span>
-            </label>
-          ))}
+    <section className={`bp-shell ${s.bench}`} aria-label="The comparison">
+      <form className={s.sheet} onSubmit={(event) => event.preventDefault()}>
+        <div className={s.sheetHead}>
+          <span className={s.sheetTitle}>Your numbers</span>
+          <span className={s.sheetNote}>Examples, not benchmarks</span>
         </div>
-        <p className={styles.example}>
-          These are example inputs, not benchmarks. Change every one to your own
-          numbers.
-        </p>
+        <div className={s.controls}>
+          <div className={s.fields}>
+            {fields.map((field) => (
+              <label key={field.key} className={s.field}>
+                <span className={s.fieldLabel}>{field.label}</span>
+                <span className={s.fieldHint}>{field.hint}</span>
+                <span className={s.inputWrap}>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={field.min}
+                    max={field.max}
+                    step={field.step ?? 1}
+                    value={input[field.key]}
+                    onChange={(event) => set(field.key, Number(event.target.value))}
+                    className={s.input}
+                  />
+                  {field.suffix ? <span className={s.affix}>{field.suffix}</span> : null}
+                </span>
+              </label>
+            ))}
+          </div>
+          <button
+            type="button"
+            className={s.reset}
+            onClick={() => {
+              setInput(defaults);
+              marked.current = false;
+            }}
+          >
+            Reset to the examples
+          </button>
+        </div>
       </form>
 
-      <div className={styles.results} aria-live="polite">
-        {result.options.map((option) => {
-          const cheap = option.id === result.cheapest.id;
-          const fast = option.id === result.fastest.id;
-          return (
-            <article
-              key={option.id}
-              className={`${styles.option} ${cheap ? styles.cheap : ""}`}
-            >
-              <header className={styles.optionHead}>
-                <h2 className={styles.optionName}>{option.name}</h2>
-                <span className={styles.badges}>
-                  {cheap ? <span className={styles.badge}>Lowest per unit of scope</span> : null}
-                  {fast ? <span className={styles.badgeQuiet}>Fastest to usable</span> : null}
-                </span>
-              </header>
-              <p className={styles.total}>{usd(option.total)}</p>
-              <p className={styles.perScope}>
-                {usd(option.costPerScope)} per unit of the full scope
-              </p>
-              <dl className={styles.facts}>
-                <div>
-                  <dt>Usable in</dt>
-                  <dd>
-                    {option.monthsToValue} {option.monthsToValue === 1 ? "month" : "months"}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Scope covered</dt>
-                  <dd>{Math.round(option.coverage * 100)}%</dd>
-                </div>
-              </dl>
-              <p className={styles.note}>{option.note}</p>
-            </article>
-          );
-        })}
-      </div>
+      <aside className={s.readout} aria-live="polite">
+        <div className={s.readoutHead}>
+          <span className={s.readoutTitle}>The readout</span>
+          <span className={s.live}>Live</span>
+        </div>
 
-      <div className={styles.read}>
-        <h2 className={styles.readTitle}>How to read it</h2>
-        <p>
-          The cheapest option per unit of scope is{" "}
-          <strong>{result.cheapest.name}</strong>. The fastest to something usable is{" "}
-          <strong>{result.fastest.name}</strong>. Those are not always the same answer,
-          and the difference is the decision.
-        </p>
-        {result.breakEvenMonth !== null ? (
-          <p>
-            If you hire, the running cost passes the studio&apos;s fixed price in about{" "}
-            <strong>{result.breakEvenMonth} months</strong>. Below that, hiring costs less
-            in cash; above it, the fixed price is cheaper and the team keeps costing.
+        <div className={s.figure}>
+          <p className={s.figureLabel}>Cheapest per unit of scope</p>
+          <p className={s.figureValue}>
+            <Money value={result.cheapest.costPerScope} />
           </p>
-        ) : (
-          <p>
-            The fixed price is the whole cost of the studio option, so the running cost of
-            a team never passes it inside this period.
+          <p className={s.figureSub}>
+            {result.cheapest.name}, over {input.horizonMonths} months. Divided by the share of the
+            scope it actually covers.
           </p>
-        )}
-        <p>
-          A product that covers part of the scope is not cheaper because its sticker is
-          smaller. Divide its cost by the share it covers before you compare.
+        </div>
+
+        <div className={s.bars}>
+          {result.options.map((option) => {
+            const lowest = option.id === result.cheapest.id;
+            return (
+              <div key={option.id}>
+                <div className={s.barTop}>
+                  <span className={lowest ? s.barNameWin : s.barName}>{option.name}</span>
+                  <span className={s.barValue}>
+                    <Money value={option.total} />
+                  </span>
+                </div>
+                <div className={s.barTrack}>
+                  <span
+                    className={`${s.barFill} ${lowest ? s.barFillWin : ""}`}
+                    style={{ "--pct": option.total / maxTotal } as CSSProperties}
+                  />
+                </div>
+                <p className={s.barMeta}>
+                  <Money value={option.costPerScope} /> per unit of scope · usable in{" "}
+                  {option.monthsToValue} {option.monthsToValue === 1 ? "month" : "months"} ·{" "}
+                  {Math.round(option.coverage * 100)}% covered
+                </p>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className={s.badges}>
+          <span className={s.badge}>Lowest per unit of scope · {result.cheapest.name}</span>
+          <span className={s.badgeQuiet}>Fastest to usable · {result.fastest.name}</span>
+        </div>
+
+        <dl className={s.facts}>
+          <div className={s.fact}>
+            <dt>Break-even</dt>
+            <dd>
+              {result.breakEvenMonth !== null ? `${result.breakEvenMonth} months` : "Beyond horizon"}
+            </dd>
+          </div>
+          <div className={s.fact}>
+            <dt>Compared over</dt>
+            <dd>{input.horizonMonths} months</dd>
+          </div>
+        </dl>
+
+        <p className={s.verdict}>
+          {result.breakEvenMonth !== null ? (
+            <>
+              If you hire, the running cost passes the studio&rsquo;s fixed price in about{" "}
+              <strong>{result.breakEvenMonth} months</strong>. Below that, hiring costs less in cash;
+              above it, the fixed price is cheaper and the team keeps costing.
+            </>
+          ) : (
+            <>
+              The fixed price is the whole cost of the studio option, so a team&rsquo;s running cost
+              never passes it inside this period.
+            </>
+          )}{" "}
+          A product that covers part of the scope is not cheaper because its sticker is smaller.
+          Divide its cost by the share it covers before you compare.
         </p>
-      </div>
 
-      <details className={styles.assumptions}>
-        <summary>The assumptions behind these numbers</summary>
-        <ul>
-          {result.assumptions.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </details>
+        <details className={s.details}>
+          <summary>The assumptions</summary>
+          <ul className={s.detailsList}>
+            {result.assumptions.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </details>
 
-      <details className={styles.assumptions}>
-        <summary>What this model leaves out</summary>
-        <ul>
-          {result.excluded.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </details>
+        <details className={s.details}>
+          <summary>What this leaves out</summary>
+          <ul className={s.detailsList}>
+            {result.excluded.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </details>
 
-      <p className={styles.next}>
-        If the studio option is the one you are weighing, the published band is{" "}
-        <Link href="/pricing">$18,000 to $95,000</Link> for a full project, and a first
-        release is <Link href="/first-slice">$7,500</Link> for one working feature.
-      </p>
-    </div>
+        <div className={s.actions}>
+          <Link href="/read" className={s.primary}>
+            Get a free read <span aria-hidden="true">→</span>
+          </Link>
+          <Link href="/pricing" className={s.secondary}>
+            See the published band
+          </Link>
+        </div>
+      </aside>
+    </section>
   );
 }

@@ -16,7 +16,12 @@ function Arrow() {
 }
 
 type Point = [number, number];
-type Geometry = { width: number; height: number; nodes: Record<string, Point>; groups: Record<string, Point> };
+type Geometry = {
+  width: number;
+  height: number;
+  nodes: Record<string, Point>;
+  groups: Record<string, Point>;
+};
 
 /**
  * A capability map (first built for the previous homepage): five disciplines on the left, the published
@@ -27,6 +32,7 @@ type Geometry = { width: number; height: number; nodes: Record<string, Point>; g
  */
 export function TechMap({ data }: { data: BuildData }) {
   const [pick, setPick] = useState(data.disciplines[0].id);
+  const [expanded, setExpanded] = useState(false);
   const [geo, setGeo] = useState<Geometry | null>(null);
   const map = useRef<HTMLDivElement>(null);
   const nodes = useRef<Record<string, HTMLElement | null>>({});
@@ -42,9 +48,17 @@ export function TechMap({ data }: { data: BuildData }) {
       const at = (el: HTMLElement | null, side: "left" | "right"): Point | null => {
         if (!el) return null;
         const rect = el.getBoundingClientRect();
-        return [Math.round((side === "left" ? rect.left : rect.right) - box.left), Math.round(rect.top + rect.height / 2 - box.top)];
+        return [
+          Math.round((side === "left" ? rect.left : rect.right) - box.left),
+          Math.round(rect.top + rect.height / 2 - box.top),
+        ];
       };
-      const next: Geometry = { width: Math.round(box.width), height: Math.round(box.height), nodes: {}, groups: {} };
+      const next: Geometry = {
+        width: Math.round(box.width),
+        height: Math.round(box.height),
+        nodes: {},
+        groups: {},
+      };
       for (const [id, el] of Object.entries(nodes.current)) {
         const point = at(el, "right");
         if (point) next.nodes[id] = point;
@@ -79,7 +93,21 @@ export function TechMap({ data }: { data: BuildData }) {
               nodes.current[item.id] = el;
             }}
           >
-            <input type="radio" name="l7-discipline" value={item.id} checked={item.id === pick} onChange={() => setPick(item.id)} />
+            <input
+              type="radio"
+              name="l7-discipline"
+              value={item.id}
+              checked={item.id === pick}
+              onChange={() => {
+                setPick(item.id);
+                const label = nodes.current[item.id];
+                const list = label?.parentElement;
+                if (label && list && list.scrollWidth > list.clientWidth) {
+                  const shift = label.getBoundingClientRect().left - list.getBoundingClientRect().left;
+                  list.scrollBy({ left: shift - (list.clientWidth - label.offsetWidth) / 2 });
+                }
+              }}
+            />
             <b>{item.name}</b>
             <span>{item.practice.join(" · ")}</span>
           </label>
@@ -87,25 +115,49 @@ export function TechMap({ data }: { data: BuildData }) {
       </fieldset>
 
       {geo ? (
-        <svg className={s.lines} viewBox={`0 0 ${geo.width} ${geo.height}`} width={geo.width} height={geo.height} aria-hidden="true">
+        <svg
+          className={s.lines}
+          viewBox={`0 0 ${geo.width} ${geo.height}`}
+          width={geo.width}
+          height={geo.height}
+          aria-hidden="true"
+        >
           {data.disciplines.flatMap((item) =>
             item.groups.map((group) => {
               const from = geo.nodes[item.id];
               const to = geo.groups[group];
-              return from && to ? <path key={`${item.id}-${group}`} className={s.faint} d={wire(from, to)} /> : null;
-            }),
+              return from && to ? (
+                <path key={`${item.id}-${group}`} className={s.faint} d={wire(from, to)} />
+              ) : null;
+            })
           )}
           {active.groups.map((group, index) => {
             const from = geo.nodes[active.id];
             const to = geo.groups[group];
             return from && to ? (
-              <path key={`${active.id}-${group}`} className={s.live} d={wire(from, to)} style={{ animationDelay: `${index * 80}ms` }} />
+              <g key={`${active.id}-${group}`}>
+                <path
+                  className={s.live}
+                  pathLength={1}
+                  d={wire(from, to)}
+                  style={{ animationDelay: `${index * 80}ms` }}
+                />
+                <path
+                  className={s.signal}
+                  pathLength={1}
+                  d={wire(from, to)}
+                  style={{ animationDelay: `${180 + index * 80}ms` }}
+                />
+              </g>
             ) : null;
           })}
         </svg>
       ) : null}
 
-      <div className={s.tech}>
+      <div
+        className={s.tech}
+        data-filtered={(!!geo && active.tech.length > 0 && !expanded) || undefined}
+      >
         <p className={s.label}>
           <span className={s.key}>
             <Glyph kind="project" /> projects and studies
@@ -153,10 +205,27 @@ export function TechMap({ data }: { data: BuildData }) {
             </div>
           );
         })}
+        {geo && active.tech.length > 0 && (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            className={s.toggle}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? "Show selected tools" : "Show all technologies"}
+            <span aria-hidden="true">{expanded ? "−" : "+"}</span>
+          </button>
+        )}
       </div>
 
       {data.disciplines.map((item) => (
-        <div key={item.id} className={s.detail} hidden={item.id !== pick} aria-label={item.name}>
+        <div
+          key={item.id}
+          className={s.detail}
+          hidden={item.id !== pick}
+          role="group"
+          aria-label={item.name}
+        >
           <div className={s.cell}>
             <p className={s.covers}>{item.covers}</p>
           </div>
@@ -180,7 +249,7 @@ export function TechMap({ data }: { data: BuildData }) {
               </span>
             </p>
             <p className={s.go}>
-              {item.start.meter}: see what it includes
+              {item.start.meter} · See what’s included
               <Arrow />
             </p>
           </Link>
@@ -189,11 +258,11 @@ export function TechMap({ data }: { data: BuildData }) {
 
       <p className={s.links}>
         <Link href="/services">
-          Every service, and what is in scope
+          Explore all services
           <Arrow />
         </Link>
         <Link href="/technologies">
-          Projects and people, by technology
+          Browse by technology
           <Arrow />
         </Link>
       </p>

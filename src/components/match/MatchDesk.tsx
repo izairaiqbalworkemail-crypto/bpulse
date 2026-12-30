@@ -9,15 +9,11 @@ import {
 } from "@/lib/match/action-state";
 import { cleanupTerms } from "@/content/cleanup-tools";
 import { type SignalId } from "@/content/signals";
-import {
-  Docket,
-  DocketFile,
-  DocketWrite,
-} from "@/components/intake/docket/Docket";
 import { MatchResult } from "@/components/match/MatchResult";
 import { emptyDesk, loadDesk, saveDesk } from "@/lib/conversation/persist";
 import type { MatchOutcome } from "@/lib/match/types";
 import { track } from "@/lib/analytics/public";
+import s from "@/components/tools/studio.module.css";
 
 const EXAMPLE =
   "We built a payroll tool over eight months. It works on staging. We've never deployed to production and nobody left knows how the auth was wired.";
@@ -45,10 +41,8 @@ export function MatchDesk({
     runMatchAction,
     emptyMatchState,
   );
-  const [draft, setDraft] = useState(() => {
-    if (typeof window === "undefined") return "";
-    return loadDesk(MATCH_ID).answers.description ?? "";
-  });
+  const [draft, setDraft] = useState("");
+  const restored = useRef(false);
   const [view, setView] = useState<"form" | "result">("form");
   const [removed, setRemoved] = useState<SignalId[]>([]);
   const [rerun, setRerun] = useState<MatchActionState | null>(null);
@@ -66,6 +60,17 @@ export function MatchDesk({
     started.current = true;
     track("match.started", { surface: compact ? "match-compact" : "match" });
   }, [compact]);
+
+  // The saved draft is restored after the first paint, so the server and the
+  // client render the same empty field and hydration stays clean.
+  useEffect(() => {
+    if (restored.current) return;
+    restored.current = true;
+    const saved = loadDesk(MATCH_ID).answers.description ?? "";
+    if (!saved) return;
+    const frame = requestAnimationFrame(() => setDraft(saved));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   function remember(value: string) {
     setDraft(value);
@@ -140,11 +145,11 @@ export function MatchDesk({
   }
 
   return (
-    <div className={compact ? "" : "bpe-mt-desk"}>
+    <div className={compact ? "" : s.matchDesk}>
       {showResults && current.outcome ? (
-        <div ref={resultRef}>
+        <div ref={resultRef} className={s.resultWrap}>
           {cleanupTerms.test(current.description || draft) && (
-            <Link className="bp-btn bp-btn-quiet" href="/vibe-code-cleanup#launch-check">
+            <Link className={s.softLink} href="/vibe-code-cleanup#launch-check">
               Launch Check for AI apps →
             </Link>
           )}
@@ -157,11 +162,7 @@ export function MatchDesk({
             removed={removed}
             onToggleSignal={toggleSignal}
           />
-          <button
-            type="button"
-            onClick={again}
-            className="bpe-mt-again"
-          >
+          <button type="button" onClick={again} className={s.again}>
             Describe it again
           </button>
         </div>
@@ -178,31 +179,65 @@ export function MatchDesk({
               seen: [],
             });
           }}
+          className={s.sheet}
         >
-          <input type="hidden" name="session" value={session} />
-          <Docket
-            kicker="The match"
-            step={1}
-            of={1}
-            ask="What will not ship?"
-            error={current.error}
-            actions={
-              <DocketFile submit disabled={pending}>
-                {pending ? "Reading…" : "Read it"}
-              </DocketFile>
-            }
-          >
-            <DocketWrite
+          <div className={s.sheetHead}>
+            <span className={s.sheetTitle}>The match</span>
+            <span className={s.sheetNote}>Nothing about you is stored</span>
+          </div>
+          <div className={s.composer}>
+            <label htmlFor="match-description" className={s.composerLabel}>
+              What will not ship?
+            </label>
+            <textarea
+              id="match-description"
               name="description"
               value={draft}
-              onChange={remember}
-              onSubmit={() => formRef.current?.requestSubmit()}
+              onChange={(event) => remember(event.target.value)}
+              onKeyDown={(event) => {
+                if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+                  event.preventDefault();
+                  formRef.current?.requestSubmit();
+                }
+              }}
               placeholder={EXAMPLE}
-              type="textarea"
-              rows={compact ? 3 : 3}
+              rows={5}
               maxLength={10_000}
+              className={s.composerInput}
             />
-          </Docket>
+            <div className={s.composerFoot}>
+              <button
+                type="button"
+                className={s.example}
+                onClick={() => remember(EXAMPLE)}
+              >
+                Use an example
+              </button>
+              <span className={s.composerHint}>
+                {draft.trim().length
+                  ? `${draft.trim().length} characters · ⌘↵ to read`
+                  : "A few lines are enough"}
+              </span>
+            </div>
+            {current.error ? (
+              <p className={s.composerError} role="alert">
+                {current.error}
+              </p>
+            ) : null}
+            <div className={s.composerBar}>
+              <span className={s.composerHint}>
+                Read against published conditions, in the browser
+              </span>
+              <button
+                type="submit"
+                disabled={pending || !draft.trim()}
+                className={s.primary}
+              >
+                {pending ? "Reading…" : "Read it"} <span aria-hidden="true">→</span>
+              </button>
+            </div>
+            <input type="hidden" name="session" value={session} />
+          </div>
         </form>
       )}
     </div>

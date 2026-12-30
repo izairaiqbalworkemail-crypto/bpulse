@@ -15,7 +15,7 @@ export type StartPlan = {
 };
 
 /**
- * The picker from the earlier homepage, as one strip in the hero: say what
+ * The pricing picker. Say what
  * you are building and see the engagement we would start with, its published
  * price and how long it takes. Radio inputs, so it works from the keyboard;
  * without a script the first answer is shown.

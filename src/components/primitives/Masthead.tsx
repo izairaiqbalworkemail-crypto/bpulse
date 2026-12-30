@@ -41,7 +41,7 @@ export function Masthead() {
             : "mission"
           : undefined;
   const referral = key && slug ? resolveOrigin({ [key]: slug }) : undefined;
-  const enquiry = (url: string) => pathname === "/" && url === "/start" ? "#start" :
+  const enquiry = (url: string) =>
     referral && ["/start", "/contact", "/read", "/check"].includes(url)
       ? url + "?" + new URLSearchParams(referral.origin)
       : url;

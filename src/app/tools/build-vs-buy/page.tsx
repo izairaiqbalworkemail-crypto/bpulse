@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { metadataFor, seoCopy } from "@/content/seo-copy";
 import { FAQPageJsonLd, WebApplicationJsonLd, WebPageJsonLd } from "@/lib/JsonLd";
-import { Trail } from "@/components/Trail";
 import { BuildBuyCalculator } from "@/components/tools/BuildBuyCalculator";
-import styles from "./page.module.css";
+import { ToolPage } from "@/components/tools/ToolPage";
+import s from "@/components/tools/studio.module.css";
 
 export const metadata: Metadata = metadataFor("/tools/build-vs-buy");
 
@@ -12,35 +12,36 @@ const copy = seoCopy["/tools/build-vs-buy"];
 
 export default function BuildBuyPage() {
   return (
-    <div className="bp-page">
-      <header className={`bp-shell ${styles.head}`}>
-        <Trail items={[{ name: "Build vs buy" }]} path="/tools/build-vs-buy" />
-        <p className="bp-label">Free tool</p>
-        <h1 className={styles.title}>{copy.h1}</h1>
-        <p className={styles.lede}>{copy.intro}</p>
-      </header>
+    <ToolPage
+      trail="Build vs buy"
+      path="/tools/build-vs-buy"
+      kicker="Free tool"
+      title={
+        <>
+          Build versus buy, with <em>your own numbers</em>
+        </>
+      }
+      lede={copy.intro}
+    >
+      <BuildBuyCalculator />
 
-      <section className={`bp-shell ${styles.bench}`} aria-label="The comparison">
-        <BuildBuyCalculator />
-      </section>
-
-      <section className={`bp-shell ${styles.faq}`} aria-labelledby="questions">
-        <h2 id="questions" className={styles.h2}>
+      <section className={`bp-shell ${s.section}`} aria-labelledby="questions">
+        <h2 id="questions" className={s.h2}>
           Questions this calculator answers
         </h2>
         {copy.faq?.map((item) => (
-          <div key={item.question} className={styles.qa}>
-            <h3 className={styles.q}>{item.question}</h3>
-            <p className={styles.a}>{item.answer}</p>
+          <div key={item.question} className={s.qa}>
+            <h3 className={s.q}>{item.question}</h3>
+            <p className={s.a}>{item.answer}</p>
           </div>
         ))}
       </section>
 
-      <section className={`bp-shell ${styles.next}`} aria-labelledby="next">
-        <h2 id="next" className={styles.h2}>
+      <section className={`bp-shell ${s.section}`} aria-labelledby="next">
+        <h2 id="next" className={s.h2}>
           Where to go from here
         </h2>
-        <ul className={styles.links}>
+        <ul className={s.links}>
           <li>
             <Link href="/first-slice">See what a first release includes</Link> — one working
             feature in production in two weeks, at a fixed price.
@@ -75,6 +76,6 @@ export default function BuildBuyPage() {
           }))}
         />
       ) : null}
-    </div>
+    </ToolPage>
   );
 }

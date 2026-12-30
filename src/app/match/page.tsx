@@ -1,16 +1,14 @@
-import "@/app/pulse-engage.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { metadataFor } from "@/content/seo-copy";
 import { Trail } from "@/components/Trail";
 import { MatchDesk } from "@/components/match/MatchDesk";
-import { InView } from "@/components/pulse/InView";
-import { Arrow, Head, Price, Run } from "@/components/pulse/engage/parts";
 import { getCatalogue } from "@/content/catalogue";
 import { pageFrame } from "@/content/platform";
 import { signalTaxonomy, signalCategoryLabel } from "@/content/signals";
 import { offer } from "@/content/offer";
 import { money } from "@/content/ladder";
+import s from "@/components/tools/studio.module.css";
 
 const caseCount = getCatalogue().length;
 const checkPrice = money(offer.check.price);
@@ -20,27 +18,23 @@ export const metadata: Metadata = metadataFor("/match");
 const PASSES = [
   {
     number: "01",
-    label: "Read your words",
-    title: "The stuck part, heard as conditions",
-    body: "Word-bounded matching against published conditions. Not a guessed parse. Nothing typed about yourself.",
+    title: "Read your words",
+    body: "The stuck part, heard as conditions. Word-bounded matching against published conditions, not a guessed parse. Nothing typed about yourself.",
   },
   {
     number: "02",
-    label: "Checked our work",
-    title: `${caseCount} catalog entries`,
-    body: "Compare the terms in your brief with public engineering examples.",
+    title: `Checked our work`,
+    body: `${caseCount} catalog entries. Your brief is compared with public engineering examples and internal products.`,
   },
   {
     number: "03",
-    label: "Ranked who could take it",
-    title: "Relevant profiles",
-    body: "Suggestions use technical focus, domain and stack. The studio confirms availability separately.",
+    title: "Ranked who could take it",
+    body: "Relevant profiles, ordered by technical focus, domain and stack. The studio confirms availability separately.",
   },
   {
     number: "04",
-    label: "Shaped it",
-    title: "A range you can put a name on",
-    body: "Read from the distinct conditions. Fewer than two conditions, a person takes it, and the page says so.",
+    title: "Shaped it",
+    body: "A range you can put a name on, read from the distinct conditions. Fewer than two conditions, a person takes it, and the page says so.",
   },
 ] as const;
 
@@ -53,96 +47,89 @@ export default function MatchPage() {
   }
 
   return (
-    <div className="bp-page bpe">
-      <section className="bpe-mt-top" aria-labelledby="match-heading">
-        <div className="bp-shell">
-          <Trail items={[{ name: "Match" }]} path="/match" />
-        </div>
-        <div className="bp-shell bpe-mt-grid">
-          <div className="bpe-mt-say">
-            <h1 id="match-heading" className="bp-page-title bpe-top-title">
-              Describe what <em>is stuck.</em>
-            </h1>
-            <p className="bp-lede">{pageFrame.match}</p>
-            <div className="bpe-mt-side">
-              <p>
-                <b>
-                  Find the right expertise for your product.
-                </b>
-              </p>
-              <p>
-                See which terms in your description point to a specialist or a related engineering study.
-              </p>
-              <Link className="bp-label" href="/vibe-code-cleanup#launch-check">
-                Built with AI? Try the Cleanup assessment →
-              </Link>
+    <div className={`bp-page ${s.tool}`}>
+      <header className={`bp-shell ${s.head}`}>
+        <Trail items={[{ name: "Match" }]} path="/match" />
+        <p className={s.eyebrow}>Free tool</p>
+        <h1 className={s.title}>
+          Describe what <em>is stuck.</em>
+        </h1>
+        <p className={s.lede}>{pageFrame.match}</p>
+      </header>
+
+      <section className={`bp-shell ${s.matchDesk}`} aria-label="The match">
+        <MatchDesk />
+      </section>
+
+      <section className={`bp-shell ${s.section}`} aria-labelledby="passes-heading">
+        <h2 id="passes-heading" className={s.h2}>
+          What happens to your words: four passes, each one shown
+        </h2>
+        <ol className={s.steps}>
+          {PASSES.map((step) => (
+            <li key={step.number} className={s.step}>
+              <span className={s.stepN}>{step.number}</span>
+              <span>
+                <span className={s.stepTitle}>{step.title}</span>
+                <span className={s.stepBody}>{step.body}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className={s.note}>
+          <Link href="/vibe-code-cleanup#launch-check">
+            Built with AI? Try the Cleanup assessment →
+          </Link>
+        </p>
+      </section>
+
+      <section className={`bp-shell ${s.section}`} aria-labelledby="hear-heading">
+        <h2 id="hear-heading" className={s.h2}>
+          What we hear: {signalTaxonomy.length} conditions, four lanes
+        </h2>
+        <div className={s.lanes}>
+          {[...groups.entries()].map(([category, list]) => (
+            <div key={category} className={s.lane}>
+              <div className={s.laneHead}>
+                <span>
+                  {signalCategoryLabel[category as keyof typeof signalCategoryLabel]}
+                </span>
+                <span className={s.laneCount}>{list.length}</span>
+              </div>
+              <ul className={s.laneList}>
+                {list.map((item) => (
+                  <li key={item.id}>{item.says}</li>
+                ))}
+              </ul>
             </div>
-          </div>
-          <div id="desk" className="bpe-mt-form bpe-desk">
-            <MatchDesk />
-          </div>
+          ))}
         </div>
       </section>
 
-      <div className="bp-under-cloud">
-        <section className="bpe-sec bp-sheet bp-sheet-white" aria-labelledby="passes-heading">
-          <div className="bp-shell">
-            <Head id="passes-heading" title="What happens to your words: four passes, each one shown" />
-            <Run steps={PASSES.map((step) => ({ title: step.label, body: `${step.title}. ${step.body}` }))} />
-          </div>
-        </section>
-      </div>
-
-      <div className="bp-under-white">
-        <section className="bpe-sec bp-sheet bp-sheet-mist" aria-labelledby="hear-heading">
-          <div className="bp-shell">
-            <Head id="hear-heading" title={`What we hear: ${signalTaxonomy.length} conditions, four lanes`} />
-            <div className="bpe-mt-lanes">
-              {[...groups.entries()].map(([category, list], index) => (
-                <InView key={category} className="bpe-mt-lane" delay={index * 70}>
-                  <h3 className="bpe-mt-lane-head">
-                    <span>{signalCategoryLabel[category as keyof typeof signalCategoryLabel]}</span>
-                    <span className="bp-chip bp-chip-mist">{list.length}</span>
-                  </h3>
-                  <ul>
-                    {list.map((item) => (
-                      <li key={item.id}>{item.says}</li>
-                    ))}
-                  </ul>
-                </InView>
-              ))}
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <div className="bp-under-mist">
-        <section className="bpe-cta bp-sheet bp-sheet-ink" aria-labelledby="enough-heading">
-          <div className="bp-shell bpe-cta-grid">
+      <section className="bp-shell" aria-labelledby="enough-heading">
+        <div className={s.ctaPanel}>
+          <div className={s.cta}>
             <div>
-              <p id="enough-heading" className="bp-label">
-                If the Read is not enough
-              </p>
-              <p className="bpe-room-title">
-                The Check. <Price value={checkPrice} />
-              </p>
-              <p className="bpe-room-dek">
+              <p className={s.eyebrow}>If the Read is not enough</p>
+              <h2 id="enough-heading" className={s.ctaTitle}>
+                The Check. {checkPrice}
+              </h2>
+              <p className={s.ctaDek}>
                 A verdict of keep, repair, or rebuild. Written within {offer.check.duration}.
                 Credited in full against a build in 30 days.
               </p>
             </div>
-            <div className="bpe-actions">
-              <Link href="/check#intake" className="bp-btn bp-btn-pulse">
-                Reserve my Check
-                <Arrow />
+            <div className={s.ctaActions}>
+              <Link href="/check#intake" className={s.primary}>
+                Reserve my Check <span aria-hidden="true">→</span>
               </Link>
-              <Link href="/read" className="bp-btn bp-btn-quiet">
+              <Link href="/read" className={s.quiet}>
                 Get my free read
               </Link>
             </div>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </div>
   );
 }
