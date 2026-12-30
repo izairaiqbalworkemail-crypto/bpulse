@@ -23,6 +23,11 @@ export async function candidateAction(req:Request,mode?:"submit"|"autosave"){
  await getDb().transaction(async tx=>{
  const a=await locked(tx,id);
  ensure(a);
+ if(action==="acknowledge"){
+ ensure(a.state==="accepted"&&a.onboarding&&!a.onboarding.acknowledged);
+ await tx.execute(sql`update applications set onboarding=onboarding||jsonb_build_object('acknowledged',now()) where id=${id}`);
+ return record(tx,id,a.gate,"candidate","onboarding reviewed","",true);
+ }
  if(action==="privacy"){
  ensure(["correction","deletion"].includes(input.request));
  await tx.execute(sql`update applications set privacy_request=${input.request} where id=${id}`);

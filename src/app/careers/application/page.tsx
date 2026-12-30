@@ -1,3 +1,4 @@
+import {Plan} from "@/components/careers/Plan";
 import {sql} from "drizzle-orm";
 import {getDb} from "@/lib/db";
 import {candidateSession} from "@/lib/careers/access";
@@ -41,7 +42,8 @@ export default async function Application(){
  {a.offer&&["offered","accepted"].includes(a.state)&&<><p>{a.offer.terms}</p><p>Start date · {a.offer.start}<br/>Onboarding owner · {a.offer.owner}</p>
  {a.state==="offered"&&<Action action="accept" label="Accept this offer" id={id} confirm/>}</>}
  </section>
- <section><h2>Messages</h2>{thread.length===0&&<p>No messages yet.</p>}{thread.map((m,i)=><article key={i}><small>{date(m.created_at)}</small><p>{m.body}</p></article>)}</section>
+ <Plan app={a}/>
+<section><h2>Messages</h2>{thread.length===0&&<p>No messages yet.</p>}{thread.map((m,i)=><article key={i}><small>{date(m.created_at)}</small><p>{m.body}</p></article>)}</section>
  <details><summary>Application history</summary>{events.map((e,i)=><p key={i}>{date(e.occurred_at)} · {e.outcome==="advanced"?"Moved to "+stageNames[Number(e.gate)]:e.outcome}</p>)}</details>
  <details><summary>Submitted work</summary><p>{a.introduction}</p><p>{a.portfolio}</p>{d?.payload&&<Report report={d.payload}/>}<p>{a.sample?.work}</p></details>
  <details><summary>Corrections and deletion</summary><p>Contact <a className={s.text} href="mailto:hr@bpulse.dev">hr@bpulse.dev</a> with your reference. Please leave out sensitive documents.</p>

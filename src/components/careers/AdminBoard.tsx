@@ -1,3 +1,4 @@
+import {Plan} from "@/components/careers/Plan";
 import {sql} from "drizzle-orm";
 import {notFound} from "next/navigation";
 import {getDb} from "@/lib/db";
@@ -66,7 +67,8 @@ export async function AdminBoard({id,owner}:{id:string;owner:boolean}){
  <label>Named onboarding owner<input name="owner" required/></label><p>Confirm owner approval. Keep contracts and identity documents in restricted storage.</p></Action>}
  </section>}
  {owner&&a.offer&&<section><h2>Offer</h2><p>{a.offer.terms}</p><p>{a.offer.start} · {a.offer.owner}</p></section>}
- <details><summary>Communications</summary><Action {...control} action="message" label="Send private update"><label>Message<textarea name="message" required/></label></Action>
+ {owner&&<Plan app={a} owner/>}
+<details><summary>Communications</summary><Action {...control} action="message" label="Send private update"><label>Message<textarea name="message" required/></label></Action>
  {messages.map((m,i)=><article key={i}><small>{date(m.created_at)} · {m.state}</small><p>{m.body}</p></article>)}</details>
  <details><summary>Gate history</summary>{history.map((e,i)=><article key={i}><small>{date(e.occurred_at)}</small><p>{e.outcome}</p><p>{e.note_internal}</p></article>)}</details>
  {active&&g!==4&&<details><summary>Close this application</summary><Action {...control} action="reject" label="Send decision and close" confirm>

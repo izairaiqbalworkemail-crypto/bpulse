@@ -1,3 +1,4 @@
+import {publishPlan,beginSupervision} from "./onboarding";
 import {randomBytes} from "node:crypto";
 import {sql} from "drizzle-orm";
 import {getDb} from "@/lib/db";
@@ -58,6 +59,11 @@ async function manage(tx:Transaction,user:User,input:Body){
  ensure(a);
  const gate=a.gate;
  const log=(action:string,visible=false,note="",stage=gate)=>record(tx,id,stage,actor,action,note,visible);
+ if(action==="onboard"||action==="supervise"){
+ ensure(user.owner);confirm();
+ return action==="onboard"?publishPlan(tx,a,actor,input):beginSupervision(tx,a,actor);
+ }
+ ensure(a.state!=="erased");
  if(action==="message"){
  await queue(tx,id,"message",field("message"));
  return log(action);
