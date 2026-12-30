@@ -13,9 +13,6 @@ import { getProject } from "./projects";
 
 export const productsCheckedOn = "30 December 2026";
 
-export const productsIntro =
-  "Four products the company designs and builds. Each one is shown with its verified public destination, its current release state, and real screenshots.";
-
 export const releaseLabel = {
   "in-development": "In development",
   "private-alpha": "Private alpha",
@@ -50,6 +47,7 @@ export type ProductCta = {
 };
 
 type Extra = {
+  spotlight: { category: string; headline: string; summary: string };
   release: ReleaseState;
   availability: string;
   category: string;
@@ -93,6 +91,12 @@ export type Product = ReturnType<typeof product>;
 
 export const products = [
   product("relay", {
+    spotlight: {
+      category: "Sales workspace",
+      headline: "Every lead has a next move.",
+      summary:
+        "Bring scattered conversations into one daily queue. See who needs a reply, why it matters and what to say.",
+    },
     release: "generally-available",
     availability: "Public web app. Free plan open, no card required.",
     category: "Acquisition and sales intelligence",
@@ -159,6 +163,12 @@ export const products = [
     },
   }),
   product("kept", {
+    spotlight: {
+      category: "Project delivery",
+      headline: "Know where the week stands.",
+      summary:
+        "See what your team promised, what shipped and what’s blocked before the client asks.",
+    },
     release: "early-access",
     availability:
       "Public site at kept.bpulse.dev. Early access: free for the first 30 organisations, as the product site states.",
@@ -218,6 +228,12 @@ export const products = [
     },
   }),
   product("clipdesk", {
+    spotlight: {
+      category: "Video creation",
+      headline: "From a question to a script.",
+      summary:
+        "Find out what your audience is asking and draft a scene-by-scene video script with AI running on your Mac.",
+    },
     release: "public-beta",
     availability: "Open-source early beta. macOS 13+ developer preview. Not notarized.",
     category: "Creator and content intelligence",
@@ -285,6 +301,12 @@ export const products = [
     codeRepository: "https://github.com/aneebiqbal/dare-engine",
   }),
   product("perkly", {
+    spotlight: {
+      category: "AI learning",
+      headline: "Ask a sharper question.",
+      summary:
+        "Try the browser companion that turns a rough idea into a clearer prompt. Available on Perkly’s demo site.",
+    },
     release: "early-access",
     availability:
       "Marketing site live at perkly.bpulse.dev. Early access. Not on the Chrome Web Store. Production database was unavailable on 30 December 2026, so pages that read it, including /learn, did not load.",
