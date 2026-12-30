@@ -47,7 +47,12 @@ export type ProductCta = {
 };
 
 type Extra = {
-  spotlight: { category: string; headline: string; summary: string };
+  spotlight: {
+    stepLabels: [string, string, string, string];
+    caption: string;
+    access: string;
+    summary: string;
+  };
   release: ReleaseState;
   availability: string;
   category: string;
@@ -92,8 +97,9 @@ export type Product = ReturnType<typeof product>;
 export const products = [
   product("relay", {
     spotlight: {
-      category: "Sales workspace",
-      headline: "Every lead has a next move.",
+      stepLabels: ["Find a lead", "Check the fit", "Draft a reply", "Follow up"],
+      caption: "Prioritize leads and plan your next follow-up.",
+      access: "Free plan, no card needed",
       summary:
         "Bring scattered conversations into one daily queue. See who needs a reply, why it matters and what to say.",
     },
@@ -164,8 +170,9 @@ export const products = [
   }),
   product("kept", {
     spotlight: {
-      category: "Project delivery",
-      headline: "Know where the week stands.",
+      stepLabels: ["Add context", "Plan the week", "Track progress", "Update the client"],
+      caption: "Track client promises and weekly progress.",
+      access: "Free for the first 30 organisations",
       summary:
         "See what your team promised, what shipped and what’s blocked before the client asks.",
     },
@@ -229,8 +236,9 @@ export const products = [
   }),
   product("clipdesk", {
     spotlight: {
-      category: "Video creation",
-      headline: "From a question to a script.",
+      stepLabels: ["Pick a topic", "Check sources", "Choose an idea", "Write and record"],
+      caption: "Turn audience questions into video scripts on your Mac.",
+      access: "Free and open source",
       summary:
         "Find out what your audience is asking and draft a scene-by-scene video script with AI running on your Mac.",
     },
@@ -302,8 +310,9 @@ export const products = [
   }),
   product("perkly", {
     spotlight: {
-      category: "AI learning",
-      headline: "Ask a sharper question.",
+      stepLabels: ["Start a draft", "Refine the prompt", "Explore resources", "Opt in to Discover"],
+      caption: "Turn rough ideas into clearer AI prompts.",
+      access: "Demo on Perkly’s site",
       summary:
         "Try the browser companion that turns a rough idea into a clearer prompt. Available on Perkly’s demo site.",
     },
@@ -348,7 +357,7 @@ export const products = [
       alt: "Perkly extension page on a phone, captured from the public site.",
     },
     chips: ["Early access", "Marketing site live", "Not on the Chrome Web Store"],
-    featuresTitle: "Four companion surfaces, honestly labelled",
+    featuresTitle: "Inside the browser companion",
     features: [
       {
         name: "Improve",

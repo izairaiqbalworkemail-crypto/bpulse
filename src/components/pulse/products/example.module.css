@@ -1,0 +1,245 @@
+.stage {
+  --paper: var(--bp-white);
+  --edge: var(--bp-line);
+  --soft: var(--bp-soft);
+  color: var(--bp-graphite);
+  width: min(100%, 460px);
+  min-width: 0;
+  padding-block: 12px;
+}
+.frame {
+  width: 100%;
+  margin: auto;
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow:
+    0 24px 46px -18px #14193355,
+    0 4px 10px #1719230a;
+  font-size: 0.93rem;
+  line-height: 1.35;
+  overflow: hidden;
+}
+.bar,
+.title,
+.rows button,
+.note,
+.progress,
+.task,
+.tabs,
+.timeline {
+  display: flex;
+  align-items: center;
+}
+.bar {
+  border-bottom: 1px solid var(--edge);
+  gap: 6px;
+  padding: 14px 20px;
+  color: var(--soft);
+  font-size: 0.76rem;
+  font-weight: 530;
+}
+.bar i {
+  width: 9px;
+  height: 9px;
+  background: var(--edge);
+  border-radius: 50%;
+}
+.bar span {
+  margin-left: auto;
+}
+.demo {
+  padding: 20px 22px;
+}
+.demo button,
+.task,
+.task input {
+  cursor: pointer;
+}
+.title {
+  gap: 10px;
+  font-size: 1.23rem;
+  font-weight: 630;
+  letter-spacing: -0.04em;
+  margin-bottom: 18px;
+}
+.title svg {
+  color: var(--accent);
+}
+.rows {
+  display: grid;
+  gap: 6px;
+}
+.rows button {
+  text-align: left;
+  gap: 12px;
+  padding: 9px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.rows button:hover {
+  background: var(--bp-cloud);
+}
+.rows button[aria-pressed="true"] {
+  background: var(--tint);
+  border-color: var(--bp-blue);
+}
+.rows b {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bp-mist);
+  font-size: 0.8rem;
+}
+.rows button:nth-child(2) b {
+  background: var(--bp-coral-soft);
+}
+.rows button:nth-child(3) b {
+  background: var(--bp-mint);
+}
+.rows small {
+  display: block;
+  color: var(--soft);
+  font-weight: 440;
+  margin-left: auto;
+}
+.note {
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 15px;
+  border-top: 1px solid var(--edge);
+  font-size: 0.88rem;
+  color: var(--soft);
+  min-height: 75px;
+}
+.note svg {
+  flex: none;
+  color: var(--accent);
+}
+.progress {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 560;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--tint);
+  margin-bottom: 10px;
+}
+.progress progress {
+  accent-color: var(--accent);
+  width: 100%;
+  height: 12px;
+}
+.task {
+  gap: 14px;
+  padding: 14px 6px;
+  border-bottom: 1px solid var(--edge);
+}
+.task:last-child {
+  border-bottom: none;
+}
+.task input {
+  accent-color: var(--accent);
+  width: 19px;
+  height: 19px;
+}
+.task input:checked + span {
+  color: var(--soft);
+  text-decoration: line-through;
+}
+.tabs {
+  gap: 4px;
+  background: var(--tint);
+  padding: 4px;
+  border-radius: 12px;
+}
+.tabs button {
+  flex: 1;
+  font-size: 0.87rem;
+  font-weight: 560;
+  min-height: 38px;
+  border-radius: 9px;
+}
+.tabs button:hover {
+  color: var(--accent);
+}
+.tabs button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--paper);
+  box-shadow: 0 1px 6px #12162810;
+}
+.prompt {
+  margin-top: 20px;
+}
+.prompt small,
+.script small {
+  font-weight: 620;
+  color: var(--accent);
+}
+.prompt p {
+  margin-top: 5px;
+  line-height: 1.5;
+}
+.prompt > div {
+  min-height: 150px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--tint);
+  margin-top: 14px;
+}
+.stage[data-product="clipdesk"] {
+  --paper: var(--bp-graphite);
+  --soft: #d9d7df;
+  --accent: var(--bp-coral-soft);
+  --edge: var(--bp-line-ink);
+  --tint: var(--bp-ink-2);
+  color: white;
+}
+.script {
+  padding: 18px;
+  min-height: 170px;
+  border-radius: 14px;
+  background: var(--tint);
+}
+.script p {
+  font-size: clamp(1.21rem, 1.65vw, 1.5rem);
+  line-height: 1.24;
+  margin-top: 10px;
+  letter-spacing: -0.03em;
+}
+.timeline {
+  height: 72px;
+  gap: 2px;
+}
+.timeline i {
+  flex: 1;
+  background: #787883;
+  border-radius: 3px;
+}
+.timeline i[data-on="true"] {
+  background: var(--bp-coral);
+}
+@media (max-width: 1050px) {
+  .demo {
+    padding: 18px 14px;
+  }
+  .frame {
+    font-size: 0.86rem;
+  }
+  .tabs button {
+    font-size: 0.79rem;
+  }
+}
+@media (max-width: 390px) {
+  .rows button > small {
+    display: none;
+  }
+  .progress {
+    font-size: 0.8rem;
+    padding: 12px;
+  }
+}

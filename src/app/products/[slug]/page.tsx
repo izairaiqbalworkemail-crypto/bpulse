@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PerklyPage } from "@/components/pulse/products/PerklyPage";
 import { ProductDetail } from "@/components/pulse/products/ProductDetail";
 import { productBySlug, productPath, products } from "@/content/products";
 import { metadataFor, seoFor } from "@/content/seo-copy";
@@ -49,7 +48,7 @@ export default async function ProductPage({ params }: Props) {
         license={product.license}
         codeRepository={product.codeRepository}
       />
-      {product.slug === "perkly" ? <PerklyPage /> : <ProductDetail product={product} />}
+      <ProductDetail product={product} />
     </>
   );
 }

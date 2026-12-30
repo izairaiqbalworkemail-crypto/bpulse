@@ -473,7 +473,16 @@ function artwork(key: string) {
     case "kept":
       return [mist, layers(blue)] as const;
     case "perkly":
-      return [blue, aperture()] as const;
+      return [
+        blue,
+        <g key="prompt">
+          <circle cx="300" cy="225" r="187" fill="none" stroke={mist} strokeDasharray="4 9" strokeWidth="2" />
+          <path d="M160 128h216a34 34 0 0 1 34 34v98a34 34 0 0 1-34 34H240l-62 51v-51h-18a34 34 0 0 1-34-34v-98a34 34 0 0 1 34-34Z" fill={white} />
+          <path d="M180 189h122m-122 46h76" stroke={ink} strokeWidth="16" strokeLinecap="round" />
+          <path d="M390 162q7 94 104 100-97 9-104 102-9-93-104-102 95-6 104-100Z" fill={coral} />
+          <path d="M451 74q4 42 47 46-43 4-47 46-4-42-47-46 43-4 47-46Z" fill={mint} />
+        </g>,
+      ] as const;
     case "cloud":
       return [blue, layers(mint)] as const;
     case "mobile":

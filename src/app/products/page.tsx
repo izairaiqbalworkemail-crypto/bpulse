@@ -1,24 +1,19 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Closing } from "@/components/pulse/pricing2/parts";
-import { Page } from "@/components/pulse/engage2/parts";
-import { ProductMark } from "@/components/pulse/products/identity";
-import { Showcase } from "./showcase";
-import s from "./products.module.css";
-import { technologyHref } from "@/content/knowledge";
-import {
-  productCta,
-  productPath,
-  products,
-  productsAhead,
-  productsCheckedOn,
-  type Product,
-  releaseLabel,
-} from "@/content/products";
-import { getProject } from "@/content/projects";
-import { metadataFor, seoCopy } from "@/content/seo-copy";
 import { Trail } from "@/components/Trail";
+import { ProjectCover } from "@/components/pulse/Poster";
+import { getProject } from "@/content/projects";
+import services from "@/components/pulse/services4/s4.module.css";
+import work from "@/components/pulse/work4/w4.module.css";
+import Link from "next/link";
+import { ProductLink } from "@/components/analytics/ProductLink";
+import { Page } from "@/components/pulse/engage2/parts";
+import { Closing } from "@/components/pulse/pricing2/parts";
+import { ReleaseBadge } from "@/components/pulse/products/ReleaseBadge";
+import { SymbolIcon } from "@/components/pulse/products/SymbolIcon";
+import { productCta, productPath, products, type Product } from "@/content/products";
+import { metadataFor, seoCopy } from "@/content/seo-copy";
 import { CollectionPageJsonLd, SoftwareApplicationJsonLd } from "@/lib/JsonLd";
+import s from "./products.module.css";
 
 export const metadata: Metadata = metadataFor("/products");
 
@@ -43,11 +38,7 @@ export default function ProductsPage() {
           slug={product.slug}
           name={product.name}
           description={product.line}
-          url={
-            product.site.available
-              ? product.site.href
-              : productPath(product.slug)
-          }
+          url={product.site.available ? product.site.href : productPath(product.slug)}
           applicationCategory={product.applicationCategory}
           operatingSystem={product.operatingSystem}
           image={product.views[0]?.src}
@@ -59,26 +50,43 @@ export default function ProductsPage() {
         />
       ))}
       <Page>
-        <div className="bp-shell">
-          <Trail items={[{ name: "Products" }]} path="/products" />
-          <Showcase
-            checkedOn={productsCheckedOn}
-            items={products.map((product) => ({
-              slug: product.slug,
-              name: product.name,
-              ...product.spotlight,
-              release: releaseLabel[product.release],
-              cta: productCta(product),
-              available: product.release === "generally-available",
-              views: [
-                ...product.views,
-                { ...product.mobile, id: "mobile", label: "Mobile" },
-              ],
-              mark: <ProductMark slug={product.slug} />,
-              details: <ProductDetails product={product} />,
-            }))}
-          />
-        </div>
+        <section
+          className={`${services.page} ${services.hero} ${s.portfolio}`}
+          aria-labelledby="products-heading"
+        >
+          <div className={services.shell}>
+            <Trail items={[{ name: "Products" }]} path="/products" />
+            <h1 className={services.h1} id="products-heading">
+              Our <em>products.</em>
+            </h1>
+            <div className={services.intro}>
+              <p className={services.sentence}>
+                Explore the tools we build for sales, project delivery, video creation and learning.
+              </p>
+              <fieldset className={work.switch}>
+                <legend className="bp-sr">Product view</legend>
+                {["Gallery", "Compare"].map((view) => (
+                  <label key={view} className={`${work.switchBtn} ${s.option}`}>
+                    <input
+                      className="bp-sr"
+                      type="radio"
+                      name="view"
+                      value={view}
+                      defaultChecked={view === "Gallery"}
+                    />
+                    <SymbolIcon name={view === "Gallery" ? "grid" : "compare"} />
+                    {view}
+                  </label>
+                ))}
+              </fieldset>
+            </div>
+            <div className={s.grid}>
+              {products.map((product) => (
+                <Cover key={product.slug} product={product} />
+              ))}
+            </div>
+          </div>
+        </section>
         <Closing
           id="products-close"
           title="What could we build for you?"
@@ -90,66 +98,42 @@ export default function ProductsPage() {
   );
 }
 
-function ProductDetails({ product }: { product: Product }) {
-  const project = getProject(product.slug);
-  const ahead = productsAhead.filter((item) => item.product === product.name);
-
+function Cover({ product }: { product: Product }) {
+  const { slug, name, spotlight, release } = product;
+  const cta = productCta(product);
   return (
-    <div className={s.details}>
-      <p>{product.availability}</p>
-      <div className={s.links}>
-        <Link href={productPath(product.slug)}>Product page →</Link>
-        <Link href={`/work/${product.slug}`}>How we built it →</Link>
+    <article className={s.card} id={slug}>
+      <div className={s.art}>
+        <ProjectCover project={getProject(slug)} />
       </div>
-      <details>
-        <summary>Features</summary>
-        <ul>
-          {product.features.map((feature) => (
-            <li key={feature.name}>
-              <strong>{feature.name}</strong> {feature.line}
-              {feature.tag && <small>{feature.tag}</small>}
-            </li>
-          ))}
-        </ul>
-      </details>
-      <details>
-        <summary>How it works</summary>
-        <p>{product.purpose}</p>
-        <ol>
-          {(project.walkthrough?.steps ?? product.verified).map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
-      </details>
-      <details>
-        <summary>Limits and upcoming releases</summary>
-        <ul>
-          {product.notClaimed.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-          {ahead.map((item) => (
-            <li key={item.line}>
-              <strong>{item.label}</strong> {item.line}
-            </li>
-          ))}
-        </ul>
-      </details>
-      <details>
-        <summary>Technology and team</summary>
-        <p>{product.role}</p>
-        <div className={s.links}>
-          {project.technologies.map((name) => {
-            const href = technologyHref(name);
-            return href ? (
-              <Link key={name} href={href}>
-                {name}
-              </Link>
-            ) : (
-              <span key={name}>{name}</span>
-            );
-          })}
+      <div className={s.copy}>
+        <ReleaseBadge release={release} className={s.status} />
+        <h2>{name}</h2>
+        <p>{spotlight.caption}</p>
+      </div>
+      <dl className={s.specs}>
+        <div>
+          <dt>Platform</dt>
+          <dd>{product.operatingSystem}</dd>
         </div>
-      </details>
-    </div>
+        <div>
+          <dt>Access</dt>
+          <dd>{spotlight.access}</dd>
+        </div>
+      </dl>
+      <div className={s.actions}>
+        <Link className={`bp-btn bp-btn-pulse ${s.explore}`} href={productPath(slug)}>
+          Explore<span className="bp-sr"> {name}</span>
+          <span className="bp-btn-arrow" aria-hidden="true">
+            →
+          </span>
+        </Link>
+        {cta.external && (
+          <ProductLink href={cta.href} className={`${work.site} ${s.site}`}>
+            Visit site<span className="bp-sr"> for {name}</span> <SymbolIcon name="out" />
+          </ProductLink>
+        )}
+      </div>
+    </article>
   );
 }

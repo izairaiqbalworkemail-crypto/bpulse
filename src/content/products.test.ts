@@ -6,12 +6,7 @@ import { findProject } from "./projects";
 
 describe("product registry", () => {
   it("gives every product a matching studio project and a public path", () => {
-    expect(products.map((product) => product.slug)).toEqual([
-      "relay",
-      "kept",
-      "clipdesk",
-      "perkly",
-    ]);
+    expect(products.map((product) => product.slug)).toEqual(["relay", "kept", "clipdesk", "perkly"]);
     for (const product of products) {
       expect(findProject(product.slug)?.kind).toBe("studio");
       expect(releaseLabel[product.release]).toBeTruthy();
@@ -33,6 +28,14 @@ describe("product registry", () => {
     expect(missing).toEqual([]);
   });
 
+  it("matches every tour step with a description and provides desktop views", () => {
+    for (const product of products) {
+      const project = findProject(product.slug);
+      expect(project?.walkthrough?.steps).toHaveLength(product.spotlight.stepLabels.length);
+      expect(product.views.length).toBeGreaterThan(0);
+    }
+  });
+
   it("uses the internal page when a public destination is unavailable", () => {
     const perkly = productBySlug("perkly")!;
     expect(productCta(perkly).href).toBe("https://perkly.bpulse.dev/");
@@ -40,7 +43,7 @@ describe("product registry", () => {
       productCta({
         ...perkly,
         site: { ...perkly.site, available: false },
-      }).href,
+      }).href
     ).toBe("/products/perkly");
   });
 });
