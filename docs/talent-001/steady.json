@@ -1,0 +1,49 @@
+{
+  "description": "Local Next dev server, 2 DB connections, simulated email, no shared rate limit, two Studio list reads and four unique applications per second.",
+  "elapsedSec": 120.303200792,
+  "reads": {
+    "requests": 240,
+    "success": 240,
+    "p50ms": 68,
+    "p95ms": 519,
+    "maxms": 2616
+  },
+  "writes": {
+    "requests": 480,
+    "success": 480,
+    "p50ms": 10,
+    "p95ms": 462,
+    "maxms": 2274
+  },
+  "samples": [
+    {
+      "second": 20,
+      "saved": 80,
+      "accepted": 80
+    },
+    {
+      "second": 40,
+      "saved": 160,
+      "accepted": 160
+    },
+    {
+      "second": 60,
+      "saved": 240,
+      "accepted": 240
+    },
+    {
+      "second": 80,
+      "saved": 320,
+      "accepted": 320
+    },
+    {
+      "second": 100,
+      "saved": 400,
+      "accepted": 400
+    }
+  ],
+  "end": {
+    "saved": 480,
+    "accepted": 480
+  }
+}

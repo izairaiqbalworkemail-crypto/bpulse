@@ -1,0 +1,18 @@
+{
+  "browser": "Chromium · automated",
+  "viewport": 390,
+  "mail": "loopback simulator",
+  "events": [
+    "Role found · 1037 ms",
+    "Interrupted draft restored",
+    "Confirmation · 3004 ms",
+    "Duplicates safe · planned role, unsafe URL and anonymous staff access blocked",
+    "Private link verified · replay refused",
+    "Studio invited · premature onboarding and gate skip blocked",
+    "48 h diagnostic · draft · submission · human review · interview and reschedule",
+    "Paid sample · two separate peers · reviewer isolation and duplicate vote prevention",
+    "Approved offer · acceptance · onboarding · acknowledgement · supervised stage",
+    "Session revocation and expired link denied",
+    "Provider failure · application preserved · retry pending"
+  ]
+}

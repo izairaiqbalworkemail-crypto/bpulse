@@ -437,8 +437,8 @@ export const seoCopy: Record<StaticPublicRoute, SeoCopy> = {
   "/careers": {
     title: `Engineering careers at a ${city} product studio`,
     description: "Explore software engineering careers at Breakthrough Pulse in Lahore, Pakistan. See remote roles, published pay, our products and the five hiring gates.",
-    h1: "Come build what doesn’t exist yet.",
-    intro: "From Lahore, we build our own software, study how AI behaves and help teams around the world fix products worth finishing.",
+    h1: "Built by people.",
+    intro: "We’re an independent software studio in Lahore. Join us to build products and study how people use AI.",
   },
 
   "/notices": {

@@ -70,6 +70,9 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     };
 
     const pinTop = () => {
+      // A restored application can already have focus (including its receipt)
+      // by the time the browser fires pageshow or the delayed retry runs.
+      if (pathname.startsWith("/careers") && document.querySelector("#apply:focus-within")) return;
       if (jumpToHash()) return;
       window.scrollTo(0, 0);
     };
@@ -91,6 +94,8 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       };
     }
 
+    // scrollToSection consumes the hash. A second jump would return to the top.
+    if (pathname.startsWith("/careers")) return;
     window.addEventListener("pageshow", pinTop);
     return () => window.removeEventListener("pageshow", pinTop);
   }, [pathname, hasPrivateShell]);

@@ -1,3 +1,4 @@
+import styles from "./shell.module.css";
 import type { ReactNode } from "react";
 import Link from "next/link";
 export const metadata = {
@@ -28,7 +29,7 @@ export default async function StudioLayout({ children }: Readonly<Props>) {
   return (
     <div className="em-app">
       <div className="em-app-bar">
-        <div className="em-shell em-app-bar-inner">
+        <div className={`em-shell em-app-bar-inner ${styles.bar}`}>
           <span className="em-app-title">Studio</span>
           <nav aria-label="Studio views" className="em-app-nav">
             {studioViews.map((view) => (

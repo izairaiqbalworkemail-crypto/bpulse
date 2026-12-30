@@ -1,98 +1,315 @@
+import Link from "next/link";
+import { Fragment } from "react";
 import Image from "next/image";
-import {products,releaseLabel} from "@/content/products";
-import {crewGates} from "@/content/process";
-import {getSpecialist,affiliationOf} from "@/content/specialists";
-import {diagnosticRubric} from "@/lib/careers/store";
+import { products, releaseLabel } from "@/content/products";
+import { crewGates } from "@/content/process";
+import { getSpecialist, affiliationOf } from "@/content/specialists";
+import { diagnosticRubric } from "@/lib/careers/store";
 import s from "./talent.module.css";
 
-export function Skyline(){
- return <>
- <input className={s.pause} type="checkbox" aria-label="Pause skyline motion" id="still"/>
- <div className={s.scene} aria-hidden="true">
- <svg viewBox="0 0 1440 670" fill="none">
- <g className={s.kite}>
- <path d="M775 526Q982 340 1012 128" stroke="#263597" strokeWidth="1.25" opacity=".65"/>
- <g transform="translate(1012 128) rotate(20)">
- <path d="M0-42L39-5Q6 19 0 47Q-9 16-39-5Z" fill="#3646ef"/>
- <path d="M0-42L39-5Q6 19 0 47Z" fill="#2332b9"/>
- <path d="M-39-5Q0-28 39-5M0-42V47" stroke="white" strokeWidth="1.3"/>
- <path d="M0 43l7 14-16-2Z" fill="#ff633f"/>
- <path d="M-26-18L0-42L24-20Q0-30-26-18" fill="#ff714e"/>
- </g></g>
- <g className={s.birds} fill="#192073">
- <defs><path id="swift" d="M0 0Q11-3 16 4Q20-7 34-9Q22-5 17 9Q9 1 0 0"/></defs>
- <use href="#swift" x="1234" y="154"/><use href="#swift" transform="translate(1304 119) scale(.64)"/>
- <use href="#swift" transform="translate(1165 195) scale(.52)"/><use href="#swift" transform="translate(1271 188) scale(.48)"/>
- <use href="#swift" transform="translate(1343 130) scale(.36)"/><use href="#swift" transform="translate(1199 222) scale(.36)"/>
- <use href="#swift" transform="translate(757 390) scale(.65)"/><use href="#swift" transform="translate(800 362) scale(.43)"/>
- </g></svg>
- </div>
- <label className={s.play} htmlFor="still"><span aria-hidden="true"/></label>
- </>
+import type { Role } from "@/lib/careers/roles";
+import { rolePath } from "@/lib/careers/roles";
+import { Apply } from "./Apply";
+
+export function Invitation({
+  role,
+  detail = false,
+}: {
+  role: Role;
+  detail?: boolean;
+}) {
+  return (
+    <section id="apply" className={s.apply}>
+      <div className={s.wrap}>
+        <div className={s.invite}>
+          <div className={s.imprint}>Application</div>
+          <h2>{role.title}</h2>
+          <p>
+            Tell us about something you’ve built. A link is welcome if the work
+            is public.
+          </p>
+          {!detail && (
+            <a className={s.text} href={rolePath(role)}>
+              Read the job description ↗
+            </a>
+          )}
+        </div>
+        <Apply id={role.id} title={role.title} />
+      </div>
+    </section>
+  );
 }
-const notes:Record<string,string>={
- relay:"When a model drafts a sales reply, which decision should stay with the person who sends it?",
- kept:"How do you turn a week of engineering activity into an update a client can act on?",
- clipdesk:"How can a creator tell which sources actually support an idea for a video?",
- perkly:"How do you help someone learn while giving them control of their attention?"
+
+const productNotes: Record<string, string> = {
+  relay: "Who gets the last word when AI writes a reply?",
+  kept: "Can a client see what’s stuck without calling a meeting?",
+  clipdesk: "Which sources support a creator’s next video idea?",
+  perkly: "How much attention should a browser extension ask for?",
 };
-export function Work(){
- return <section className={s.section} id="work">
- <div className={s.wrap}><p className={s.kicker}>Inside the products</p>
- <h2>Problems with people in them.</h2>
- <div className={s.work}>
- {products.map((p,i)=>{
- const view=p.slug==="relay"?p.views[2]:p.views[0];
- return <details key={p.slug} name="projects" open={i===0}>
- <summary><span>{p.name}</span><small>{releaseLabel[p.release]}</small></summary>
- <p>{notes[p.slug]||p.purpose}</p>
- <a href={"/products/"+p.slug} className={s.text}>Inside {p.name} ↗</a>
- <a href={"/work/"+p.slug} className={s.shot}>
- <Image src={view.src} width={1200} height={800} sizes="(max-width: 760px) 94vw, 54vw" alt={view.alt}/>
- <span>Engineering study ↗</span></a>
- </details>
- })}
- </div>
- <p className={s.links}>Explore <a href="/products">Products</a><a href="/services">Services</a><a href="/lab">Proof lab</a><a href="/work">Engineering studies</a></p>
- </div></section>
+
+export function Work() {
+  return (
+    <section id="work" className={s.work}>
+      <div className={s.wrap}>
+        <div className={s.inline}>
+          <h2 className={s.imprint}>Our products</h2>
+          <Link prefetch={false} href="/work" className={s.text}>
+            All engineering studies ↗
+          </Link>
+        </div>
+        <fieldset className={s.editions} aria-label="Explore products">
+          {products.map((p, i) => {
+            const view =
+              p.slug === "clipdesk"
+                ? p.views.at(-1)!
+                : p.slug === "perkly"
+                  ? p.views.find((v) => v.src.includes("extension")) ||
+                    p.views[0]
+                  : p.views[0];
+            return (
+              <Fragment key={p.slug}>
+                <label className={s.tab}>
+                  <input
+                    type="radio"
+                    name="product"
+                    value={p.slug}
+                    defaultChecked={i === 0}
+                  />
+                  {p.name}
+                </label>
+                <article className={s.plate} data-product={p.slug}>
+                  <div className={s.proof}>
+                    <a
+                      href={"/products/" + p.slug}
+                      aria-label={"Explore " + p.name}
+                    >
+                      <Image
+                        src={view.src}
+                        width={1200}
+                        height={800}
+                        sizes="(max-width: 820px) 82vw, 46vw"
+                        alt={view.alt}
+                      />
+                      <Image
+                        src={p.mobile.src}
+                        width={390}
+                        height={844}
+                        sizes="(max-width:820px) 24vw,14vw"
+                        alt={p.mobile.alt}
+                      />
+                    </a>
+                  </div>
+                  <div>
+                    <small>
+                      {p.category} / {releaseLabel[p.release]}
+                    </small>
+                    <h3>{productNotes[p.slug] || p.purpose}</h3>
+                    <p>{p.spotlight.summary}</p>
+                    <div className={s.actions}>
+                      <a className={s.text} href={"/work/" + p.slug}>
+                        Engineering study ↗
+                      </a>
+                      <a className={s.text} href={"/products/" + p.slug}>
+                        Inside {p.name} ↗
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              </Fragment>
+            );
+          })}
+        </fieldset>
+      </div>
+    </section>
+  );
 }
-const culture=[
- ["Before writing code","Agree on the scope in writing. If a request changes halfway through, write down what it changes for the people doing the work and the person paying for it."],
- ["While building","The engineers who scope the work also ship it. Take Relay. AI can prepare a reply, but a person decides what to send. That decision has to be clear in the interface and tested in the code."],
- ["After release","Write the handover for someone who wasn’t in the room. What shipped? How do you run it? What still needs attention? Quarterly reviews look at work that actually went out."]
-];
-export function Culture(){
- return <section id="culture" className={s.culture}><div className={s.wrap}><div className={s.split}>
- <div><p className={s.kicker}>How we work</p><h2>We finish<br/>what starts.</h2><a className={s.text} href="/how-it-works">Read our process ↗</a></div>
- <div>{culture.map(([h,t])=><article key={h}><h3>{h}</h3><p>{t}</p></article>)}</div>
- </div>
- <div className={s.people} id="team">
- <div className={s.inline}><h2>Meet the network.</h2><a href="/team" className={s.text}>All profiles ↗</a></div>
- <div className={s.strip}>
- {["aneeb","fizza","hamza","madiha"].map(id=>{const p=getSpecialist(id);return <article key={id}>
- <a href={"/team/"+id}><div><Image src={p.photo!} alt="" fill sizes="(max-width: 760px) 70vw, 24vw"/></div>
- <small>{affiliationOf(p)}</small><h3>{p.name} ↗</h3><strong>{p.role}</strong></a><p>{p.bio}</p></article>})}
- </div>
- <details><summary>How different disciplines work together</summary>
- <p>Business development brings a question from a customer. Product operations clarifies the handover. Design maps the interaction, engineering builds it and QA tries the awkward cases. AI research checks the model’s answers against evidence. Marketing helps the right people find the product.</p></details>
- </div></div></section>
+
+export function Culture() {
+  return (
+    <>
+      <section id="culture" className={s.culture}>
+        <div className={s.wrap}>
+          <div className={s.inline}>
+            <h2 className={s.imprint}>Engineering culture</h2>
+            <Link prefetch={false} href="/how-it-works" className={s.text}>
+              Our working process ↗
+            </Link>
+          </div>
+          <h3>
+            A parcel is already in transit. A pickup notification arrives late.{" "}
+            <em>What should the customer see?</em>
+          </h3>
+          <div className={s.study}>
+            <div>
+              <small>From the OLX Mall engineering study</small>
+              <details>
+                <summary>See the decision</summary>
+                <p>
+                  Keep the parcel in transit. Save the late pickup event for
+                  review so the operations team can reconstruct what happened.
+                </p>
+                <Link prefetch={false} href="/work/olx-mall" className={s.text}>
+                  Follow the event through the API ↗
+                </Link>
+              </details>
+            </div>
+            <div>
+              <p>
+                We start by writing down what could go wrong. The engineer who
+                scopes a change follows it through release and leaves a test the
+                next person can run.
+              </p>
+              <p>
+                That’s one way to grow here. Reproduce a failure, take
+                responsibility for the fix, then teach a teammate how to catch
+                the next one.
+              </p>
+              <p>
+                Curious about AI? Change a sentence in a brief and see which
+                claims still hold up in{" "}
+                <Link prefetch={false} href="/lab" className={s.text}>
+                  our proof lab
+                </Link>
+                .
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="team" className={s.people}>
+        <div className={s.wrap}>
+          <div className={s.inline}>
+            <h2>Studio &amp; network</h2>
+            <Link prefetch={false} className={s.text} href="/team">
+              All profiles ↗
+            </Link>
+          </div>
+          <div className={s.directory}>
+            {["aneeb", "fizza", "hamza", "madiha"].map((id, i) => {
+              const p = getSpecialist(id);
+              return (
+                <details name="profiles" key={id} open={i === 0}>
+                  <summary>
+                    {p.name}
+                    <small>{affiliationOf(p)}</small>
+                  </summary>
+                  <div className={s.portrait}>
+                    {p.photo && (
+                      <Image
+                        src={p.photo}
+                        alt={p.name}
+                        fill
+                        sizes="(max-width:760px) 75vw, 34vw"
+                      />
+                    )}
+                  </div>
+                  <h3>{p.role}</h3>
+                  <p>{p.bio}</p>
+                  <a className={s.text} href={"/team/" + id}>
+                    View profile ↗
+                  </a>
+                </details>
+              );
+            })}
+          </div>
+          <div className={s.disciplines}>
+            <p>
+              On a client project, business development brings in the question.
+              Product operations defines the handover. Designers and engineers
+              work through the interaction, QA tests the awkward cases and
+              marketing helps people find the release.
+            </p>
+            <div className={s.links}>
+              <Link prefetch={false} href="/about">
+                About us ↗
+              </Link>
+              <Link prefetch={false} href="/services">
+                Services ↗
+              </Link>
+              <Link prefetch={false} href="/products">
+                Products ↗
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
 }
-const steps=[
- ["Application","Send your name, email and a short introduction. A link to your work is optional. Your private application page shows what comes next."],
- ["Written diagnostic","Once invited, open a sample repository and logs to start your 48 hours. Write a condition report with three to five findings, evidence, an estimate and the limits of what you know. A reviewer reads it before the interview stage."],
- ["Technical interview","Work through a problem with a senior engineer for about 90 minutes. Explain what you’d check first and why. Everyone uses the same rubric. The next step is a paid sample."],
- ["Paid work sample","Agree the fee and scope first. Deliver a small piece of real engineering work from a sanitized brief. We pay you for the submitted sample whatever the hiring decision."],
- ["Independent blind review","Two peers review the sample independently. Both must agree before you move forward. There’s nothing else to prepare while they read it."],
- ["90 days of supervised work","This is client work under a separate agreement. Confirm compensation, working status, scope and review workload in writing before starting. A senior engineer supervises the work for 90 days before you can take a client-facing role."]
+const steps = [
+  [
+    "Application",
+    "Send your name, email and a short introduction. A link to your work is optional. Your private application page shows what comes next.",
+  ],
+  [
+    "Written diagnostic",
+    "Once invited, open a sample repository and logs to start your 48 hours. Write a condition report with three to five findings, evidence, an estimate and the limits of what you know. A reviewer reads it before the interview stage.",
+  ],
+  [
+    "Technical interview",
+    "Work through a problem with a senior engineer for about 90 minutes. Explain what you’d check first and why. Everyone uses the same rubric. The next step is a paid sample.",
+  ],
+  [
+    "Paid work sample",
+    "Agree the fee and scope first. Deliver a small piece of real engineering work from a sanitized brief. We pay you for the submitted sample whatever the hiring decision.",
+  ],
+  [
+    "Independent blind review",
+    "Two peers review the sample independently. Both must agree before you move forward. There’s nothing else to prepare while they read it.",
+  ],
+  [
+    "90 days of supervised work",
+    "This is client work under a separate agreement. Confirm compensation, working status, scope and review workload in writing before starting. A senior engineer supervises the work for 90 days before you can take a client-facing role.",
+  ],
 ];
-export function Process(){
- return <section className={s.section} id="process"><div className={s.wrap}><div className={s.split}>
- <div><p className={s.kicker}>Hiring process</p><h2>Five gates.<br/>No candidate fee.</h2>
- <p>We pay for the work sample even if you don’t join. For accommodations or a different assessment format, contact <a className={s.text} href="mailto:hr@bpulse.dev">hr@bpulse.dev</a> before opening a timed brief.</p>
- <a href="/standard" className={s.text}>Read the full standard ↗</a></div>
- <div className={s.gates}>{steps.map(([label,copy],i)=><div key={label}>
- {i===5&&<small>Separate work agreement</small>}
- <details><summary><small>{i===0?"Start":"Gate "+Number(crewGates[i-1].n)}</small>{label}</summary>
- <p>{copy}</p>{i===1&&<p>Review criteria include {diagnosticRubric.map(r=>r.label.toLowerCase()).join(", ")}.</p>}</details>
- </div>)}</div></div></div></section>
+
+export function Process() {
+  return (
+    <section id="process" className={s.process}>
+      <div className={s.wrap}>
+        <div className={s.guide}>
+          <h2>How we hire</h2>
+          <p>
+            There’s no recruitment fee. We pay for the work sample even if you
+            don’t join.
+          </p>
+          <p>
+            For accommodations or a different assessment format, contact{" "}
+            <a className={s.text} href="mailto:hr@bpulse.dev">
+              hr@bpulse.dev
+            </a>{" "}
+            before opening a timed brief.
+          </p>
+          <Link prefetch={false} href="/standard" className={s.text}>
+            Read the full standard ↗
+          </Link>
+        </div>
+        <div className={s.gates}>
+          {steps.map(([label, copy], i) => (
+            <details key={label}>
+              <summary>
+                <small>
+                  {i === 0 ? "Start" : "Gate " + Number(crewGates[i - 1].n)}
+                </small>
+                <span>
+                  {label}
+                  {i === 5 && <small>Separate work agreement</small>}
+                </span>
+              </summary>
+              <p>{copy}</p>
+              {i === 1 && (
+                <p>
+                  Review criteria include{" "}
+                  {diagnosticRubric
+                    .map((r) => r.label.toLowerCase())
+                    .join(", ")}
+                  .
+                </p>
+              )}
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }

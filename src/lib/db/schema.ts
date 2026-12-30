@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, jsonb, uuid, numeric, bigint, boolean, uniqueIndex, index, foreignKey } from "drizzle-orm/pg-core";
+import { pgTable, integer, text, timestamp, jsonb, uuid, numeric, bigint, boolean, uniqueIndex, index, foreignKey } from "drizzle-orm/pg-core";
 import type { MatchOutcome, MatchResult } from "@/lib/match/types";
 import type { PreliminaryRead } from "@/lib/read/types";
 
@@ -224,6 +224,7 @@ export const roles = pgTable("roles", {
   location: text("location").notNull(),
   band: text("band").notNull(),
   summary: text("summary").notNull(),
+  profile: jsonb("profile").notNull().default({}),
 });
 
 export const applications = pgTable("applications", {
@@ -236,7 +237,52 @@ export const applications = pgTable("applications", {
   submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
   source: text("source").notNull(),
+  introduction: text("introduction"),
+  portfolio: text("portfolio"),
+  state: text("state").notNull().default("active"),
+  assignee: text("assignee"),
+  interviewAt: timestamp("interview_at", { withTimezone: true }),
+  sample: jsonb("sample"),
+  offer: jsonb("offer"),
+  onboarding: jsonb("onboarding"),
+  privacyRequest: text("privacy_request"),
 });
+
+export const careerMessages = pgTable("career_messages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  applicationId: text("application_id").notNull().references(() => applications.id),
+  kind: text("kind").notNull(),
+  body: text("body").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  availableAt: timestamp("available_at", { withTimezone: true }).notNull().defaultNow(),
+  attempts: integer("attempts").notNull().default(0),
+  state: text("state").notNull().default("queued"),
+  providerId: text("provider_id"),
+  accessDigest: text("access_digest").unique(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+}, (table) => [
+  index("career_delivery").on(table.state, table.availableAt),
+  index("career_thread").on(table.applicationId, table.createdAt),
+]);
+
+export const careerSessions = pgTable("career_sessions", {
+  digest: text("digest").primaryKey(),
+  applicationId: text("application_id").notNull().references(() => applications.id),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+}, (table) => [index("career_expiry").on(table.expiresAt)]);
+
+export const careerReviews = pgTable("career_reviews", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  applicationId: text("application_id").notNull().references(() => applications.id),
+  reviewer: text("reviewer").notNull(),
+  decision: text("decision"),
+  assessment: jsonb("assessment"),
+  submittedAt: timestamp("submitted_at", { withTimezone: true }),
+}, (table) => [
+  uniqueIndex("career_reviews_application_id_reviewer_key").on(table.applicationId, table.reviewer),
+  index("reviewer_queue").on(table.reviewer, table.submittedAt),
+]);
 
 export const diagnostics = pgTable("diagnostics", {
   id: text("id").primaryKey(),

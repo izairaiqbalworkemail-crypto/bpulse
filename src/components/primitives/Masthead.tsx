@@ -30,6 +30,8 @@ const CLOSE_DELAY = 220;
 export function Masthead() {
   const pathname = usePathname();
   const [, section, slug] = pathname.split("/");
+  // Keep the initial careers visit focused on the opening and the portraits.
+  const prefetch = section === "careers" ? false : undefined;
   const key =
     section === "work"
       ? "project"
@@ -205,9 +207,10 @@ export function Masthead() {
         <div className="bp-nav-bar">
           <Link
             href="/"
+            prefetch={prefetch}
             onClick={goHome}
             className="bp-nav-mark"
-            aria-label={`${brand.legalName}, home`}
+            aria-label={`${brand.name}, ${brand.legalName}, home`}
           >
             <Logo className="bp-nav-glyph" />
             <span className="bp-nav-word">{brand.name}</span>
@@ -220,6 +223,7 @@ export function Masthead() {
                 const link = (
                   <Link
                     href={item.href}
+                    prefetch={prefetch}
                     aria-current={pathname === item.href ? "page" : undefined}
                     onClick={closePanel}
                     onKeyDown={
@@ -305,7 +309,7 @@ export function Masthead() {
               <SearchIcon />
               <span className="bp-vh">Search</span>
             </button>
-            <Link href={enquiry("/start")} className="bp-nav-cta">
+            <Link href={enquiry("/start")} prefetch={prefetch} className="bp-nav-cta">
               Start a project
               <i aria-hidden="true">
                 <ArrowIcon />

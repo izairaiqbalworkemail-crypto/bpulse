@@ -1,2 +1,4 @@
-import {staffAction} from "@/lib/careers/repo";
-export function POST(req:Request){return staffAction(req,"advance")}
+import { staffAction } from "@/lib/careers/repo";
+export function POST(req: Request) {
+  return staffAction(req, "advance");
+}

@@ -56,7 +56,7 @@ export function MobileMenu({
           href="/"
           onClick={onHome}
           className="bp-nav-mark"
-          aria-label={`${brand.legalName}, home`}
+          aria-label={`${brand.name}, ${brand.legalName}, home`}
         >
           <Logo className="bp-nav-glyph" />
           <span className="bp-nav-word">{brand.name}</span>

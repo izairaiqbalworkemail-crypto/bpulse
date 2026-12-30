@@ -1,0 +1,20 @@
+.bar:global(.em-app-bar-inner) {
+  height: auto;
+  min-height: 3.75rem;
+}
+@media (max-width: 850px) {
+  .bar:global(.em-app-bar-inner) :global(.em-app-nav) {
+    order: 3;
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  .bar:global(.em-app-bar-inner) :global(.em-app-link) {
+    padding: 6px 8px;
+  }
+  .bar > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 70%;
+  }
+}

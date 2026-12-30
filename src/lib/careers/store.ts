@@ -119,9 +119,12 @@ export const diagnosticScenarios = {
       "workers/mail.worker.ts",
     ],
     keyFiles: {
-      "app/routes/invite.ts": "export async function postInvite(req) { /* no limiter */ return sendInvite(req.body.email); }",
-      "migrations/014_backfill_tokens.sql": "update users set reset_token = gen_random_uuid(); -- rerun duplicates",
-      "app/config/env.ts": "if (!process.env.PROD_API_KEY) throw new Error('missing PROD_API_KEY');",
+      "app/routes/invite.ts":
+        "export async function postInvite(req) { /* no limiter */ return sendInvite(req.body.email); }",
+      "migrations/014_backfill_tokens.sql":
+        "update users set reset_token = gen_random_uuid(); -- rerun duplicates",
+      "app/config/env.ts":
+        "if (!process.env.PROD_API_KEY) throw new Error('missing PROD_API_KEY');",
     },
     buildLog: [
       "[build] migration 014_backfill_tokens.sql failed: duplicate key value violates unique constraint",
@@ -135,7 +138,8 @@ export const diagnosticScenarios = {
   },
   marlow: {
     company: "Marlow Clinic",
-    brief: "Patient intake app with flaky deploy and unreadable auth callbacks.",
+    brief:
+      "Patient intake app with flaky deploy and unreadable auth callbacks.",
     tree: [],
     keyFiles: {},
     buildLog: [],
@@ -143,7 +147,8 @@ export const diagnosticScenarios = {
   },
   oxide: {
     company: "Oxide Payroll",
-    brief: "Payroll edge cases crash end-of-month close and alerting is missing.",
+    brief:
+      "Payroll edge cases crash end-of-month close and alerting is missing.",
     tree: [],
     keyFiles: {},
     buildLog: [],

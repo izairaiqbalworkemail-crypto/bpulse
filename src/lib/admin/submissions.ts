@@ -495,6 +495,7 @@ export async function listFollowUpQueue(limit = 200): Promise<AdminFollowUpRow[]
     .from(submissions)
     .where(
       and(
+        customerEnquiry(),
         isNotNull(submissions.email),
         inArray(submissions.outcome, ["replied", "call_booked", "paid", "closed"]),
       ),
