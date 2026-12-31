@@ -537,12 +537,12 @@ export const seoCopy: Record<StaticPublicRoute, SeoCopy> = {
   },
 
   "/guides": {
-    title: "Engineering guides on shipping software",
+    title: "Engineering guides, tools and checklists",
     description:
-      "Long-form engineering notes on stalled projects, MVP cost, LLM evaluation and working with an overseas studio, written by the people who do the work.",
+      "Compare software quotes, plan an MVP, check a codebase or test an AI feature with worked examples, practical tools and downloadable checklists.",
     h1: "Engineering guides",
     intro:
-      "Long-form notes on the problems we solve, written by the engineers who solve them.",
+      "How much should an MVP cost? Is that codebase worth saving? Work through the numbers and take a checklist to your next meeting.",
   },
 
   "/tools/mvp-cost": {

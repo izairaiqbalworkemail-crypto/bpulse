@@ -151,7 +151,7 @@
 }
 
 .productList span {
-  color: rgb(255 255 255 / 0.78);
+  color: rgb(255 255 255 / 0.9);
 }
 
 .productList li[data-tone="kept"] a {

@@ -68,14 +68,11 @@ export function AnalyticsConsent() {
   return (
     <div className={s.wrap} role="dialog" aria-labelledby="bp-ga-consent-title" aria-describedby="bp-ga-consent-copy">
       <div className={s.card}>
-        <p className={s.kicker}>Analytics</p>
         <h2 id="bp-ga-consent-title" className={s.title}>
-          Your visit. Your choice.
+          Analytics preferences
         </h2>
         <p id="bp-ga-consent-copy" className={s.copy}>
-          Umami stays cookieless either way. Allowing analytics lets Google
-          Analytics 4 set measurement cookies so visits can be counted.
-          Advertising storage stays denied.{" "}
+          Umami works without cookies. With permission, Google Analytics 4 uses cookies to count visits. Advertising storage stays off.{" "}
           <Link href="/security#analytics">Details</Link>
         </p>
         <div className={s.actions}>

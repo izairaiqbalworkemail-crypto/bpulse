@@ -4,7 +4,7 @@ import Link from "next/link";
 import { metadataFor } from "@/content/seo-copy";
 import { Trail } from "@/components/Trail";
 import { InView } from "@/components/pulse/InView";
-import { Portrait } from "@/components/pulse/Portrait";
+import { Portrait, portraitLinkLabel } from "@/components/pulse/Portrait";
 import { PathFigure, type PathStep } from "@/components/pulse/standard/PathFigure";
 import {
   crewCommitments,
@@ -103,7 +103,7 @@ export default function StandardPage() {
                 <Link
                   href={`/team/${person.id}`}
                   title={`${person.name}, ${person.role}`}
-                  aria-label={`${person.name}, ${person.role}`}
+                  aria-label={portraitLinkLabel(person)}
                 >
                   <Portrait person={person} sizes="64px" />
                 </Link>

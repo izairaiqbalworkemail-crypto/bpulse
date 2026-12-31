@@ -1,34 +1,15 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
-import { demoBanner, demoViews } from "@/content/demo";
+import { demoBanner } from "@/content/demo";
 import { DemoAnalytics } from "@/components/analytics/DemoAnalytics";
+import { DemoNav } from "./DemoNav";
+import s from "./demo.module.css";
 
 export default function DemoLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="bp-workspace">
+    <div className={`bp-workspace ${s.frame}`}>
       <DemoAnalytics />
-      {/* The masthead is fixed. Without this spacer it covers the banner. */}
-      <div className="h-[5.25rem] bg-paper md:h-[5.75rem]" aria-hidden />
       <h1 className="bp-demo-title">{demoBanner}</h1>
-      <nav aria-label="Demo views" className="border-b border-ink/15 bg-paper">
-        <div className="grid-container flex flex-wrap items-baseline gap-x-6 gap-y-2 py-4">
-          {demoViews.map((view) => (
-            <Link
-              key={view.slug}
-              href={view.slug === "overview" ? "/demo" : `/demo/${view.slug}`}
-              className="font-plex-sans text-sm text-quill underline-offset-4 hover:text-ink hover:underline"
-            >
-              {view.label}
-            </Link>
-          ))}
-          <Link
-            href="/read"
-            className="font-plex-sans text-sm text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
-          >
-            Get my free read
-          </Link>
-        </div>
-      </nav>
+      <DemoNav />
       {children}
     </div>
   );

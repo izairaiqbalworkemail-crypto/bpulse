@@ -1,9 +1,9 @@
 export const demoBanner =
-  "The platform, live. Nothing here is a live engagement. Data is labelled sample throughout.";
+  "Sample workspace · All project data is illustrative.";
 
 export const demoClient = {
   name: "Northline Payroll",
-  engagement: "Close. Registration harden and launch sentence",
+  engagement: "Registration fixes and launch review",
   band: "$18k–$40k",
   lockedScopeVersion: "2.1",
 };
@@ -60,7 +60,7 @@ export const scopeVersions = [
   {
     version: "2.0",
     dated: "14 Aug 2026",
-    summary: "Registration harden + public launch sentence.",
+    summary: "Harden registration and review the public launch wording.",
   },
   {
     version: "2.1",

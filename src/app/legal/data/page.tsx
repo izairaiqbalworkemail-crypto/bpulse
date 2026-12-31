@@ -110,7 +110,7 @@ export default function LegalDataPage() {
         />
 
         <ReadingSection id="vendors" title="Where data lives">
-          <div className="bps-table-wrap">
+          <div className="bps-table-wrap" role="region" aria-label="Vendors and data locations" tabIndex={0}>
             <table className="bps-table">
               <thead>
                 <tr>

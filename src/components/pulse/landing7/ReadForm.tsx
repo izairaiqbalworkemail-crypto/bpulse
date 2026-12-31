@@ -147,7 +147,7 @@ export function ReadForm({
               spellCheck={false}
               maxLength={600}
               value={about}
-              placeholder="yourproduct.com, or one line about the idea"
+              placeholder="A URL or a short description"
               onChange={(event) => setAbout(event.target.value)}
             />
           </label>

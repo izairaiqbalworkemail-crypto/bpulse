@@ -212,7 +212,7 @@ export function validateEntityRegistry(): string[] {
   }
 
   for (const guide of guides) {
-    if (!specialists.some((person) => person.id === guide.authorId))
+    if (guide.authorId !== null && !specialists.some((person) => person.id === guide.authorId))
       problems.push(`${guide.slug}: author ${guide.authorId} is not a public profile`);
   }
 

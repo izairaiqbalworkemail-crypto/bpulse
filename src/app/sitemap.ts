@@ -34,7 +34,7 @@ const pageUpdated: Record<string, string> = {
   "/missions/ship-the-last-twenty": "2026-12-30",
   "/tools/build-vs-buy": "2026-12-25",
   "/tools/mvp-cost": "2026-12-24",
-  "/guides": "2026-12-24",
+  "/guides": "2026-12-31",
   "/missions": "2026-12-24",
   "/check": "2026-12-24",
   "/pricing": "2026-12-30",

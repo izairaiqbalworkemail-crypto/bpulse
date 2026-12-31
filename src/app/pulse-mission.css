@@ -908,6 +908,7 @@
 }
 
 .bpm-fold-peek {
+  min-width: 0;
   overflow: hidden;
   font-size: 1rem;
   line-height: 1.4;
@@ -1552,6 +1553,7 @@
   }
 
   .bpm-fold-peek {
+    white-space: normal;
     grid-column: 1;
     grid-row: 2;
     font-size: 0.9375rem;

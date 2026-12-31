@@ -79,7 +79,7 @@
 }
 .convIn li:nth-child(3) .pill {
   background: var(--bp-coral);
-  color: #fff;
+  color: var(--bp-ink);
 }
 .wire {
   position: relative;

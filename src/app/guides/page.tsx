@@ -1,69 +1,65 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { metadataFor, seoCopy } from "@/content/seo-copy";
-import { guides } from "@/content/guides";
+import { guides, readingMinutes } from "@/content/guides";
+import { guideNotes } from "@/content/guide-notes";
 import { specialists } from "@/content/specialists";
 import { CollectionPageJsonLd } from "@/lib/JsonLd";
-import { Trail } from "@/components/Trail";
-import styles from "./guides.module.css";
+import { Page } from "@/components/pulse/landing5/Shell";
+import { Library } from "./Library";
+import { Icon } from "./Controls";
+import s from "./guides.module.css";
 
-export const metadata: Metadata = metadataFor("/guides");
-
+export const metadata = metadataFor("/guides");
 const copy = seoCopy["/guides"];
 
-const formatDate = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-
 export default function GuidesPage() {
+  const entries = guides.map((guide) => {
+    const { volume, cover, topic, prompt, terms } = guideNotes[guide.slug];
+    const author = specialists.find((person) => person.id === guide.authorId);
+    return {
+      slug: guide.slug,
+      title: guide.h1,
+      minutes: readingMinutes(guide),
+      author: author?.name ?? "Breakthrough Pulse",
+      volume,
+      cover,
+      topic,
+      prompt,
+      terms: terms + " " + guide.title,
+    };
+  });
   return (
-    <div className="bp-page">
-      <header className={`bp-shell ${styles.index} ${styles.head}`}>
-        <Trail items={[{ name: "Guides" }]} path="/guides" />
-        <p className="bp-label">Guides</p>
-        <h1 className={styles.title}>{copy.h1}</h1>
-        <p className={styles.lede}>{copy.intro}</p>
-      </header>
-
-      <section className={`bp-shell ${styles.index}`} aria-label="All guides">
-        <ul className={styles.grid}>
-          {guides.map((guide) => {
-            const author = specialists.find((person) => person.id === guide.authorId);
-            return (
-              <li key={guide.slug}>
-                <Link href={`/guides/${guide.slug}`} className={styles.card}>
-                  <div className={styles.cardInner}>
-                    <p className={styles.kicker}>
-                      {guide.readingMinutes} min read · {formatDate(guide.updated)}
-                    </p>
-                    <h2 className={styles.cardTitle}>{guide.title}</h2>
-                    <p className={styles.cardDesc}>{guide.description}</p>
-                    <p className={styles.meta}>
-                      {author ? `${author.name} · ` : ""}
-                      {guide.related.label}
-                    </p>
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
+    <Page>
+      <div className={s.surface}>
+        <Library entries={entries} title={copy.h1} intro={copy.intro} />
+        <div className={s.wrap}>
+          <section className={s.ask}>
+            <div>
+              <h2>Stuck on your own project?</h2>
+              <p>
+                Tell us what you’re deciding. An engineer will write back with
+                what they’d check first.
+              </p>
+            </div>
+            <Link href="/read" className={s.primary}>
+              Get a free project review <Icon name="arrow" />
+            </Link>
+          </section>
+        </div>
+        <noscript>
+          <style>{`.${s.search},.${s.bookmark},.${s.topics}{display:none}`}</style>
+        </noscript>
+      </div>
       <CollectionPageJsonLd
         name={copy.title}
         description={copy.description}
         path="/guides"
         items={guides.map((guide) => ({
           name: guide.title,
-          url: `/guides/${guide.slug}`,
+          url: "/guides/" + guide.slug,
           description: guide.description,
         }))}
       />
-    </div>
+    </Page>
   );
 }

@@ -35,7 +35,7 @@ export function Share({ url, name }: { url: string; name: string }) {
         href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`Share ${name}’s profile on LinkedIn (opens in a new tab)`}
+        aria-label={`Share on LinkedIn, ${name}’s profile (opens in a new tab)`}
       >
         Share on LinkedIn
       </a>

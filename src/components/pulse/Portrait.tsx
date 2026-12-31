@@ -32,6 +32,11 @@ export function initialsOf(name: string) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
+export function portraitLinkLabel(person: Specialist) {
+  const initials = person.photo ? "" : initialsOf(person.name) + ", ";
+  return `${initials}${person.name}, ${person.role}`;
+}
+
 /**
  * One portrait, framed on the face. Someone without a published photograph
  * is shown as their initials on mist, never as a stand-in face.

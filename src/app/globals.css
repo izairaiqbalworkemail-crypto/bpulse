@@ -6626,10 +6626,10 @@ body {
 .em-filter-count {
   margin-inline-start: auto;
   font-family: var(--font-plex-mono), ui-monospace, monospace;
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-mute);
+  color: var(--color-quill);
 }
 
 .em-mission-grid-lg {

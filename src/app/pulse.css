@@ -29,7 +29,7 @@
   --bp-ink: var(--bp-graphite);
   --bp-ink-2: #222536;
   --bp-soft: #4b5166;
-  --bp-mute: #6f758b;
+  --bp-mute: #5b637b;
   --bp-line: #e1e5f0;
   --bp-line-ink: #32364a;
   --bp-on-ink: #f8f9fc;
@@ -214,6 +214,10 @@ html.bp-home-page body {
   background: var(--bp-blue);
   color: #fff;
   box-shadow: 0 8px 20px -10px rgba(53, 69, 238, 0.7);
+}
+
+a.bp-btn.bp-btn-pulse {
+  color: #fff;
 }
 
 .bp-btn-pulse:hover {
@@ -1396,7 +1400,7 @@ html.bp-home-page body {
 .sp-origin span{font-size:.9rem;color:var(--bp-soft)}
 .sp-origin strong{font-weight:600}
 
-.bpd-legal{display:grid;gap:24px;padding-block:48px 96px;justify-items:start}
+.bpd-legal{display:grid;gap:18px;padding-block:clamp(32px,4vw,54px) 16px;justify-items:start}
 .bp-workspace,.em-app,.bp-admin-signin{font-family:var(--bp-sans);background:var(--bp-cloud);color:var(--bp-ink)}
 .bp-workspace .bp-demo-title{background:var(--bp-mist);color:var(--bp-blue-deep);text-align:center;padding:16px 20px;font-size:1rem;font-weight:560;letter-spacing:-.01em}
 .bp-workspace nav a,.em-app .em-app-link{border-radius:10px;padding:8px 11px;font-weight:520}

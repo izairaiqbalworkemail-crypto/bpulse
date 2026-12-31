@@ -9,7 +9,7 @@
   width: 100%;
   font-family: var(--bp-sans, system-ui, sans-serif);
   font-size: 0.78rem;
-  color: var(--bp-mute, #767c92);
+  color: #586078;
 }
 
 .trail ol {
@@ -30,11 +30,11 @@
 
 .trail li + li::before {
   content: "/";
-  color: var(--bp-line, #e1e5f0);
+  color: #858da6;
 }
 
 .trail a {
-  color: var(--bp-mute, #767c92);
+  color: #586078;
   text-decoration: none;
   transition: color 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }

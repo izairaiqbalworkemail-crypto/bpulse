@@ -1,6 +1,7 @@
 import { brand } from "@/config/brand";
 import { capabilities } from "@/content/capabilities";
 import { publishedIndustries, publishedTechnologies } from "@/content/knowledge";
+import { guides } from "@/content/guides";
 import { ladder } from "@/content/ladder";
 import { productPath, products, releaseLabel } from "@/content/products";
 import { missions } from "@/content/missions";
@@ -67,9 +68,12 @@ ${products.map((product) => item(product.name, productPath(product.slug), `${rel
 ${item("Pricing", "/pricing", "published prices")}
 ${item("Process", "/how-it-works", "how a project runs")}
 ${item("Team", "/team", "specialist profiles")}
-${item("Guides", "/guides", "written notes")}
+${item("Guides", "/guides", "engineering guides, worked examples and checklists")}
 ${item("Start a project", "/start", "project enquiry")}
 ${item("Free written review", "/read", "The Read")}
+
+## Engineering guides
+${guides.map((guide) => item(guide.h1, `/guides/${guide.slug}`, guide.description)).join("\n")}
 
 ## Free tools
 ${item("MVP cost calculator", "/tools/mvp-cost", "first-release cost estimate")}

@@ -88,6 +88,10 @@
 
 .switch { display: inline-flex; gap: 2px; justify-self: start; max-width: 100%; padding: 5px; border-radius: 100px; background: var(--bp-tint); }
 .switchBtn { min-height: 44px; padding: 0 clamp(11px, 3.4vw, 16px); white-space: nowrap; border: 0; border-radius: 100px; background: transparent; color: var(--bp-graphite); font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background-color 0.25s var(--ease), color 0.25s var(--ease); }
+@media(max-width: 380px) {
+  .switch { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); width: 100%; border-radius: 22px; }
+  .switchBtn { font-size: .9375rem; padding-inline: 6px; }
+}
 .switchBtn:hover { background: #fff; }
 .switchBtn[aria-pressed="true"] { background: var(--bp-blue); color: #fff; }
 

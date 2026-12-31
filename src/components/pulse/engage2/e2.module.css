@@ -1486,9 +1486,12 @@ a.person:hover {
   line-height: 1.12;
 }
 
-.proof span {
+.proof > span:first-child {
   font-size: 1.0625rem;
-  opacity: 0.78;
+}
+
+.proof > span:first-child > span {
+  opacity: 0.85;
 }
 
 .proofFoot {

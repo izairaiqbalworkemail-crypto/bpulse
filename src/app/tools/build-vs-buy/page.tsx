@@ -51,6 +51,10 @@ export default function BuildBuyPage() {
             who you talk to, and what is written before any code.
           </li>
           <li>
+            <Link href="/guides/build-or-buy-software">See a three-year cost comparison</Link> for a
+            repair business choosing scheduling software.
+          </li>
+          <li>
             <Link href="/guides/mvp-cost">How much an MVP costs</Link> — what moves the number
             and what does not.
           </li>

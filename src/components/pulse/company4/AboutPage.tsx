@@ -5,7 +5,7 @@ import { closeStages } from "@/content/process";
 import { findProject, projectStatusLabel } from "@/content/projects";
 import { productPath, products, releaseLabel } from "@/content/products";
 import { ProductMark } from "../products/identity";
-import { Portrait } from "../Portrait";
+import { Portrait, portraitLinkLabel } from "../Portrait";
 import { directory } from "../people/portfolio";
 import { Arrow, Book, Reveals, StickyBook } from "./bits";
 import { Beliefs } from "./Beliefs";
@@ -77,7 +77,10 @@ export function AboutPage() {
           <ul className={a.cast} aria-label="The people in the studio’s network">
             {directory.map((person, n) => (
               <li key={person.id} data-tone={n % 5} data-shape={n % 3} style={{ "--n": n } as React.CSSProperties}>
-                <Link href={teamHref(person.id)} aria-label={`${person.name}, ${person.role}`}>
+                <Link
+                  href={teamHref(person.id)}
+                  aria-label={portraitLinkLabel(person)}
+                >
                   <Portrait person={person} sizes="(max-width: 900px) 22vw, 180px" />
                 </Link>
               </li>

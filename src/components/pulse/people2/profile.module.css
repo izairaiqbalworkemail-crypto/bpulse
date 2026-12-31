@@ -559,6 +559,13 @@
   }
 }
 
+/* The persistent phone dock already contains the same project action. */
+@media (max-width: 760px) {
+  .heroAct > a:first-child {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .plate,
   .ring,

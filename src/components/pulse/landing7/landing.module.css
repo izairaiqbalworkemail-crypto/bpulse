@@ -154,6 +154,7 @@
   overflow: hidden;
 }
 .heroText {
+  container-type: inline-size;
   max-width: 1312px;
   padding: 0 24px;
   text-align: center;
@@ -172,13 +173,13 @@
 .headline {
   display: block;
   margin-top: 16px;
-  font-size: clamp(30px, 8.6vw, 88px);
+  font-size: min(9.25cqi, 88px);
   line-height: 1;
   letter-spacing: -0.045em;
 }
 .headline span {
   display: block;
-  white-space: nowrap;
+  text-wrap: balance;
   animation: rise 0.85s 0.05s var(--ease) both;
 }
 .headline span + span {

@@ -184,19 +184,18 @@ export function TechMap({ data }: { data: BuildData }) {
                       href={tech.href}
                       className={s.chip}
                       data-on={active.tech.includes(tech.id) || undefined}
-                      aria-label={`${tech.name}: ${tech.projects ? `${tech.projects} project records, ` : ""}${tech.people} specialists`}
                     >
                       <BrandMark name={tech.name} size={24} />
                       <b>{tech.name}</b>
                       {tech.projects ? (
                         <span>
                           <Glyph kind="project" />
-                          {tech.projects}
+                          {tech.projects}<i className="bp-sr"> project records</i>
                         </span>
                       ) : null}
                       <span>
                         <Glyph kind="person" />
-                        {tech.people}
+                        {tech.people}<i className="bp-sr"> specialists</i>
                       </span>
                     </Link>
                   </li>

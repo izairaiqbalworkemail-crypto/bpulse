@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props) {
       role.location,
       role.band,
       statuses[role.status as keyof typeof statuses],
-      "See the work, hiring process and application details at Breakthrough Pulse.",
+      "See the role and how to apply at Breakthrough Pulse.",
     ].join(" · "),
   });
 }

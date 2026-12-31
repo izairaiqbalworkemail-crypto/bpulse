@@ -302,7 +302,7 @@ function Ticket({ capability, now }: { capability: Capability; now: Date }) {
   const launch = deal ? activeOffer(now) : null;
   const shown = deal ? deal.offer : rung.price;
   return (
-    <Link href="/pricing" className={s.ticket} aria-label={`${rung.name}: see all prices`}>
+    <Link href="/pricing" className={s.ticket}>
       <span className={s.ticketTop}>
         Starting engagement
         {launch && <b>{launch.percent}% off</b>}
@@ -324,6 +324,7 @@ function Ticket({ capability, now }: { capability: Capability; now: Date }) {
           Launch offer until {offerEndLabel(launch)}
         </span>
       )}
+      <span className="bp-sr">See all prices</span>
     </Link>
   );
 }

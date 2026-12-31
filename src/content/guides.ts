@@ -1,3 +1,6 @@
+import { studioGuides } from "./studio-guides";
+import { closeRange, ladderPrices, money } from "./ladder";
+
 /**
  * The guides hub. Long-form notes that answer one search intent each and link
  * to the one service they support.
@@ -23,10 +26,10 @@ export type Guide = {
   description: string;
   h1: string;
   intro: string;
-  authorId: string;
+  /** Null credits Breakthrough Pulse as an organization. */
+  authorId: string | null;
   published: string;
   updated: string;
-  readingMinutes: number;
   sections: GuideSection[];
   takeaways: string[];
   related: { label: string; href: string };
@@ -40,26 +43,26 @@ export const guides: Guide[] = [
     slug: "keep-repair-rebuild",
     title: "Keep, repair or rebuild a stalled codebase",
     description:
-      "A stalled codebase usually has one of three problems. Here is how to tell which, what each fix costs, and when a rewrite is the wrong answer.",
+      "Follow a stalled change from the original request to a running release. Use a decision table to weigh a small repair against replacing part of the system.",
     h1: "Keep, repair or rebuild",
     intro:
-      "A codebase that will not ship is usually one of three problems. This guide helps you tell which before you spend on a rewrite.",
+      "The original developer has left and the next release keeps slipping. Before you pay for a rewrite, ask someone new to run the code and change one small thing.",
     authorId: "aneeb",
     published: "2026-12-24",
-    updated: "2026-12-24",
-    readingMinutes: 8,
+    updated: "2026-12-31",
     takeaways: [
-      "Most stalled projects are not a technology problem. They are a scope, ownership or handover problem.",
-      "A rewrite is the most expensive of the three options and the least likely to fix a scope problem.",
+      "Separate a missing decision from a missing skill or a defect you can reproduce.",
+      "Test a small repair before pricing a replacement. Include the cost of moving live data.",
       "Read the repository before anyone quotes you a number.",
     ],
     related: { label: "The Check: a five-day code audit", href: "/check" },
     sections: [
       {
-        heading: "Why most stalled projects stall",
+        heading: "Where did the last change stop?",
         paragraphs: [
-          "When a product stops shipping, the first question is usually about the stack. Is it the framework, the database, the release process? In the codebases we audit, it almost never is. The project stalls because the scope grew without anyone deciding what to cut, because the person who understood it left, or because nobody has been allowed to say that a part of it does not work.",
-          "That matters because the three fixes cost very different amounts. A scope problem is fixed by deciding and cutting. An ownership problem is fixed by reading and documenting. A technology problem is fixed by changing code. Only one of those is a rewrite.",
+          "Pick the last change that should have reached a user. A revised invoice layout is ideal. It is small enough that people can remember what happened and ordinary enough that it should exercise the usual release path.",
+          "Ask the person who requested it to show the original request. Ask an engineer to find the matching change and the last successful test. Ask support which version a user can see today. If the change is waiting for a decision about tax labels, a new framework will buy you the same wait.",
+          "Now try a clean checkout using the written instructions and test data. Record the first point where the second engineer needs the original author. An undocumented setup step and a broken invoice calculation call for different kinds of help.",
         ],
       },
       {
@@ -77,7 +80,7 @@ export const guides: Guide[] = [
         heading: "What a rewrite actually costs",
         paragraphs: [
           "A rewrite is not just the new code. It is the new code plus the behaviour the old system had that nobody wrote down, plus the parallel running, plus the migration, plus the period where both systems exist. That is why a rebuild is the most expensive option even when the old code looks bad.",
-          "The published band for a full project is $18,000 to $95,000, fixed scope. A rebuild sits at the top of that band, because it carries all of the above. A repair usually sits below it. Knowing which one you are buying is the whole point of reading the repository first.",
+          `The published band for a full project is ${closeRange}, fixed scope. A rebuild sits at the top of that band, because it carries all of the above. A repair usually sits below it. Knowing which one you are buying is the whole point of reading the repository first.`,
         ],
       },
       {
@@ -121,11 +124,10 @@ export const guides: Guide[] = [
       "MVP cost is set by scope, integrations and deadlines, not by the word MVP. A plain breakdown of what moves the number and what does not.",
     h1: "How much an MVP costs",
     intro:
-      "The number is set by scope, not by the label. Here is what actually moves an MVP budget.",
+      "Say you want to sell workshop places online. Do you need a marketplace, or would a booking link and a confirmation email answer the first question?",
     authorId: "aneeb",
     published: "2026-12-24",
-    updated: "2026-12-24",
-    readingMinutes: 7,
+    updated: "2026-12-31",
     takeaways: [
       "Scope, integrations and deadlines move the price. The word MVP does not.",
       "The cheapest honest MVP is one feature that works, not ten that half work.",
@@ -137,14 +139,12 @@ export const guides: Guide[] = [
         heading: "The word MVP is not a scope",
         paragraphs: [
           "Two people can quote the same word for different products. One means a single workflow with a login. The other means a marketplace with two sides, payments and an admin. The first is a few thousand dollars of work. The second is a product.",
-          "This is why published \"MVP from\" prices are hard to compare. The floor is real, but it is the floor of one specific scope. Ask what the floor includes before you compare numbers.",
+          'This is why published "MVP from" prices are hard to compare. The floor is real, but it is the floor of one specific scope. Ask what the floor includes before you compare numbers.',
         ],
       },
       {
         heading: "What actually moves the number",
-        paragraphs: [
-          "Five things move an MVP budget more than anything else.",
-        ],
+        paragraphs: ["Five things move an MVP budget more than anything else."],
         list: [
           "The number of core features. Every feature shows up in design, frontend, backend and testing at once.",
           "Integrations. Payments, accounts, a third-party API and an AI feature each add real work, and the money and compliance ones add more.",
@@ -154,25 +154,25 @@ export const guides: Guide[] = [
         ],
       },
       {
-        heading: "What does not move the number",
+        heading: "Write one acceptance test",
         paragraphs: [
-          "The label does not. Calling something an MVP does not make it cheaper, and calling it a v1 does not make it more expensive. The stack matters less than people expect: a boring stack that the team knows is cheaper than an fashionable one that needs learning.",
-          "Hourly rates matter less than scope. A disciplined scope at a higher rate is usually cheaper than an undisciplined one at a low rate, because the second one grows.",
+          "For the workshop example, write down what has to happen when two people try to take the last place. One gets the seat. The other sees that it has gone. The organiser can see who booked and can reach them if the workshop moves.",
+          "That sentence pays for itself. A designer can point to the sold-out state, an engineer can test simultaneous requests and the organiser can decide whether a waiting list matters on day one. A request for a booking page would have left all three decisions open.",
         ],
       },
       {
-        heading: "A worked example",
+        heading: "What our first release covers",
         paragraphs: [
-          "Take a founder with one idea and no code. If the first release is one workflow with a login and a database, the honest shape is a two-week first release at a fixed price. In the studio's published ladder that is $7,500.",
-          "Add payments and a third-party API and the same first release becomes a larger scope. Add a second kind of user and it is a product, not a first release. The published band for a full project is $18,000 to $95,000, and where a scope lands inside it is a function of the five things above.",
+          `Our standard price for one agreed working feature in two weeks is ${money(ladderPrices.slice)}. The useful question is whether the feature can be released and tested on its own. Ask for the exact path you will be able to try at the end.`,
+          `If the idea needs payouts to several organisers, refunds and a reporting portal, ask for a separate scope. Our published full-project range is ${closeRange}. Those are bpulse list prices. Our pricing page shows current offers. A team elsewhere may draw the boundary in a different place.`,
         ],
       },
       {
         heading: "How to compare two quotes",
         paragraphs: [
-          "Put the two scopes side by side and mark every line that is missing from one. A quote that is $3,000 cheaper usually has a shorter list, not a better price.",
+          "Put the two scopes side by side and mark every line that is missing from one. If a line is missing, ask who will pay for it and when.",
           "Ask three questions of each: what is out of scope, what happens if the scope grows, and who owns the code at the end. The answers tell you more than the total.",
-          "Once the lists match, the number is comparable. If they do not match, you are comparing a product with a prototype, and the cheaper one will cost more by the end.",
+          "Check the handover too. Someone will have to release a fix after the first customer finds a bug. Ask both teams to say who does that work and how they charge for it.",
         ],
       },
       {
@@ -186,8 +186,7 @@ export const guides: Guide[] = [
     faq: [
       {
         question: "How much does an MVP cost?",
-        answer:
-          "A first release with one working feature is $7,500 at a fixed price. A full project is a fixed scope between $18,000 and $95,000, set by scope, integrations and deadlines.",
+        answer: `A first release with one working feature is ${money(ladderPrices.slice)} at a fixed price. A full project is a fixed scope between ${money(ladderPrices.closeMin)} and ${money(ladderPrices.closeMax)}, set by scope, integrations and deadlines.`,
       },
       {
         question: "What makes an MVP more expensive?",
@@ -197,7 +196,7 @@ export const guides: Guide[] = [
       {
         question: "Is a two-week MVP realistic?",
         answer:
-          "For one working feature, yes. It is a beginning, not a finish. It is not a full product.",
+          "For a single agreed workflow with the required access in place, it can be. Confirm integrations, data and release approvals before setting the date.",
       },
     ],
   },
@@ -206,24 +205,26 @@ export const guides: Guide[] = [
     slug: "llm-evaluation",
     title: "How to test whether an LLM feature works",
     description:
-      "An LLM feature is done when it passes an evaluation you wrote before the interface. A practical checklist for testing output quality.",
+      "Test an AI feature with a reusable evaluation set, a simple scoring rubric and a separate check for serious failures. Includes 40 sample cases.",
     h1: "Testing an LLM feature before you ship it",
     intro:
-      "Write the evaluation before the interface. Here is the checklist we use to decide whether a model is right.",
+      "A support assistant gets the refund window right nine times, then invents an exception. Decide how you’ll score that tenth answer before you pick a model.",
     authorId: "hassan",
     published: "2026-12-24",
-    updated: "2026-12-24",
-    readingMinutes: 7,
+    updated: "2026-12-31",
     takeaways: [
       "Decide what right looks like before you write the prompt.",
       "A model that is right on your data is not the same as a model that is right in a demo.",
       "Have a fallback for the cases the model gets wrong.",
     ],
-    related: { label: "Prove the model: LLM evaluation", href: "/missions/prove-the-model" },
+    related: {
+      label: "Prove the model: LLM evaluation",
+      href: "/missions/prove-the-model",
+    },
     resource: {
       label: "Download the AI evaluation set template",
       href: "/resources/ai-evaluation-set-template.jsonl",
-      note: "40 cases across six categories, a 0/1/2 rubric and a score field. JSONL, no account, no email.",
+      note: "40 sample cases in seven categories, with expected answers, scoring guidance and an empty score field. JSONL, no signup.",
     },
     sections: [
       {
@@ -236,7 +237,7 @@ export const guides: Guide[] = [
       {
         heading: "Build a set from real inputs",
         paragraphs: [
-          "Twenty to fifty real examples are enough to start. Include the easy ones, the awkward ones and the ones a user will actually type. Keep them in a file next to the code so they change with it.",
+          "For a first review, choose a small set you can read by hand. Use synthetic cases or inputs you have permission to use, with private details removed. Put restricted examples in approved storage and keep a version identifier beside the test code.",
           "Score them the same way every time. A model that scores 80% on a set is comparable to the next version only if the set did not move.",
           "Write the expected answer in plain language, not as a pattern. If two engineers would disagree about whether an answer is right, the set needs a clearer rule, not a better model.",
         ],
@@ -270,14 +271,14 @@ export const guides: Guide[] = [
       {
         heading: "Keeping the evaluation honest",
         paragraphs: [
-          "Keep the set in the repository and review it when the product changes. A set nobody updates becomes a set of tests for a product that no longer exists.",
+          "Keep a separate set that the people tuning the prompt cannot see. Check both versions on that set. If the model can answer a question several ways, run it more than once and inspect disagreements.",
           "If a single input decides the launch, that input is the product. Test it first, and test it often.",
         ],
       },
       {
         heading: "What to watch after launch",
         paragraphs: [
-          "Log the inputs and the outputs you are allowed to keep, and watch for the shapes you did not test. A drop in quality is usually a change in the inputs, not a change in the model.",
+          "Log the inputs and the outputs you are allowed to keep, and watch for the shapes you did not test. When quality changes, compare the mix of inputs, model version and documents retrieved before changing the prompt.",
           "Re-run the evaluation when you change the model, the prompt or the retrieval. If you cannot re-run it, you cannot tell what changed.",
         ],
       },
@@ -291,7 +292,7 @@ export const guides: Guide[] = [
       {
         question: "How many examples do I need?",
         answer:
-          "Twenty to fifty real examples are enough to start, including the awkward ones. The set grows with the product.",
+          "Start with enough examples to cover each important task and failure type. The 40 cases here are a practice set. How much evidence you need depends on the harm a mistake could cause and how often it occurs.",
       },
       {
         question: "What should happen when the model is unsure?",
@@ -308,70 +309,58 @@ export const guides: Guide[] = [
       "A plain breakdown of what moves a custom software budget: scope, integrations, platforms and deadlines, with the published bands beside each.",
     h1: "What custom software development costs",
     intro:
-      "The number is set by scope, not by the label. Here is what moves it, and what does not.",
+      "One proposal includes migration and a year of support. The other leaves both to you. Here’s how to put a price on the gap before you sign.",
     authorId: "aneeb",
     published: "2026-12-25",
-    updated: "2026-12-25",
-    readingMinutes: 8,
+    updated: "2026-12-31",
     takeaways: [
-      "A custom software budget is set by scope, integrations, platforms and deadlines, in that order.",
-      "The word custom does not set the price. The number of things that must work does.",
+      "Include migration, training and a full year of support in both proposals.",
+      "Record unpriced assumptions separately. Ask who accepts the risk on each one.",
       "Two quotes are only comparable once their scope lists match line for line.",
     ],
     related: { label: "Estimate your first release", href: "/tools/mvp-cost" },
     sections: [
       {
-        heading: "The number is a scope, not a label",
+        heading: "Begin with the first ordinary Monday",
         paragraphs: [
-          "Custom software is a description of how it is built, not a size. Two products can both be custom and differ by a factor of ten in cost, because one is a single workflow with a login and the other is a marketplace with two sides, payments, an admin and a mobile app.",
-          "This is why a published price without a published scope is hard to compare. The floor is real, but it is the floor of one specific scope. Ask what the floor includes before you compare numbers.",
+          "Picture the first Monday after launch. A member of staff signs in, imports last month’s orders, fixes two rejected rows and sends a report to the finance team. Which parts of that morning does the quote actually cover?",
+          "Draw one row for each task. Add a column for the person who accepts it and another for the evidence they need. The finance lead might ask for a total that reconciles to the old report. The engineer who built the importer might only have checked that the file loads. Finding that difference before signing costs very little.",
         ],
       },
       {
-        heading: "What moves the number",
-        paragraphs: ["Five things move a custom software budget more than anything else."],
-        list: [
-          "The number of core features. Every feature appears in design, frontend, backend and testing at once, so it is not a line item, it is four.",
-          "Integrations. Payments, accounts, a third-party API and an AI feature each add real work, and the money and compliance ones add more than the others.",
-          "Platforms. Web only is cheaper than native iOS and Android. A shared codebase is cheaper than two native apps, but not free.",
-          "The deadline. Compressing the same work costs more, because the same hours are bought sooner and fewer people can do them.",
-          "Design. A bespoke design system costs more than a proven component library, and the difference shows in every screen.",
+        heading: "Separate the first invoice from the first year",
+        paragraphs: [
+          "Put design, engineering, initial training, migration and launch work in the one-time column. Put hosting, monitoring, support and licence fees in the recurring column. Count an item once. If a supplier includes support for three months, charge the monthly rate only for the remaining nine.",
+          "Write the unit next to every variable fee. A price per connected account behaves differently from a price per order. Take one quiet month and one busy month from your own records, then ask each supplier to calculate both bills using the same volumes.",
         ],
       },
       {
-        heading: "What does not move the number",
+        heading: "Price the unknowns separately",
         paragraphs: [
-          "The label does not. Calling something an MVP does not make it cheaper, and calling it a v1 does not make it more expensive. The stack matters less than people expect: a boring stack the team knows is cheaper than a fashionable one that needs learning.",
-          "Hourly rates matter less than scope. A disciplined scope at a higher rate is usually cheaper than an undisciplined one at a low rate, because the second one grows. The number that matters is the number at the end, not the number on the rate card.",
+          "An estimate for importing 50,000 orders can hide the actual difficulty. Six incompatible date formats, missing customer identifiers and duplicates can cost more time than reading the rows. Give the team a representative synthetic sample and ask for a list of rejects.",
+          "For each unknown, record the assumption, who will check it, the cost if it fails and the last date you can change course. Ask which changes need written approval. If nobody can price a risk yet, leave it open in your comparison. A blank cell and a zero mean very different things.",
         ],
       },
       {
-        heading: "The published bands",
+        heading: "Read our published prices in context",
         paragraphs: [
-          "The studio publishes every price. A first release with one working feature is $7,500, fixed, in two weeks. A full project is a fixed scope between $18,000 and $95,000, agreed in writing before any code. A five-day code audit is $1,500, credited in full against a build within 30 days.",
-          "Those are the only three numbers a buyer needs to start. Where a scope lands inside the full band is a function of the five things above, and the number for a specific matter is written before any code, not discovered during it.",
+          `At bpulse the standard price for a two-week release with one working feature is ${money(ladderPrices.slice)}. Our full-project range is ${closeRange} for an agreed scope. A five-business-day audit of existing code is ${money(ladderPrices.check)}, credited in full against a build within 30 days.`,
+          "These are our list prices in US dollars. Check the pricing page for current offers. Ask for the specific features, environments, launch support and exclusions attached to the figure in your proposal. Keep third-party bills and taxes visible next to it.",
         ],
       },
       {
-        heading: "How to compare two quotes",
+        heading: "Reconcile the two proposals",
         paragraphs: [
-          "Put the two scopes side by side and mark every line that is missing from one. A quote that is $3,000 cheaper usually has a shorter list, not a better price.",
-          "Ask three questions of each: what is out of scope, what happens if the scope grows, and who owns the code at the end. The answers tell you more than the total.",
-        ],
-      },
-      {
-        heading: "A worked example",
-        paragraphs: [
-          "Take a founder with one idea and no code. If the first release is one workflow with a login and a database, the honest shape is a two-week first release at a fixed price. Add payments and a third-party API and the same first release becomes a larger scope. Add a second kind of user and it is a product, not a first release.",
-          "The mistake is to compare the first release with the product and call the first one cheap. They are different scopes. The only honest comparison is between two scopes with the same list.",
+          "Suppose the first supplier quotes $18,000 and the second quotes $21,000. The first leaves migration to you. Your team estimates that work at $2,000. The first also needs $450 a month in support, while the second includes migration and charges $250 a month.",
+          "After twelve full months the first option costs $25,400 and the second costs $24,000. The cheaper headline becomes the more expensive year. Change the assumptions in the worksheet above to see how much the result depends on that support agreement.",
+          "Before you choose, check whether those two support plans cover the same hours, incidents and response. Ask each supplier to describe the bill for one broken import on a Saturday. Keep that answer with the proposal.",
         ],
       },
     ],
     faq: [
       {
         question: "How much does custom software development cost?",
-        answer:
-          "A first release with one working feature is $7,500 at a fixed price. A full project is a fixed scope between $18,000 and $95,000, set by scope, integrations, platforms and deadlines.",
+        answer: `A first release with one working feature is ${money(ladderPrices.slice)} at a fixed price. A full project is a fixed scope between ${money(ladderPrices.closeMin)} and ${money(ladderPrices.closeMax)}, set by scope, integrations, platforms and deadlines.`,
       },
       {
         question: "What makes custom software more expensive?",
@@ -390,55 +379,57 @@ export const guides: Guide[] = [
     slug: "hire-developers-in-pakistan",
     title: "Hiring software developers in Pakistan",
     description:
-      "What hiring engineers in Pakistan actually involves: time zones, contracts, data transfer, payment and the questions to ask before you commit.",
+      "Plan working hours with a team in Lahore, check who controls the code and ask the right questions about payments, data access and handover.",
     h1: "Hiring software developers in Pakistan",
     intro:
-      "The honest version: what works, what does not, and the questions to ask before you sign.",
+      "It’s 9 am in London. Who’s still at their desk in Lahore? Work out the shared hours, then agree how decisions, access and handover will work.",
     authorId: "aneeb",
     published: "2026-12-25",
-    updated: "2026-12-25",
-    readingMinutes: 8,
+    updated: "2026-12-31",
     takeaways: [
-      "Pakistan is UTC+5: four to five hours behind the UK and five to six behind Central Europe, with no same-day overlap with US time zones.",
-      "The risk is not the code. It is the contract, the data transfer and the handover.",
+      "Lahore is four or five hours ahead of London and three or four hours ahead of Berlin, depending on the date.",
+      "Agree who can make a decision after one team signs off.",
       "Ask who owns the repository, what happens when the scope grows, and who is on call after launch.",
     ],
     related: { label: "The team behind the work", href: "/team" },
     sections: [
       {
-        heading: "Why Pakistan, honestly",
+        heading: "Try a handover before you sign",
         paragraphs: [
-          "Pakistan has a large engineering population and a strong computer-science pipeline, and the daily rate is lower than in Western Europe or North America. That is the whole of the obvious case, and it is a real one.",
-          "It is not the whole case. The reasons to work with a Pakistani studio are the same reasons to work with any studio: the people, the process and the evidence. The reasons to be careful are also the same: the contract, the handover and the distance.",
+          "Ask for a short written response to a small problem. Imagine your staging site rejects a valid order and the engineer who wrote the checkout is offline. What would the person in Lahore check first? What information would they need from you?",
+          "Look for a question you can actually answer, a proposed next step and a named person to take it. Give the same brief to each team. A thoughtful first reply is much easier to compare than two polished introductions.",
         ],
       },
       {
         heading: "The time-zone arithmetic",
         paragraphs: [
-          "Pakistan is UTC+5. That is four to five hours behind the United Kingdom and five to six hours behind Central Europe, so a working day overlaps for most of its length. With the US it is different: Eastern Time is ten hours behind, so there is no same-day overlap at all.",
-          "That does not make a US collaboration impossible. It changes the shape of it. Decisions and reviews happen in written form, overnight, and the handover at the end of a day is the unit of work. A studio that promises a daily call with a US team is promising something the clock does not allow.",
+          "Lahore stays on Pakistan Standard Time, UTC+5. London moves between GMT and British Summer Time. At 9 am in London it is 2 pm in Lahore in January and 1 pm in July. A team working 9 to 5 in both cities shares three hours in January and four in July.",
+          "New York is nine or ten hours behind Lahore. Two conventional 9 to 5 shifts have no overlap, but an agreed later shift in Lahore changes that. Decide whether you actually need the call. A short video, a test link and a written question can carry a routine decision overnight.",
+          "For urgent work, name a backup decision maker and agree how to reach them. Repeat the calendar check when daylight saving changes. An invitation that worked all winter can land in the middle of another commitment in spring.",
         ],
       },
       {
-        heading: "Contracts, ownership and data transfer",
+        heading: "Who controls the work and the data?",
         paragraphs: [
-          "The three things that go wrong in an offshore engagement are rarely technical. They are who owns the code, what happens to personal data, and what happens when the scope grows.",
-          "Ask for the repository ownership in writing, before any code. Ask where personal data is stored and whether the contract adds Standard Contractual Clauses for EU and UK transfers. Ask what the change process is when the scope grows, because it will grow.",
+          "List the accounts for source code, hosting, domains, billing and release approvals. Ask which ones your organisation will control on day one. Include the right to use third-party components and a handover plan if you change supplier.",
+          "Draw the path of personal information, including remote access to live systems. Ask your privacy adviser which UK or European transfer rules and safeguards apply to each organisation involved. The location of a server alone cannot answer that question. Use synthetic examples for the initial review.",
         ],
       },
       {
         heading: "Payment and price",
         paragraphs: [
           "Prices in US dollars are the same for every client, wherever the client is. That is a deliberate choice: a published price cannot be negotiated differently depending on who is asking, and it removes the guesswork from the first conversation.",
-          "The published ladder starts with a free written review, then a $400 consultation, a $1,500 code audit and a $7,500 first release. A full project is a fixed scope between $18,000 and $95,000. After launch, support runs from $900 a month.",
+          `Our standard pricing starts with a free written review, then a ${money(ladderPrices.session)} consultation, a ${money(ladderPrices.check)} code audit and a ${money(ladderPrices.slice)} first release. A full project is a fixed scope between ${money(ladderPrices.closeMin)} and ${money(ladderPrices.closeMax)}. After launch, support runs from ${money(ladderPrices.standingMin)} a month.`,
         ],
       },
       {
         heading: "The questions to ask",
-        paragraphs: ["Ask these before you sign, and ask for the answers in writing."],
+        paragraphs: [
+          "Ask these before you sign, and ask for the answers in writing.",
+        ],
         list: [
           "Who owns the repository, and who holds the credentials at the end?",
-          "Where is personal data stored, and does the contract add Standard Contractual Clauses?",
+          "Who can access personal information, from where, and which safeguards have we agreed?",
           "What is out of scope, and what happens when the scope grows?",
           "Who is on call after launch, and what does a support month include?",
           "Can you show a codebase you took over, and what did you find?",
@@ -456,17 +447,16 @@ export const guides: Guide[] = [
       {
         question: "What time zone is Pakistan in?",
         answer:
-          "Pakistan is UTC+5: four to five hours behind the UK and five to six behind Central Europe, with no same-day overlap with US Eastern Time.",
+          "Pakistan uses UTC+5 year round. Lahore is four or five hours ahead of London and nine or ten hours ahead of New York.",
       },
       {
         question: "Is it safe to outsource software development to Pakistan?",
         answer:
-          "It is a normal commercial arrangement, provided the contract covers repository ownership, data transfer and the change process. Those three are the real risk, not the distance.",
+          "Assess the specific team and work. Verify access controls, ownership, incident handling and the exit plan, and get qualified advice on the contract and data transfers.",
       },
       {
         question: "How much does it cost to hire developers in Pakistan?",
-        answer:
-          "A first release is $7,500 at a fixed price, and a full project is a fixed scope between $18,000 and $95,000. Support after launch starts at $900 a month. Hourly staff is not what the studio sells.",
+        answer: `A first release is ${money(ladderPrices.slice)} at a fixed price, and a full project is a fixed scope between ${money(ladderPrices.closeMin)} and ${money(ladderPrices.closeMax)}. Support after launch starts at ${money(ladderPrices.standingMin)} a month. Hourly staff is not what the studio sells.`,
       },
     ],
   },
@@ -478,11 +468,10 @@ export const guides: Guide[] = [
       "A written checklist for comparing agencies: what to ask, what to read, and the answers that tell you whether a team can ship.",
     h1: "How to evaluate a development agency",
     intro:
-      "The checklist we would give a friend, and the answers that separate a team that ships from one that presents.",
+      "Ask the engineer who would work on your project to walk you through a release that went wrong. Then ask what changed the following week.",
     authorId: "aneeb",
     published: "2026-12-25",
-    updated: "2026-12-25",
-    readingMinutes: 7,
+    updated: "2026-12-31",
     takeaways: [
       "Read the work, not the website. A repository and a written scope tell you more than a portfolio grid.",
       "Ask what happens when it goes wrong, and whether the answer names a person.",
@@ -498,10 +487,10 @@ export const guides: Guide[] = [
         ],
       },
       {
-        heading: "Read the repository, not the portfolio",
+        heading: "Walk through a change together",
         paragraphs: [
           "A portfolio shows what a team wants you to see. A repository shows what the team actually does: commit history, tests, review culture, the shape of the code.",
-          "You do not need to read the code yourself. Ask for the repository and ask who wrote the tests. If the answer is a name, that is a good sign. If the answer is a process, ask for the process in writing.",
+          "Ask for a public repository, a studio-owned project or a demonstration the team has permission to share. A supplier protecting somebody else’s private code is doing you a favour. Have the engineer pick a small change and show you the request, the test and the review comments.",
         ],
       },
       {
@@ -527,7 +516,9 @@ export const guides: Guide[] = [
       },
       {
         heading: "The five questions",
-        paragraphs: ["Ask these in the first call, and ask for the answers in writing."],
+        paragraphs: [
+          "Ask these in the first call, and ask for the answers in writing.",
+        ],
         list: [
           "Who will do the work, by name, and who scoped it?",
           "What is out of scope, and what is the change process?",
@@ -562,7 +553,7 @@ export const guides: Guide[] = [
       {
         question: "Is a low price a warning sign?",
         answer:
-          "Usually it means a shorter scope list. Compare the lists line for line before you compare the numbers.",
+          "Ask what accounts for the difference. Reusable software, fewer deliverables and an omitted migration can all produce a smaller quote.",
       },
     ],
   },
@@ -574,17 +565,19 @@ export const guides: Guide[] = [
       "A discovery sprint turns a vague idea into a written scope, a sequence and a price. Here is what it produces and what it costs.",
     h1: "What a product discovery sprint produces",
     intro:
-      "Discovery is where the expensive decisions get made cheaply. Here is the shape of a good one.",
+      "A team asks for a dashboard. Watch someone close the books on Friday and you may find they need a reliable export. That’s a useful discovery sprint.",
     authorId: "fizza",
     published: "2026-12-25",
-    updated: "2026-12-25",
-    readingMinutes: 7,
+    updated: "2026-12-31",
     takeaways: [
       "Discovery produces four things: a scope, a sequence, a risk list and a price.",
       "It is not a design sprint and it is not a sales call. It ends in a written document.",
-      "The studio's discovery starts with a $400 session; a code audit is the discovery for an existing codebase.",
+      `The studio's discovery starts with a ${money(ladderPrices.session)} session; a code audit is the discovery for an existing codebase.`,
     ],
-    related: { label: "The Session: ninety minutes on your problem", href: "/session" },
+    related: {
+      label: "The Session: ninety minutes on your problem",
+      href: "/session",
+    },
     sections: [
       {
         heading: "What discovery is for",
@@ -613,8 +606,8 @@ export const guides: Guide[] = [
       {
         heading: "How long it takes and what it costs",
         paragraphs: [
-          "For a first conversation, the studio's session is ninety minutes with a senior engineer, at $400, and it ends with a written scope and a range. That is the smallest honest version of discovery.",
-          "For an existing codebase, the discovery is the audit: five days inside the repository, a written verdict of keep, repair or rebuild, and a fixed quote for the repair if you want it. The audit is $1,500 and is credited in full against a build within 30 days.",
+          `For a first conversation, the studio's session is ninety minutes with a senior engineer, at ${money(ladderPrices.session)}, and it ends with a written scope and a range. That is the smallest honest version of discovery.`,
+          `For an existing codebase, the discovery is the audit: five days inside the repository, a written verdict of keep, repair or rebuild, and a fixed quote for the repair if you want it. The audit is ${money(ladderPrices.check)} and is credited in full against a build within 30 days.`,
         ],
       },
       {
@@ -647,8 +640,7 @@ export const guides: Guide[] = [
       },
       {
         question: "How long does discovery take?",
-        answer:
-          "The smallest version is a ninety-minute session at $400. For an existing codebase, a five-day audit at $1,500 produces the same kind of document from the repository.",
+        answer: `The smallest version is a ninety-minute session at ${money(ladderPrices.session)}. For an existing codebase, a five-day audit at ${money(ladderPrices.check)} produces the same kind of document from the repository.`,
       },
       {
         question: "What does discovery produce?",
@@ -665,14 +657,13 @@ export const guides: Guide[] = [
       "What a technical review covers before an acquisition: architecture, security, data, tests and the risks that change the price.",
     h1: "Technical due diligence for software",
     intro:
-      "The technical half of an acquisition, in the order that changes the price.",
+      "The product runs today. Could your team release a fix on Monday if the seller left on Friday? Start the review with that question.",
     authorId: "aneeb",
     published: "2026-12-25",
-    updated: "2026-12-25",
-    readingMinutes: 7,
+    updated: "2026-12-31",
     takeaways: [
       "Technical due diligence answers one question: what would it cost to keep this running?",
-      "The findings that move a price are access, data, tests and the release path, in that order.",
+      "Record who controls access, what the data contains, which tests pass and how a fix reaches users.",
       "A review that cannot read the repository cannot produce a number, only an opinion.",
     ],
     related: { label: "The Check: a five-day code audit", href: "/check" },
@@ -712,7 +703,7 @@ export const guides: Guide[] = [
         heading: "How long it takes",
         paragraphs: [
           "The studio's audit is five business days inside the repository, ending with a written verdict and a fixed quote for the repair if the buyer wants one. For an acquisition, the same five days are spent on the four areas above, with the findings written for a buyer rather than a builder.",
-          "The audit is $1,500 and is credited in full against a build within 30 days. A larger review, with a data-room read and a management interview, is scoped in writing before it starts.",
+          `The audit is ${money(ladderPrices.check)} and is credited in full against a build within 30 days. A larger review, with a data-room read and a management interview, is scoped in writing before it starts.`,
         ],
       },
       {
@@ -736,11 +727,29 @@ export const guides: Guide[] = [
       },
       {
         question: "What does it cost?",
-        answer:
-          "The five-day audit is $1,500 and is credited in full against a build within 30 days. An acquisition review is scoped in writing, because the data room and the interviews change the work.",
+        answer: `The five-day audit is ${money(ladderPrices.check)} and is credited in full against a build within 30 days. An acquisition review is scoped in writing, because the data room and the interviews change the work.`,
       },
     ],
   },
+  ...studioGuides,
 ];
 
-export const getGuide = (slug: string) => guides.find((guide) => guide.slug === slug);
+export function readingMinutes(guide: Guide) {
+  const words = [
+    guide.intro,
+    ...guide.sections.flatMap((part) => [
+      part.heading,
+      ...part.paragraphs,
+      ...(part.list ?? []),
+    ]),
+    ...guide.takeaways,
+    ...guide.faq.flatMap((item) => [item.question, item.answer]),
+  ]
+    .join(" ")
+    .trim()
+    .split(/\s+/).length;
+  return Math.max(1, Math.ceil(words / 200));
+}
+
+export const getGuide = (slug: string) =>
+  guides.find((guide) => guide.slug === slug);

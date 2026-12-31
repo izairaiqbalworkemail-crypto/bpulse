@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import { metadataFor } from "@/content/seo-copy";
 import { Trail } from "@/components/Trail";
 import { ProseSection } from "@/components/ProseSection";
-import { StageRail } from "@/components/StageRail";
-import { LetterLedger } from "@/components/letter/LetterLedger";
+import Link from "next/link";
+import s from "./demo.module.css";
 import { getDemoOverview } from "@/content/demo";
-import type { RailStage } from "@/content/types";
 
 export const metadata: Metadata = metadataFor("/demo");
 
@@ -22,65 +21,47 @@ export default function DemoOverviewPage() {
         {overview.engagement}
       </h2>
       <p className="mt-2 font-plex-mono text-data text-quill/70">
-        Scope {overview.scopeVersion} locked · {overview.band} · day{" "}
-        {overview.daysElapsed} of {overview.lockedDays} · sample
+        Scope {overview.scopeVersion} locked · {overview.band}
       </p>
 
-      <div className="mt-10">
-        <StageRail
-          stages={overview.stages.map((stage): RailStage => {
-            const current = "current" in stage && Boolean(stage.current);
-            const status = current
-              ? "current"
-              : stage.done
-                ? "complete"
-                : "upcoming";
-            return { id: stage.id, label: stage.label, status };
-          })}
-        />
-      </div>
-
-      <div className="mt-10">
-        <LetterLedger
-          lines={overview.stages.map((stage) => {
-            const current = "current" in stage && Boolean(stage.current);
-            const status = current ? "Current" : stage.done ? "Done" : "Ahead";
-            return {
-              id: stage.id,
-              kicker: status,
-              title: stage.label,
-              here: current,
-            };
-          })}
-        />
-      </div>
-
-      <dl className="mt-12 grid gap-6 md:grid-cols-3">
-        <div>
-          <dt className="font-plex-mono text-[13px] text-quill/60">Days elapsed</dt>
-          <dd className="mt-1 font-plex-mono text-lot-title text-ink">
-            {overview.daysElapsed}
-          </dd>
-        </div>
-        <div>
-          <dt className="font-plex-mono text-[13px] text-quill/60">Days remaining</dt>
-          <dd className="mt-1 font-plex-mono text-lot-title text-ink">
-            {overview.daysRemaining}
-          </dd>
-        </div>
-        <div>
-          <dt className="font-plex-mono text-[13px] text-quill/60">Next milestone</dt>
-          <dd className="mt-1 font-newsreader text-reading text-ink">
-            {overview.nextMilestone}
-          </dd>
-        </div>
-        <div>
-          <dt className="font-plex-mono text-[13px] text-quill/60">Findings</dt>
-          <dd className="mt-1 font-plex-mono text-lot-title text-ink">
+      <ol className={s.stages} aria-label="Project stages">
+        {overview.stages.map((stage) => {
+          const active = "current" in stage && stage.current;
+          return (
+            <li
+              key={stage.id}
+              aria-current={active ? "step" : undefined}
+              data-done={stage.done}
+            >
+              <span>
+                {stage.done ? "Complete" : active ? "In progress" : "Upcoming"}
+              </span>
+              {stage.label}
+            </li>
+          );
+        })}
+      </ol>
+      <div className={s.stats}>
+        <Link href="/demo/progress">
+          <span>Schedule</span>
+          <strong>
+            Day {overview.daysElapsed} of {overview.lockedDays}
+          </strong>
+          <span>{overview.daysRemaining} days remaining →</span>
+        </Link>
+        <Link href="/demo/scope">
+          <span>Next milestone</span>
+          <strong>{overview.nextMilestone}</strong>
+          <span>See scope →</span>
+        </Link>
+        <Link href="/demo/findings">
+          <span>Findings</span>
+          <strong>
             {overview.findings.open} open · {overview.findings.closed} closed
-          </dd>
-        </div>
-      </dl>
+          </strong>
+          <span>{overview.findings.deferred} deferred →</span>
+        </Link>
+      </div>
       <ProseSection
         id="demo-what"
         title="What this sample is"
@@ -92,14 +73,14 @@ export default function DemoOverviewPage() {
         <p>
           This is a sample engagement, not a client project. The scope, the
           findings and the timeline are written to show the shape of the work:
-          what is locked before a build, what is reported while it runs, and what
-          is handed over at the end.
+          what is locked before a build, what is reported while it runs, and
+          what is handed over at the end.
         </p>
         <p>
-          The stages are the same ones a real engagement uses. Scope is agreed in
-          writing before any code. Progress is reported against the locked scope,
-          not against a daily hour count. Findings are ranked by what actually
-          blocks the release.
+          The stages are the same ones a real engagement uses. Scope is agreed
+          in writing before any code. Progress is reported against the locked
+          scope, not against a daily hour count. Findings are ranked by what
+          actually blocks the release.
         </p>
         <p>
           A real engagement carries your scope, your people and your dates. The

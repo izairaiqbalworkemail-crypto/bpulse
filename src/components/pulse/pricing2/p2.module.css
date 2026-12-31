@@ -73,6 +73,10 @@
   color: var(--bp-soft);
 }
 
+.bandInk .h2 em {
+  color: #aeb7ff;
+}
+
 .bandInk .sub {
   color: var(--bp-on-ink-soft);
 }
@@ -1431,6 +1435,19 @@
   font-weight: 620;
   letter-spacing: -0.01em;
   color: var(--bp-mint-deep);
+}
+
+@media (max-width: 540px) {
+  .switch[data-variant="days"] .tab {
+    align-items: center;
+    padding-inline: 0;
+    font-size: clamp(.875rem, 3.5vw, 1rem);
+    white-space: nowrap;
+  }
+  .dayFlag {
+    font-size: clamp(.72rem, 3.2vw, .875rem);
+    padding: 4px;
+  }
 }
 
 .dayPanel {

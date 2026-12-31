@@ -58,7 +58,7 @@
   text-overflow: ellipsis;
 }
 .field input::placeholder {
-  color: #9399ad;
+  color: var(--bp-mute);
   font-weight: 400;
 }
 

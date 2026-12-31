@@ -432,7 +432,7 @@ export function ArticleJsonLd(props: {
   dateModified: string;
   authorName: string;
   authorUrl: string;
-  authorId?: string;
+  authorId?: string | null;
   image?: string;
   section?: string;
 }) {
@@ -451,7 +451,9 @@ export function ArticleJsonLd(props: {
         inLanguage: "en",
         datePublished: props.datePublished,
         dateModified: props.dateModified,
-        author: author
+        author: props.authorId === null
+          ? { "@id": ORGANIZATION_ID }
+          : author
           ? personRef(author.id)
           : {
               "@type": "Person",
